@@ -17,7 +17,7 @@ Ein eigenständiges, deutschsprachiges Grand-Strategy-Browsergame für GitHub Pa
 
 - Sechs spielbare Fraktionen: Deutsches Reich, Grossbritannien, Sowjetunion, USA, Frankreich und Italien
 - Polen als KI-Gegner; Japan als vereinfachte Hintergrundmacht im Pazifik
-- 156 geografisch positionierte Gebiete mit schematischen Nachbarschaften mit Nachbarschaften, Gelände, Industrie, Besitz, Kamera-Zoom und Verschieben
+- 156 geografisch positionierte Gebiete auf einer Europakarte mit echter Küstenlinie; Nachbarschaften bleiben spielerisch vereinfacht mit Nachbarschaften, Gelände, Industrie, Besitz, Kamera-Zoom und Verschieben
 - Politische, Gelände-, Industrie- und Versorgungsebenen sowie erkundungsabhängiger Kartennebel
 - Wöchentlicher Rundenablauf, seeded Zufall, Wirtschaft und Ressourcen
 - Divisionen: Infanterie, Panzer, motorisierte Infanterie, Gebirgsjäger, Fallschirmjäger und Artillerie
@@ -75,3 +75,8 @@ git pull
 ```
 
 Alle Dateien liegen in `games/frontlines-1939/`. Das Projekt kann direkt als GitHub-Pages-Unterverzeichnis betrieben werden.
+
+
+## Kartendaten
+
+Der geografische Landumriss basiert auf den öffentlichen Natural-Earth-Landdaten (1:110m, Public Domain). Provinzpositionen und spielinterne Nachbarschaften sind für das Spiel vereinfacht.

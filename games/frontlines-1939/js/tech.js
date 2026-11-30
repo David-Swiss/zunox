@@ -1,0 +1,2 @@
+import{TECHNOLOGIES}from"../data/technologies.js";
+export function research(state,id){const t=TECHNOLOGIES.find(x=>x.id===id);if(!t)return{ok:false,reason:"Technologie unbekannt."};if(state.tech.completed.includes(id))return{ok:false,reason:"Bereits erforscht."};if(state.resources.prestige<t.cost)return{ok:false,reason:"Nicht genügend Forschungspunkte (Prestige)."};state.resources.prestige-=t.cost;state.tech.completed.push(id);state.log.unshift({turn:state.turn,text:"Forschung abgeschlossen: "+t.name+"."});return{ok:true};}

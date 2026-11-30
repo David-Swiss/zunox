@@ -18,7 +18,7 @@ Ein eigenständiges, deutschsprachiges Grand-Strategy-Browsergame für GitHub Pa
 - Sieben spielbare Fraktionen: Deutsches Reich, Grossbritannien, Sowjetunion, USA, Frankreich, Italien und Polen\n- Die USA werden im Europa-Spielraum als Übersee-Kommando in Gibraltar dargestellt; die nordamerikanische Heimatfront ist nicht Teil der aktuellen Karte
 - Je nach gewähltem Land wechseln Diplomatie, Starttruppen und KI-Gegner; Japan als vereinfachte Hintergrundmacht im Pazifik
 - Weltkarte mit Ländergrenzen für 177 Staaten sowie umschaltbarer Europa-Detailansicht; 156 europäische Gebiete plus zusätzliche anklickbare Weltstädte, Zoom und Verschieben
-- Politische, Gelände-, Industrie- und Versorgungsebenen sowie erkundungsabhängiger Kartennebel; Klick auf Städte/Gebiete zeigt Land, Bündnisstatus, Streitkräfte und Ressourcen
+- Politische, Gelände-, Industrie- und Versorgungsebenen; alle Länder und Städte sind direkt anklickbar und zeigen Land, Bündnisstatus, Streitkräfte und Ressourcen
 - Wöchentlicher Rundenablauf, seeded Zufall, Wirtschaft und Ressourcen
 - Divisionen: Infanterie, Panzer, motorisierte Infanterie, Gebirgsjäger, Fallschirmjäger und Artillerie
 - Bewegung mit Reichweiten je Division, Besetzung unbewachter Gebiete, Eroberung nach Siegen, Gelände- und Wettermodifikatoren, Moral/Organisation, Nachschub, Verluste und Schlachtberichte

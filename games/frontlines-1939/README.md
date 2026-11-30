@@ -17,8 +17,8 @@ Ein eigenständiges, deutschsprachiges Grand-Strategy-Browsergame für GitHub Pa
 
 - Sieben spielbare Fraktionen: Deutsches Reich, Grossbritannien, Sowjetunion, USA, Frankreich, Italien und Polen\n- Die USA werden im Europa-Spielraum als Übersee-Kommando in Gibraltar dargestellt; die nordamerikanische Heimatfront ist nicht Teil der aktuellen Karte
 - Je nach gewähltem Land wechseln Diplomatie, Starttruppen und KI-Gegner; Japan als vereinfachte Hintergrundmacht im Pazifik
-- 156 geografisch positionierte Gebiete auf einer Europakarte mit echter Küstenlinie; Nachbarschaften bleiben spielerisch vereinfacht mit Gelände, Industrie, Besitz, Kamera-Zoom und Verschieben
-- Politische, Gelände-, Industrie- und Versorgungsebenen sowie erkundungsabhängiger Kartennebel
+- Weltkarte mit globalen Landumrissen sowie umschaltbarer Europa-Detailansicht; 156 europäische Gebiete plus zusätzliche anklickbare Weltstädte, Zoom und Verschieben
+- Politische, Gelände-, Industrie- und Versorgungsebenen sowie erkundungsabhängiger Kartennebel; Klick auf Städte/Gebiete zeigt Land, Bündnisstatus, Streitkräfte und Ressourcen
 - Wöchentlicher Rundenablauf, seeded Zufall, Wirtschaft und Ressourcen
 - Divisionen: Infanterie, Panzer, motorisierte Infanterie, Gebirgsjäger, Fallschirmjäger und Artillerie
 - Bewegung mit Reichweiten je Division, Besetzung unbewachter Gebiete, Eroberung nach Siegen, Gelände- und Wettermodifikatoren, Moral/Organisation, Nachschub, Verluste und Schlachtberichte
@@ -26,7 +26,7 @@ Ein eigenständiges, deutschsprachiges Grand-Strategy-Browsergame für GitHub Pa
 - Produktion, Industrieausbau, Forschung, Luftmissionen, Marineaufträge und Nachrichtendienst
 - Diplomatie mit Gesprächen, Hilfen, Kriegserklärungen und Waffenstillständen
 - Politik mit Mobilisierung, Rationierung, Wiederaufbau, Verhandlungsfrieden und Verteidigungsziel
-- 150 Ereignisdatensätze: 30 historische Ereignisse und 120 ausdrücklich fiktive Lageberichte
+- Interaktive Ereigniskarten mit mehreren Konsequenzen; alternative Krisen wie ein polnischer Grenzvorstoss können diplomatisch, defensiv oder militärisch beantwortet werden; 30 historische Ereignisse und 120 fiktive Lageberichte
 - Szenarien: Kampagne, Polen 1939, Westfront 1940, Ostfront 1941, Nordafrika 1942, Normandie 1944, Kriegsende 1945 und Sandbox
 - Historischer Kodex, Personenübersicht, Chronik, Statistik und 40 Erfolge
 - Drei Speicherstände, Prüfsumme, Backup-Fallback und Migration des alten Phase-1-Speicherformats
@@ -63,7 +63,7 @@ Die Karte nutzt ungefähre geografische Koordinaten für Städte und Regionen. G
 
 ## Bekannte Grenzen
 
-- Die Karte ist bewusst schematisch; Provinzpositionen bilden keine exakten Grenzen oder Distanzen ab.
+- Die Weltkarte zeigt globale Landumrisse und ausgewählte anklickbare Städte; die detaillierten Bewegungs- und Eroberungsregeln bleiben auf den europäischen Spielraum beschränkt. Die Länderwerte ausserhalb der sieben spielbaren Fraktionen sind abstrakte Spielwerte (Skala 1–10), keine exakten historischen Statistiken. Provinzpositionen bilden keine exakten Grenzen oder Distanzen ab.
 - Luft- und Marineoperationen sind strategische Kennwerte/Aufträge, keine separat animierten Echtzeitgefechte.
 - Die KI verwendet einfache deterministische Heuristiken und ist keine vollwertige historische Operations-KI.
 - Ereignisse und alternative Verläufe sind spielerisch abstrahiert; nicht jeder historische Verlauf wird simuliert.

@@ -41,7 +41,8 @@ const rows = [
 
 
 ];
-const records=rows.map(line=>{const [name,lon,lat,owner,terrain,country]=line.split("|");return{name,lon:+lon,lat:+lat,owner,terrain,country:country||null};});
+const COUNTRY_BY_CITY={Bern:"Schweiz",Zürich:"Schweiz",Prag:"Tschechoslowakei",Wien:"Österreich",Amsterdam:"Niederlande",Brüssel:"Belgien",Kopenhagen:"Dänemark",Oslo:"Norwegen",Stockholm:"Schweden",Helsinki:"Finnland",Budapest:"Ungarn",Belgrad:"Jugoslawien",Athen:"Griechenland",Ankara:"Türkei",Madrid:"Spanien",Lissabon:"Portugal",Dublin:"Irland",Sofia:"Bulgarien",Bukarest:"Rumänien",Riga:"Lettland",Tallinn:"Estland",Kaunas:"Litauen",Danzig:"Freie Stadt Danzig",Kairo:"Ägypten",Alexandria:"Ägypten",Algier:"Französisch-Algerien",Oran:"Französisch-Algerien",Casablanca:"Marokko",Rabat:"Marokko",Konstanza:"Rumänien",Sarajevo:"Jugoslawien",Zagreb:"Jugoslawien",Ljubljana:"Jugoslawien",Skopje:"Jugoslawien",Thessaloniki:"Griechenland",Reykjavik:"Island"};
+const records=rows.map(line=>{const [name,lon,lat,owner,terrain,country]=line.split("|");return{name,lon:+lon,lat:+lat,owner,terrain,country:country||COUNTRY_BY_CITY[name]||null};});
 const project=r=>({x:(r.lon+22)*1.05,y:(72-r.lat)*1.12});
 export const PROVINCES=records.map((r,i)=>{const pos=project(r);return{id:"p"+String(i+1).padStart(3,"0"),name:r.name,owner:r.owner,terrain:r.terrain,country:r.country,industry:r.terrain==="city"?4:r.terrain==="plains"?2:1,lon:r.lon,lat:r.lat,x:pos.x,y:pos.y,neighbors:[]};});
 for(let i=0;i<PROVINCES.length;i++){const a=PROVINCES[i],near=PROVINCES.map((b,j)=>({id:b.id,j,d:Math.hypot(a.x-b.x,a.y-b.y),sameGroup:!!a.country===!!b.country&&(!a.country||a.country===b.country)})).filter(v=>v.j!==i&&v.sameGroup&&(!a.country||v.d<=10)).sort((x,y)=>x.d-y.d).slice(0,3);for(const n of near){if(!a.neighbors.includes(n.id))a.neighbors.push(n.id);}}

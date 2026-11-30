@@ -17,7 +17,7 @@ Ein eigenständiges, deutschsprachiges Grand-Strategy-Browsergame für GitHub Pa
 
 - Sechs spielbare Fraktionen: Deutsches Reich, Grossbritannien, Sowjetunion, USA, Frankreich und Italien
 - Polen als KI-Gegner; Japan als vereinfachte Hintergrundmacht im Pazifik
-- 150 schematische Provinzfelder mit Nachbarschaften, Gelände, Industrie, Besitz, Kamera-Zoom und Verschieben
+- 156 geografisch positionierte Gebiete mit schematischen Nachbarschaften mit Nachbarschaften, Gelände, Industrie, Besitz, Kamera-Zoom und Verschieben
 - Politische, Gelände-, Industrie- und Versorgungsebenen sowie erkundungsabhängiger Kartennebel
 - Wöchentlicher Rundenablauf, seeded Zufall, Wirtschaft und Ressourcen
 - Divisionen: Infanterie, Panzer, motorisierte Infanterie, Gebirgsjäger, Fallschirmjäger und Artillerie
@@ -34,7 +34,7 @@ Ein eigenständiges, deutschsprachiges Grand-Strategy-Browsergame für GitHub Pa
 
 ## Historische und ethische Einordnung
 
-Die Karte ist eine abstrahierte Lagekarte und keine maßstabsgetreue historische Karte. Historische Ereignisse sind sachlich eingeordnet; alternative Entscheidungen sind als Spielverläufe gekennzeichnet. Keine NS-Symbole, Runen oder Propaganda. Der Holocaust und andere Verbrechen sind keine Spielmechaniken. Der Kodex enthält eine respektvolle historische Einordnung. Die angezeigten Werte für Fluchtbewegungen und Infrastrukturschäden sind abstrakte Belastungsindizes, keine historischen Opferzahlen.
+Die Karte nutzt ungefähre geografische Koordinaten für Städte und Regionen. Grenzen und Nachbarschaften sind spielerisch vereinfacht und keine maßstabsgetreue historische Grenzkarte. Historische Ereignisse sind sachlich eingeordnet; alternative Entscheidungen sind als Spielverläufe gekennzeichnet. Keine NS-Symbole, Runen oder Propaganda. Der Holocaust und andere Verbrechen sind keine Spielmechaniken. Der Kodex enthält eine respektvolle historische Einordnung. Die angezeigten Werte für Fluchtbewegungen und Infrastrukturschäden sind abstrakte Belastungsindizes, keine historischen Opferzahlen.
 
 ## Qualitätssicherung
 

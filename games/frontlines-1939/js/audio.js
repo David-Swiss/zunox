@@ -1,0 +1,2 @@
+let ctx=null;export function initAudio(){if(ctx)return;try{const AudioContext=window.AudioContext||window.webkitAudioContext;if(AudioContext)ctx=new AudioContext();}catch{}}
+export function playSignal(frequency=440,duration=.08){if(!ctx)return;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=frequency;gain.gain.setValueAtTime(.025,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);osc.connect(gain).connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration);}

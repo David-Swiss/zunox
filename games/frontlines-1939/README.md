@@ -82,4 +82,4 @@ Alle Dateien liegen in `games/frontlines-1939/`. Das Projekt kann direkt als Git
 
 ## Kartendaten
 
-Der geografische Landumriss basiert auf den öffentlichen Natural-Earth-Landdaten (1:110m, Public Domain). Provinzpositionen und spielinterne Nachbarschaften sind für das Spiel vereinfacht.
+Die globalen Landumrisse und Ländergrenzen basieren auf Natural Earth 1:110m (Public Domain). Provinzpositionen und spielinterne Nachbarschaften sind für das Spiel vereinfacht.

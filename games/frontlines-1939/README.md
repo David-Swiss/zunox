@@ -1,0 +1,77 @@
+# FRONTLINES 1939 – ZUNOX
+
+Ein eigenständiges, deutschsprachiges Grand-Strategy-Browsergame für GitHub Pages. Statisches HTML, CSS und JavaScript mit ES-Modulen – kein Build-Schritt, keine externen Bibliotheken und keine externen Bild- oder Audiodateien.
+
+## Start und Steuerung
+
+- GitHub Pages: `/zunox/games/frontlines-1939/`
+- Zurück zur ZUNOX-Startseite über den Link oben links
+- Provinz antippen: Gebiet auswählen; eigene Divisionen werden in der Lagekarte markiert
+- Karte ziehen: verschieben; Mausrad oder +/−: Zoom
+- Aktionen: Bewegen, Angreifen, Rekrutieren, Industrie bauen, Forschen, Diplomatie, Luftwaffe, Marine, Aufklärung und Politik
+- Zug beenden: eine Woche fortschreiten; KI und Wirtschaft werden verarbeitet
+- Pause oder Tab-Wechsel: pausiert die Partie und speichert automatisch
+- Speichern/Laden: drei manuelle Slots; Slot 1 erhält zusätzlich den automatischen Rundenspeicher
+
+## Inhalt der Vollversion
+
+- Sechs spielbare Fraktionen: Deutsches Reich, Grossbritannien, Sowjetunion, USA, Frankreich und Italien
+- Polen als KI-Gegner; Japan als vereinfachte Hintergrundmacht im Pazifik
+- 150 schematische Provinzfelder mit Nachbarschaften, Gelände, Industrie, Besitz, Kamera-Zoom und Verschieben
+- Politische, Gelände-, Industrie- und Versorgungsebenen sowie erkundungsabhängiger Kartennebel
+- Wöchentlicher Rundenablauf, seeded Zufall, Wirtschaft und Ressourcen
+- Divisionen: Infanterie, Panzer, motorisierte Infanterie, Gebirgsjäger, Fallschirmjäger und Artillerie
+- Bewegung, Gelände- und Wettermodifikatoren, Moral/Organisation, Nachschub, Verluste und Schlachtberichte
+- KI-Züge mit deterministischen, begrenzten Heuristiken
+- Produktion, Industrieausbau, Forschung, Luftmissionen, Marineaufträge und Nachrichtendienst
+- Diplomatie mit Gesprächen, Hilfen, Kriegserklärungen und Waffenstillständen
+- Politik mit Mobilisierung, Rationierung, Wiederaufbau, Verhandlungsfrieden und Verteidigungsziel
+- 150 Ereignisdatensätze: 30 historische Ereignisse und 120 ausdrücklich fiktive Lageberichte
+- Szenarien: Kampagne, Polen 1939, Westfront 1940, Ostfront 1941, Nordafrika 1942, Normandie 1944, Kriegsende 1945 und Sandbox
+- Historischer Kodex, Personenübersicht, Chronik, Statistik und 40 Erfolge
+- Drei Speicherstände, Prüfsumme, Backup-Fallback und Migration des alten Phase-1-Speicherformats
+- Debug-Modus mit `?debug=1`
+
+## Historische und ethische Einordnung
+
+Die Karte ist eine abstrahierte Lagekarte und keine maßstabsgetreue historische Karte. Historische Ereignisse sind sachlich eingeordnet; alternative Entscheidungen sind als Spielverläufe gekennzeichnet. Keine NS-Symbole, Runen oder Propaganda. Der Holocaust und andere Verbrechen sind keine Spielmechaniken. Der Kodex enthält eine respektvolle historische Einordnung. Die angezeigten Werte für Fluchtbewegungen und Infrastrukturschäden sind abstrakte Belastungsindizes, keine historischen Opferzahlen.
+
+## Qualitätssicherung
+
+### Durchgeführte statische Prüfungen
+- Alle JavaScript-Module auf Syntax geprüft
+- Relative ES-Modulpfade und Moduldateien geprüft
+- ZUNOX-Katalogeintrag und Spiel-HTML auf benötigte Bedienelemente geprüft
+- Ereignisdaten: 30 historische plus 120 fiktive Einträge
+- Provinzdatensatz: 150 Einträge; Nachbarschaften werden beim Start validiert
+- Speicherformat mit Prüfsumme, Backup und Migration geprüft
+
+### iPad-Testliste
+1. ZUNOX öffnen und FRONTLINES 1939 starten.
+2. Jede der sechs Fraktionen auswählen.
+3. Alle acht Szenarien starten.
+4. Provinzen antippen; eigene und unbekannte Gebiete prüfen.
+5. Karte ziehen, zoomen und Kartenebenen wechseln.
+6. Eigene Division bewegen und einen angrenzenden Feind angreifen.
+7. Rekrutieren, Industrie ausbauen und Forschung starten.
+8. Diplomatie, Politik, Luftwaffe, Marine und Aufklärung ausprobieren.
+9. Ereignisentscheidung treffen, Zug beenden und KI-Zug abwarten.
+10. Slot 1–3 speichern/laden, Pause, Tab-Wechsel und `?debug=1` testen.
+
+## Bekannte Grenzen
+
+- Die Karte ist bewusst schematisch; Provinzpositionen bilden keine exakten Grenzen oder Distanzen ab.
+- Luft- und Marineoperationen sind strategische Kennwerte/Aufträge, keine separat animierten Echtzeitgefechte.
+- Die KI verwendet einfache deterministische Heuristiken und ist keine vollwertige historische Operations-KI.
+- Ereignisse und alternative Verläufe sind spielerisch abstrahiert; nicht jeder historische Verlauf wird simuliert.
+- Opfer- und Flüchtlingszahlen werden nicht erfunden; die Folgen werden als abstrakte Belastungsindizes ausgewiesen.
+- Ein echter iPad-Safari-Lauf und die Kontrolle des Live-GitHub-Pages-Deployments müssen nach dem Merge erfolgen.
+
+## Entwicklung
+
+```bash
+git checkout feature/frontlines-1939-phase-1
+git pull
+```
+
+Alle Dateien liegen in `games/frontlines-1939/`. Das Projekt kann direkt als GitHub-Pages-Unterverzeichnis betrieben werden.

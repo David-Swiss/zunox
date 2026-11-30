@@ -1,4 +1,4 @@
-import{UNIT_TYPES}from"./army.js";import{seeded}from"./utils.js";
+import{UNIT_TYPES}from"../data/units.js";import{seeded}from"./utils.js";
 const TERRAIN={plains:1,forest:.82,city:.7,river:.72,mountain:.65,marsh:.7,desert:.9,coast:.9,hills:.85};
 export function resolveBattle(state,provinceId){
  const attacker=state.units.find(u=>u.id===state.selectedUnit&&u.faction===state.player&&u.strength>0),defenders=state.units.filter(u=>u.province===provinceId&&u.faction!==state.player&&u.strength>0),province=state.provinces.find(p=>p.id===provinceId);

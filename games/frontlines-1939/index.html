@@ -1,32 +1,30 @@
 <!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1020">
-<title>FRONTLINES 1939 – ZUNOX</title>
-<link rel="stylesheet" href="./style.css">
-</head>
-<body>
-<div id="app">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a1020"><title>FRONTLINES 1939 – ZUNOX</title><link rel="stylesheet" href="./style.css"></head>
+<body><div id="app">
 <header class="topbar"><a class="back" href="../../">← Zurück zu ZUNOX</a><div class="brand"><span class="brand-mark">F</span><span>FRONTLINES <b>1939</b></span></div><button id="pauseButton" class="quiet">Ⅱ Pause</button></header>
 <main>
 <section id="menu" class="screen menu-screen">
-<div class="hero"><p class="eyebrow">EUROPA · SEPTEMBER 1939</p><h1>Der Kontinent steht<br><em>am Wendepunkt.</em></h1><p class="intro">Führe eine Nation durch einen historischen Konflikt. Entscheide über Industrie, Versorgung und Diplomatie – und trage Verantwortung für die Folgen.</p></div>
-<div class="menu-panel"><h2>Kampagne beginnen</h2><label for="factionSelect">Deine Fraktion</label><select id="factionSelect"></select><label for="difficultySelect">Schwierigkeit</label><select id="difficultySelect"><option value="normal">Ausgewogen</option><option value="easy">Einsteiger</option><option value="hard">Anspruchsvoll</option></select><button id="startButton" class="primary">Kampagne starten <span>→</span></button><button id="loadButton" class="secondary">Spielstand laden</button><p class="small-note">Historisches Strategiespiel · Alternative Verläufe · Sachliche Darstellung</p></div>
+<div class="hero"><p class="eyebrow">EUROPA · 1939—1945</p><h1>Der Kontinent steht<br><em>am Wendepunkt.</em></h1><p class="intro">Führe eine Nation durch einen historischen Konflikt. Plane Operationen, sichere Nachschub und entscheide über die Zukunft deines Landes. Jede Entscheidung hat ihren Preis.</p></div>
+<div class="menu-panel"><h2>Kampagne beginnen</h2><label for="factionSelect">Deine Fraktion</label><select id="factionSelect"></select><label for="scenarioSelect">Szenario</label><select id="scenarioSelect"></select><label for="difficultySelect">Schwierigkeit</label><select id="difficultySelect"><option value="easy">Einsteiger</option><option value="normal" selected>Ausgewogen</option><option value="hard">Anspruchsvoll</option></select><button id="startButton" class="primary">Kampagne starten <span>→</span></button><button id="loadButton" class="secondary">Spielstand laden</button><p class="small-note">Sachliche historische Darstellung · Keine NS-Symbole · Kriegsverbrechen sind keine Spielmechanik</p></div>
 <div class="menu-footer"><span>1939 — 1945</span><span>Eine ZUNOX-Eigenentwicklung</span></div>
 </section>
 <section id="game" class="screen game-screen hidden">
-<div class="statusbar"><div><small>SPIELEN ALS</small><strong id="playerName">—</strong></div><div><small>DATUM</small><strong id="dateLabel">1. September 1939</strong></div><div><small>RUNDE</small><strong id="turnLabel">01</strong></div><button id="endTurnButton" class="primary compact">Zug beenden →</button></div>
+<div class="statusbar"><div><small>SPIELEN ALS</small><strong id="playerName">—</strong></div><div><small>DATUM</small><strong id="dateLabel">1. September 1939</strong></div><div><small>RUNDE</small><strong id="turnLabel">01</strong></div><div><small>WETTER</small><strong id="weatherLabel">Klar</strong></div><button id="endTurnButton" class="primary compact">Zug beenden →</button></div>
 <div class="resourcebar" id="resourceBar"></div>
-<div class="map-layout"><aside class="side-panel"><div class="panel-heading"><span>LAGEZENTRUM</span><span class="live-dot"></span></div><div id="selectedInfo" class="selected-info"><small>PROVINZ-INFO</small><h3>Keine Auswahl</h3><p>Wähle ein Gebiet auf der Karte.</p></div><div class="panel-heading">EBENEN</div><div class="layer-buttons"><button class="layer active" data-layer="political">Politisch</button><button class="layer" data-layer="terrain">Gelände</button><button class="layer" data-layer="industry">Industrie</button></div><div class="panel-heading">LAGEBERICHT</div><div id="log" class="log"></div></aside>
-<div class="map-wrap"><div class="map-tools"><button id="zoomOut" aria-label="Verkleinern">−</button><button id="zoomIn" aria-label="Vergrössern">+</button><button id="resetView">Zentrieren</button><span>EUROPA & NORD­AFRIKA</span></div><canvas id="worldMap" aria-label="Strategiekarte"></canvas><div class="map-legend"><span><i class="swatch ally"></i> Alliierte</span><span><i class="swatch axis"></i> Achsenmächte</span><span><i class="swatch neutral"></i> Neutral</span></div></div></div>
-<footer class="game-footer"><span id="statusMessage">Bereit. Wähle eine Provinz.</span><button id="saveButton" class="secondary compact">Speichern</button><button id="menuButton" class="quiet">Menü</button></footer>
-</section>
-</main>
-<div id="pauseOverlay" class="overlay hidden"><div class="dialog"><p class="eyebrow">SPIEL PAUSIERT</p><h2>Eine kurze Lagebesprechung.</h2><button id="resumeButton" class="primary">Fortsetzen</button><button id="pauseSaveButton" class="secondary">Speichern</button><button id="quitButton" class="quiet">Zum Hauptmenü</button></div></div>
-<div id="errorBox" class="error-box hidden" role="alert"></div>
-<div id="debugPanel" class="debug-panel hidden"></div>
+<div class="map-layout">
+<aside class="side-panel">
+<div class="panel-heading"><span>LAGEZENTRUM</span><span class="live-dot"></span></div>
+<div id="selectedInfo" class="selected-info"><small>PROVINZ-INFO</small><h3>Keine Auswahl</h3><p>Wähle ein Gebiet auf der Karte.</p></div>
+<div class="action-grid"><button id="moveButton">Bewegen</button><button id="attackButton">Angreifen</button><button id="recruitButton">Rekrutieren</button><button id="buildButton">Industrie bauen</button><button id="researchButton">Forschen</button><button id="diplomacyButton">Diplomatie</button><button id="airButton">Luftwaffe</button><button id="navyButton">Marine</button><button id="intelButton">Aufklärung</button><button id="politicsButton">Politik</button><button id="codexButton">Kodex</button><button id="statsButton">Chronik & Bilanz</button></div>
+<div class="panel-heading">KARTENEBENEN</div><div class="layer-buttons"><button class="layer active" data-layer="political">Politisch</button><button class="layer" data-layer="terrain">Gelände</button><button class="layer" data-layer="industry">Industrie</button><button class="layer" data-layer="supply">Versorgung</button></div>
+<div class="panel-heading">LAGEBERICHT</div><div id="log" class="log"></div>
+</aside>
+<div class="map-wrap"><div class="map-tools"><button id="zoomOut" aria-label="Verkleinern">−</button><button id="zoomIn" aria-label="Vergrössern">+</button><button id="resetView">Zentrieren</button><span>EUROPA & NORD­AFRIKA</span></div><canvas id="worldMap" aria-label="Strategiekarte"></canvas><div class="map-legend"><span><i class="swatch ally"></i> Alliierte</span><span><i class="swatch axis"></i> Achsenmächte</span><span><i class="swatch neutral"></i> Neutral</span></div></div>
 </div>
-<script type="module" src="./js/main.js"></script>
-</body></html>
+<footer class="game-footer"><span id="statusMessage">Bereit. Wähle eine Provinz.</span><button id="saveButton" class="secondary compact">Speichern</button><button id="menuButton" class="quiet">Menü</button></footer>
+</section></main>
+<div id="pauseOverlay" class="overlay hidden"><div class="dialog"><p class="eyebrow">SPIEL PAUSIERT</p><h2>Eine kurze Lagebesprechung.</h2><button id="resumeButton" class="primary">Fortsetzen</button><button id="pauseSaveButton" class="secondary">Speichern</button><button id="quitButton" class="quiet">Zum Hauptmenü</button></div></div>
+<div id="eventOverlay" class="overlay hidden"><div class="dialog event-dialog"><p class="eyebrow" id="eventDate">EREIGNIS</p><h2 id="eventTitle"></h2><p id="eventText"></p><button id="eventInvest" class="primary">Ressourcen bereitstellen</button><button id="eventConserve" class="secondary">Vorsichtig abwarten</button></div></div>
+<div id="panelOverlay" class="overlay hidden"><div class="dialog panel-dialog"><button id="panelClose" class="quiet close-button">✕</button><p class="eyebrow" id="panelEyebrow">LAGE</p><h2 id="panelTitle"></h2><div id="panelContent"></div></div></div>
+<div id="errorBox" class="error-box hidden" role="alert"></div><div id="debugPanel" class="debug-panel hidden"></div>
+</div><script type="module" src="./js/main.js"></script></body></html>

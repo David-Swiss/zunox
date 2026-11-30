@@ -6,7 +6,7 @@ Ein eigenständiges, deutschsprachiges Grand-Strategy-Browsergame für GitHub Pa
 
 - GitHub Pages: `/zunox/games/frontlines-1939/`
 - Zurück zur ZUNOX-Startseite über den Link oben links
-- Provinz antippen: Gebiet auswählen; eigene Divisionen werden in der Lagekarte markiert
+- Provinz antippen: Gebiet auswählen; eigene Divisionen erscheinen in der Provinzinfo und können dort einzeln ausgewählt werden\n- Truppen bewegen: Division auswählen, erreichbares eigenes Zielgebiet antippen und „Truppen bewegen“ ausführen; Panzer und motorisierte Verbände haben grössere Bewegungsreichweite\n- Gebiete einnehmen: Division auswählen, angrenzendes feindliches Gebiet antippen und „Angreifen / Einnehmen“ ausführen; unbewachte Gebiete werden direkt besetzt, verteidigte nach einem gewonnenen Gefecht; Friedensverträge verhindern Angriffe
 - Karte ziehen: verschieben; Mausrad oder +/−: Zoom
 - Aktionen: Bewegen, Angreifen, Rekrutieren, Industrie bauen, Forschen, Diplomatie, Luftwaffe, Marine, Aufklärung und Politik
 - Zug beenden: eine Woche fortschreiten; KI und Wirtschaft werden verarbeitet
@@ -21,7 +21,7 @@ Ein eigenständiges, deutschsprachiges Grand-Strategy-Browsergame für GitHub Pa
 - Politische, Gelände-, Industrie- und Versorgungsebenen sowie erkundungsabhängiger Kartennebel
 - Wöchentlicher Rundenablauf, seeded Zufall, Wirtschaft und Ressourcen
 - Divisionen: Infanterie, Panzer, motorisierte Infanterie, Gebirgsjäger, Fallschirmjäger und Artillerie
-- Bewegung, Gelände- und Wettermodifikatoren, Moral/Organisation, Nachschub, Verluste und Schlachtberichte
+- Bewegung mit Reichweiten je Division, Besetzung unbewachter Gebiete, Eroberung nach Siegen, Gelände- und Wettermodifikatoren, Moral/Organisation, Nachschub, Verluste und Schlachtberichte
 - KI-Züge mit deterministischen, begrenzten Heuristiken
 - Produktion, Industrieausbau, Forschung, Luftmissionen, Marineaufträge und Nachrichtendienst
 - Diplomatie mit Gesprächen, Hilfen, Kriegserklärungen und Waffenstillständen

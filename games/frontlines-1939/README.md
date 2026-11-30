@@ -15,8 +15,8 @@ Ein eigenständiges, deutschsprachiges Grand-Strategy-Browsergame für GitHub Pa
 
 ## Inhalt der Vollversion
 
-- Sechs spielbare Fraktionen: Deutsches Reich, Grossbritannien, Sowjetunion, USA, Frankreich und Italien
-- Polen als KI-Gegner; Japan als vereinfachte Hintergrundmacht im Pazifik
+- Sieben spielbare Fraktionen: Deutsches Reich, Grossbritannien, Sowjetunion, USA, Frankreich, Italien und Polen
+- Je nach gewähltem Land wechseln Diplomatie, Starttruppen und KI-Gegner; Japan als vereinfachte Hintergrundmacht im Pazifik
 - 156 geografisch positionierte Gebiete auf einer Europakarte mit echter Küstenlinie; Nachbarschaften bleiben spielerisch vereinfacht mit Nachbarschaften, Gelände, Industrie, Besitz, Kamera-Zoom und Verschieben
 - Politische, Gelände-, Industrie- und Versorgungsebenen sowie erkundungsabhängiger Kartennebel
 - Wöchentlicher Rundenablauf, seeded Zufall, Wirtschaft und Ressourcen
@@ -48,7 +48,7 @@ Die Karte nutzt ungefähre geografische Koordinaten für Städte und Regionen. G
 
 ### iPad-Testliste
 1. ZUNOX öffnen und FRONTLINES 1939 starten.
-2. Jede der sechs Fraktionen auswählen.
+2. Alle sieben Nationen auswählen, ihre Startressourcen und Ziele vergleichen und jede Kampagne starten.
 3. Alle acht Szenarien starten.
 4. Provinzen antippen; eigene und unbekannte Gebiete prüfen.
 5. Karte ziehen, zoomen und Kartenebenen wechseln.

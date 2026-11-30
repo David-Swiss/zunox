@@ -3,7 +3,7 @@ const CAPITAL_NAMES={germany:"Berlin",britain:"London",france:"Paris",ussr:"Mosk
 export function createState(factionId,difficulty="normal",seed=19390901,scenarioId="campaign"){
  const f=FACTION_BY_ID[factionId]||FACTION_BY_ID.germany,scenario=SCENARIOS.find(s=>s.id===scenarioId)||SCENARIOS[0],provinces=clone(BASE);
  for(const p of provinces)p.capital=false;
- const capitalIds={};for(const [id,name] of Object.entries(CAPITAL_NAMES)){const p=provinces.find(x=>x.name===name);if(p){p.owner=id;p.capital=true;capitalIds[id]=p.id;}}
+ const capitalIds={};for(const [id,name] of Object.entries(CAPITAL_NAMES)){const p=provinces.find(x=>x.name===name);if(p){p.owner=id;p.capital=id!=="usa";capitalIds[id]=p.id;}}
  const at=name=>provinces.find(p=>p.name===name)?.id||capitalIds.germany;
  const unitStarts={germany:[at("Berlin"),at("Ostpreussen"),at("Saarland")],britain:[at("London"),at("Birmingham")],france:[at("Paris"),at("Elsass")],ussr:[at("Moskau"),at("Minsk"),at("Leningrad")],italy:[at("Rom"),at("Norditalien")],usa:[at("Gibraltar")],poland:[at("Warszawa"),at("Krakau"),at("Lodz")]};
  const explored=new Set(provinces.filter(p=>p.owner===factionId).map(p=>p.id));for(const p of provinces.filter(p=>p.owner===factionId))for(const n of p.neighbors)explored.add(n);const units=[];let nextUnit=1;

@@ -6,5 +6,5 @@ const rows = [
 const records=rows.map(line=>{const [name,lon,lat,owner,terrain]=line.split("|");return{name,lon:+lon,lat:+lat,owner,terrain};});
 const project=r=>({x:(r.lon+22)*1.05,y:(72-r.lat)*1.12});
 export const PROVINCES=records.map((r,i)=>{const pos=project(r);return{id:"p"+String(i+1).padStart(3,"0"),name:r.name,owner:r.owner,terrain:r.terrain,industry:r.terrain==="city"?4:r.terrain==="plains"?2:1,lon:r.lon,lat:r.lat,x:pos.x,y:pos.y,neighbors:[]};});
-for(let i=0;i<PROVINCES.length;i++){const a=PROVINCES[i],near=PROVINCES.map((b,j)=>({id:b.id,j,d:Math.hypot(a.x-b.x,a.y-b.y)})).filter(v=>v.j!==i).sort((x,y)=>x.d-y.d).slice(0,3);for(const n of near){if(n.d<8&&!a.neighbors.includes(n.id))a.neighbors.push(n.id);}}
+for(let i=0;i<PROVINCES.length;i++){const a=PROVINCES[i],near=PROVINCES.map((b,j)=>({id:b.id,j,d:Math.hypot(a.x-b.x,a.y-b.y)})).filter(v=>v.j!==i).sort((x,y)=>x.d-y.d).slice(0,3);for(const n of near){if(!a.neighbors.includes(n.id))a.neighbors.push(n.id);}}
 for(const a of PROVINCES)for(const id of [...a.neighbors]){const b=PROVINCES.find(p=>p.id===id);if(b&&!b.neighbors.includes(a.id))b.neighbors.push(a.id);}

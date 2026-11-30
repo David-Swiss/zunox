@@ -23,5 +23,28 @@ export function endTurn(s){
  if(n.player==="france"&&n.campaignTurn>=40&&n.governmentStatus!=="Exilregierung"){n.governmentStatus="Exilregierung";n.log.unshift({turn:n.turn,text:"Die französische Regierung setzt den Kampf aus dem Exil fort."});}if(n.player==="italy"&&n.campaignTurn>=198&&!n.politics.alignment){n.politics.alignment="Ko-Belligerente an der Seite der Alliierten";n.log.unshift({turn:n.turn,text:"Italien wechselt nach dem Waffenstillstand die politische Seite."});updateWarState(n);}if(n.campaignTurn>=297&&n.scenario!=="sandbox"){n.gameOver=true;n.phase="ending";n.ending=n.stats.ownLosses<100?"Kriegsende mit begrenzten Verlusten":"Historisches Kriegsende";n.endReason="Die europäische Kampagne erreicht ihr historisches Enddatum. Die Bilanz wird erstellt.";n.log.unshift({turn:n.turn,text:"Die europäische Kampagne erreicht ihr historisches Enddatum. Die Bilanz wird erstellt."});}
  updateAchievements(n);n.log=n.log.slice(0,16);return n;
 }
-export function applyEventChoice(s,eventId,choice){const n=clone(s),e=n.pendingEvent?.id===eventId?n.pendingEvent:EVENTS.find(x=>x.id===eventId);if(!e||n.seenEvents.includes(eventId))return{state:n,ok:false,reason:"Ereignis nicht verfügbar."};let label="";if(choice==="negotiate"){const rel=n.diplomacy.poland;if(rel){rel.relation=Math.min(100,rel.relation+25);rel.war=false;rel.manualOverride=true;}n.resources.prestige=Math.min(99,n.resources.prestige+2);n.resources.stability=Math.min(99,n.resources.stability+2);label="Verhandlungen angeboten";}else if(choice==="defend"){n.resources.manpower=Math.max(0,n.resources.manpower-1);n.resources.stability=Math.min(99,n.resources.stability+3);n.resources.morale=Math.min(99,n.resources.morale+2);label="Grenze defensiv gesichert";}else if(choice==="counter"){const rel=n.diplomacy.poland;if(rel){rel.war=true;rel.manualOverride=true;rel.relation=Math.max(-100,rel.relation-30);}n.resources.manpower=Math.max(0,n.resources.manpower-2);n.resources.morale=Math.min(99,n.resources.morale+4);n.politics.escalation=(n.politics.escalation||0)+1;label="Gegenangriff vorbereitet";}else if(choice==="invest"){n.resources.industry=Math.max(0,n.resources.industry-1);n.resources.stability=Math.min(99,n.resources.stability+2);n.resources.morale=Math.min(99,n.resources.morale+1);n.resources.prestige=Math.min(99,n.resources.prestige+1);label=e.choices?.find(x=>x.effect===choice)?.label||"Ressourcen bereitgestellt";}else{n.resources.industry=Math.min(99,n.resources.industry+1);n.resources.morale=Math.max(0,n.resources.morale-1);label=e.choices?.find(x=>x.effect===choice)?.label||"Vorsichtig abgewartet";}n.countryResources=n.countryResources||{};n.countryResources[n.player]=clone(n.resources);n.seenEvents.push(eventId);n.chronicle.unshift({date:e.date||currentDate(n),title:e.title,text:e.text,choice:label});n.pendingEvent=null;n.log.unshift({turn:n.campaignTurn,text:"Entscheidung: "+e.title+" – "+label+"."});return{state:n,ok:true};}
+export function applyEventChoice(s,eventId,choice){
+ const n=clone(s),e=n.pendingEvent?.id===eventId?n.pendingEvent:EVENTS.find(x=>x.id===eventId);
+ if(!e||n.seenEvents.includes(eventId))return{state:n,ok:false,reason:"Ereignis nicht verfügbar."};
+ const change=(key,amount)=>{n.resources[key]=Math.max(0,Math.min(99,(n.resources[key]||0)+amount));};
+ const improveRelation=(id,amount,war)=>{const rel=n.diplomacy[id];if(!rel)return;rel.relation=Math.max(-100,Math.min(100,rel.relation+amount));if(war!==undefined)rel.war=war;rel.manualOverride=true;};
+ let label=e.choices?.find(x=>x.effect===choice)?.label||"Entscheidung getroffen";
+ if(choice==="negotiate"){improveRelation("poland",25,false);change("prestige",2);change("stability",2);}
+ else if(choice==="defend"){change("manpower",-1);change("stability",3);change("morale",2);}
+ else if(choice==="counter"){improveRelation("poland",-30,true);change("manpower",-2);change("morale",4);n.politics.escalation=(n.politics.escalation||0)+1;}
+ else if(choice==="soviet_trade"){improveRelation("ussr",20,false);change("oil",3);change("steel",1);change("prestige",1);}
+ else if(choice==="soviet_reject"){improveRelation("ussr",-15);change("stability",2);}
+ else if(choice==="soviet_mobilize"){improveRelation("ussr",-10);change("manpower",-1);change("morale",2);}
+ else if(choice==="accept_aid"){improveRelation("usa",20);change("industry",2);change("steel",2);change("oil",1);change("prestige",2);}
+ else if(choice==="limited_aid"){improveRelation("usa",10);change("steel",1);change("oil",1);change("prestige",1);}
+ else if(choice==="decline_aid"){change("stability",2);change("prestige",-1);}
+ else if(choice==="negotiate_malta"){improveRelation("italy",20,false);change("stability",2);}
+ else if(choice==="defend_malta"){improveRelation("italy",-5);change("manpower",-1);change("morale",3);}
+ else if(choice==="reject_malta"){improveRelation("italy",-25,true);change("manpower",-1);change("morale",2);}
+ else if(choice==="accept_trade"){change("industry",-1);change("oil",2);change("food",1);change("prestige",1);}
+ else if(choice==="refuse_trade"){change("stability",1);change("prestige",1);}
+ else if(choice==="invest"){change("industry",-1);change("stability",2);change("morale",1);change("prestige",1);}
+ else{change("industry",1);change("morale",-1);}
+ n.countryResources=n.countryResources||{};n.countryResources[n.player]=clone(n.resources);n.seenEvents.push(eventId);n.chronicle.unshift({date:e.date||currentDate(n),title:e.title,text:e.text,choice:label});n.pendingEvent=null;n.log.unshift({turn:n.campaignTurn,text:"Entscheidung: "+e.title+" – "+label+"."});return{state:n,ok:true};
+}
 export function perform(s,fn){const n=clone(s);const result=fn(n);return{state:n,...result};}

@@ -1,6 +1,6 @@
 import{UNIT_TYPES}from"../data/units.js";import{seeded}from"./utils.js";
 const TERRAIN={plains:1,forest:.82,city:.7,river:.72,mountain:.65,marsh:.7,desert:.9,coast:.9,hills:.85};
-function atWar(state,owner){if(state.diplomacy[owner]?.war)return true;return owner==="poland"&&state.player==="germany"&&state.campaignTurn<=40;}
+function atWar(state,owner){const relation=state.diplomacy[owner];if(relation)return !!relation.war;return owner==="poland"&&state.player==="germany"&&state.campaignTurn<=40;}
 export function resolveBattle(state,provinceId){
  const attacker=state.units.find(u=>u.id===state.selectedUnit&&u.faction===state.player&&u.strength>0),province=state.provinces.find(p=>p.id===provinceId);
  if(!attacker||!province)return{ok:false,reason:"Wähle zuerst eine eigene Division und danach ein Zielgebiet."};

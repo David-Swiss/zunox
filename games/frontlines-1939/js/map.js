@@ -1,5 +1,5 @@
 import{PROVINCES}from"./provinces.js";import{WORLD_LAND}from"../data/world-land.js";import{FACTION_BY_ID}from"../data/factions.js";import{clamp}from"./utils.js";
-const EUROPE={lonMin:-25,lonMax:65,latMin:30,latMax:75},WORLD={lonMin:-180,lonMax:180,latMin:-60,latMax:85};
+const EUROPE={lonMin:-25,lonMax:65,latMin:30,latMax:75},WORLD={lonMin:-180,lonMax:180,latMin:-85,latMax:85};
 const TERRAIN={forest:"#71866e",mountain:"#8a8170",desert:"#d2b783",marsh:"#8da49a",river:"#8ba9b5",hills:"#a6a07d",city:"#b69b83",coast:"#c6c0a2",plains:"#c6bd9c"};
 export class WorldMap{
 constructor(canvas,onSelect){this.canvas=canvas;this.ctx=canvas.getContext("2d");this.onSelect=onSelect;this.provinces=PROVINCES;this.units=[];this.explored=[];this.selectedUnit=null;this.zoom=1;this.offset={x:0,y:0};this.selected=null;this.layer="political";this.view="europe";this.drag=null;this.cells=this.buildCells();this.resizeObserver=new ResizeObserver(()=>this.draw());this.resizeObserver.observe(canvas);canvas.addEventListener("pointerdown",e=>this.down(e));canvas.addEventListener("pointermove",e=>this.move(e));canvas.addEventListener("pointerup",e=>this.up(e));canvas.addEventListener("pointercancel",()=>this.drag=null);canvas.addEventListener("wheel",e=>{e.preventDefault();this.setZoom(this.zoom*(e.deltaY<0?1.12:.89));},{passive:false});this.draw();}

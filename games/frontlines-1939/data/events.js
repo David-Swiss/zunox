@@ -23,6 +23,7 @@ const historical=[
 [240,"1944-06-22","Operation Bagration","Die sowjetische Grossoffensive gegen die deutsche Heeresgruppe Mitte beginnt.", "supply"],
 [252,"1944-08-25","Befreiung von Paris","Alliierte und französische Kräfte befreien Paris.", "morale"],
 [265,"1944-12-16","Ardennenoffensive","Deutsche Truppen beginnen eine letzte grosse Offensive im Westen.", "oil"],
+[283,"1945-02-04","Konferenz von Jalta","Die alliierten Staats- und Regierungschefs beraten über die Nachkriegsordnung Europas und den weiteren Kriegsverlauf.", "diplomacy"],
 [279,"1945-01-12","Weichsel-Oder-Operation","Die Rote Armee beginnt eine Grossoffensive Richtung Oder.", "defend"],
 [290,"1945-04-16","Schlacht um die Seelower Höhen","Die sowjetische Offensive auf Berlin erreicht die Seelower Höhen.", "supply"],
 [293,"1945-04-25","Zusammentreffen an der Elbe","Sowjetische und US-amerikanische Truppen treffen bei Torgau aufeinander.", "diplomacy"],

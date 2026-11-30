@@ -16,7 +16,7 @@ export function setLayer(s,layer){const n=clone(s);n.layer=layer;return n;}
 export function endTurn(s){
  const n=clone(s);if(n.gameOver)return n;n.turn++;n.campaignTurn++;n.stats.rounds++;economyTick(n);productionTick(n);recalculateSupply(n);aiTurn(n);
  for(const u of n.units){if(u.faction===n.player){u.org=Math.min(100,u.org+3);u.fatigue=Math.max(0,u.fatigue-2);const p=n.provinces.find(x=>x.id===u.province);if(p){n.explored.push(p.id,...p.neighbors);}}}n.explored=[...new Set(n.explored)];
- const event=eventForTurn(n.campaignTurn,n.seenEvents);if(event)n.pendingEvent=clone(event);const seasonMonth=new Date(n.dateStart).getMonth();const weatherRoll=seeded(n.seed+n.campaignTurn*47)();n.weather=seasonMonth>=10||seasonMonth<=1?(weatherRoll<.45?"Schnee":weatherRoll<.75?"Frost":"Klar"):seasonMonth>=5&&seasonMonth<=8?(weatherRoll<.25?"Starkregen":weatherRoll<.5?"Hitze":"Klar"):(weatherRoll<.3?"Regen":"Klar");
+ const event=eventForTurn(n.campaignTurn,n.seenEvents);if(event)n.pendingEvent=clone(event);const weatherDate=new Date(n.dateStart);weatherDate.setDate(weatherDate.getDate()+(n.turn-1)*7);const seasonMonth=weatherDate.getMonth();const weatherRoll=seeded(n.seed+n.campaignTurn*47)();n.weather=seasonMonth>=10||seasonMonth<=1?(weatherRoll<.45?"Schnee":weatherRoll<.75?"Frost":"Klar"):seasonMonth>=5&&seasonMonth<=8?(weatherRoll<.25?"Starkregen":weatherRoll<.5?"Hitze":"Klar"):(weatherRoll<.3?"Regen":"Klar");
  if(n.campaignTurn>=297&&n.scenario!=="sandbox"){n.gameOver=true;n.phase="ending";n.log.unshift({turn:n.turn,text:"Die europäische Kampagne erreicht ihr historisches Enddatum. Die Bilanz wird erstellt."});}
  updateAchievements(n);n.log=n.log.slice(0,16);return n;
 }

@@ -1,0 +1,1 @@
+export function initDebug(el,getState,nextTurn){el.classList.remove("hidden");el.innerHTML="DEBUG · FRONTLINES 1939<br>Selbsttest: "+(typeof getState==="function"?"bereit":"fehlt")+'<br><button id="debugNext">Runde +1</button>';el.querySelector("#debugNext").addEventListener("click",nextTurn);window.addEventListener("keydown",e=>{if(e.key==="F8")el.classList.toggle("hidden");});}

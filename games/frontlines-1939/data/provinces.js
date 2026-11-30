@@ -38,8 +38,8 @@ const rows = [
 "Kabul|69.17|34.53|neutral|city|Afghanistan",
 "Karatschi|67.01|24.86|neutral|city|Britisch-Indien",
 "Jerusalem|35.21|31.77|neutral|city|Palästina",
-"Reykjavik|-21.94|64.15|neutral|city|Island",
-"Tunis|10.18|36.8|neutral|city|Tunesien"
+
+
 ];
 const records=rows.map(line=>{const [name,lon,lat,owner,terrain,country]=line.split("|");return{name,lon:+lon,lat:+lat,owner,terrain,country:country||null};});
 const project=r=>({x:(r.lon+22)*1.05,y:(72-r.lat)*1.12});

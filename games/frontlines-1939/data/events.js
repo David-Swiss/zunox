@@ -42,6 +42,7 @@ const templates=[
 ["Geleitzugmeldung","Die Sicherung der Seewege bindet Schiffe und Treibstoff.","navy"],
 ["Ausbildungsbericht","Neue Rekruten benötigen Zeit, Ausrüstung und erfahrene Ausbilder.","training"]
 ];
+const alternative=[{id:"alt-poland-attack",turn:4,requiresPlayer:"germany",date:null,title:"Polnische Truppen überschreiten die Grenze",text:"Ein Grenzbericht meldet, dass polnische Einheiten nach einem Zwischenfall auf deutsches Gebiet vorgedrungen sind. Die Lage ist unübersichtlich. Deine Entscheidung bestimmt, ob daraus ein grösserer Konflikt entsteht. Dieses Ereignis ist ein fiktiver alternativer Spielverlauf.",kind:"Alternative Krise",effect:"diplomacy",choices:[{label:"Verhandlungen anbieten",effect:"negotiate"},{label:"Grenze defensiv sichern",effect:"defend"},{label:"Gegenangriff vorbereiten",effect:"counter"}]}];
 const generated=Array.from({length:120},(_,i)=>{const t=templates[i%templates.length];return{ id:"brief-"+String(i+1).padStart(3,"0"),turn:3+i*2,date:null,title:t[0],text:t[1],kind:"Lagebericht",effect:t[2],choices:[{label:"Ressourcen bereitstellen",effect:"invest"},{label:"Vorläufig zurückstellen",effect:"conserve"}]};});
 export const EVENTS=[
 ...historical.map(([turn,date,title,text,effect],i)=>({id:"history-"+String(i+1).padStart(3,"0"),turn,date,title,text,kind:"Historisches Ereignis",effect,choices:[{label:"Vorbereitungen verstärken",effect:"invest"},{label:"Vorsichtig abwarten",effect:"conserve"}]})),

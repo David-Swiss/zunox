@@ -1,4 +1,4 @@
-import{RESOURCE_LABELS}from"./economy.js";import{FACTION_BY_ID}from"../data/factions.js";import{unitsAt,UNIT_TYPES}from"./army.js";
+import{RESOURCE_LABELS}from"./economy.js";import{FACTION_BY_ID}from"../data/factions.js";import{unitsAt}from"./army.js";import{UNIT_TYPES}from"../data/units.js";
 export function renderResources(el,state){el.innerHTML=Object.entries(state.resources).map(([k,v])=>'<div class="resource"><small>'+RESOURCE_LABELS[k]+'</small><strong>'+v+'</strong></div>').join("");}
 export function renderLog(el,state){el.innerHTML=state.log.map(item=>'<p>Runde '+item.turn+' · '+item.text+'</p>').join("");}
 export function renderProvince(el,p,state){const owner=FACTION_BY_ID[p.owner]?.name||(p.owner==="poland"?"Polen":"Neutral"),units=unitsAt(state,p.id);el.innerHTML='<small>PROVINZ-INFO</small><h3>'+p.name+'</h3><p>Kontrolle: '+owner+'<br>Gelände: '+p.terrain+'<br>Industrie: '+p.industry+'/4<br>Nachbarn: '+p.neighbors.length+'</p><div class="unit-list">'+(units.length?units.map(u=>'<span>'+UNIT_TYPES[u.type].name+' · '+u.strength+'%</span>').join(""):"Keine Divisionen vor Ort")+'</div>';}

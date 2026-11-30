@@ -45,8 +45,8 @@ Die Karte nutzt vereinfachte geografische Koordinaten für Städte und Regionen.
 - KI-Gefechte mit Verlusten, Rückzug und Gebietseroberung geprüft
 - Relative ES-Modulpfade und Moduldateien geprüft
 - ZUNOX-Katalogeintrag und Spiel-HTML auf benötigte Bedienelemente geprüft
-- Ereignisdaten: 30 historische plus 120 fiktive Einträge
-- Provinzdatensatz: 156 Einträge; Nachbarschaften werden beim Start validiert
+- Ereignisdaten: 30 historische, 5 alternative Krisen und 120 fiktive Einträge; Entscheidungsfolgen für Diplomatie und Ressourcen geprüft
+- Provinzdatensatz: 192 Einträge; 177 Welt-Ländergrenzen, 178 Länder-Datensätze und alle Länder-/Stadtmarker geprüft; Nachbarschaften werden beim Start validiert
 - Speicherformat mit Prüfsumme, Backup und Migration geprüft
 
 ### iPad-Testliste

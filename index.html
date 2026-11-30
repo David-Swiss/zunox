@@ -31,6 +31,7 @@ const GAMES=[
  {title:'Ballstorm: Breakout',tag:'NEU',control:'Maus / Touch',description:'Zerschmettere Blockformationen, sammle Spezialbälle und verbessere deinen Arcade-Build.',category:'Arcade',path:'games/ballstorm/',icon:'●',style:'drift',thumbnail:'assets/thumbs/ballstorm.svg'},
  {title:'COURTSIDE: 3PT Rush',tag:'NEU',control:'Drag / WASD',description:'Triff in 60 Sekunden so viele Dreier wie möglich. Ziehe den Ball auf, knacke Moneyballs und baue Treffer-Streaks.',category:'Sport',path:'games/courtside-3pt/',icon:'🏀',style:'court',thumbnail:'games/courtside-3pt/thumbnail.svg'},
  {title:'Crystal Duel',tag:'NEU',control:'WASD / Maus',description:'Baue eine 3D-Blockarena, setze Deckung und bereite dich auf taktische Kristall-Duelle vor.',category:'Action',path:'games/crystal-duel/',icon:'◆',style:'void',thumbnail:'games/crystal-duel/thumbnail.svg'}
+ {title:'FRONTLINES 1939',tag:'NEU',control:'Maus / Touch',description:'Führe eine Nation durch den Zweiten Weltkrieg: verwalte Provinzen, Wirtschaft und strategische Entscheidungen.',category:'Strategie',path:'games/frontlines-1939/',icon:'⚑',style:'void',thumbnail:'games/frontlines-1939/thumbnail.svg'},
 ];
 const categories=['Alle',...new Set(GAMES.map(g=>g.category)),'★ Favoriten'];let active='Alle';
 let favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem('zunox-favorites')||'[]'));}catch{favorites=new Set();}

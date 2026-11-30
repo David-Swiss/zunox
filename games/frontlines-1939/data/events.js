@@ -51,6 +51,7 @@ const alternative=[
 ];
 const generated=Array.from({length:120},(_,i)=>{const t=templates[i%templates.length];return{ id:"brief-"+String(i+1).padStart(3,"0"),turn:3+i*2,date:null,title:t[0],text:t[1],kind:"Lagebericht",effect:t[2],choices:[{label:"Ressourcen bereitstellen",effect:"invest"},{label:"Vorläufig zurückstellen",effect:"conserve"}]};});
 export const EVENTS=[
+...alternative,
 ...historical.map(([turn,date,title,text,effect],i)=>({id:"history-"+String(i+1).padStart(3,"0"),turn,date,title,text,kind:"Historisches Ereignis",effect,choices:[{label:"Vorbereitungen verstärken",effect:"invest"},{label:"Vorsichtig abwarten",effect:"conserve"}]})),
 ...generated
 ].sort((a,b)=>a.turn-b.turn);

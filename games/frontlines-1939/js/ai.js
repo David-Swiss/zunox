@@ -4,7 +4,7 @@ function routeToFront(state,start,faction){const queue=[{id:start,path:[]}],seen
 function retreatDefenders(state,target,defenders){for(const d of defenders){const retreat=(target.neighbors||[]).map(id=>state.provinces.find(p=>p.id===id)).find(p=>p&&p.owner===state.player);if(retreat){d.province=retreat.id;d.org=Math.max(10,d.org-12);}else d.strength=0;}}
 function reinforce(state,faction){if(state.turn%5!==0)return;const active=state.units.filter(u=>u.faction===faction&&u.strength>0);if(active.length>=5)return;const capital=state.provinces.find(p=>p.capital&&p.owner===faction)||state.provinces.find(p=>p.owner===faction);if(!capital)return;const id="AI-"+faction+"-"+String(state.turn).padStart(3,"0");if(state.units.some(u=>u.id===id))return;const type=active.length===0?"infantry":active.length%3===0?"armor":active.length%3===1?"artillery":"infantry";state.units.push({id,faction,province:capital.id,type,strength:72,org:65,experience:0,supply:82,fatigue:0});state.log.unshift({turn:state.campaignTurn,text:"Gegnerische Verstärkung erreicht "+capital.name+" ("+faction+")."});}
 export function aiTurn(state){
- const rng=seeded(state.seed+state.turn*31337),factions=[...new Set(state.units.filter(u=>u.faction!==state.player&&u.strength>0&&state.diplomacy[u.faction]?.war).map(u=>u.faction))];
+ const rng=seeded(state.seed+state.turn*31337),factions=Object.entries(state.diplomacy||{}).filter(([id,rel])=>id!==state.player&&rel?.war).map(([id])=>id);
  for(const faction of factions)reinforce(state,faction);
  for(const u of state.units){if(u.faction===state.player||u.strength<=0||!state.diplomacy[u.faction]?.war)continue;
  const here=state.provinces.find(p=>p.id===u.province);if(!here)continue;

@@ -11,12 +11,12 @@ export function aiTurn(state){
    const target=targets[Math.floor(rng()*targets.length)];
    const defenders=state.units.filter(x=>x.faction===state.player&&x.province===target.id&&x.strength>0);
    const attack=UNIT_TYPES[u.type].attack*u.strength/100*u.org/100*(u.supply??100)/100;
-   const defense=defenders.reduce((sum,x)=>sum+UNIT_TYPES[x.type].defense*x.strength/100*x.org/100,0)*(TERRAIN_DEFENSE[target.terrain]||1);
+   const defense=defenders.reduce((sum,x)=>sum+UNIT_TYPES[x.type].defense*x.strength/100*x.org/100*(.75+.25*(x.supply||0)/100)*(1+Math.min(40,x.experience||0)/250),0)*(TERRAIN_DEFENSE[target.terrain]||1)*(1+(target.fortification||0)*.12);
    const roll=.82+rng()*.36,win=defenders.length===0||attack*roll>defense*.88;
    const attackerLoss=defenders.length?Math.min(38,Math.round((win?8:17)+rng()*8)):0;
    const defenderLoss=defenders.length?Math.min(45,Math.round((win?30:7)+rng()*10)):0;
-   u.strength=Math.max(0,u.strength-attackerLoss);u.org=Math.max(0,u.org-(win?22:30));
-   for(const defender of defenders){defender.strength=Math.max(0,defender.strength-defenderLoss);defender.org=Math.max(0,defender.org-25);}
+   u.strength=Math.max(0,u.strength-attackerLoss);u.org=Math.max(0,u.org-(win?22:30));u.experience=Math.min(100,(u.experience||0)+(win?7:3));u.fatigue=Math.min(100,(u.fatigue||0)+18);u.supply=Math.max(0,(u.supply||0)-12);
+   for(const defender of defenders){defender.strength=Math.max(0,defender.strength-defenderLoss);defender.org=Math.max(0,defender.org-25);defender.fatigue=Math.min(100,(defender.fatigue||0)+14);}
    if(win&&u.strength>0){
     target.owner=u.faction;u.province=target.id;
     for(const defender of defenders){const retreat=target.neighbors.map(id=>state.provinces.find(p=>p.id===id)).find(p=>p&&p.owner===state.player);if(retreat){defender.province=retreat.id;defender.org=Math.max(10,defender.org-10);}else defender.strength=0;}

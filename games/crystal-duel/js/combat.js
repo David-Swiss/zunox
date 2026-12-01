@@ -13,9 +13,7 @@ export function swing(player, world, notify, target, weapon = "sword") {
   direction.z /= length;
 
   const block = world.raycast(origin, direction, 3.35);
-  const blockDistance = block
-    ? Math.hypot(block.x - origin.x, block.y - origin.y, block.z - origin.z)
-    : Infinity;
+  const blockDistance = block ? block.distance : Infinity;
   const targetDistance = target?.hitDistance(origin, direction, 3.35);
 
   if (targetDistance !== null && targetDistance !== undefined && targetDistance < blockDistance) {

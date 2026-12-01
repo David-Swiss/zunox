@@ -67,7 +67,7 @@ export class ArenaBot {
     const dx = player.position.x - this.group.position.x;
     const dz = player.position.z - this.group.position.z;
     const distance = Math.hypot(dx, dz);
-    this.group.rotation.y = Math.atan2(dx, dz);
+    this.group.rotation.y = Math.atan2(-dx, -dz);
 
     if (this.windup > 0) {
       this.windup -= dt;

@@ -127,15 +127,17 @@ export class ArenaBot {
     }
   }
 
-  clearShot(player, distance) {
+  clearShot(player) {
     const T = this.T;
     const origin = this.group.position.clone().add(new T.Vector3(0, 1.25, 0));
     const target = new T.Vector3(player.position.x, player.position.y + 1.05, player.position.z);
-    const direction = target.sub(origin).normalize();
+    const delta = target.sub(origin);
+    const rayDistance = delta.length();
+    const direction = delta.normalize();
     const hit = this.world.raycast(
       {x: origin.x, y: origin.y, z: origin.z},
       {x: direction.x, y: direction.y, z: direction.z},
-      Math.max(.1, distance - .55)
+      Math.max(.1, rayDistance - .55)
     );
     return !hit;
   }
@@ -143,7 +145,7 @@ export class ArenaBot {
   resolveAttack(player) {
     this.attackCooldown = .52 + Math.min(.68, this.profile.reaction / 1600);
     const distance = Math.hypot(player.position.x - this.group.position.x, player.position.z - this.group.position.z);
-    if (distance > 2.65 || !this.clearShot(player, distance)) {
+    if (distance > 2.65 || !this.clearShot(player)) {
       this.handlers.onNotice?.(this.profile.name + " verfehlt dich.");
       return;
     }

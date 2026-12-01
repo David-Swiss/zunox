@@ -1,1 +1,39 @@
-export function swing(player,world,notify){if(player.cooldown>0)return false;player.cooldown=.42;const d={x:-Math.sin(player.yaw),y:Math.sin(player.pitch),z:-Math.cos(player.yaw)};const hit=world.raycast(player.camera.position,d,3.2);if(hit){const type=hit.type;if(type==="wood"||type==="grass"||type==="stone"){world.set(hit.x,hit.y,hit.z,null);notify(type+" abgebaut")}else notify("Treffer – Kampf-System folgt in Phase 2");return true}notify("Schlag ins Leere");return false}
+export function swing(player, world, notify, target, weapon = "sword") {
+  if (player.cooldown > 0) return false;
+  player.cooldown = weapon === "axe" ? .56 : .4;
+  const origin = player.camera.position;
+  const direction = {
+    x: -Math.sin(player.yaw),
+    y: Math.sin(player.pitch),
+    z: -Math.cos(player.yaw)
+  };
+  const length = Math.hypot(direction.x, direction.y, direction.z) || 1;
+  direction.x /= length;
+  direction.y /= length;
+  direction.z /= length;
+
+  const block = world.raycast(origin, direction, 3.35);
+  const blockDistance = block
+    ? Math.hypot(block.x - origin.x, block.y - origin.y, block.z - origin.z)
+    : Infinity;
+  const targetDistance = target?.hitDistance(origin, direction, 3.35);
+
+  if (targetDistance !== null && targetDistance !== undefined && targetDistance < blockDistance) {
+    const damage = weapon === "axe" ? 6 : 4;
+    target.damage(damage);
+    notify((weapon === "axe" ? "Axt" : "Schwert") + " trifft! -" + damage + " HP");
+    return true;
+  }
+
+  if (block) {
+    if (block.type === "wood" || block.type === "grass" || block.type === "stone") {
+      world.set(block.x, block.y, block.z, null);
+      notify(block.type + " abgebaut");
+    } else {
+      notify("Der Block hält stand.");
+    }
+    return true;
+  }
+  notify("Schlag ins Leere");
+  return true;
+}

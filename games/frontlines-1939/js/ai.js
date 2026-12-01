@@ -20,7 +20,7 @@ export function aiTurn(state){
   for(const d of defenders){d.strength=Math.max(0,d.strength-defenderLoss);d.org=Math.max(0,d.org-25);d.fatigue=Math.min(100,(d.fatigue||0)+14);}
   if(win&&u.strength>0){target.owner=u.faction;u.province=target.id;retreatDefenders(state,target,defenders);state.log.unshift({turn:state.campaignTurn,text:"Durchbruch: "+u.faction+" erobert "+target.name+"."});}
   else state.log.unshift({turn:state.campaignTurn,text:"Angriff von "+u.faction+" auf "+target.name+" wird abgewehrt."});
- }else{const step=routeToFront(state,u.province,u.faction);if(step&&rng()>.12){u.province=step;u.org=Math.max(0,u.org-4);u.fatigue=Math.min(100,(u.fatigue||0)+4);}}
+ }else if(!targets.length){const step=routeToFront(state,u.province,u.faction);if(step&&rng()>.12){u.province=step;u.org=Math.max(0,u.org-4);u.fatigue=Math.min(100,(u.fatigue||0)+4);}}
  }
  return state;
 }

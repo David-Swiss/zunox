@@ -40,7 +40,7 @@ GitHub Pages: `/zunox/games/crystal-duel/`. Lokal wegen ES-Modulen über einen H
 
 
 ## Phase 3 – Combat Mastery
-- E / DASH: kurzer Richtungs-Boost mit 0,23 s Ausweichfenster; kostet 28 Energie.
+- E / DASH: kurzer Richtungs-Boost mit 0,34 s Ausweichfenster; kostet 28 Energie.
 - Q / PARRY: 0,34 s Konterfenster; ein perfekt getimter Bot-Angriff wird abgewehrt und der Gegner 1,05 s gestaffelt.
 - Energie regeneriert mit 17 Punkten pro Sekunde; Dash und Parry haben getrennte Cooldowns.
 - Neue Energieanzeige, Trefferfenster-Feedback und dedizierte Touch-Aktionen für iPad/Mobilgeräte.

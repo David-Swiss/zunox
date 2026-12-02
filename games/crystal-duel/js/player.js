@@ -21,7 +21,7 @@ export class Player {
     if(len<.1){f=1;r=0}else{f/=len;r/=len}
     const sy=Math.sin(this.yaw),cy=Math.cos(this.yaw);
     this.dashDirection={x:(r*cy-f*sy),z:(r*sy-f*cy)};
-    this.stamina-=28;this.dashTime=.19;this.dashCooldown=.62;this.invulnerableTime=.23;
+    this.stamina-=28;this.dashTime=.19;this.dashCooldown=.62;this.invulnerableTime=.34;
     return true;
   }
   parry(){

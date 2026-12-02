@@ -151,6 +151,7 @@ export class ArenaBot {
     if (player.parryTime > 0) {
       player.parryTime = 0;
       this.staggerTime = 1.05;
+      this.rightArm.rotation.x = 0;
       this.attackCooldown = 1.25;
       this.handlers.onParry?.(this.group.position);
       return;

@@ -27,7 +27,7 @@ function update(dt){clock+=dt;let up=keys.KeyW||keys.ArrowUp||touch.up,down=keys
  if(more)plane.throttle=Math.min(1,plane.throttle+dt*.55);if(less)plane.throttle=Math.max(.12,plane.throttle-dt*.65);
  let input=(up?1:0)-(down?1:0);plane.pitch+=(input*1.8-plane.pitch*1.1)*dt;plane.pitch=Math.max(-.62,Math.min(.62,plane.pitch));let bank=(right?1:0)-(left?1:0);plane.roll+=(bank*.75-plane.roll*2.3)*dt;
  let targetV=68+plane.throttle*(150+save.upgrades.engine*18);plane.v+=(targetV-plane.v)*dt*(.7+save.upgrades.engine*.08);
- let lift=(plane.v-105)*1.65+Math.sin(plane.pitch)*155;let gravity=130;plane.vy+=(gravity-lift)*dt;plane.vy=Math.max(-230,Math.min(260,plane.vy));plane.y+=plane.vy*dt-plane.pitch*35*dt;
+ let lift=(plane.v-105)*1.65+Math.sin(plane.pitch)*155;let gravity=125;plane.vy+=(gravity-lift)*dt;plane.vy=Math.max(-230,Math.min(260,plane.vy));plane.y+=plane.vy*dt-plane.pitch*12*dt;
  if(plane.v<92){plane.stall+=dt;if(plane.stall>1.4){plane.vy+=130*dt;plane.damage+=dt*9;}}else plane.stall=Math.max(0,plane.stall-dt*1.8);
  let stability=1+save.upgrades.stability*.18;plane.y+=Math.sin(clock*1.4+mission)*wind*8*dt/stability;plane.fuel-=(.35+plane.throttle*.95)*dt*(daily?1.1:1);world+=plane.v*dt;score+=plane.v*dt*.04;
  if(plane.fuel<=0){plane.fuel=0;plane.v=Math.max(55,plane.v-20*dt);if(plane.v<75)plane.damage+=dt*8;}

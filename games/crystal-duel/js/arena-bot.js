@@ -18,6 +18,7 @@ export class ArenaBot {
     this.pathIndex = 0;
     this.alive = true;
     this.flash = 0;
+    this.staggerTime = 0;
     this.group = new this.T.Group();
     this.materials = [];
     this.buildModel();
@@ -64,6 +65,8 @@ export class ArenaBot {
     this.attackCooldown = Math.max(0, this.attackCooldown - dt);
     this.repath -= dt;
     this.flash = Math.max(0, this.flash - dt);
+    this.staggerTime = Math.max(0, this.staggerTime - dt);
+    if (this.staggerTime > 0) return;
     const dx = player.position.x - this.group.position.x;
     const dz = player.position.z - this.group.position.z;
     const distance = Math.hypot(dx, dz);
@@ -145,6 +148,17 @@ export class ArenaBot {
   resolveAttack(player) {
     this.attackCooldown = .52 + Math.min(.68, this.profile.reaction / 1600);
     const distance = Math.hypot(player.position.x - this.group.position.x, player.position.z - this.group.position.z);
+    if (player.parryTime > 0) {
+      player.parryTime = 0;
+      this.staggerTime = 1.05;
+      this.attackCooldown = 1.25;
+      this.handlers.onParry?.(this.group.position);
+      return;
+    }
+    if (player.dashTime > 0 || player.invulnerableTime > 0) {
+      this.handlers.onNotice?.("Ausgewichen!");
+      return;
+    }
     if (distance > 2.65 || !this.clearShot(player)) {
       this.handlers.onNotice?.(this.profile.name + " verfehlt dich.");
       return;

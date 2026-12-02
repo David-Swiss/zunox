@@ -10,6 +10,8 @@ export class UI {
     this.enemyLevel = document.querySelector("#enemy-level");
     this.enemyFill = document.querySelector("#enemy-health-fill");
     this.enemyText = document.querySelector("#enemy-health-text");
+    this.staminaFill = document.querySelector("#stamina-fill");
+    this.staminaText = document.querySelector("#stamina-text");
     this.renderBar(0);
   }
 
@@ -45,6 +47,15 @@ export class UI {
     this.enemyFill.style.width = (ratio * 100) + "%";
     this.enemyText.textContent = Math.max(0, bot.hp) + " / " + bot.maxHp;
     this.enemyFill.classList.toggle("low", ratio <= .3);
+  }
+
+  updateAbilities(player) {
+    if (!this.staminaFill || !this.staminaText) return;
+    const value = Math.max(0, Math.min(100, player.stamina));
+    this.staminaFill.style.width = value + "%";
+    this.staminaText.textContent = Math.round(value) + "%";
+    this.staminaFill.classList.toggle("low", value < 28);
+    this.staminaFill.classList.toggle("parry", player.parryTime > 0);
   }
 
   updateStats(save) {

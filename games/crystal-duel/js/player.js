@@ -10,7 +10,7 @@ export class Player {
     this.stamina=100; this.dashTime=0; this.dashCooldown=0;
     this.invulnerableTime=0; this.parryTime=0; this.parryCooldown=0;
     this.dashDirection={x:0,z:-1};
-    this.armorPoints=4; this.crystals=12; this.apples=3; this.potions=2; this.totems=1; this.absorption=0; this.regenTime=0; this.hurtCooldown=0; this.totemPopped=false;
+    this.armorPoints=20; this.armorToughness=8; this.crystals=12; this.apples=3; this.pearls=2; this.totems=1; this.absorption=0; this.regenTime=0; this.hurtCooldown=0; this.totemPopped=false; this.usingItem=null; this.knockback={x:0,y:0,z:0}; this.pearlCooldown=0;
   }
   look(dx,dy,sensitivity=.002){this.yaw-=dx*sensitivity;this.pitch=clamp(this.pitch-dy*sensitivity,-1.48,1.48)}
   dash(){
@@ -32,15 +32,24 @@ export class Player {
   }
   takeDamage(amount){
     if(this.invulnerableTime>0||this.hurtCooldown>0)return 0;
-    let damage=Math.max(0,Math.ceil(amount*(1-this.armorPoints*.04)));
+    this.usingItem=null;
+    const raw=Math.max(0,Number(amount)||0),armor=Math.max(0,this.armorPoints),toughness=Math.max(0,this.armorToughness);
+    const reduction=Math.min(20,Math.max(armor/5,armor-raw/(2+toughness/4)))/25;
+    let damage=Math.max(0,Math.ceil(raw*(1-reduction)));
     if(this.absorption>0){const used=Math.min(this.absorption,damage);this.absorption-=used;damage-=used;}
     this.hp=Math.max(0,this.hp-damage);this.hurtCooldown=.12;
-    if(this.hp<=0&&this.totems>0){this.totems--;this.hp=10;this.absorption=4;this.regenTime=6;this.invulnerableTime=1.15;this.totemPopped=true;}
+    if(this.hp<=0&&this.totems>0){this.totems--;this.hp=1;this.absorption=8;this.regenTime=8;this.invulnerableTime=.8;this.totemPopped=true;}
     return damage;
   }
-  consumeApple(){if(this.apples<=0||this.hp>=20)return false;this.apples--;this.hp=Math.min(20,this.hp+6);this.regenTime=Math.max(this.regenTime,5);return true;}
-  consumePotion(){if(this.potions<=0||this.hp>=20)return false;this.potions--;this.hp=Math.min(20,this.hp+8);return true;}
-  resetCombatLoadout(){this.hp=20;this.armorPoints=4;this.crystals=12;this.apples=3;this.potions=2;this.totems=1;this.absorption=0;this.regenTime=0;this.hurtCooldown=0;this.totemPopped=false;this.velocity={x:0,y:0,z:0};}
+  beginConsume(kind="apple"){
+    if(this.usingItem||this.hp>=20||kind!=="apple"||this.apples<=0)return false;
+    this.usingItem={kind,time:1.6,total:1.6};return true;
+  }
+  finishConsume(){
+    if(!this.usingItem)return;const kind=this.usingItem.kind;this.usingItem=null;
+    if(kind==="apple"){this.apples--;this.hp=Math.min(20,this.hp+8);this.absorption=Math.min(8,this.absorption+4);this.regenTime=Math.max(this.regenTime,5);}
+  }
+  resetCombatLoadout(){this.hp=20;this.armorPoints=20;this.armorToughness=8;this.crystals=12;this.apples=3;this.pearls=2;this.totems=1;this.absorption=0;this.regenTime=0;this.hurtCooldown=0;this.totemPopped=false;this.usingItem=null;this.knockback={x:0,y:0,z:0};this.pearlCooldown=0;this.velocity={x:0,y:0,z:0};}
   update(dt){
     const k=this.keys;
     this.dashTime=Math.max(0,this.dashTime-dt);
@@ -49,10 +58,13 @@ export class Player {
     this.parryTime=Math.max(0,this.parryTime-dt);
     this.parryCooldown=Math.max(0,this.parryCooldown-dt);
     this.stamina=Math.min(100,this.stamina+(this.dashTime>0?0:17)*dt);
+    this.pearlCooldown=Math.max(0,this.pearlCooldown-dt);
+    if(this.usingItem){this.usingItem.time-=dt;if(this.usingItem.time<=0)this.finishConsume();}
+    this.knockback.x*=Math.exp(-7*dt);this.knockback.z*=Math.exp(-7*dt);
     this.hurtCooldown=Math.max(0,this.hurtCooldown-dt);
     if(this.regenTime>0){this.regenTime=Math.max(0,this.regenTime-dt);this.hp=Math.min(20,this.hp+dt*1.1);}
     const sprint=k.has("ShiftLeft")||k.has("ShiftRight"),sneak=k.has("ControlLeft")||k.has("ControlRight");
-    const speed=sneak?2.1:sprint?7:4.4;
+    const speed=this.usingItem?(sneak?1.2:2.2):(sneak?2.1:sprint?6.2:4.4);
     const f=(k.has("KeyW")?1:0)-(k.has("KeyS")?1:0)+this.touchMoveY;
     const r=(k.has("KeyD")?1:0)-(k.has("KeyA")?1:0)+this.touchMoveX;
     const len=Math.hypot(f,r)||1,sy=Math.sin(this.yaw),cy=Math.cos(this.yaw);
@@ -60,10 +72,10 @@ export class Player {
       this.velocity.x=this.dashDirection.x*12;
       this.velocity.z=this.dashDirection.z*12;
     }else{
-      this.velocity.x=((r*cy-f*sy)/len)*speed;
-      this.velocity.z=((r*sy-f*cy)/len)*speed;
+      this.velocity.x=((r*cy-f*sy)/len)*speed+this.knockback.x;
+      this.velocity.z=((r*sy-f*cy)/len)*speed+this.knockback.z;
     }
-    this.velocity.y-=19*dt;
+    this.velocity.y+=this.knockback.y;this.knockback.y=0;this.velocity.y-=19*dt;
     if(k.has("Space")&&this.grounded){this.velocity.y=7.2;this.grounded=false;k.delete("Space")}
     const nx=this.position.x+this.velocity.x*dt,nz=this.position.z+this.velocity.z*dt,ny=this.position.y+this.velocity.y*dt;
     if(this.world.canOccupy(nx,this.position.y,nz)){this.position.x=nx;this.position.z=nz}else{this.velocity.x=0;this.velocity.z=0;this.dashTime=0}

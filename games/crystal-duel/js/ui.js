@@ -38,7 +38,7 @@ export class UI {
     document.querySelector("#coords").textContent =
       "X " + player.position.x.toFixed(1) + " · Z " + player.position.z.toFixed(1);
     const supply=document.querySelector("#supply-text");
-    if(supply)supply.textContent="✧ "+player.crystals+"  ✚ "+player.apples+"  ◈ "+player.totems+"  ◉ "+player.potions;
+    if(supply)supply.textContent="✧ "+player.crystals+"  ✚ "+player.apples+"  ◈ "+player.totems+"  ◉ "+player.pearls+(player.usingItem?"  · ESSEN "+Math.ceil(player.usingItem.time*10)/10+"s":"");
   }
 
   updateOpponent(bot) {

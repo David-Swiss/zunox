@@ -15,22 +15,47 @@ export class CrystalSystem {
     if(!hit||hit.type!=="dark"){this.handlers.onNotice?.("Kristalle benötigen einen Dunkelanker als Untergrund.");return false;}
     const x=hit.x,y=hit.y+1,z=hit.z;
     if(this.world.get(x,y,z)||this.world.get(x,y+1,z)){this.handlers.onNotice?.("Über dem Anker ist nicht genug Platz.");return false;}
-    if(this.crystals.some(c=>Math.hypot(c.group.position.x-x,c.group.position.z-z)<.65)){this.handlers.onNotice?.("Hier liegt bereits ein Kristall.");return false;}
+    if(Math.abs(x-p.position.x)<.7&&Math.abs(z-p.position.z)<.7&&y>=p.position.y-.2&&y<=p.position.y+1.8){this.handlers.onNotice?.("Kristall kann nicht im eigenen Körper platziert werden.");return false;}
+    if(this.crystals.some(c=>Math.hypot(c.group.position.x-x,c.group.position.z-z)<.9)){this.handlers.onNotice?.("Hier liegt bereits ein Kristall.");return false;}
     this.makeCrystal(x,y,z,"player");p.crystals--;this.handlers.onNotice?.("KRISTALL GESETZT · Linksklick zum Zünden");return true;
   }
   detonate(p,bot) {
     if(!this.crystals.length){this.handlers.onNotice?.("Kein Kristall in der Arena.");return false;}
     const o=p.camera.position,d=this.direction(p);let chosen=null,best=Infinity;
-    for(const c of this.crystals){const v=c.group.position.clone().sub(o),along=v.x*d.x+v.y*d.y+v.z*d.z;if(along<=0||along>6.2)continue;const perp=Math.hypot(v.x-d.x*along,v.y-d.y*along,v.z-d.z*along);if(perp<.82&&along<best){chosen=c;best=along;}}
+    for(const c of this.crystals){const v=c.group.position.clone().sub(o),along=v.x*d.x+v.y*d.y+v.z*d.z;if(along<=0||along>6.2)continue;const perp=Math.hypot(v.x-d.x*along,v.y-d.y*along,v.z-d.z*along);if(perp<.82&&along<best){const length=v.length(),dir={x:v.x/length,y:v.y/length,z:v.z/length},blocked=this.world.raycast({x:o.x,y:o.y,z:o.z},dir,Math.max(.01,along-.35));if(!blocked){chosen=c;best=along;}}}
     if(!chosen){this.handlers.onNotice?.("Kein Kristall im Fadenkreuz.");return false;}this.explode(chosen,p,bot);return true;
   }
-  exposure(from,to) { const delta=to.clone().sub(from),dist=delta.length();if(dist<.05)return 1;const d=delta.normalize(),hit=this.world.raycast({x:from.x,y:from.y,z:from.z},{x:d.x,y:d.y,z:d.z},Math.max(.05,dist-.38));return hit?(hit.type==="dark"?.55:.38):1; }
+  exposure(from,to) { const delta=to.clone().sub(from),dist=delta.length();if(dist<.05)return 1;const d=delta.normalize(),hit=this.world.raycast({x:from.x,y:from.y,z:from.z},{x:d.x,y:d.y,z:d.z},Math.max(.05,dist-.38));return hit?0:1; }
   explode(c,p,bot) {
-    const T=this.T,center=c.group.position.clone(),radius=6.35,pp=new T.Vector3(p.position.x,p.position.y+1,p.position.z),pd=center.distanceTo(pp);
-    if(pd<radius){const raw=Math.max(0,Math.ceil(21*Math.pow(1-pd/radius,2)*this.exposure(center,pp))),dealt=p.takeDamage?p.takeDamage(raw):(p.hp=Math.max(0,p.hp-raw),raw),push=pp.clone().sub(center).normalize(),force=(1-pd/radius)*10.5;p.velocity.x+=push.x*force;p.velocity.y+=Math.max(2.2,push.y*force+2.1);p.velocity.z+=push.z*force;if(dealt>0)this.handlers.onPlayerDamage?.(dealt,center);if(p.totemPopped){p.totemPopped=false;this.handlers.onTotem?.();}if(p.hp<=0)this.handlers.onPlayerDefeated?.();}
-    if(bot?.alive){const bp=bot.group.position.clone().add(new T.Vector3(0,1,0)),dist=center.distanceTo(bp);if(dist<radius){const raw=Math.max(0,Math.ceil(21*Math.pow(1-dist/radius,2)*this.exposure(center,bp))),dealt=Math.max(0,Math.round(raw*.82));if(dealt>0)bot.damage(dealt);const push=bp.sub(center).normalize(),force=(1-dist/radius)*9;bot.knockback.x+=push.x*force;bot.knockback.y+=Math.max(1.5,push.y*force+1.5);bot.knockback.z+=push.z*force;}}
-    this.engine.scene.remove(c.group);c.group.traverse(o=>{o.geometry?.dispose();if(o.material)o.material.dispose();});this.crystals=this.crystals.filter(v=>v!==c);this.handlers.onExplosion?.(center);this.handlers.onNotice?.("KRISTALL DETONIERT");
+    const T=this.T,center=c.group.position.clone(),radius=6.35;
+    const pp=new T.Vector3(p.position.x,p.position.y+1,p.position.z),pd=center.distanceTo(pp);
+    if(pd<radius){
+      const impact=(1-pd/radius)*this.exposure(center,pp);
+      if(impact>0){
+        const raw=Math.ceil((impact*impact+impact)*.5*7*radius*2+1),dealt=p.takeDamage?p.takeDamage(raw):(p.hp=Math.max(0,p.hp-raw),raw);
+        const push=pp.clone().sub(center).normalize(),force=impact*10.5;
+        p.knockback.x+=push.x*force;p.knockback.y+=Math.max(1.4,push.y*force+1.8);p.knockback.z+=push.z*force;
+        if(dealt>0)this.handlers.onPlayerDamage?.(dealt,center);
+        if(p.totemPopped){p.totemPopped=false;this.handlers.onTotem?.();}
+        if(p.hp<=0)this.handlers.onPlayerDefeated?.();
+      }
+    }
+    if(bot?.alive){
+      const bp=bot.group.position.clone().add(new T.Vector3(0,1,0)),dist=center.distanceTo(bp);
+      if(dist<radius){
+        const impact=(1-dist/radius)*this.exposure(center,bp);
+        if(impact>0){
+          const raw=Math.ceil((impact*impact+impact)*.5*7*radius*2+1);
+          bot.damage(raw);
+          const push=bp.clone().sub(center).normalize(),force=impact*9;
+          bot.knockback.x+=push.x*force;bot.knockback.y+=Math.max(1.2,push.y*force+1.5);bot.knockback.z+=push.z*force;
+        }
+      }
+    }
+    this.engine.scene.remove(c.group);c.group.traverse(o=>{o.geometry?.dispose();if(o.material)o.material.dispose();});
+    this.crystals=this.crystals.filter(v=>v!==c);this.handlers.onExplosion?.(center);this.handlers.onNotice?.("KRISTALL DETONIERT");
   }
+
   update(dt,p,bot) {
     for(const c of this.crystals){c.life+=dt;c.group.rotation.y+=dt*1.7;c.gem.scale.setScalar(1+Math.sin(c.life*7)*.055);}
     if(!bot?.alive||bot.profile.elo<1450)return;this.botCooldown-=dt;

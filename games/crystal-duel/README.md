@@ -1,22 +1,24 @@
-# CRYSTAL DUEL – Phase 4: Crystal Combat
+# CRYSTAL DUEL – Phase 5: CPvP Physics
 
-Eigenständiges 3D-Block-Arena-Spiel für ZUNOX mit eigener Optik und prozeduralen Texturen. Three.js r128 ist die einzige externe Laufzeit-Abhängigkeit.
+## CPvP systems
+- End crystals require an unobstructed anchor placement and can only be detonated when visible and aimed at.
+- Explosion damage falls off with distance and is fully blocked by solid cover.
+- Blast knockback is integrated into player movement and is not overwritten by the next movement tick.
+- Armor reduction uses armor and toughness; absorption is applied after armor.
+- Totem pop leaves 1 HP and grants absorption, regeneration and a short protection window.
+- Sword and axe have separate attack cooldowns; falling hits can deal critical damage.
+- Hits apply knockback and interrupt golden-apple eating.
+- Golden apples take 1.6 seconds to eat, slow movement and grant healing, absorption and regeneration.
+- Ender pearls are simulated projectiles, check a safe landing spot and apply teleport damage.
+- Higher-ranked bots use armor, knockback, one totem and timed golden-apple healing.
+- Block placement checks collision and prevents placing blocks inside the player.
 
-## CPvP-Kampfsystem
-- Dunkelanker als gültiger Untergrund: Kristalle benötigen einen freien Ankerblock und zwei freie Zellen darüber.
-- Sichtbare, rotierende Kristalle lassen sich gezielt mit Linksklick zünden.
-- Explosionen berechnen Distanz, Sichtschutz und Rüstung und verursachen Rückstoß bei Spieler und Bot.
-- Gegner ab 1450 ELO setzen selbst Kristalle und zünden sie nach kurzer Verzögerung.
-- Pro Runde: zwölf Kristalle, drei Sonnenäpfel, zwei Heil-Elixiere und ein passiver Rückkehr-Talisman.
-- Der Talisman verhindert einmal pro Runde den Knockout und gewährt Heilung, Absorption und ein kurzes Schutzfenster.
-- Dash, Parieren, Bauen/Abbauen, A*-Navigation, Touch-Steuerung, Match-Bilanz und lokale Speicherung bleiben erhalten.
-
-## Steuerung
-- WASD: bewegen · Maus: umsehen · Leertaste: springen · Shift: sprinten · Strg: schleichen
-- Linksklick: Klinge/Axt angreifen, Kristall zünden oder Verbrauchsgegenstand verwenden
-- Rechtsklick: Block/Anker platzieren oder Kristall/Verbrauchsgegenstand verwenden
-- E: Dash · Q: Parieren · 1–9/Mausrad: Hotbar
-- Mobil/iPad: linker Stick, rechte Blickfläche, Aktionsbuttons und antippbare Hotbar
+## Controls
+WASD move · Mouse look · Space jump · Shift sprint
+Slot 1 sword · Slot 2 obsidian · Slot 5 end crystal · Slot 6 golden apple · Slot 8 totem (passive) · Slot 9 ender pearl
+Left click attack / detonate crystal / use selected consumable
+Right click place block or crystal / eat golden apple / throw ender pearl
+1–9 hotbar. Touch controls include quick-use buttons for golden apples and pearls.
 
 ## QA
-Statische Syntax- und Integrationsprüfungen der geänderten Module; echter Safari-/iPad-Browsertest muss nach Deployment erfolgen.
+All changed JavaScript modules are syntax-checked. Player and bot totem, apple interruption, knockback and pearl behavior receive isolated tests. A real browser/iPad Safari playtest is still required.

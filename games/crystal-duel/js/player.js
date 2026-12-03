@@ -49,7 +49,7 @@ export class Player {
     if(!this.usingItem)return;const kind=this.usingItem.kind;this.usingItem=null;
     if(kind==="apple"){this.apples--;this.hp=Math.min(20,this.hp+8);this.absorption=Math.min(8,this.absorption+4);this.regenTime=Math.max(this.regenTime,5);}
   }
-  resetCombatLoadout(){this.hp=20;this.armorPoints=20;this.armorToughness=8;this.crystals=12;this.apples=3;this.pearls=2;this.totems=1;this.absorption=0;this.regenTime=0;this.hurtCooldown=0;this.totemPopped=false;this.usingItem=null;this.knockback={x:0,y:0,z:0};this.pearlCooldown=0;this.velocity={x:0,y:0,z:0};}
+  resetCombatLoadout(){this.hp=20;this.armorPoints=20;this.armorToughness=8;this.crystals=12;this.apples=3;this.pearls=2;this.totems=1;this.absorption=0;this.regenTime=0;this.hurtCooldown=0;this.totemPopped=false;this.usingItem=null;this.knockback={x:0,y:0,z:0};this.pearlCooldown=0;this.velocity={x:0,y:0,z:0};this.grounded=false;this.stamina=100;this.dashTime=0;this.dashCooldown=0;this.parryTime=0;this.parryCooldown=0;this.invulnerableTime=0;this.cooldown=0;}
   update(dt){
     const k=this.keys;
     this.dashTime=Math.max(0,this.dashTime-dt);

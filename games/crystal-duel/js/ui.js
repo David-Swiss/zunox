@@ -37,6 +37,8 @@ export class UI {
     this.health.textContent = "♥ ".repeat(full) + "♡ ".repeat(10 - full);
     document.querySelector("#coords").textContent =
       "X " + player.position.x.toFixed(1) + " · Z " + player.position.z.toFixed(1);
+    const supply=document.querySelector("#supply-text");
+    if(supply)supply.textContent="✧ "+player.crystals+"  ✚ "+player.apples+"  ◈ "+player.totems+"  ◉ "+player.potions;
   }
 
   updateOpponent(bot) {

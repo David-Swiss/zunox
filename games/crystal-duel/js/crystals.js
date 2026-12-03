@@ -16,7 +16,7 @@ export class CrystalSystem {
     const x=hit.x,y=hit.y+1,z=hit.z;
     if(this.world.get(x,y,z)||this.world.get(x,y+1,z)){this.handlers.onNotice?.("Über dem Anker ist nicht genug Platz.");return false;}
     if(this.crystals.some(c=>Math.hypot(c.group.position.x-x,c.group.position.z-z)<.65)){this.handlers.onNotice?.("Hier liegt bereits ein Kristall.");return false;}
-    this.makeCrystal(x,y+.48,z,"player");p.crystals--;this.handlers.onNotice?.("KRISTALL GESETZT · Linksklick zum Zünden");return true;
+    this.makeCrystal(x,y,z,"player");p.crystals--;this.handlers.onNotice?.("KRISTALL GESETZT · Linksklick zum Zünden");return true;
   }
   detonate(p,bot) {
     if(!this.crystals.length){this.handlers.onNotice?.("Kein Kristall in der Arena.");return false;}
@@ -36,7 +36,7 @@ export class CrystalSystem {
     if(!bot?.alive||bot.profile.elo<1450)return;this.botCooldown-=dt;
     if(this.botFuse){this.botFuse.time-=dt;if(this.botFuse.time<=0){const c=this.botFuse.crystal;this.botFuse=null;if(this.crystals.includes(c))this.explode(c,p,bot);}return;}
     if(this.botCooldown>0)return;
-    const spots=[];for(const [key,type] of this.world.grid){if(type!=="dark")continue;const [x,y,z]=key.split(",").map(Number),d=Math.hypot(p.position.x-x,p.position.z-z);if(d>1.25&&d<5.4&&!this.world.get(x,y+1,z)&&!this.world.get(x,y+2,z))spots.push({x,y:y+1.48,z,d});}
+    const spots=[];for(const [key,type] of this.world.grid){if(type!=="dark")continue;const [x,y,z]=key.split(",").map(Number),d=Math.hypot(p.position.x-x,p.position.z-z);if(d>1.25&&d<5.4&&!this.world.get(x,y+1,z)&&!this.world.get(x,y+2,z))spots.push({x,y:y+1,z,d});}
     spots.sort((a,b)=>a.d-b.d);const s=spots[0];
     if(s&&!this.crystals.some(c=>Math.hypot(c.group.position.x-s.x,c.group.position.z-s.z)<.7)){const c=this.makeCrystal(s.x,s.y,s.z,"bot");this.botFuse={crystal:c,time:.58};this.botCooldown=bot.profile.elo>=1900?4.2:6.1;this.handlers.onNotice?.(bot.profile.name+" setzt einen Kristall!");}else this.botCooldown=1.2;
   }

@@ -67,7 +67,7 @@ export class ArenaBot {
     this.repath -= dt;
     this.flash = Math.max(0, this.flash - dt);
     this.staggerTime = Math.max(0, this.staggerTime - dt);
-    if(this.knockback){const damp=Math.exp(-5.5*dt);this.group.position.x+=this.knockback.x*dt;this.group.position.y+=this.knockback.y*dt;this.group.position.z+=this.knockback.z*dt;this.knockback.x*=damp;this.knockback.y=(this.knockback.y-18*dt)*damp;this.knockback.z*=damp;}
+    if(this.knockback){const damp=Math.exp(-5.5*dt);this.group.position.x+=this.knockback.x*dt;this.group.position.y+=this.knockback.y*dt;this.group.position.z+=this.knockback.z*dt;this.knockback.x*=damp;this.knockback.y=(this.knockback.y-18*dt)*damp;this.knockback.z*=damp;if(this.group.position.y<.5){this.group.position.y=.5;this.knockback.y=0;}}
     if (this.staggerTime > 0) return;
     const dx = player.position.x - this.group.position.x;
     const dz = player.position.z - this.group.position.z;

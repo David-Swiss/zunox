@@ -10,7 +10,51 @@ button:active{transform:translateY(1px) scale(.975);filter:brightness(1.12)}
 button:focus-visible,a:focus-visible{outline:3px solid #b9f5a0;outline-offset:3px}
 button:disabled{filter:saturate(.35);cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-</style></head><body><header class="shell nav"><div class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="m7 20 12-14 5 15L34 3l2 18L53 7l-7 20 13-5-12 18-10-5-7 20-6-18-13 9 8-20Z" fill="#0b1a10" stroke="#43ff65" stroke-width="2.8" stroke-linejoin="round"/><path d="m19 26 12-13 16 10-3 20-12 12-14-14Z" fill="#12291a" stroke="#b5ff72" stroke-width="2.4"/><path d="m24 29 8-5 8 4-3 14-7 7-8-10Z" fill="#07100b"/><path d="m25 31 6-2m7 0 4 2m-14 8 8 3 7-4" stroke="#caff9a" stroke-width="2.7" stroke-linecap="round"/><path d="m14 14-5-6m42 6 7-7M9 44l-6 9m48-1 8 6" stroke="#40ff62" stroke-width="3" stroke-linecap="round"/></svg><div>ZUNOX</div></div><small>DEINE GAMEZONE · KOSTENLOS SPIELEN</small></header><main class="shell"><section class="hero"><div><div class="eyebrow">SPIELEN. ENTDECKEN. WIEDERHOLEN.</div><h1>Dein nächstes<br><em>Lieblingsgame.</em></h1><p>Entdecke handverlesene Browsergames. Direkt starten, ohne Anmeldung und ohne Download.</p></div><div class="hero-art" aria-label="Neon-grünes Kreaturen-Emblem"><svg class="hero-orbit" viewBox="0 0 64 64" aria-hidden="true"><path d="m7 20 12-14 5 15L34 3l2 18L53 7l-7 20 13-5-12 18-10-5-7 20-6-18-13 9 8-20Z" fill="#0b1a10" stroke="#43ff65" stroke-width="2.8" stroke-linejoin="round"/><path d="m19 26 12-13 16 10-3 20-12 12-14-14Z" fill="#12291a" stroke="#b5ff72" stroke-width="2.4"/><path d="m24 29 8-5 8 4-3 14-7 7-8-10Z" fill="#07100b"/><path d="m25 31 6-2m7 0 4 2m-14 8 8 3 7-4" stroke="#caff9a" stroke-width="2.7" stroke-linecap="round"/><path d="m14 14-5-6m42 6 7-7M9 44l-6 9m48-1 8 6" stroke="#40ff62" stroke-width="3" stroke-linecap="round"/></svg></div></section><section aria-label="Spiele suchen und filtern"><div class="controls"><input class="search" id="search" type="search" placeholder="Spiel suchen …" aria-label="Spiele suchen"><div class="filters" id="filters"></div></div></section><div class="section-head"><h2>Alle Spiele</h2><span id="count"></span></div><section class="grid" id="games" aria-live="polite"></section></main><footer><div class="shell">ZUNOX · Kostenlose Spiele direkt im Browser</div></footer>
+
+/* ZUNOX 2026 redesign */
+:root{--bg:#070b14;--panel:#101827;--line:#26364a;--muted:#9aabc2;--cyan:#62e6dc;--lime:#c6ff82}
+body{background:radial-gradient(ellipse at 12% 0%,#24375c 0,transparent 38%),radial-gradient(ellipse at 92% 15%,#153b39 0,transparent 32%),#070b14}
+.shell{width:min(1320px,calc(100% - 48px))}
+.nav{height:76px;border-bottom:1px solid #b8d6ee18;position:relative}
+.brand{font-size:27px;letter-spacing:-1.5px}.brand-mark{width:52px;height:52px}
+.nav small{padding:9px 13px;border:1px solid #ffffff1b;border-radius:999px;background:#ffffff08;color:#b7c9dc}
+.hero{padding:58px 0 36px;grid-template-columns:1.05fr .95fr;gap:42px;min-height:340px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 11px;border:1px solid #63e6dc55;border-radius:999px;background:#63e6dc10;color:#8cf4e9}
+.hero h1{font-size:clamp(48px,6.4vw,82px);letter-spacing:-5px;line-height:.96;margin:20px 0}
+.hero h1 em{background:linear-gradient(90deg,#d6ff92,#65e9dc);color:transparent;background-clip:text}
+.hero p{font-size:17px;max-width:520px;line-height:1.7}
+.hero-art{height:290px;border-radius:28px;border-color:#8af4d044;background:radial-gradient(ellipse at 50% 55%,#245d56 0,#102a33 42%,#0a1422 76%);box-shadow:inset 0 0 80px #6fffd51c,0 24px 80px #0008}
+.hero-orbit{width:245px;height:245px;animation:floatmark 6s ease-in-out infinite}
+@keyframes floatmark{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+.spotlight{display:grid;grid-template-columns:1.05fr .95fr;min-height:260px;border:1px solid #5de3d45c;border-radius:24px;overflow:hidden;margin:0 0 36px;background:linear-gradient(110deg,#132b34,#10182a 65%,#192b39);box-shadow:0 24px 70px #0005}
+.spot-copy{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.spot-kicker{font-size:10px;letter-spacing:2px;font-weight:950;color:#baff80}
+.spot-copy h2{font-size:clamp(27px,4vw,43px);letter-spacing:-1.8px;line-height:1.04;margin:11px 0}
+.spot-copy p{color:#b1c1d0;max-width:470px;margin:0 0 18px}
+.spot-link{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:11px;background:linear-gradient(100deg,#d6ff91,#71e8cf);color:#10221e;text-decoration:none;font-weight:950;box-shadow:0 8px 24px #75e8c52c}
+.spot-art{position:relative;min-height:250px;overflow:hidden;background:#182c32}
+.spot-art img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.spot-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#132b34 0%,transparent 55%),linear-gradient(0deg,#0b1422aa,transparent 55%)}
+.controls{gap:12px;margin:10px 0 24px}
+.search{border-radius:13px;background:#0e1726;border-color:#33475c;padding:15px 17px}
+.filters{gap:8px}.filter{border-radius:999px;background:#101b2b;padding:10px 16px;border-color:#2a3c52}
+.filter[aria-pressed=true]{background:#163b3b;border-color:#62e6dc;color:#cffff7;box-shadow:0 0 0 2px #62e6dc18}
+.section-head{margin:18px 0 16px}.section-head h2{font-size:27px;letter-spacing:-1px}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-bottom:72px}
+.card{position:relative;border-radius:19px;background:linear-gradient(160deg,#142136,#0d1726);border-color:#2b3d53;min-height:295px}
+.card:hover{transform:translateY(-6px);border-color:#70e7d8;box-shadow:0 22px 48px #0007,0 0 0 1px #70e7d822}
+.cover{height:auto;aspect-ratio:16/9;background:#152b38}
+.cover img{transition:transform .45s cubic-bezier(.2,.7,.2,1);z-index:0}
+.card:hover .cover img{transform:scale(1.045)}
+.card-body{padding:17px 18px 18px}
+.card h3{font-size:20px;letter-spacing:-.5px;margin:10px 0 5px}
+.card p{font-size:13px;line-height:1.65;color:#b0bfd0}
+.play{padding-top:14px;border-top:1px solid #ffffff12;margin-top:16px;color:#caff91}
+.favorite{width:38px;height:38px;border-radius:50%;font-size:21px}
+footer{border-top:1px solid #ffffff17;background:#09111d}
+@media(max-width:800px){.shell{width:calc(100% - 32px)}.hero{grid-template-columns:1fr;gap:22px;padding:40px 0 28px}.hero-art{height:200px}.spotlight{grid-template-columns:1fr}.spot-art{min-height:190px;grid-row:1}.spot-art:after{background:linear-gradient(0deg,#132b34 0%,transparent 60%)}.spot-copy{padding:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}}
+@media(max-width:540px){.shell{width:calc(100% - 24px)}.nav{height:66px}.brand{font-size:23px}.brand-mark{width:44px;height:44px}.nav small{font-size:8px;letter-spacing:.7px;padding:7px 9px}.hero{padding:32px 0 24px}.hero h1{font-size:50px;letter-spacing:-3px}.hero p{font-size:14px}.hero-art{height:150px}.hero-orbit{width:160px;height:160px}.spotlight{margin-bottom:28px}.spot-copy h2{font-size:32px}.filters{display:flex;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.filter{white-space:nowrap;font-size:12px}.grid{grid-template-columns:1fr;gap:13px}.card{min-height:0}.section-head h2{font-size:23px}}
+</style></head><body><header class="shell nav"><div class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="m7 20 12-14 5 15L34 3l2 18L53 7l-7 20 13-5-12 18-10-5-7 20-6-18-13 9 8-20Z" fill="#0b1a10" stroke="#43ff65" stroke-width="2.8" stroke-linejoin="round"/><path d="m19 26 12-13 16 10-3 20-12 12-14-14Z" fill="#12291a" stroke="#b5ff72" stroke-width="2.4"/><path d="m24 29 8-5 8 4-3 14-7 7-8-10Z" fill="#07100b"/><path d="m25 31 6-2m7 0 4 2m-14 8 8 3 7-4" stroke="#caff9a" stroke-width="2.7" stroke-linecap="round"/><path d="m14 14-5-6m42 6 7-7M9 44l-6 9m48-1 8 6" stroke="#40ff62" stroke-width="3" stroke-linecap="round"/></svg><div>ZUNOX</div></div><small>DEINE GAMEZONE · KOSTENLOS SPIELEN</small></header><main class="shell"><section class="hero"><div><div class="eyebrow">SPIELEN. ENTDECKEN. WIEDERHOLEN.</div><h1>Dein nächstes<br><em>Lieblingsgame.</em></h1><p>Entdecke handverlesene Browsergames. Direkt starten, ohne Anmeldung und ohne Download.</p></div><div class="hero-art" aria-label="Neon-grünes Kreaturen-Emblem"><svg class="hero-orbit" viewBox="0 0 64 64" aria-hidden="true"><path d="m7 20 12-14 5 15L34 3l2 18L53 7l-7 20 13-5-12 18-10-5-7 20-6-18-13 9 8-20Z" fill="#0b1a10" stroke="#43ff65" stroke-width="2.8" stroke-linejoin="round"/><path d="m19 26 12-13 16 10-3 20-12 12-14-14Z" fill="#12291a" stroke="#b5ff72" stroke-width="2.4"/><path d="m24 29 8-5 8 4-3 14-7 7-8-10Z" fill="#07100b"/><path d="m25 31 6-2m7 0 4 2m-14 8 8 3 7-4" stroke="#caff9a" stroke-width="2.7" stroke-linecap="round"/><path d="m14 14-5-6m42 6 7-7M9 44l-6 9m48-1 8 6" stroke="#40ff62" stroke-width="3" stroke-linecap="round"/></svg></div></section><section class="spotlight" aria-label="Featured Game"><div class="spot-copy"><span class="spot-kicker">ZUNOX ORIGINAL · FEATURED ADVENTURE</span><h2>AETHERFALL<br><span style="color:#baff80">Echoes of the Wild</span></h2><p>Eine eigene 3D-Fantasywelt. Erkunde den Wald, entdecke Schreine und stelle dich dem uralten Wächter.</p><a class="spot-link" href="games/aetherfall/">Abenteuer starten <span>↗</span></a></div><div class="spot-art"><img src="games/aetherfall/thumbnail.svg" alt="Aetherfall Fantasywelt"></div></section><section aria-label="Spiele suchen und filtern"><div class="controls"><input class="search" id="search" type="search" placeholder="Spiel suchen …" aria-label="Spiele suchen"><div class="filters" id="filters"></div></div></section><div class="section-head"><h2>Alle Spiele</h2><span id="count"></span></div><section class="grid" id="games" aria-live="polite"></section></main><footer><div class="shell">ZUNOX · Kostenlose Spiele direkt im Browser</div></footer>
 <script>
 'use strict';
 // Ein neues Spiel benötigt nur einen Ordner mit index.html und einen Eintrag in GAMES.

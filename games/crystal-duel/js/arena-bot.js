@@ -20,7 +20,7 @@ export class ArenaBot {
     this.flash = 0;
     this.staggerTime = 0;
     this.knockback = {x:0,y:0,z:0};
-    this.armorPoints=12;this.armorToughness=4;this.totems=1;this.apples=2;this.absorption=0;this.regenTime=0;this.hurtCooldown=0;this.eatTime=0;
+    this.armorPoints=12;this.armorToughness=4;this.totems=1;this.apples=2;this.absorption=0;this.regenTime=0;this.hurtCooldown=0;this.eatTime=0;this.healCooldown=0;
     this.group = new this.T.Group();
     this.materials = [];
     this.buildModel();
@@ -68,10 +68,10 @@ export class ArenaBot {
     this.repath -= dt;
     this.flash = Math.max(0, this.flash - dt);
     this.staggerTime = Math.max(0, this.staggerTime - dt);
-    this.hurtCooldown=Math.max(0,this.hurtCooldown-dt);
+    this.hurtCooldown=Math.max(0,this.hurtCooldown-dt);this.healCooldown=Math.max(0,this.healCooldown-dt);
     if(this.regenTime>0){this.regenTime=Math.max(0,this.regenTime-dt);this.hp=Math.min(this.maxHp,this.hp+dt*1.0);}
     if(this.eatTime>0){this.eatTime-=dt;if(this.eatTime<=0){this.apples--;this.hp=Math.min(this.maxHp,this.hp+7);this.absorption=Math.min(6,this.absorption+3);this.regenTime=4;}return;}
-    if(this.profile.elo>=1000&&this.apples>0&&this.hp<=this.maxHp*.48){this.eatTime=1.45;this.handlers.onNotice?.(this.profile.name+" nimmt einen Goldapfel!");return;}
+    if(this.profile.elo>=1000&&this.apples>0&&this.healCooldown<=0&&this.hp<=this.maxHp*.48){this.eatTime=1.45;this.handlers.onNotice?.(this.profile.name+" nimmt einen Goldapfel!");return;}
     if(this.knockback){const damp=Math.exp(-5.5*dt);this.group.position.x+=this.knockback.x*dt;this.group.position.y+=this.knockback.y*dt;this.group.position.z+=this.knockback.z*dt;this.knockback.x*=damp;this.knockback.y=(this.knockback.y-18*dt)*damp;this.knockback.z*=damp;if(this.group.position.y<.5){this.group.position.y=.5;this.knockback.y=0;}}
     if (this.staggerTime > 0) return;
     const dx = player.position.x - this.group.position.x;
@@ -178,7 +178,7 @@ export class ArenaBot {
   }
 
   damage(amount,impulse=null){
-    if(!this.alive||this.hurtCooldown>0)return false;this.eatTime=0;
+    if(!this.alive||this.hurtCooldown>0)return false;if(this.eatTime>0)this.healCooldown=1.2;this.eatTime=0;
     const raw=Math.max(0,Number(amount)||0),reduction=Math.min(20,Math.max(this.armorPoints/5,this.armorPoints-raw/(2+this.armorToughness/4)))/25;
     let dealt=Math.max(0,Math.ceil(raw*(1-reduction)));
     if(this.absorption>0){const used=Math.min(this.absorption,dealt);this.absorption-=used;dealt-=used;}

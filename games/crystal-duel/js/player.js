@@ -32,8 +32,8 @@ export class Player {
   }
   takeDamage(amount){
     if(this.invulnerableTime>0||this.hurtCooldown>0)return 0;
-    this.usingItem=null;
-    const raw=Math.max(0,Number(amount)||0),armor=Math.max(0,this.armorPoints),toughness=Math.max(0,this.armorToughness);
+    const raw=Math.max(0,Number(amount)||0);if(raw<=0)return 0;this.usingItem=null;
+    const armor=Math.max(0,this.armorPoints),toughness=Math.max(0,this.armorToughness);
     const reduction=Math.min(20,Math.max(armor/5,armor-raw/(2+toughness/4)))/25;
     let damage=Math.max(0,Math.ceil(raw*(1-reduction)));
     if(this.absorption>0){const used=Math.min(this.absorption,damage);this.absorption-=used;damage-=used;}

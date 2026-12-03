@@ -18,7 +18,7 @@ WASD move · Mouse look · Space jump · Shift sprint
 Slot 1 sword · Slot 2 obsidian · Slot 5 end crystal · Slot 6 golden apple · Slot 8 totem (passive) · Slot 9 ender pearl
 Left click attack / detonate crystal / use selected consumable
 Right click place block or crystal / eat golden apple / throw ender pearl
-E dash · Q parry · 1–9 hotbar. Touch controls remain available.
+1–9 hotbar. Touch controls include quick-use buttons for golden apples and pearls.
 
 ## QA
 All changed JavaScript modules are syntax-checked. Player and bot totem, apple interruption, knockback and pearl behavior receive isolated tests. A real browser/iPad Safari playtest is still required.

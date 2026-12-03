@@ -10,7 +10,7 @@ export class PearlSystem{
   }
   safeSpot(point){
     const offsets=[[0,0,0],[.6,0,0],[-.6,0,0],[0,0,.6],[0,0,-.6],[.6,0,.6],[-.6,0,-.6],[0,.8,0],[0,-.5,0]];
-    for(const [ox,oy,oz] of offsets){const x=point.x+ox,y=point.y-1.55+oy,z=point.z+oz;if(Math.abs(x)>18||Math.abs(z)>18)continue;if(this.world.canOccupy(x,y,z,.28,1.7))return{x,y,z};}
+    for(const [ox,oy,oz] of offsets){const x=point.x+ox,y=Math.max(.5,point.y-1.55+oy),z=point.z+oz;if(Math.abs(x)>18||Math.abs(z)>18)continue;if(this.world.canOccupy(x,y,z,.28,1.7))return{x,y,z};}
     return null;
   }
   update(dt){

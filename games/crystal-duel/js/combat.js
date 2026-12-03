@@ -1,6 +1,7 @@
 export function swing(player, world, notify, target, weapon = "sword") {
   if (player.cooldown > 0) return false;
-  player.cooldown = weapon === "axe" ? .56 : .4;
+  player.cooldown = weapon === "axe" ? 1.0 : .625;
+  player.usingItem = null;
   const origin = player.camera.position;
   const direction = {
     x: -Math.sin(player.yaw),
@@ -17,9 +18,11 @@ export function swing(player, world, notify, target, weapon = "sword") {
   const targetDistance = target?.hitDistance(origin, direction, 3.35);
 
   if (targetDistance !== null && targetDistance !== undefined && targetDistance < blockDistance) {
-    const damage = weapon === "axe" ? 6 : 4;
-    target.damage(damage);
-    notify((weapon === "axe" ? "Axt" : "Schwert") + " trifft! -" + damage + " HP");
+    const critical = !player.grounded && player.velocity.y < -1 && !(player.keys.has("ShiftLeft")||player.keys.has("ShiftRight"));
+    const baseDamage = weapon === "axe" ? 7 : 5;
+    const damage = critical ? Math.ceil(baseDamage*1.5) : baseDamage;
+    const landed = target.damage(damage,{x:direction.x,z:direction.z,crit:critical});
+    notify(landed ? (critical ? "KRITISCHER TREFFER! -" : "Treffer! -") + damage + " HP" : "Gegner noch unverwundbar");
     return true;
   }
 

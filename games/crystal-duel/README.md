@@ -1,46 +1,22 @@
-# CRYSTAL DUEL – Phase 2
+# CRYSTAL DUEL – Phase 4: Crystal Combat
 
-Eigenständiges 3D-Block-Arena-Spiel für ZUNOX. Blocktexturen werden zur Laufzeit mit Canvas erzeugt; Three.js r128 wird als einziges externes Paket von cdnjs.cloudflare.com geladen.
+Eigenständiges 3D-Block-Arena-Spiel für ZUNOX mit eigener Optik und prozeduralen Texturen. Three.js r128 ist die einzige externe Laufzeit-Abhängigkeit.
 
-## Start
-GitHub Pages: `/zunox/games/crystal-duel/`. Lokal wegen ES-Modulen über einen HTTP-Server starten, nicht per `file://`.
+## CPvP-Kampfsystem
+- Dunkelanker als gültiger Untergrund: Kristalle benötigen einen freien Ankerblock und zwei freie Zellen darüber.
+- Sichtbare, rotierende Kristalle lassen sich gezielt mit Linksklick zünden.
+- Explosionen berechnen Distanz, Sichtschutz und Rüstung und verursachen Rückstoß bei Spieler und Bot.
+- Gegner ab 1450 ELO setzen selbst Kristalle und zünden sie nach kurzer Verzögerung.
+- Pro Runde: zwölf Kristalle, drei Sonnenäpfel, zwei Heil-Elixiere und ein passiver Rückkehr-Talisman.
+- Der Talisman verhindert einmal pro Runde den Knockout und gewährt Heilung, Absorption und ein kurzes Schutzfenster.
+- Dash, Parieren, Bauen/Abbauen, A*-Navigation, Touch-Steuerung, Match-Bilanz und lokale Speicherung bleiben erhalten.
 
 ## Steuerung
-- WASD: bewegen · Maus: umsehen (Pointer Lock)
-- Leertaste: springen · Shift: sprinten · Strg: schleichen
-- Linksklick: Schwert-/Axt-Angriff oder Block abbauen
-- Rechtsklick: Block platzieren
-- 1–9 / Mausrad: Hotbar · E/F/Q: Hinweise
-- Mobil/iPad: linker Stick zum Bewegen, rechte Fläche zum Umsehen, Aktionsbuttons für Angriff, Abbau, Bauen und Sprung; Hotbar-Slots direkt antippen
-- Esc / Pause-Button: pausieren
+- WASD: bewegen · Maus: umsehen · Leertaste: springen · Shift: sprinten · Strg: schleichen
+- Linksklick: Klinge/Axt angreifen, Kristall zünden oder Verbrauchsgegenstand verwenden
+- Rechtsklick: Block/Anker platzieren oder Kristall/Verbrauchsgegenstand verwenden
+- E: Dash · Q: Parieren · 1–9/Mausrad: Hotbar
+- Mobil/iPad: linker Stick, rechte Blickfläche, Aktionsbuttons und antippbare Hotbar
 
-## Phase 2 – Bot-Duelle
-- Fünf echte Gegnerstufen von 250 bis 2000 ELO mit unterschiedlicher Reaktionszeit, Trefferquote und Laufgeschwindigkeit
-- Bot verfolgt den Spieler über den A*-Pathfinder und läuft um Säulen und Deckung herum
-- Sichtlinienprüfung, sichtbarer Angriffsvorlauf und Treffer-/Fehlschlag-Feedback
-- Schwert- und Axttreffer erkennen den Bot vor Blöcken; Axt verursacht mehr Schaden
-- Runden mit automatischem Neustart, Siegen, Niederlagen und Kristallbelohnungen
-- Gegner-HP-Leiste, ELO-Anzeige und persistente Match-Statistik
-- Spielstand v1 wird beim Laden automatisch auf Schema v2 migriert
-- Touch-Hotbar mit direkter Slot-Auswahl und sichere Pause bei Tab-Wechsel
-
-## QA-Checkliste
-1. Alle fünf Gegnerstufen auswählen und starten.
-2. Bot verfolgt den Spieler, umgeht Säulen und bleibt nicht an der Arena-Grenze hängen.
-3. Schwert und Axt treffen den Bot nur bei freier Sicht; Wände blockieren Treffer.
-4. Bot-Angriff wird angekündigt und zieht bei einem Treffer 2–3 HP ab.
-5. Nach Sieg werden Kristalle und Siege gespeichert; nach Niederlage wird die Serie zurückgesetzt.
-6. Reload erhält Kristalle, ausgewählte Gegnerstufe und Match-Bilanz.
-7. Touch-Stick, Blickfläche, Aktionsbuttons und direkt antippbare Hotbar funktionieren.
-8. Esc pausiert; Tab-Wechsel pausiert und setzt keine gehaltene Taste fort.
-
-## Noch nicht in dieser Umgebung verifiziert
-- Echter Browser-Render und iPad-Safari-Touch-Test
-- Live-GitHub-Pages-Deployment nach dem Merge
-
-
-## Phase 3 – Combat Mastery
-- E / DASH: kurzer Richtungs-Boost mit 0,34 s Ausweichfenster; kostet 28 Energie.
-- Q / PARRY: 0,34 s Konterfenster; ein perfekt getimter Bot-Angriff wird abgewehrt und der Gegner 1,05 s gestaffelt.
-- Energie regeneriert mit 17 Punkten pro Sekunde; Dash und Parry haben getrennte Cooldowns.
-- Neue Energieanzeige, Trefferfenster-Feedback und dedizierte Touch-Aktionen für iPad/Mobilgeräte.
+## QA
+Statische Syntax- und Integrationsprüfungen der geänderten Module; echter Safari-/iPad-Browsertest muss nach Deployment erfolgen.

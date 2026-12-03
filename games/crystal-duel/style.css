@@ -28,3 +28,6 @@
 .mobile-actions #touch-parry{background:#44305fe8;border-color:#c3a3ff}
 @media(max-width:700px){#ability-card{top:52px;left:10px;width:132px;padding:7px 8px}#ability-card small{font-size:8px}#enemy-card{top:52px}}
 @media(pointer:coarse),(max-width:800px){.mobile-actions{grid-template-columns:repeat(2,64px);gap:6px}.mobile-actions button{min-height:38px;padding:8px 3px}}
+
+/* Phase 4: CPvP supplies HUD */
+.supply{position:absolute;top:108px;left:18px;padding:7px 10px;border:1px solid #6d8ca766;border-radius:9px;background:#081321d9;color:#e7f6ff;font-size:11px;letter-spacing:.5px;text-shadow:0 1px 3px #000}@media(max-width:700px){.supply{top:96px;left:10px;font-size:9px;padding:6px 7px}}

@@ -10,6 +10,7 @@ export class Player {
     this.stamina=100; this.dashTime=0; this.dashCooldown=0;
     this.invulnerableTime=0; this.parryTime=0; this.parryCooldown=0;
     this.dashDirection={x:0,z:-1};
+    this.armorPoints=4; this.crystals=12; this.apples=3; this.potions=2; this.totems=1; this.absorption=0; this.regenTime=0; this.hurtCooldown=0; this.totemPopped=false;
   }
   look(dx,dy,sensitivity=.002){this.yaw-=dx*sensitivity;this.pitch=clamp(this.pitch-dy*sensitivity,-1.48,1.48)}
   dash(){
@@ -29,6 +30,17 @@ export class Player {
     this.stamina-=20;this.parryTime=.34;this.parryCooldown=.82;
     return true;
   }
+  takeDamage(amount){
+    if(this.invulnerableTime>0||this.hurtCooldown>0)return 0;
+    let damage=Math.max(0,Math.ceil(amount*(1-this.armorPoints*.04)));
+    if(this.absorption>0){const used=Math.min(this.absorption,damage);this.absorption-=used;damage-=used;}
+    this.hp=Math.max(0,this.hp-damage);this.hurtCooldown=.12;
+    if(this.hp<=0&&this.totems>0){this.totems--;this.hp=10;this.absorption=4;this.regenTime=6;this.invulnerableTime=1.15;this.totemPopped=true;}
+    return damage;
+  }
+  consumeApple(){if(this.apples<=0||this.hp>=20)return false;this.apples--;this.hp=Math.min(20,this.hp+6);this.regenTime=Math.max(this.regenTime,5);return true;}
+  consumePotion(){if(this.potions<=0||this.hp>=20)return false;this.potions--;this.hp=Math.min(20,this.hp+8);return true;}
+  resetCombatLoadout(){this.hp=20;this.armorPoints=4;this.crystals=12;this.apples=3;this.potions=2;this.totems=1;this.absorption=0;this.regenTime=0;this.hurtCooldown=0;this.totemPopped=false;this.velocity={x:0,y:0,z:0};}
   update(dt){
     const k=this.keys;
     this.dashTime=Math.max(0,this.dashTime-dt);
@@ -37,6 +49,8 @@ export class Player {
     this.parryTime=Math.max(0,this.parryTime-dt);
     this.parryCooldown=Math.max(0,this.parryCooldown-dt);
     this.stamina=Math.min(100,this.stamina+(this.dashTime>0?0:17)*dt);
+    this.hurtCooldown=Math.max(0,this.hurtCooldown-dt);
+    if(this.regenTime>0){this.regenTime=Math.max(0,this.regenTime-dt);this.hp=Math.min(20,this.hp+dt*1.1);}
     const sprint=k.has("ShiftLeft")||k.has("ShiftRight"),sneak=k.has("ControlLeft")||k.has("ControlRight");
     const speed=sneak?2.1:sprint?7:4.4;
     const f=(k.has("KeyW")?1:0)-(k.has("KeyS")?1:0)+this.touchMoveY;

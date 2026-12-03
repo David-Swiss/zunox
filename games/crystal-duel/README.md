@@ -1,21 +1,24 @@
 # CRYSTAL DUEL – Phase 5: CPvP Physics
 
-- Kristall-Explosionen berücksichtigen Distanz und Sichtlinie; feste Blöcke blockieren Explosionsschaden.
-- Explosionen erzeugen Rückstoß, der in die Spielerbewegung integriert wird.
-- Rüstungsreduktion berücksichtigt Rüstung und Toughness; Absorption wird danach abgezogen.
-- Totem-Pop: 1 HP, Absorption und Regeneration.
-- Schwert/Axt haben getrennte Cooldowns; fallende Treffer können kritisch sein.
-- Treffer verursachen Rückstoß und unterbrechen das Essen.
-- Goldäpfel haben 1,6 Sekunden Essensdauer, verlangsamen und gewähren Heilung/Absorption.
-- Enderperlen sind physische Projektile mit sicherer Teleportprüfung und Teleport-Schaden.
-- Hochstufige Bots können Goldäpfel essen, Totems einsetzen, Rüstung verwenden und Rückstoß erhalten.
-- Block-Placement verhindert ungültige Positionen und das Platzieren im eigenen Körper.
+## CPvP systems
+- End crystals require an unobstructed anchor placement and can only be detonated when visible and aimed at.
+- Explosion damage falls off with distance and is fully blocked by solid cover.
+- Blast knockback is integrated into player movement and is not overwritten by the next movement tick.
+- Armor reduction uses armor and toughness; absorption is applied after armor.
+- Totem pop leaves 1 HP and grants absorption, regeneration and a short protection window.
+- Sword and axe have separate attack cooldowns; falling hits can deal critical damage.
+- Hits apply knockback and interrupt golden-apple eating.
+- Golden apples take 1.6 seconds to eat, slow movement and grant healing, absorption and regeneration.
+- Ender pearls are simulated projectiles, check a safe landing spot and apply teleport damage.
+- Higher-ranked bots use armor, knockback, one totem and timed golden-apple healing.
+- Block placement checks collision and prevents placing blocks inside the player.
 
-## Steuerung
-WASD bewegen · Maus umsehen · Leertaste springen · Slot 1 Schwert · Slot 2 Obsidian · Slot 5 Kristall · Slot 6 Goldapfel · Slot 8 Totem (passiv) · Slot 9 Enderperle.
-Linksklick angreifen / Kristall zünden / ausgewählten Verbrauchsgegenstand verwenden.
-Rechtsklick Block oder Kristall platzieren / Goldapfel essen / Enderperle werfen.
-E Dash · Q Parieren · 1–9 Hotbar. Touchsteuerung bleibt verfügbar.
+## Controls
+WASD move · Mouse look · Space jump · Shift sprint
+Slot 1 sword · Slot 2 obsidian · Slot 5 end crystal · Slot 6 golden apple · Slot 8 totem (passive) · Slot 9 ender pearl
+Left click attack / detonate crystal / use selected consumable
+Right click place block or crystal / eat golden apple / throw ender pearl
+E dash · Q parry · 1–9 hotbar. Touch controls remain available.
 
 ## QA
-Statische Syntax- und Verhaltenstests vor Merge; echter Browser-/iPad-Safari-Test nach Deployment.
+All changed JavaScript modules are syntax-checked. Player and bot totem, apple interruption, knockback and pearl behavior receive isolated tests. A real browser/iPad Safari playtest is still required.

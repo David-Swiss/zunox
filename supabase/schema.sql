@@ -63,3 +63,26 @@ grant select on public.leaderboard_by_game to anon, authenticated;
 grant select on public.leaderboard_overall to anon, authenticated;
 grant select, update on public.profiles to authenticated;
 grant select, insert on public.game_scores to authenticated;
+
+-- Community feedback reports submitted from the ZUNOX Feedback page.
+create table if not exists public.feedback_reports (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  report_type text not null check (report_type in ('bug', 'improvement', 'game')),
+  game_name text,
+  title text not null check (char_length(title) between 1 and 100),
+  description text not null check (char_length(description) between 1 and 3000),
+  status text not null default 'new' check (status in ('new', 'reviewing', 'done', 'closed')),
+  created_at timestamptz not null default now()
+);
+create index if not exists feedback_reports_created_idx on public.feedback_reports(created_at desc);
+alter table public.feedback_reports enable row level security;
+drop policy if exists "Users submit own feedback" on public.feedback_reports;
+create policy "Users submit own feedback" on public.feedback_reports
+  for insert to authenticated
+  with check (auth.uid() = user_id);
+drop policy if exists "Users read own feedback" on public.feedback_reports;
+create policy "Users read own feedback" on public.feedback_reports
+  for select to authenticated
+  using (auth.uid() = user_id);
+grant insert, select on public.feedback_reports to authenticated;

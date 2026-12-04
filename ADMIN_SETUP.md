@@ -9,7 +9,7 @@ In Supabase Dashboard → SQL Editor, run these files in order:
 1. `supabase/schema.sql` (if it has not already been run)
 2. `supabase/moderation-schema.sql`
 
-The second file creates private restriction and audit tables and prevents muted users from submitting feedback.
+The second file creates private restriction and audit tables, prevents muted users from submitting feedback, and blocks banned users from submitting scores through the REST API.
 
 ## 2. Set the server-side secrets
 

@@ -55,7 +55,7 @@ join public.profiles p on p.id = s.user_id
 order by s.game_slug, s.user_id, s.score desc, s.created_at asc;
 
 create or replace view public.leaderboard_overall with (security_invoker = true) as
-select user_id, username, sum(best_score)::bigint as total_score, count(*)::int as games_played
+select user_id, username, sum(score)::bigint as total_score, count(*)::int as games_played
 from public.leaderboard_by_game
 group by user_id, username;
 

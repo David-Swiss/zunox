@@ -27,3 +27,25 @@ revoke all on public.user_restrictions from anon, authenticated;
 revoke all on public.admin_audit_log from anon, authenticated;
 grant all on public.user_restrictions to service_role;
 grant all on public.admin_audit_log to service_role;
+
+-- Muted accounts cannot submit new community feedback.
+create or replace function public.zunox_is_muted(check_user uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.user_restrictions r
+    where r.user_id = check_user
+      and r.restriction_type = 'mute'
+      and (r.expires_at is null or r.expires_at > now())
+  );
+$$;
+revoke all on function public.zunox_is_muted(uuid) from public, anon;
+grant execute on function public.zunox_is_muted(uuid) to authenticated;
+drop policy if exists "Users submit own feedback" on public.feedback_reports;
+create policy "Users submit own feedback" on public.feedback_reports
+  for insert to authenticated
+  with check (auth.uid() = user_id and not public.zunox_is_muted(auth.uid()));

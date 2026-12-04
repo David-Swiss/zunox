@@ -16,11 +16,11 @@
 <div class="foot">Der Code ist zeitbasiert und wird nicht in GitHub gespeichert. Teile ihn niemals öffentlich.</div>
 </main>
 <script>
-const CONFIG=window.ZUNOX_SUPABASE||{};
 const message=document.querySelector('#message'), codeArea=document.querySelector('#code-area'), signedOut=document.querySelector('#signed-out');
 let currentCode='',expiresAt=0,serverOffset=0,tick=null;
 function session(){try{return JSON.parse(localStorage.getItem('zunox-auth-session')||'null')}catch{return null}}
 async function loadCode(){
+ const CONFIG=window.ZUNOX_SUPABASE||{};
  const s=session();
  if(!s?.access_token){signedOut.classList.remove('hidden');codeArea.classList.add('hidden');message.textContent='Kein angemeldetes ZUNOX-Konto gefunden.';return}
  if(!CONFIG.url||!CONFIG.anonKey){message.textContent='Supabase-Konfiguration fehlt.';return}

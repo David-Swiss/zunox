@@ -27,7 +27,8 @@ button:active{transform:scale(.97)}button:focus-visible{outline:3px solid var(--
 @media(max-width:700px),(pointer:coarse){#mobile{display:flex}#hint{bottom:calc(env(safe-area-inset-bottom) + 144px);font-size:11px}.panel{max-height:calc(100% - 12px)}}
 @media(max-width:420px){.pad{grid-template-columns:repeat(3,41px);grid-template-rows:repeat(2,39px)}.actions button{min-width:49px;height:53px}.grid{gap:6px}.tile{padding:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style></head>
+</style><script src="../../assets/zunox-access.js"></script>
+</head>
 <body><div id="app"><canvas id="game"></canvas>
 <div id="hud" class="hidden"><div class="pill" id="mission">LIEFERUNG 1/5</div><div class="hudright"><div class="pill" id="stats">🍕 100% · ⚡ 100%</div><button id="pause">Ⅱ</button></div></div>
 <div id="mobile" class="hidden"><div class="pad"><span></span><button data-key="up">▲</button><span></span><button data-key="left">◀</button><button data-key="down">▼</button><button data-key="right">▶</button></div><div class="actions"><button data-action="boost"><b>⚡</b>BOOST</button><button data-action="handbrake"><b>◉</b>DRIFT</button><button data-action="deliver"><b>🍕</b>LIEFERN</button></div></div>

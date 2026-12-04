@@ -8,6 +8,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
 });
 const env = (key: string) => Deno.env.get(key) || "";
+const ADMIN_USER_ID = "b1ec2a0b-248c-44aa-9c11-af77e7d5ca51";
 async function getUser(auth: string) {
   if (!auth.startsWith("Bearer ")) throw new Error("Bitte zuerst anmelden.");
   const r = await fetch(env("SUPABASE_URL") + "/auth/v1/user", {
@@ -35,7 +36,7 @@ async function adminFetch(path: string, init: RequestInit = {}) {
   return body;
 }
 async function requireAdmin(user: any) {
-  if (!env("ADMIN_USER_ID") || user.id !== env("ADMIN_USER_ID")) throw new Error("Kein Admin-Zugriff.");
+  if (user.id !== ADMIN_USER_ID) throw new Error("Kein Admin-Zugriff.");
 }
 async function requireCode(input: string) {
   const c = await currentCode();
@@ -45,7 +46,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (req.headers.get("origin") !== "https://david-swiss.github.io") return json({ error: "Origin nicht erlaubt." }, 403);
-  for (const k of ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "ADMIN_USER_ID"]) {
+  for (const k of ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"]) {
     if (!env(k)) return json({ error: "Server-Setup fehlt: " + k }, 503);
   }
   try {
@@ -88,7 +89,7 @@ Deno.serve(async (req) => {
       const type = body.type;
       if (!["ban", "mute"].includes(type)) throw new Error("Ungültige Aktion.");
       const userId = String(body.userId || "");
-      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === env("ADMIN_USER_ID")) throw new Error("Ungültige Spieler-ID.");
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID) throw new Error("Ungültige Spieler-ID.");
       const reason = String(body.reason || "").trim().slice(0, 500);
       if (!reason) throw new Error("Bitte einen Grund angeben.");
       const hours = body.hours === "permanent" ? null : Number(body.hours);

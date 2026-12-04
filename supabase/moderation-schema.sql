@@ -49,3 +49,25 @@ drop policy if exists "Users submit own feedback" on public.feedback_reports;
 create policy "Users submit own feedback" on public.feedback_reports
   for insert to authenticated
   with check (auth.uid() = user_id and not public.zunox_is_muted(auth.uid()));
+
+-- Banned accounts cannot submit game scores even by calling the REST API directly.
+create or replace function public.zunox_is_banned(check_user uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.user_restrictions r
+    where r.user_id = check_user
+      and r.restriction_type = 'ban'
+      and (r.expires_at is null or r.expires_at > now())
+  );
+$$;
+revoke all on function public.zunox_is_banned(uuid) from public, anon;
+grant execute on function public.zunox_is_banned(uuid) to authenticated;
+drop policy if exists "Users submit own scores" on public.game_scores;
+create policy "Unbanned users submit own scores" on public.game_scores
+  for insert to authenticated
+  with check (auth.uid() = user_id and not public.zunox_is_banned(auth.uid()));

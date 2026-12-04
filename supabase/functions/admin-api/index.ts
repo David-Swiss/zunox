@@ -16,22 +16,13 @@ async function getUser(auth: string) {
   if (!r.ok) throw new Error("Sitzung ungültig. Bitte neu anmelden.");
   return await r.json();
 }
-function base32Bytes(input: string) {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  let bits = "";
-  for (const c of input.toUpperCase().replace(/=+$/g, "").replace(/\s/g, "")) {
-    const n = alphabet.indexOf(c);
-    if (n < 0) throw new Error("ADMIN_CODE_SECRET muss Base32 sein.");
-    bits += n.toString(2).padStart(5, "0");
-  }
-  const out = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
-  return new Uint8Array(out);
-}
 async function currentCode() {
+  const rows = await adminFetch("/rest/v1/admin_code_state?id=eq.true&select=secret");
+  const secret = rows[0]?.secret;
+  if (!secret) throw new Error("Admin-Code-Speicher fehlt. Bitte admin-code-schema.sql ausführen.");
   const period = 10800, now = Math.floor(Date.now() / 1000), counter = Math.floor(now / period);
   const msg = new Uint8Array(8); new DataView(msg.buffer).setBigUint64(0, BigInt(counter), false);
-  const key = await crypto.subtle.importKey("raw", base32Bytes(env("ADMIN_CODE_SECRET")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg)), offset = mac[mac.length - 1] & 15;
   const n = ((mac[offset] & 127) << 24) | ((mac[offset + 1] & 255) << 16) | ((mac[offset + 2] & 255) << 8) | (mac[offset + 3] & 255);
   return { code: String(n % 1000000).padStart(6, "0"), expiresAt: (counter + 1) * period, serverTime: now };
@@ -54,7 +45,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (req.headers.get("origin") !== "https://david-swiss.github.io") return json({ error: "Origin nicht erlaubt." }, 403);
-  for (const k of ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "ADMIN_USER_ID", "ADMIN_CODE_SECRET"]) {
+  for (const k of ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "ADMIN_USER_ID"]) {
     if (!env(k)) return json({ error: "Server-Setup fehlt: " + k }, 503);
   }
   try {
@@ -72,6 +63,16 @@ Deno.serve(async (req) => {
     await requireAdmin(user);
     if (action === "code") return json(await currentCode());
     await requireCode(String(body.code || ""));
+    if (action === "rotate-code") {
+      const bytes = crypto.getRandomValues(new Uint8Array(32));
+      const secret = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+      await adminFetch("/rest/v1/admin_code_state?id=eq.true", {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ secret, rotated_at: new Date().toISOString() }),
+      });
+      return json({ ok: true, ...(await currentCode()) });
+    }
     if (action === "admin-data") {
       const [users, reports, restrictions, audit] = await Promise.all([
         adminFetch("/auth/v1/admin/users?page=1&per_page=200"),

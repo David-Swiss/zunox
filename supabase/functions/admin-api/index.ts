@@ -73,14 +73,15 @@ Deno.serve(async (req) => {
     if (action === "code") return json(await currentCode());
     await requireCode(String(body.code || ""));
     if (action === "admin-data") {
-      const [users, reports, restrictions] = await Promise.all([
+      const [users, reports, restrictions, audit] = await Promise.all([
         adminFetch("/auth/v1/admin/users?page=1&per_page=200"),
         adminFetch("/rest/v1/feedback_reports?select=*&order=created_at.desc&limit=200"),
         adminFetch("/rest/v1/user_restrictions?select=*&order=created_at.desc&limit=500"),
+        adminFetch("/rest/v1/admin_audit_log?select=*&order=created_at.desc&limit=500"),
       ]);
       const profiles = await adminFetch("/rest/v1/profiles?select=id,username");
       const names = new Map(profiles.map((p: any) => [p.id, p.username]));
-      return json({ users: (users.users || []).map((u: any) => ({ id: u.id, username: names.get(u.id) || u.user_metadata?.username || u.email || "Spieler", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at })), reports, restrictions });
+      return json({ users: (users.users || []).map((u: any) => ({ id: u.id, username: names.get(u.id) || u.user_metadata?.username || u.email || "Spieler", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at })), reports, restrictions, audit });
     }
     if (action === "restrict") {
       const type = body.type;

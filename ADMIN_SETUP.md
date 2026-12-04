@@ -15,18 +15,7 @@ The second file creates private restriction and audit tables, prevents muted use
 
 Run `supabase/admin-code-schema.sql` in Supabase SQL Editor. It creates a private server-only secret store used by the 3-hour code and manual rotation.
 
-## 3. Set the server-side secrets
-
-In Supabase Dashboard → Project Settings → API, copy the **service_role secret key**. Never put it in GitHub, browser JavaScript, or a public message.
-
-Find your own ZUNOX user UUID on the Account page after signing in. Set the following secrets for this Supabase project:
-
-- `SUPABASE_URL`: `https://rwiujtykfjcbzxmiucds.supabase.co`
-- `SUPABASE_ANON_KEY`: the project's publishable/anon key
-- `SUPABASE_SERVICE_ROLE_KEY`: the private service_role key from Supabase
-- `ADMIN_USER_ID`: your own ZUNOX Account UUID
-
-Do not commit any of these values. Do not share the service_role key.
+## 3. No manual secrets need to be pasted for the standard Supabase project URL and keys: Supabase injects them into the Edge Function runtime. The admin account UUID is fixed server-side in the function source. Never put the service-role key in GitHub or the browser.
 
 ## 4. Deploy the Edge Function
 

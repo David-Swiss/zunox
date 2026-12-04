@@ -86,3 +86,6 @@ create policy "Users read own feedback" on public.feedback_reports
   for select to authenticated
   using (auth.uid() = user_id);
 grant insert, select on public.feedback_reports to authenticated;
+
+-- Ask PostgREST to refresh its schema cache so leaderboard views are visible.
+notify pgrst, 'reload schema';

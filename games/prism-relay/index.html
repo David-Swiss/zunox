@@ -40,7 +40,7 @@ h1 span{color:var(--cyan);text-shadow:0 0 24px #62efff40}
 .board-kicker{color:#8ea6c0;font-size:10px;font-weight:900;letter-spacing:.15em}
 .board-level{color:#d9f8ff;font-size:12px;font-weight:900}
 .canvas-wrap{width:min(100%,620px);margin:0 auto;position:relative;border:1px solid #35516d;border-radius:15px;overflow:hidden;background:#0b1729;box-shadow:inset 0 0 50px #0008,0 0 36px #62efff0c}
-#board{display:block;width:100%;aspect-ratio:1/1;touch-action:manipulation;cursor:crosshair}
+#board{display:block;width:100%;aspect-ratio:1/1;touch-action:none;cursor:crosshair}
 .board-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 3px 0;color:#8fa8c0;font-size:10px;font-weight:850;letter-spacing:.08em}
 #beamStatus{color:var(--cyan);letter-spacing:0;text-transform:none;font-size:12px;font-weight:750}
 .side-card{padding:17px;display:flex;flex-direction:column;gap:14px}
@@ -305,6 +305,7 @@ updateUI();tone(880,.08,0);
 }
 function nextLevel(){if(index+1<save.unlocked||complete&&index+1<levels.length)loadLevel(index+1);}
 function pointerAction(e){
+if(e.pointerType==='touch'&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
 const rect=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-rect.left)/rect.width*SIZE),y=Math.floor((e.clientY-rect.top)/rect.height*SIZE);
 if(x<0||y<0||x>=SIZE||y>=SIZE)return;
 cursor={x:x,y:y};const m=mirrorAt(x,y);if(m)rotateMirror(m);else{hintIndex=-1;}
@@ -378,7 +379,9 @@ $('resetBtn').addEventListener('click',resetLevel);
 $('hintBtn').addEventListener('click',showHint);
 $('nextBtn').addEventListener('click',nextLevel);
 $('soundBtn').addEventListener('click',function(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫ Sound an':'♫ Sound aus';$('soundBtn').setAttribute('aria-pressed',String(soundOn));if(soundOn)tone(520,.08,0);});
+canvas.addEventListener('pointerdown',function(e){if(e.isPrimary&&e.button===0){try{canvas.setPointerCapture(e.pointerId);}catch(error){}}});
 canvas.addEventListener('pointerup',pointerAction);
+canvas.addEventListener('pointercancel',function(e){if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);});
 canvas.addEventListener('keydown',keyAction);
 window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',onVisibility);

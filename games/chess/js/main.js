@@ -1,4 +1,7 @@
-const {Chess}=await import("https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm");
+let Chess;
+try{({Chess}=await import("https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm"));}
+catch(primaryError){try{({Chess}=await import("https://unpkg.com/chess.js@1.4.0/dist/esm/chess.js"));}
+catch(fallbackError){const notice=document.createElement("section");notice.style.cssText="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#080d12;color:#eff8f2;font:14px/1.6 system-ui,sans-serif;text-align:center";const panel=document.createElement("div");panel.style.cssText="max-width:520px;padding:28px;border:1px solid #526a57;border-radius:16px;background:#101a20";const title=document.createElement("h1");title.textContent="Schach konnte nicht geladen werden";const detail=document.createElement("p");detail.textContent="Die Schach-Regelbibliothek ist gerade nicht erreichbar. Prüfe deine Internetverbindung und lade die Seite erneut.";const back=document.createElement("a");back.href="../../";back.textContent="Zurück zu ZUNOX";back.style.cssText="display:inline-block;margin-top:10px;color:#b9ff68;font-weight:800";panel.append(title,detail,back);notice.append(panel);document.body.append(notice);throw fallbackError;}}
 import {ChessGame,CLOCKS} from "./game.js";
 import {BoardView} from "./board.js";
 import {BOTS,chooseBotMove} from "./bots.js";

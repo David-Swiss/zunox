@@ -3,11 +3,11 @@
   if (!script) return;
   const root = new URL("../", script.src);
   const dataUrl = new URL("zunox-versions.json", root);
-  const normalize = value => String(value || "").replace(/^\\/+|\\/+$/g, "");
+  const normalize = value => String(value || "").replace(/^\/+|\/+$/g, "");
   const currentPath = normalize(location.pathname.startsWith(root.pathname)
     ? location.pathname.slice(root.pathname.length)
     : location.pathname);
-  const route = currentPath ? (currentPath.endsWith("/") ? currentPath : currentPath) : "index.html";
+  const route = currentPath || "index.html";
   fetch(dataUrl.href, {cache:"no-cache"})
     .then(response => { if (!response.ok) throw new Error("Versionen konnten nicht geladen werden"); return response.json(); })
     .then(data => {

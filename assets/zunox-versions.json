@@ -23,7 +23,7 @@
       "id": "admin",
       "name": "ZUNOX Admin",
       "path": "admin.html",
-      "version": "1.5.2",
+      "version": "1.5.3",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen.",
         "1.1.0 – Sicheres Admin- und Moderationsdashboard mit geschützter API aufgebaut.",
@@ -32,7 +32,8 @@
         "1.4.0 – Rangübersicht und Kennzahlen repariert; Coins-/Spielzeitbearbeitung und Team-Rollenbearbeitung ergänzt.",
         "1.5.0 – Moderationsaktionen, Ban-/Unban-Sicherheit, Bestätigungen und Feedback verbessert.",
         "1.5.1 – Aktive Bans und Mutes mit Grund und Ablaufdatum in allen Spielerverwaltungs-, Rang-, Team- und Empfängerlisten sichtbar gemacht.",
-        "1.5.2 – Unbegrenztes Admin-Coin-Guthaben wird in der Rangliste angezeigt."
+        "1.5.2 – Unbegrenztes Admin-Coin-Guthaben wird in der Rangliste angezeigt.",
+        "1.5.3 – Owner-Admin kann sein eigenes Profil, Coins/Spielzeit und Supporter-Rang verwalten; Owner-Team-Rang bleibt geschützt."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },

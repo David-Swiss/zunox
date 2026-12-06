@@ -164,3 +164,8 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - Katalogeintrag und Spielpfad `games/abyss-diver/` auf `main` registriert.
 - Die ursprünglichen PRs #47–#49 hatten eine veraltete, mit der aktuellen ZUNOX-Startseite kollidierende Index-Änderung. Deshalb wurde nur der vollständige Spielordner aus dem finalen Phasenstand übernommen; die aktuelle Startseite blieb erhalten.
 - Noch nicht in echter iPad-Safari / im Live-GitHub-Pages-Browser bestätigt. Vorhandene Phasen-QA ist keine Bestätigung eines manuellen End-to-End-Tests.
+
+### Ergänzende statische Prüfung
+- 20 ABYSS-DIVER-JavaScript-/Datenmodule mit Syntaxparser geprüft: alle bestanden.
+- Alle relativen Imports der 15 JavaScript-Module gegen den finalen Repository-Baum geprüft: keine fehlenden Ziele.
+- Die drei veralteten Phasen-PRs #47–#49 wurden nach der direkten Integration geschlossen.

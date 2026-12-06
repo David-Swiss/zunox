@@ -4,7 +4,7 @@ Repository: `David-Swiss/zunox`, Branch `main`
 
 ## Scope and honest test boundary
 - Inspected the current repository tree: 210 tracked files and 19 game entry pages (14 under `games/`, five at the repository root).
-- Inspected the portal, admin page, all 19 game entry pages, shared game access script, rank SQL, and active Supabase Edge Function.
+- Inspected the portal, admin page, all 19 game entry pages, shared game access script, rank SQL, active Supabase Edge Function, and inventoried/fetched all 127 tracked JavaScript files.
 - Performed static checks of page structure, navigation targets, button identifiers, script includes, and backend object availability.
 - This is not a claim that every game was manually played or every UI control clicked in a real browser. No authenticated browser session or iPad Safari automation was available.
 

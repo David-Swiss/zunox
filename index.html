@@ -432,13 +432,13 @@ function marketPreview(item){
  const sku=marketSafe(item.sku),value=marketSafe(item.style_value);
  if(item.category==='frame'){
   const border=item.style_value==='glitch'?'dashed': 'solid',color=item.style_value==='void'?'#b78cff':item.style_value==='glitch'?'#56e6b2':'#b9ff68';
-  return '<div class="preview-profile"><div class="preview-avatar" style="border:3px '+border+' '+color+';box-shadow:0 0 18px '+color+'66">D</div><b>LordDave</b><small>PLAYER PROFILE</small></div>';
+  return '<div class="preview-profile"><div class="preview-avatar" style="border:3px '+border+' '+color+';box-shadow:0 0 18px '+color+'66">Y</div><b>YourName</b><small>PLAYER PROFILE</small></div>';
  }
- if(item.category==='name_color')return '<div class="preview-name"><b style="color:'+value+'">LordDave</b><small>DEIN SPIELERNAME</small></div>';
+ if(item.category==='name_color')return '<div class="preview-name"><b style="color:'+value+'">YourName</b><small>DEIN SPIELERNAME</small></div>';
  if(item.category==='title')return '<div class="preview-title"><span>'+marketSafe(item.name)+'</span><small>SPIELERTITEL</small></div>';
  if(item.category==='profile_bg'){
   const bg=item.style_value==='space'?'radial-gradient(circle at 75% 15%,#5b79bd 0,transparent 40%),linear-gradient(135deg,#111a35,#24324c)':'linear-gradient(135deg,#172d20,#294b28 55%,#101a20)';
-  return '<div class="preview-profile-card" style="background:'+bg+'"><div class="preview-avatar">D</div><div><b>LordDave</b><small>DEIN PROFIL</small></div></div>';
+  return '<div class="preview-profile-card" style="background:'+bg+'"><div class="preview-avatar">D</div><div><b>YourName</b><small>DEIN PROFIL</small></div></div>';
  }
  if(item.category==='dashboard'){
   const aurora=item.style_value==='aurora';

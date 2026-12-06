@@ -142,3 +142,10 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - **Inventar-Abgleich:** Das aktuelle `GAMES`-Array enthält 19 Spieleinträge. Davon liegen 14 Spielseiten unter `games/` und fünf ältere Spielordner auf oberster Ebene (`chain-blast`, `neon-orbit`, `drift-arena`, `shooter`, `farm`). Die Gesamtzahl 19 bezieht sich auf das Portal-Inventar, nicht nur auf `games/*`.
 - **Grenze:** Kein echter iPad-/Safari-Playtest, keine Messung der FPS und keine vollständige Runde in diesen Spielen durchgeführt.
 
+## Qualitätsrunde 12 – Courtside 3PT
+- **Mobile-Rendering:** Die Canvas-Pixelratio ist auf Touch-Geräten auf maximal 1,25 und auf anderen Geräten auf maximal 1,75 begrenzt, statt bisher bis zu 2. Das reduziert die zu zeichnende Pixelmenge besonders auf Tablets und älteren Geräten.
+- **Leerlauf-Performance:** Während Startmenü, Pause und Ergebnisbildschirm wird die Spielfeldgrafik nur noch zehnmal pro Sekunde neu gezeichnet. Während eines aktiven Runs bleibt die volle Animationsrate erhalten.
+- **Pause-Sicherheit:** Das Spiel pausiert nun auch beim Verlust des Browser-Fokus. Beim Pausieren wird ein aktiver Pointer-Capture sicher freigegeben, damit ein unterbrochener Wurf nicht hängen bleibt.
+- **QA:** Inline-JavaScript syntaktisch geprüft; Pixelratio-Grenzen, Idle-Render-Drosselung, Fokus-Pause und Pointer-Capture-Freigabe im Quelltext geprüft.
+- **Grenze:** Keine echte FPS-Messung oder iPad-/Safari-Spielrunde durchgeführt.
+

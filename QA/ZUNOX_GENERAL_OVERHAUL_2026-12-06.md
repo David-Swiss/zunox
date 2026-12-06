@@ -189,3 +189,36 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - Team-Rang und kostenloser Spielerrang werden angezeigt; der kostenlose Rang bleibt aus der Spielzeit abgeleitet. Premium-Ränge bleiben entsprechend dem bestehenden Free-to-Play-System deaktiviert.
 - Alle Detail-/Änderungsaktionen sind serverseitig Owner-geschützt; Passwörter werden weder angezeigt noch auslesbar gemacht.
 - Verifikation: Edge-Function- und Admin-JS-Syntaxchecks sowie Datenbank- und RPC-Schema-Prüfung. Kein vollständiger Browser-/Safari-End-to-End-Test.
+
+
+## Versionshistorie – rückwirkend aus Git-Historie rekonstruiert (06.12.2026)
+
+Die Versionsliste wurde nicht als neuer Start bei 1.0.0 behandelt. Die bisherigen Commits wurden geprüft und die bereits umgesetzten Meilensteine rückwirkend in `assets/zunox-versions.json` eingetragen. Da zuvor keine konsistenten Release-Tags pro Bereich vorhanden waren, sind die Versionsnummern eine nachvollziehbare Rekonstruktion und keine Behauptung, dass diese Nummern früher schon veröffentlicht waren.
+
+| Bereich | Rekonstruierter Stand | Nachweisbare bisherige Meilensteine |
+|---|---:|---|
+| ZUNOX Website | 1.4.0 | Spieleportal-/Mobile-UI, Account/Market, Kosmetik, Bannprüfung, gemeinsame Navigation |
+| ZUNOX Admin | 1.5.0 | Admin-/Moderationsdashboard, Spielerprofile, Rangübersicht, Detailansicht, sichere Ban-/Unban-Aktionen |
+| ZUNOX Clubs | 1.3.0 | Clubs-/Community-Hub, Chat, Owner-Moderation, aufgeräumte Club-Oberfläche |
+| ZUNOX Chess Arena | 1.3.0 | Elo-Bots, Online-1v1/Raumcodes, Remis- und Verbindungslogik |
+| Prism Relay | 1.1.0 | 18 Level, Tutorial, In-Game-Hilfe, iPad-Touch |
+| Wobble Rumble | 1.3.0 | Rematch-Fixes, Dash/Bewegung, Save-Kompatibilität, Bot-Balance |
+| Pizza Panic Rush | 1.4.0 | Rebuild als Stadt-Liefer-Spiel, Liefer-Loop, Restart-/Partikel- und Mobile-Performance-Fixes |
+| SkyForge | 1.0.1 | Gemeinsame UI und Eingabestabilitäts-Fix |
+| Lumen Realm | 1.6.0 | Kampf/Beute/Dorfquests, fünf Shards, fünf Dungeons, Startmenü-Fixes, Biome und drei Postgame-Welten |
+| Aetherfall | 1.1.0 | Pause/Auto-Pause, Fokus-Sicherheit und mobile Steuerung |
+| Neon Grapple | 1.1.0 | Verzeihender erster Swing und Streak-Tracking |
+| Chain Reaction | 1.0.1 | Gemeinsame UI- und Navigationsverbesserungen |
+| Neon Bastion | 1.4.0 | Mehrere Entwicklungsphasen, Maps/Relikte/Mutatoren, Turmklassen und Sound |
+| Voidfall Survivors | 1.3.0 | Wellen-/Boss-Balance und Phantom-Schiff |
+| Neon Orbit | 1.2.0 | Schwierigkeit/Leben angepasst und Fokus-Pause |
+| Driftline Arena | 1.3.0 | Fahrgefühl/Grip, Storage-Fallbacks und Gras-/Grip-Balance |
+| Rival Strike | 1.2.0 | QWERTZ-FPS-Steuerung und Bot-Balance |
+| Chicken Valley | 1.2.0 | Tägliche Aufträge, persistente Farm-Wallet, Pause und Touch-UI |
+| Ballstorm | 1.2.0 | Combo-Rekorde und Boss-Telegraph-/Pointer-Fixes |
+| Courtside 3PT | 1.2.0 | Streak-Fortschritt, Pause/Resume/Restart und Mobile-Performance |
+| Crystal Duel | 1.4.0 | Bot-Duelle, CPvP-Kampfsystem, Dash/Parry, Touch-Steuerung und Pause-Fixes |
+| Frontlines 1939 | 1.1.0 | Vollständiges Strategiespiel und Kampagnen-/Touch-Fixes |
+| ABYSS DIVER | 1.1.0 | Complete Edition mit fünf Zonen und Spielzeit-Tracking |
+
+SemVer ab jetzt: PATCH für Bugfixes/kleine Verbesserungen, MINOR für neue Features/Inhalte, MAJOR für grundlegende inkompatible Änderungen. Gemeinsame Änderungen werden bei allen betroffenen Apps/Spielen nachgetragen. Künftige Änderungen müssen Versionsnummer und Eintrag in `versionHistory` im selben Commit aktualisieren.

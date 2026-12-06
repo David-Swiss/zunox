@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "policy": "SemVer: PATCH für Bugfix/kleine Verbesserung, MINOR für neue Inhalte/Funktionen, MAJOR für inkompatible oder grundlegende Änderungen. Jede Änderung am jeweiligen Bereich erhöht nur dessen Version.",
+  "apps": [
+    {
+      "id": "site",
+      "name": "ZUNOX Website",
+      "path": "index.html",
+      "version": "1.0.0"
+    },
+    {
+      "id": "admin",
+      "name": "ZUNOX Admin",
+      "path": "admin.html",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clubs",
+      "name": "ZUNOX Clubs",
+      "path": "clubs.html",
+      "version": "1.0.0"
+    },
+    {
+      "id": "chess",
+      "name": "ZUNOX Chess Arena",
+      "path": "games/chess/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "prism-relay",
+      "name": "Prism Relay",
+      "path": "games/prism-relay/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "wobble-rumble",
+      "name": "Wobble Rumble",
+      "path": "games/wobble-brawl/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "pizza-panic-rush",
+      "name": "Pizza Panic Rush",
+      "path": "games/panic-pizza/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "skyforge",
+      "name": "SkyForge",
+      "path": "games/flight-sim/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "lumen-realm",
+      "name": "Lumen Realm",
+      "path": "games/lumen-realm/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "aetherfall",
+      "name": "AETHERFALL — The Lost Grove",
+      "path": "games/aetherfall-rebuild/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "neon-grapple",
+      "name": "Neon Grapple",
+      "path": "games/neon-swing/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "chain-reaction",
+      "name": "Chain Reaction",
+      "path": "chain-blast/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "neon-bastion",
+      "name": "Neon Bastion",
+      "path": "games/neon-bastion/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "voidfall-survivors",
+      "name": "Voidfall Survivors",
+      "path": "games/void-survivors/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "neon-orbit",
+      "name": "Neon Orbit: Hyperdrive",
+      "path": "neon-orbit/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "driftline-arena",
+      "name": "Driftline Arena",
+      "path": "drift-arena/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "rival-strike",
+      "name": "Rival Strike: Zero Hour",
+      "path": "shooter/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "chicken-valley",
+      "name": "Chicken Valley Tycoon",
+      "path": "farm/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ballstorm",
+      "name": "Ballstorm: Breakout",
+      "path": "games/ballstorm/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "courtside-3pt",
+      "name": "COURTSIDE: 3PT Rush",
+      "path": "games/courtside-3pt/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "crystal-duel",
+      "name": "Crystal Duel",
+      "path": "games/crystal-duel/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "frontlines-1939",
+      "name": "FRONTLINES 1939",
+      "path": "games/frontlines-1939/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "abyss-diver",
+      "name": "ABYSS DIVER",
+      "path": "games/abyss-diver/",
+      "version": "1.0.0"
+    }
+  ]
+}

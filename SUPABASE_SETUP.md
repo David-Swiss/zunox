@@ -21,6 +21,13 @@ ZUNOX uses a public Supabase publishable key in `assets/supabase-config.js`. Nev
 - The leaderboard views use `security_invoker = true`, so the underlying table grants and RLS policies remain in force.
 - Score submission is not cheat-proof while clients can submit arbitrary score values. Do not treat scores as prize-bearing or competitive until each game submits validated results through a server-side scoring flow.
 
+## Rangsystem
+- `player_rank_economy` und `rank_transactions` sind serverseitig geschützt; Browser-Clients erhalten keinen direkten Lese- oder Schreibzugriff.
+- F2P-Ränge werden über aktive Spielzeit vergeben: Rookie 1 h, Member 5 h, Pro 15 h, Elite 40 h, Legend 100 h.
+- Premium-Ränge VIP, VIP+, MVP und MVP+ sind dauerhaft und können mit ZUNOX-Coins freigeschaltet werden. Upgrades berechnen nur die Preisdifferenz.
+- Tägliche Coin-Boni: F2P 100, VIP 200, VIP+ 300, MVP 500, MVP+ 750.
+- CHF-Preise sind im Shop sichtbar, aber ein echter Checkout ist noch nicht verbunden. Es werden keine Zahlungsdaten im Browser gesammelt.
+
 ## Edge Functions
 - `admin-api` is configured with `verify_jwt=false` because it validates the bearer token itself against Supabase Auth and checks the fixed admin UUID for privileged actions.
 - The service-role key belongs only in Edge Function secrets. It must never be committed to this repository.

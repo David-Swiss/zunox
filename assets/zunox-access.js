@@ -16,17 +16,25 @@
   `;
   document.head.appendChild(uiStyle);
   const ensureBackLink = () => {
-    const hasPortalLink = Array.from(document.querySelectorAll("a[href]")).some(a => {
+    const portalRoot = new URL("../", assetsUrl);
+    const normalizePath = path => path.replace(/index\\.html$/i, "").replace(/\\/?$/, "/");
+    const portalLink = Array.from(document.querySelectorAll("a[href]")).find(a => {
       try {
-        const path = new URL(a.href, location.href).pathname;
-        return path.endsWith("/zunox/") || path.endsWith("/zunox/index.html") || /Zurück zu ZUNOX/i.test(a.textContent || "");
+        const target = new URL(a.href, location.href);
+        return target.origin === portalRoot.origin && normalizePath(target.pathname) === normalizePath(portalRoot.pathname);
       } catch { return false; }
     });
-    if (hasPortalLink || document.querySelector(".zunox-global-back")) return;
+    if (portalLink) {
+      portalLink.classList.add("zunox-global-back");
+      portalLink.setAttribute("aria-label", "Zurück zu ZUNOX");
+      return;
+    }
+    if (document.querySelector(".zunox-global-back")) return;
     const link = document.createElement("a");
     link.className = "zunox-global-back";
-    link.href = new URL("../index.html", assetsUrl).href;
+    link.href = portalRoot.href;
     link.textContent = "← Zurück zu ZUNOX";
+    link.setAttribute("aria-label", "Zurück zu ZUNOX");
     document.documentElement.appendChild(link);
   };
   const overlay = document.createElement("div");

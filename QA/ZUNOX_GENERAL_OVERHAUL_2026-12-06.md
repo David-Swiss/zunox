@@ -127,3 +127,9 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - **QA:** Inline-JavaScript syntaktisch geprüft; Gebäude-, Verkehrs-, Partikel- und Strassen-Culling sowie die Pixelratio-Grenzen im Code kontrolliert.
 - **Grenze:** Die tatsächliche FPS-Verbesserung muss noch auf dem iPad und auf schwächerer Hardware gemessen werden.
 
+## Qualitätsrunde 10 – ZUNOX Chess Arena
+- **Bot-Auswahl:** Die bisherige lange Liste wurde auf die sieben vorgesehenen Gegner umgestellt: Martin (250), Emir (600), Sven (1000), Nadia (1300), Antonio (1500), Isabel (1800) und Meister-Bot (2200 Elo). Namen, Elo-Werte und kurze Persönlichkeiten sind im Auswahlmenü und in den Bot-Daten synchronisiert.
+- **Standardgegner:** Sven mit 1000 Elo bleibt als Standard ausgewählt.
+- **QA:** Sieben Auswahloptionen geprüft, Datenliste und Auswahlindex abgeglichen und `bots.js` nach dem Patch syntaktisch geprüft.
+- **Grenze:** Keine vollständigen Partien gegen alle sieben Stufen und kein Online-Multiplayer-Verbindungstest durchgeführt.
+

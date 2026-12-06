@@ -23,6 +23,9 @@
         msg.innerHTML = "<strong style='color:#ff9d8e'>Dein ZUNOX-Account ist gesperrt.</strong><br>Grund: " + String(data.restriction?.reason || "Nicht angegeben").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])) + (data.restriction?.expires_at ? "<br>Endet: " + new Date(data.restriction.expires_at).toLocaleString() : "<br>Der Bann ist permanent.");
         return;
       }
+      fetch(c.url.replace(/\/$/, "") + "/functions/v1/admin-api", {method:"POST",headers:{apikey:c.anonKey,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"rank-heartbeat"})}).catch(()=>{});
+      const rankTimer=setInterval(()=>{if(document.visibilityState==="visible")fetch(c.url.replace(/\/$/, "") + "/functions/v1/admin-api", {method:"POST",headers:{apikey:c.anonKey,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"rank-heartbeat"})}).catch(()=>{});},60000);
+      window.addEventListener("pagehide",()=>clearInterval(rankTimer),{once:true});
       overlay.remove();
     } catch (e) {
       msg.textContent = e.message || "Zugriff konnte nicht geprüft werden.";

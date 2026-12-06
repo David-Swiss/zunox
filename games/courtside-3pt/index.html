@@ -114,7 +114,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;touch-action:none;u
 (()=>{
 const W=960,H=600,FLOOR=520,HOOP_Y=251,HOOP_L=724,HOOP_R=786,HOOP_C=(HOOP_L+HOOP_R)/2;
 const canvas=document.getElementById('court'),ctx=canvas.getContext('2d',{alpha:false});
-const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+const dpr=Math.min(matchMedia('(pointer:coarse)').matches?1.25:1.75,window.devicePixelRatio||1);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
 const $=id=>document.getElementById(id);
 const timeEl=$('time'),scoreEl=$('score'),streakEl=$('streak'),bestEl=$('best'),statusEl=$('status'),overlay=$('overlay');
 let phase='ready',remaining=60,score=0,shots=0,made=0,streak=0,bestStreak=0,clock=0,lastFrame=0,raf=0,drag=null,particles=[],banner='',bannerUntil=0;
@@ -128,7 +128,7 @@ function setStatus(t){statusEl.textContent=t}
 function resetBall(){ball.x=205;ball.y=455;ball.vx=0;ball.vy=0;ball.mode='ready';ball.resolved=false;ball.spin=0;ball.money=false;pull={x:-48.75,y:60};drag=null}
 function beginRun(){phase='playing';$('pauseOverlay').hidden=true;$('pauseButton').disabled=false;$('pauseButton').textContent='Ⅱ PAUSE';remaining=60;score=0;shots=0;made=0;streak=0;bestStreak=0;clock=0;particles=[];banner='';resetBall();overlay.hidden=true;setStatus('ZIEHEN · ZIELEN · TREFFEN');hud()}
 function finishRun(){if(phase!=='playing')return;phase='finished';$('pauseButton').disabled=true;$('pauseOverlay').hidden=true;const newRecord=score>best;recordStreak=Math.max(recordStreak,bestStreak);try{localStorage.setItem('zunox-courtside-best-streak',String(recordStreak))}catch(_){}if(newRecord){best=score;writeBest()}hud();$('overlayKicker').textContent='BUZZER BEATER / RUN COMPLETE';$('overlayTitle').textContent='TIME IS UP.';$('overlayText').textContent='Du hast '+score+' Punkte mit '+made+' Treffern aus '+shots+' Würfen erzielt. Trefferquote: '+(shots?Math.round(made/shots*100):0)+' %. '+(newRecord?'Neuer Rekord!':'Dein Bestwert: '+best+' Punkte.')+' Beste Serie: '+recordStreak+' Treffer.';$('start').textContent='NOCH EINE RUNDE ↗';$('overlay').hidden=false;setStatus('RUN BEENDET · '+(shots?Math.round(made/shots*100):0)+'% TREFFERQUOTE')}
-function pauseRun(){if(phase!=='playing')return;phase='paused';drag=null;$('pauseOverlay').hidden=false;$('pauseButton').textContent='▶ WEITER';$('resume').focus();setStatus('PAUSIERT · DEIN RUN WARTET');}
+function pauseRun(){if(phase!=='playing')return;if(drag&&canvas.hasPointerCapture(drag.id)){try{canvas.releasePointerCapture(drag.id)}catch(_){}}phase='paused';drag=null;$('pauseOverlay').hidden=false;$('pauseButton').textContent='▶ WEITER';$('resume').focus();setStatus('PAUSIERT · DEIN RUN WARTET');}
 function resumeRun(){if(phase!=='paused')return;phase='playing';$('pauseOverlay').hidden=true;$('pauseButton').textContent='Ⅱ PAUSE';lastFrame=0;$('pauseButton').focus();setStatus('ZIEHEN · ZIELEN · TREFFEN');}
 function togglePause(){if(phase==='playing')pauseRun();else if(phase==='paused')resumeRun();}
 function launch(){if(phase!=='playing'||ball.mode!=='ready')return;let m=Math.hypot(pull.x,pull.y);if(m<42){pull={x:-48.75,y:60};m=Math.hypot(pull.x,pull.y)}const scale=14.4;ball.vx=-pull.x*scale;ball.vy=-pull.y*scale;ball.mode='flying';ball.resolved=false;ball.money=(shots+1)%5===0;shots++;ball.spin=0;setStatus(ball.money?'MONEYBALL IN DER LUFT!':'WURF '+shots+' · FINDE DEN SWISH');}
@@ -197,8 +197,8 @@ function release(e){if(!drag||drag.id!==e.pointerId)return;drag=null;launch()}
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',()=>{drag=null});
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='p'||k==='escape'){if(phase==='playing'||phase==='paused'){e.preventDefault();togglePause();}return;}if(phase!=='playing')return;if([' ','arrowleft','arrowright','arrowup','arrowdown'].includes(k))e.preventDefault();if(ball.mode!=='ready')return;const step=e.shiftKey?8:3;if(k==='arrowleft'||k==='a')pull.x-=step;if(k==='arrowright'||k==='d')pull.x+=step;if(k==='arrowup'||k==='w')pull.y-=step;if(k==='arrowdown'||k==='s')pull.y+=step;clampPull();if(k===' ')launch()});
 $('start').addEventListener('click',beginRun);$('pauseButton').addEventListener('click',togglePause);$('resume').addEventListener('click',resumeRun);$('restartRun').addEventListener('click',beginRun);
-function frame(now){const dt=lastFrame?Math.min(.032,(now-lastFrame)/1000):0;lastFrame=now;if(!document.hidden&&phase==='playing')update(dt);draw();raf=requestAnimationFrame(frame)}
-document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();if(document.hidden&&phase==='playing')pauseRun()});
+function frame(now){const dt=lastFrame?Math.min(.032,(now-lastFrame)/1000):0;lastFrame=now;if(!document.hidden&&phase==='playing')update(dt);if(phase==='playing'||now-lastDraw>=100){draw();lastDraw=now;}raf=requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();if(document.hidden&&phase==='playing')pauseRun()});window.addEventListener('blur',()=>{if(phase==='playing')pauseRun()});
 window.addEventListener('pagehide',()=>{if(raf)cancelAnimationFrame(raf)});
 hud();bestEl.textContent=String(best).padStart(3,'0');raf=requestAnimationFrame(frame);
 })();

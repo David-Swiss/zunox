@@ -64,7 +64,30 @@ thead{position:sticky;top:0;background:#142329}
 let S=null,codeExpires=0,offset=0,timer=null,showReportArchive=false,data={users:[],reports:[],restrictions:[],audit:[],roles:[]};
 function session(){try{return JSON.parse(localStorage.getItem("zunox-auth-session")||"null")}catch{return null}}
 const $=s=>document.querySelector(s),msg=t=>$("#message").textContent=t;
-async function api(action,extra={}){if(!S?.access_token)throw Error("Kein Login gefunden. Bitte auf ZUNOX anmelden.");const c=window.ZUNOX_SUPABASE||{};const r=await fetch(c.url.replace(/\/$/,"")+"/functions/v1/admin-api",{method:"POST",headers:{apikey:c.anonKey,Authorization:"Bearer "+S.access_token,"Content-Type":"application/json"},body:JSON.stringify({action,...extra})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Anfrage fehlgeschlagen.");return d}
+async function refreshLoginSession(){
+  const c=window.ZUNOX_SUPABASE||{};
+  if(!S?.refresh_token)throw Error("Deine Anmeldung ist abgelaufen. Bitte melde dich auf ZUNOX erneut an.");
+  const r=await fetch(c.url.replace(/\/$/,"")+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:c.anonKey,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:S.refresh_token})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.access_token||!d.refresh_token){
+    try{localStorage.removeItem("zunox-auth-session")}catch{}
+    S=null;
+    throw Error("Deine Anmeldung ist abgelaufen. Bitte melde dich auf ZUNOX erneut an.");
+  }
+  S={...S,...d,user:d.user||S.user};
+  try{localStorage.setItem("zunox-auth-session",JSON.stringify(S))}catch{}
+  return S;
+}
+async function api(action,extra={},retry=true){
+  if(!S?.access_token)throw Error("Kein Login gefunden. Bitte auf ZUNOX anmelden.");
+  const c=window.ZUNOX_SUPABASE||{};
+  if(retry&&S.refresh_token&&S.expires_at&&Number(S.expires_at)<=Math.floor(Date.now()/1000)+60)await refreshLoginSession();
+  const r=await fetch(c.url.replace(/\/$/,"")+"/functions/v1/admin-api",{method:"POST",headers:{apikey:c.anonKey,Authorization:"Bearer "+S.access_token,"Content-Type":"application/json"},body:JSON.stringify({action,...extra})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok&&retry&&r.status===401&&S.refresh_token){await refreshLoginSession();return api(action,extra,false);}
+  if(!r.ok)throw Error(d.error||"Anfrage fehlgeschlagen.");
+  return d;
+}
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function load(){try{S=session();if(!S?.access_token)throw Error("Bitte zuerst auf ZUNOX anmelden und dann diese Seite neu laden.");const c=await api("code");$("#current-code").textContent=c.code;codeExpires=c.expiresAt;offset=c.serverTime-Math.floor(Date.now()/1000);tick();clearInterval(timer);timer=setInterval(tick,1000);const d=await api("admin-data",{code:c.code});data=d;render();msg("Admin bestätigt. Daten aktuell.");}catch(e){msg(e.message);}}
 function tick(){const n=Math.max(0,codeExpires-(Math.floor(Date.now()/1000)+offset));$("#countdown").textContent=[Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(x=>String(x).padStart(2,"0")).join(":");if(n===0)load()}

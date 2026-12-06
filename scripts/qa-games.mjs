@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 
 const root = process.cwd();
 const gameRoots = ["games", "chain-blast", "drift-arena", "farm", "neon-orbit", "shooter"];
@@ -81,7 +80,7 @@ for (const file of htmlFiles) {
 
 for (const file of jsFiles) {
   const source = fs.readFileSync(file, "utf8");
-  checkSyntax(file, source, file.endsWith(".mjs"));
+  checkSyntax(file, source, true);
   checkImports(file, source);
 }
 

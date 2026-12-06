@@ -152,12 +152,12 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
       if(b.dataset.request){await call("club-request-respond",{requestId:b.dataset.request,status:b.dataset.status});await openClub(selected);return;}
       if(b.dataset.friend){await call("player-friend-respond",{requestId:b.dataset.friend,status:b.dataset.status});await refresh();return;}
       if(b.dataset.unfriend){if(confirm("Freund wirklich entfernen?")){await call("player-friend-remove",{userId:b.dataset.unfriend});await refresh();}return;}
-      if(b.dataset.rsvp){await call("club-event-rsvp",{clubId:selected,eventId:b.dataset.rsvp,status:b.dataset.status});await openClub(selected);tab="events";return;}
+      if(b.dataset.rsvp){await call("club-event-rsvp",{clubId:selected,eventId:b.dataset.rsvp,status:b.dataset.status});await openClub(selected);tab="events";renderClub();return;}
       if(b.dataset.fav){await call("player-favorite-toggle",{gameSlug:b.dataset.fav});await refresh();return;}
       if(b.dataset.kick){if(confirm("Mitglied wirklich aus dem Club entfernen?")){await call("club-remove-member",{clubId:selected,userId:b.dataset.kick});await openClub(selected);}return;}
       if(b.dataset.deletePost){if(confirm("Beitrag löschen?")){await call("club-post-delete",{clubId:selected,postId:b.dataset.deletePost});await openClub(selected);}return;}
-      if(b.dataset.deleteChat){await call("club-chat-delete",{clubId:selected,messageId:b.dataset.deleteChat});await openClub(selected);return;}
-      if(b.dataset.cancelEvent){await call("club-event-cancel",{clubId:selected,eventId:b.dataset.cancelEvent});await openClub(selected);return;}
+      if(b.dataset.deleteChat){await call("club-chat-delete",{clubId:selected,messageId:b.dataset.deleteChat});await openClub(selected);tab="chat";renderClub();return;}
+      if(b.dataset.cancelEvent){await call("club-event-cancel",{clubId:selected,eventId:b.dataset.cancelEvent});await openClub(selected);tab="events";renderClub();return;}
       if(b.id==="leave-club"){if(clubData.member.isOwner){if(confirm("Club endgültig löschen? Alle Club-Inhalte und Mitgliedschaften werden entfernt.")){await call("club-delete",{clubId:selected});selected=null;clubData=null;await refresh();}}else if(confirm("Club verlassen?")){await call("club-leave",{clubId:selected});selected=null;clubData=null;await refresh();}return;}
       if(b.id==="global-refresh"){await loadGlobal();return;}
       if(b.dataset.globalDelete){if(confirm("Diesen Club global löschen?")){await call("global-club-delete",{clubId:b.dataset.globalDelete});await loadGlobal();await refresh();}return;}
@@ -169,12 +169,12 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
       if(f.id==="create-form"){status("#create-msg","Club wird erstellt …");await call("club-create",{name:$("#create-name").value,description:$("#create-description").value,visibility:$("#create-visibility").value,accentColor:$("#create-color").value});f.reset();$("#create-color").value="#b9ff68";status("#create-msg","Club erstellt!");await refresh();return;}
       if(f.id==="friend-form"){const d=await call("player-friend-request",{username:$("#friend-name").value});status("#friend-msg","Anfrage an "+d.username+" gesendet.");f.reset();return;}
       if(f.id==="post-form"){await call("club-post",{clubId:selected,title:$("#post-title").value,body:$("#post-body").value,postType:$("#post-type").value,pinned:$("#post-pinned").checked});await openClub(selected);return;}
-      if(f.id==="chat-form"){await call("club-chat-send",{clubId:selected,body:$("#chat-text").value});await openClub(selected);tab="chat";return;}
+      if(f.id==="chat-form"){await call("club-chat-send",{clubId:selected,body:$("#chat-text").value});await openClub(selected);tab="chat";renderClub();return;}
       if(f.id==="invite-form"){const d=await call("club-invite",{clubId:selected,username:$("#invite-name").value});status("#invite-msg","Einladung an "+d.username+" gesendet.");f.reset();return;}
       if(f.classList.contains("permission-form")){const permissions={};Object.keys(permissionNames).forEach(k=>permissions[k]=!!f.elements[k]?.checked);await call("club-member-role",{clubId:selected,userId:f.dataset.member,role:f.elements.role.value,permissions});await openClub(selected);return;}
-      if(f.id==="event-form"){await call("club-event-create",{clubId:selected,title:$("#event-title").value,description:$("#event-description").value,startsAt:new Date($("#event-date").value).toISOString()});await openClub(selected);tab="events";return;}
-      if(f.id==="settings-form"){await call("club-update",{clubId:selected,name:$("#setting-name").value,description:$("#setting-description").value,visibility:$("#setting-visibility").value,accentColor:$("#setting-color").value});await openClub(selected);tab="settings";return;}
-      if(f.id==="transfer-form"){const target=$("#transfer-user").value;if(!target||!confirm("Club-Besitz wirklich übertragen?"))return;await call("club-transfer-owner",{clubId:selected,userId:target});await openClub(selected);tab="settings";return;}
+      if(f.id==="event-form"){await call("club-event-create",{clubId:selected,title:$("#event-title").value,description:$("#event-description").value,startsAt:new Date($("#event-date").value).toISOString()});await openClub(selected);tab="events";renderClub();return;}
+      if(f.id==="settings-form"){await call("club-update",{clubId:selected,name:$("#setting-name").value,description:$("#setting-description").value,visibility:$("#setting-visibility").value,accentColor:$("#setting-color").value});await openClub(selected);tab="settings";renderClub();return;}
+      if(f.id==="transfer-form"){const target=$("#transfer-user").value;if(!target||!confirm("Club-Besitz wirklich übertragen?"))return;await call("club-transfer-owner",{clubId:selected,userId:target});await openClub(selected);tab="settings";renderClub();return;}
     }catch(err){const target=f.querySelector(".msg");if(target)target.textContent=err.message;else alert(err.message);}
   });
   async function loadGlobal(){

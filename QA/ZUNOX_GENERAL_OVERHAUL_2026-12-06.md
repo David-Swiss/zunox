@@ -107,3 +107,11 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - **QA:** Aktualisiertes Inline-JavaScript syntaktisch geprüft; Reset-Aufrufe in Pause, Missionsstart und beiden Ergebniswegen im Quellcode kontrolliert.
 - **Grenze:** Kein echter Fluglauf auf iPad/Safari durchgeführt.
 
+## Qualitätsrunde 7 – Aetherfall: The Lost Grove
+- **Pause-System:** Ein eigenes Pause-Overlay mit Weiter-Button wurde ergänzt. Pausieren und Fortsetzen funktionieren über die HUD-Schaltfläche sowie P/Escape.
+- **Automatische Pause:** Beim Wechsel in einen anderen Tab und beim Verlassen des Browserfensters wird das Abenteuer pausiert und gespeichert. So läuft die Welt nicht unbemerkt weiter.
+- **Eingabe-Sicherheit:** Tastatur-, Touch-Stick- und Kamera-Zieheingaben werden beim Pausieren zurückgesetzt. Während der Pause wird die Spielsimulation angehalten.
+- **Mobile UI:** Die Pause-Schaltfläche ist auf Touch-Geräten erreichbar und erscheint erst nach dem Start des Abenteuers.
+- **QA:** Das Modulskript wurde nach Entfernen des externen Import-Headers syntaktisch geprüft. Pause-Overlay, CSS, Tastatursteuerung, automatisches Pausieren und Simulations-Stopp wurden im Quelltext geprüft.
+- **Grenze:** Kein echter WebGL-/Safari-/iPad-Playtest durchgeführt; die externe Three.js-CDN-Abhängigkeit bleibt bestehen.
+

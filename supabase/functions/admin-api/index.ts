@@ -17,17 +17,6 @@ async function getUser(auth: string) {
   if (!r.ok) throw new Error("Sitzung ungültig. Bitte neu anmelden.");
   return await r.json();
 }
-async function currentCode() {
-  const rows = await adminFetch("/rest/v1/admin_code_state?id=eq.true&select=secret");
-  const secret = rows[0]?.secret;
-  if (!secret) throw new Error("Admin-Code-Speicher fehlt. Bitte admin-code-schema.sql ausführen.");
-  const period = 10800, now = Math.floor(Date.now() / 1000), counter = Math.floor(now / period);
-  const msg = new Uint8Array(8); new DataView(msg.buffer).setBigUint64(0, BigInt(counter), false);
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg)), offset = mac[mac.length - 1] & 15;
-  const n = ((mac[offset] & 127) << 24) | ((mac[offset + 1] & 255) << 16) | ((mac[offset + 2] & 255) << 8) | (mac[offset + 3] & 255);
-  return { code: String(n % 1000000).padStart(6, "0"), expiresAt: (counter + 1) * period, serverTime: now };
-}
 async function adminFetch(path: string, init: RequestInit = {}) {
   const headers = { apikey: env("SUPABASE_SERVICE_ROLE_KEY"), Authorization: "Bearer " + env("SUPABASE_SERVICE_ROLE_KEY"), "Content-Type": "application/json", ...(init.headers || {}) };
   const r = await fetch(env("SUPABASE_URL") + path, { ...init, headers });
@@ -44,10 +33,6 @@ async function sendInboxMessage(recipientId: string, title: string, body: string
 }
 async function requireAdmin(user: any) {
   if (user.id !== ADMIN_USER_ID) throw new Error("Kein Admin-Zugriff.");
-}
-async function requireCode(input: string) {
-  const c = await currentCode();
-  if (input !== c.code) throw new Error("Admin-Code falsch oder abgelaufen. Bitte aktuellen Code neu laden.");
 }
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -232,7 +217,6 @@ Deno.serve(async (req) => {
       await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: action, reason: "Highscore durch Admin bearbeitet" }) });
       return json({ ok: true });
     }
-    if (action === "code") return json(await currentCode());
     if (action === "report-status") {
       const id = Number(body.reportId), status = String(body.status);
       if (!Number.isSafeInteger(id) || id < 1 || !["new", "reviewing", "done", "closed"].includes(status)) throw new Error("Ungültige Report-ID oder Status.");
@@ -288,16 +272,6 @@ Deno.serve(async (req) => {
       });
       return json({ ok: true, recipients: profiles.length });
     }
-    if (action === "rotate-code") {
-      const bytes = crypto.getRandomValues(new Uint8Array(32));
-      const secret = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-      await adminFetch("/rest/v1/admin_code_state?id=eq.true", {
-        method: "PATCH",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ secret, rotated_at: new Date().toISOString() }),
-      });
-      return json({ ok: true, ...(await currentCode()) });
-    }
     if (action === "admin-data") {
       const [users, reports, restrictions, audit, rankEconomy, roles, supporterRanks] = await Promise.all([
         adminFetch("/auth/v1/admin/users?page=1&per_page=200"),
@@ -313,34 +287,81 @@ Deno.serve(async (req) => {
       return json({ users: (users.users || []).map((u: any) => ({ id: u.id, username: names.get(u.id) || u.user_metadata?.username || u.email || "Spieler", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at })), reports, restrictions, audit, rankEconomy, roles, supporterRanks });
     }
     if (action === "restrict") {
-      const type = body.type;
+      const type = String(body.type || "");
       if (!["ban", "mute"].includes(type)) throw new Error("Ungültige Aktion.");
       const userId = String(body.userId || "");
       if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID) throw new Error("Ungültige Spieler-ID.");
       const reason = String(body.reason || "").trim().slice(0, 500);
-      if (!reason) throw new Error("Bitte einen Grund angeben.");
+      if (reason.length < 3) throw new Error("Bitte einen aussagekräftigen Grund mit mindestens 3 Zeichen angeben.");
       const hours = body.hours === "permanent" ? null : Number(body.hours);
       if (hours !== null && (!Number.isFinite(hours) || hours < 1 || hours > 8760)) throw new Error("Dauer muss zwischen 1 Stunde und 365 Tagen liegen.");
+      const profiles = await adminFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(userId) + "&select=id,username");
+      if (!profiles.length) throw new Error("Spielerprofil wurde nicht gefunden.");
+      const oldRows = await adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&restriction_type=eq." + type + "&select=*");
+      const previous = oldRows[0] || null;
       const expires = hours === null ? null : new Date(Date.now() + hours * 3600000).toISOString();
-      await adminFetch("/rest/v1/user_restrictions?on_conflict=user_id,restriction_type", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: userId, restriction_type: type, reason, expires_at: expires, created_by: user.id }) });
-      await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: type, reason, expires_at: expires }) });
-      const targetProfiles = await adminFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(userId) + "&select=username");
-      const targetName = targetProfiles[0]?.username || "Spieler";
+      await adminFetch("/rest/v1/user_restrictions?on_conflict=user_id,restriction_type", {
+        method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ user_id: userId, restriction_type: type, reason, expires_at: expires, created_by: user.id }),
+      });
+      if (type === "ban") {
+        try {
+          await adminFetch("/auth/v1/admin/users/" + encodeURIComponent(userId), {
+            method: "PUT", body: JSON.stringify({ ban_duration: hours === null ? "876000h" : String(hours) + "h" }),
+          });
+        } catch (error) {
+          if (previous) {
+            await adminFetch("/rest/v1/user_restrictions?on_conflict=user_id,restriction_type", {
+              method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+              body: JSON.stringify({ user_id: userId, restriction_type: type, reason: previous.reason, expires_at: previous.expires_at, created_by: previous.created_by }),
+            }).catch(() => {});
+          } else {
+            await adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&restriction_type=eq." + type, { method: "DELETE" }).catch(() => {});
+          }
+          throw error;
+        }
+      }
+      const targetName = profiles[0].username || "Spieler";
       const durationText = expires ? "Dauer: bis " + new Date(expires).toLocaleString("de-CH") + "." : "Dauer: permanent.";
-      await sendInboxMessage(userId, type === "ban" ? "Dein Account wurde gebannt" : "Du wurdest stummgeschaltet",
-        "Hallo " + targetName + ",\n\n" + (type === "ban" ? "dein Zugang zu ZUNOX wurde gesperrt." : "du kannst vorübergehend kein Feedback senden.") + "\n\nGrund: " + reason + "\n" + durationText + "\n\nBei Fragen kannst du dich an das ZUNOX-Team wenden.",
-        "moderation", user.id);
-      return json({ ok: true });
+      const warning: string[] = [];
+      try {
+        await adminFetch("/rest/v1/admin_audit_log", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: type, reason, expires_at: expires }),
+        });
+      } catch (error) { warning.push("Audit-Protokoll konnte nicht aktualisiert werden."); }
+      try {
+        await sendInboxMessage(userId, type === "ban" ? "Dein Account wurde gebannt" : "Du wurdest stummgeschaltet",
+          "Hallo " + targetName + ",\n\n" + (type === "ban" ? "dein Zugang zu ZUNOX wurde gesperrt." : "du kannst vorübergehend kein Feedback senden.") + "\n\nGrund: " + reason + "\n" + durationText + "\n\nBei Fragen kannst du dich an das ZUNOX-Team wenden.",
+          "moderation", user.id);
+      } catch (error) { warning.push("Die Benachrichtigung konnte nicht gesendet werden."); }
+      return json({ ok: true, authBanned: type === "ban", warning });
     }
     if (action === "remove-restriction") {
       const userId = String(body.userId || ""), type = String(body.type || "");
-      if (!["ban", "mute"].includes(type)) throw new Error("Ungültige Aktion.");
-      await adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&restriction_type=eq." + type, { method: "DELETE" });
-      await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "remove-" + type, reason: String(body.reason || "Aufgehoben").slice(0, 500) }) });
-      await sendInboxMessage(userId, type === "ban" ? "Dein Bann wurde aufgehoben" : "Deine Stummschaltung wurde aufgehoben",
-        type === "ban" ? "Dein Bann auf ZUNOX wurde durch das Team aufgehoben. Du kannst die Website wieder normal nutzen." : "Deine Stummschaltung auf ZUNOX wurde durch das Team aufgehoben. Du kannst wieder Feedback senden.",
-        "moderation", user.id);
-      return json({ ok: true });
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID || !["ban", "mute"].includes(type)) throw new Error("Ungültiger Spieler oder Aktion.");
+      const oldRows = await adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&restriction_type=eq." + type + "&select=*");
+      if (type === "ban") {
+        await adminFetch("/auth/v1/admin/users/" + encodeURIComponent(userId), {
+          method: "PUT", body: JSON.stringify({ ban_duration: "none" }),
+        });
+      }
+      const removed = await adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&restriction_type=eq." + type + "&select=id", {
+        method: "DELETE", headers: { Prefer: "return=representation" },
+      });
+      const warning: string[] = [];
+      try {
+        await adminFetch("/rest/v1/admin_audit_log", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "remove-" + type, reason: String(body.reason || "Aufgehoben").slice(0, 500) }),
+        });
+      } catch (error) { warning.push("Audit-Protokoll konnte nicht aktualisiert werden."); }
+      try {
+        if (oldRows.length) await sendInboxMessage(userId, type === "ban" ? "Dein Bann wurde aufgehoben" : "Deine Stummschaltung wurde aufgehoben",
+          type === "ban" ? "Dein Bann auf ZUNOX wurde durch das Team aufgehoben. Du kannst die Website wieder normal nutzen." : "Deine Stummschaltung auf ZUNOX wurde durch das Team aufgehoben. Du kannst wieder Feedback senden.",
+          "moderation", user.id);
+      } catch (error) { warning.push("Die Benachrichtigung konnte nicht gesendet werden."); }
+      return json({ ok: true, removed: Array.isArray(removed) ? removed.length : oldRows.length, warning });
     }
     throw new Error("Unbekannte Aktion.");
   } catch (e) {

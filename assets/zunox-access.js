@@ -70,6 +70,10 @@
       window.addEventListener("pagehide",()=>{heartbeat();clearInterval(rankTimer);},{once:true});
       overlay.remove();
       ensureBackLink();
+      const versionScript = document.createElement("script");
+      versionScript.src = new URL("zunox-version.js", assetsUrl).href;
+      versionScript.defer = true;
+      document.head.appendChild(versionScript);
     } catch (e) {
       msg.textContent = e.message || "Zugriff konnte nicht geprüft werden.";
     }

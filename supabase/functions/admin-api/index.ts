@@ -187,7 +187,7 @@ Deno.serve(async (req) => {
     if (action === "update-player") {
       const userId = String(body.userId || ""), username = String(body.username || "").trim();
       const coins = Number(body.coins), playtimeSeconds = Number(body.playtimeSeconds);
-      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID) throw new Error("Ungültiger Spieler.");
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error("Ungültiger Spieler.");
       if (!/^[A-Za-z0-9_-]{3,18}$/.test(username)) throw new Error("Benutzername: 3–18 Zeichen, nur Buchstaben, Zahlen, _ oder -.");
       if (!Number.isSafeInteger(coins) || coins < 0 || !Number.isSafeInteger(playtimeSeconds) || playtimeSeconds < 0) throw new Error("Coins und Spielzeit müssen gültige positive Ganzzahlen sein.");
       const existing = await adminFetch("/rest/v1/profiles?username=eq." + encodeURIComponent(username) + "&id=neq." + encodeURIComponent(userId) + "&select=id&limit=1");
@@ -208,8 +208,9 @@ Deno.serve(async (req) => {
     }
     if (action === "set-staff-role") {
       const userId = String(body.userId || ""), role = String(body.role || "");
-      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID) throw new Error("Ungültiger Spieler.");
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error("Ungültiger Spieler.");
       if (!["player","owner","mod","dev"].includes(role)) throw new Error("Ungültiger Team-Rang.");
+      if (userId === ADMIN_USER_ID && role !== "owner") throw new Error("Der Owner-Account muss den Team-Rang Owner behalten.");
       if (role === "player") await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(userId), { method: "DELETE" });
       else await adminFetch("/rest/v1/staff_roles?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: userId, role, assigned_by: user.id }) });
       await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "staff-role", reason: role }) });
@@ -217,7 +218,7 @@ Deno.serve(async (req) => {
     }
     if (action === "set-supporter-rank") {
       const userId = String(body.userId || ""), rankCode = body.rankCode == null || body.rankCode === "" ? null : String(body.rankCode);
-      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID) throw new Error("Ungültiger Spieler.");
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error("Ungültiger Spieler.");
       if (rankCode !== null && !["helper","supporter","king","god","zunox_legend"].includes(rankCode)) throw new Error("Ungültiger Supporter-Rang.");
       await adminFetch("/rest/v1/player_rank_economy?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: userId, supporter_rank_code: rankCode }) });
       await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "supporter-rank", reason: rankCode || "Supporter-Rang entfernt" }) });

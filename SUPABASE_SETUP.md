@@ -1,30 +1,34 @@
-# ZUNOX account + leaderboard setup
+# ZUNOX – Supabase Setup
 
-## 1. Create the Supabase project
-1. Create a project at https://supabase.com/dashboard
-2. Open Project Settings -> API.
-3. Copy the Project URL and the anon/public key.
-4. Paste both into `assets/supabase-config.js`.
-   Never use the service_role key in the website.
+ZUNOX uses a public Supabase publishable key in `assets/supabase-config.js`. Never place a `service_role` or secret key in GitHub Pages or browser JavaScript.
 
-## 2. Create the database
-1. Open SQL Editor in the Supabase dashboard.
-2. Open `supabase/schema.sql` from this repository.
-3. Run the complete SQL script.
+## Current account flow
+- Players register and sign in with a ZUNOX username and password through the `admin-api` Edge Function.
+- The function maps usernames to internal synthetic email addresses. Players do not need to enter an email address.
+- Sessions are stored in the browser so the player stays signed in on that device.
+- A player can change or upgrade their password from the Account page.
 
-## 3. Configure passwordless instant accounts
-In the Supabase Dashboard:
-1. Open Authentication -> Sign In / Providers (or Auth Providers).
-2. Enable **Anonymous Sign-Ins**.
-3. No email confirmation or password is used by this signup flow.
+## Database
+1. Open the Supabase SQL Editor.
+2. Run `supabase/schema.sql` for the initial profiles, scores and leaderboard objects.
+3. The later moderation/inbox tables are managed separately and should not be dropped or recreated by rerunning the base schema.
+4. Keep RLS enabled on all exposed tables.
 
-The ZUNOX form asks for a player name and an email address, then creates an anonymous Supabase session immediately. The email is saved only as unverified user metadata; it is NOT used to authenticate the player.
+## Leaderboard access model
+- `profiles` and `game_scores` have public SELECT policies; only public profile fields and score rows are exposed.
+- Anonymous visitors receive SELECT only on those tables and the leaderboard views.
+- Authenticated players may insert scores only for their own `auth.uid()`.
+- The leaderboard views use `security_invoker = true`, so the underlying table grants and RLS policies remain in force.
+- Score submission is not cheat-proof while clients can submit arbitrary score values. Do not treat scores as prize-bearing or competitive until each game submits validated results through a server-side scoring flow.
 
-**Important limitations:** the account is tied to the current browser/device session. If the player clears site data, changes device, or loses the session, they cannot recover the account using the email address. Anyone can enter someone else's email because it is not verified. Do not use this as proof of identity or for valuable rewards. A real email-based passwordless login would require a one-time link/code sent to that email.
+## Edge Functions
+- `admin-api` is configured with `verify_jwt=false` because it validates the bearer token itself against Supabase Auth and checks the fixed admin UUID for privileged actions.
+- The service-role key belongs only in Edge Function secrets. It must never be committed to this repository.
+- Inbox messages, moderation, reports and admin audit records are accessed through the Edge Function, not direct client table grants.
 
-## Current implementation boundary
-- Instant anonymous account creation uses Supabase Auth; no password, email confirmation, or login link.
-- Player profiles and public global leaderboard views are created by the SQL script.
-- The portal can read overall and per-game leaderboards.
-- Score rows are currently user-owned, but client-submitted scores are NOT cheat-proof. Do not treat them as an official competitive ranking until score submission is moved behind server-side validation (for example, Supabase Edge Functions) and each game has a validated scoring flow.
-- No password or service-role secret is stored in this repository.
+## Security checks
+After schema or policy changes:
+- Verify RLS is enabled.
+- Check that anonymous users can read the leaderboard but cannot insert scores.
+- Check that authenticated users can insert only rows whose `user_id` matches their own account.
+- Run Supabase Security and Performance Advisors and review any new findings.

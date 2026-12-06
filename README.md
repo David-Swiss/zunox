@@ -11,6 +11,11 @@
 - Das Portal und die Spiele müssen auf Desktop, iPad und Touch-Geräten bedienbar bleiben.
 - Kein Service-Role-Key und keine geheimen Supabase-Schlüssel in Frontend-Dateien.
 
+## Rangsystem
+- Kostenlose Spielzeit-Ränge plus Premium-Ränge VIP, VIP+, MVP und MVP+.
+- ZUNOX-Coins, tägliche Belohnungen und serverseitige Coin-Käufe.
+- Admin kann Premium-Ränge vergeben und entfernen.
+
 ## Portal-Funktionen
 - Spielekatalog mit Suche, Genre-Filtern, Favoriten und Sortierung.
 - ZUNOX-Account, globale Rangliste und Spieler-Postfach mit Benachrichtigungen.

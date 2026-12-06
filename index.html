@@ -383,7 +383,7 @@ function applyMarketCosmetics(){
  if(name){name.classList.remove('market-name-mint','market-name-acid','market-name-violet');if(color)name.classList.add('market-name-'+color);}
  document.body.classList.remove('market-theme-emerald','market-theme-aurora');
  const theme=get('dashboard')?.item_sku?.replace('theme-','');if(theme)document.body.classList.add('market-theme-'+theme);
- const profileCard=document.querySelector('#page-account .account-card');if(profileCard){profileCard.classList.remove('market-bg-space','market-bg-toxic');const bg=get('profile_bg')?.item_sku?.replace('bg-','');if(bg)profileCard.classList.add('market-bg-'+bg);}
+ const profileCard=document.querySelector('#page-account .account-card');if(profileCard){profileCard.classList.remove('market-bg-space','market-bg-toxic');const bgItem=marketState.items.find(i=>i.sku===get('profile_bg')?.item_sku);const bg=bgItem?.style_value;if(bg)profileCard.classList.add('market-bg-'+bg);}
  const title=get('title');const sub=document.querySelector('.profile-chip small');if(sub&&zunoxSession?.user){const base=window.zunoxRankLabel||'ZUNOX PLAYER';sub.textContent=base+(title?' · '+title.item_sku.replace('title-','').replace(/-/g,' ').toUpperCase():'');}
 }
 function renderMarket(){

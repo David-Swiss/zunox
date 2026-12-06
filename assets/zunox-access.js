@@ -58,7 +58,8 @@
       fetch(c.url.replace(/\/$/, "") + "/functions/v1/admin-api", {method:"POST",headers:{apikey:c.anonKey,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"rank-heartbeat"})}).catch(()=>{});
       const rankTimer=setInterval(()=>{if(document.visibilityState==="visible")fetch(c.url.replace(/\/$/, "") + "/functions/v1/admin-api", {method:"POST",headers:{apikey:c.anonKey,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"rank-heartbeat"})}).catch(()=>{});},60000);
       window.addEventListener("pagehide",()=>clearInterval(rankTimer),{once:true});
-      overlay.remove();\n      ensureBackLink();
+      overlay.remove();
+      ensureBackLink();
     } catch (e) {
       msg.textContent = e.message || "Zugriff konnte nicht geprüft werden.";
     }

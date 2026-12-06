@@ -43,12 +43,13 @@
       "id": "clubs",
       "name": "ZUNOX Clubs",
       "path": "clubs.html",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen.",
         "1.1.0 – ZUNOX Clubs und Community-Hub mit Chat eingeführt.",
         "1.2.0 – Owner-weite Moderationskonsole und Chat-Benachrichtigungen ergänzt.",
-        "1.3.0 – Club-Hub aufgeräumt und Spielertools einklappbar gemacht."
+        "1.3.0 – Club-Hub aufgeräumt und Spielertools einklappbar gemacht.",
+        "1.4.0 – Ausrüstbare ZUNOX-Chat-Themes aus dem Cosmetic Market werden im Club-Chat angewendet."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },

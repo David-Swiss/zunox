@@ -155,6 +155,63 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
     await requireAdmin(user);
+    if (action === "player-detail") {
+      const userId = String(body.userId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error("Ungültiger Spieler.");
+      const [account, profiles, economyRows, scores, transactions, messages, restrictions, roles] = await Promise.all([
+        adminFetch("/auth/v1/admin/users/" + encodeURIComponent(userId)),
+        adminFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(userId) + "&select=id,username,created_at"),
+        adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(userId) + "&select=*"),
+        adminFetch("/rest/v1/game_scores?user_id=eq." + encodeURIComponent(userId) + "&select=id,game_slug,score,created_at&order=created_at.desc&limit=100"),
+        adminFetch("/rest/v1/rank_transactions?user_id=eq." + encodeURIComponent(userId) + "&select=id,transaction_type,coin_delta,rank_code,note,created_at&order=created_at.desc&limit=100"),
+        adminFetch("/rest/v1/inbox_messages?recipient_user_id=eq." + encodeURIComponent(userId) + "&select=id,message_type,title,body,created_at,read_at&order=created_at.desc&limit=100"),
+        adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&select=*&order=created_at.desc"),
+        adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(userId) + "&select=role")
+      ]);
+      const profile = profiles[0];
+      if (!profile) throw new Error("Spielerprofil nicht gefunden.");
+      const economy = economyRows[0] || { user_id: userId, coins: 0, playtime_seconds: 0, free_rank_code: "unranked", supporter_rank_code: null };
+      return json({ account: account.user || account, profile, economy, scores, transactions, messages, restrictions, staffRole: roles[0]?.role || "player" });
+    }
+    if (action === "update-player") {
+      const userId = String(body.userId || ""), username = String(body.username || "").trim();
+      const coins = Number(body.coins), playtimeSeconds = Number(body.playtimeSeconds);
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID) throw new Error("Ungültiger Spieler.");
+      if (!/^[A-Za-z0-9_-]{3,18}$/.test(username)) throw new Error("Benutzername: 3–18 Zeichen, nur Buchstaben, Zahlen, _ oder -.");
+      if (!Number.isSafeInteger(coins) || coins < 0 || !Number.isSafeInteger(playtimeSeconds) || playtimeSeconds < 0) throw new Error("Coins und Spielzeit müssen gültige positive Ganzzahlen sein.");
+      const existing = await adminFetch("/rest/v1/profiles?username=eq." + encodeURIComponent(username) + "&id=neq." + encodeURIComponent(userId) + "&select=id&limit=1");
+      if (existing.length) throw new Error("Dieser Benutzername ist bereits vergeben.");
+      const oldRows = await adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(userId) + "&select=coins");
+      const oldCoins = Number(oldRows[0]?.coins || 0);
+      const freeRank = playtimeSeconds >= 360000 ? "legend" : playtimeSeconds >= 144000 ? "elite" : playtimeSeconds >= 54000 ? "pro" : playtimeSeconds >= 18000 ? "member" : playtimeSeconds >= 3600 ? "rookie" : "unranked";
+      await adminFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(userId), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ username }) });
+      await adminFetch("/auth/v1/admin/users/" + encodeURIComponent(userId), { method: "PUT", body: JSON.stringify({ email: username.toLowerCase() + "@players.zunox.invalid", user_metadata: { username } }) });
+      await adminFetch("/rest/v1/player_rank_economy?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: userId, coins, playtime_seconds: playtimeSeconds, free_rank_code: freeRank, premium_rank_code: null, last_heartbeat_at: new Date().toISOString() }) });
+      if (coins !== oldCoins) await adminFetch("/rest/v1/rank_transactions", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ user_id: userId, transaction_type: "admin_adjustment", coin_delta: coins - oldCoins, rank_code: freeRank, note: "Coin-Stand durch ZUNOX-Admin angepasst" }) });
+      await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "edit-player", reason: "Profil, Coins und Spielzeit aktualisiert" }) });
+      return json({ ok: true, freeRank });
+    }
+    if (action === "set-supporter-rank") {
+      const userId = String(body.userId || ""), rankCode = body.rankCode == null || body.rankCode === "" ? null : String(body.rankCode);
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID) throw new Error("Ungültiger Spieler.");
+      if (rankCode !== null && !["helper","supporter","king","god","zunox_legend"].includes(rankCode)) throw new Error("Ungültiger Supporter-Rang.");
+      await adminFetch("/rest/v1/player_rank_economy?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: userId, supporter_rank_code: rankCode }) });
+      await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "supporter-rank", reason: rankCode || "Supporter-Rang entfernt" }) });
+      return json({ ok: true });
+    }
+    if (action === "update-player-score" || action === "delete-player-score") {
+      const userId = String(body.userId || ""), scoreId = Number(body.scoreId);
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || !Number.isSafeInteger(scoreId) || scoreId < 1) throw new Error("Ungültiger Score.");
+      if (action === "delete-player-score") {
+        await adminFetch("/rest/v1/game_scores?id=eq." + scoreId + "&user_id=eq." + encodeURIComponent(userId), { method: "DELETE" });
+      } else {
+        const score = Number(body.score);
+        if (!Number.isSafeInteger(score) || score < 0) throw new Error("Ungültiger Score-Wert.");
+        await adminFetch("/rest/v1/game_scores?id=eq." + scoreId + "&user_id=eq." + encodeURIComponent(userId), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ score }) });
+      }
+      await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: action, reason: "Highscore durch Admin bearbeitet" }) });
+      return json({ ok: true });
+    }
     if (action === "code") return json(await currentCode());
     if (action === "report-status") {
       const id = Number(body.reportId), status = String(body.status);
@@ -168,7 +225,6 @@ Deno.serve(async (req) => {
       await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, action: "report-status", reason: "Report #" + id + " → " + status }) });
       return json({ ok: true, reportId: id, status: updated[0].status });
     }
-    await requireCode(String(body.code || ""));
     if (action === "set-player-rank") {
       const rankCode = String(body.rankCode || "null");
       if (rankCode !== "null") throw new Error("Premium-Ränge sind deaktiviert. Spieler-Ränge werden erspielt.");
@@ -223,16 +279,17 @@ Deno.serve(async (req) => {
       return json({ ok: true, ...(await currentCode()) });
     }
     if (action === "admin-data") {
-      const [users, reports, restrictions, audit, rankEconomy] = await Promise.all([
+      const [users, reports, restrictions, audit, rankEconomy, roles] = await Promise.all([
         adminFetch("/auth/v1/admin/users?page=1&per_page=200"),
         adminFetch("/rest/v1/feedback_reports?select=*&order=created_at.desc&limit=200"),
         adminFetch("/rest/v1/user_restrictions?select=*&order=created_at.desc&limit=500"),
         adminFetch("/rest/v1/admin_audit_log?select=*&order=created_at.desc&limit=500"),
         adminFetch("/rest/v1/rpc/zunox_admin_rank_data", { method: "POST", body: "{}" }),
+        adminFetch("/rest/v1/staff_roles?select=user_id,role"),
       ]);
       const profiles = await adminFetch("/rest/v1/profiles?select=id,username");
       const names = new Map(profiles.map((p: any) => [p.id, p.username]));
-      return json({ users: (users.users || []).map((u: any) => ({ id: u.id, username: names.get(u.id) || u.user_metadata?.username || u.email || "Spieler", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at })), reports, restrictions, audit, rankEconomy });
+      return json({ users: (users.users || []).map((u: any) => ({ id: u.id, username: names.get(u.id) || u.user_metadata?.username || u.email || "Spieler", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at })), reports, restrictions, audit, rankEconomy, roles });
     }
     if (action === "restrict") {
       const type = body.type;

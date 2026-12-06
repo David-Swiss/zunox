@@ -46,7 +46,7 @@ thead{position:sticky;top:0;background:#142329}
 <input type="hidden" id="detail-user-id">
 <div class="stack"><label for="detail-username">Benutzername</label><input id="detail-username" type="text" minlength="3" maxlength="18" required pattern="[A-Za-z0-9_-]+"></div>
 <div class="stack"><label for="detail-coins">Coins</label><input id="detail-coins" type="number" min="0" step="1" required></div>
-<div class="stack"><label for="detail-playtime">Spielzeit (Sekunden)</label><input id="detail-playtime" type="number" min="0" step="1" required></div>
+<div class="stack"><label for="detail-playtime">Spielzeit (Stunden)</label><input id="detail-playtime" type="number" min="0" step="0.01" required></div>
 <div class="stack"><label>Spielerrang</label><div id="detail-rank" class="tag">—</div><div class="muted">Der kostenlose Rang wird automatisch aus der Spielzeit berechnet.</div></div>
 <div class="stack"><label>Team-Rang</label><div id="detail-role" class="tag">—</div><div class="muted">Vergabe oben im Bereich ZUNOX-Team.</div></div><div class="stack"><label for="detail-supporter-rank">Supporter-Rang</label><select id="detail-supporter-rank"><option value="">Kein Supporter-Rang</option><option value="helper">Helper · 1 CHF</option><option value="supporter">Supporter · 5 CHF</option><option value="king">King · 10 CHF</option><option value="god">God · 25 CHF</option><option value="zunox_legend">ZUNOX Legend · 100 CHF</option></select><button type="button" class="primary" id="supporter-rank-save">Supporter-Rang speichern</button><div class="muted">Nur du als Owner kannst diesen kosmetischen Rang vergeben oder entfernen.</div></div>
 <div class="row" style="align-items:end"><button class="primary" type="submit" id="player-edit-save">Änderungen speichern</button></div>
@@ -129,7 +129,7 @@ async function openPlayerDetail(userId){
   const d=await api("player-detail",{userId});selectedPlayerDetail=d;
   $("#detail-user-id").value=userId;$("#player-detail-title").textContent="Spielerdaten: "+d.profile.username;
   $("#player-detail-meta").textContent="ID: "+userId+" · Erstellt: "+(d.account.created_at?new Date(d.account.created_at).toLocaleString("de-CH"):"—")+" · Letzter Login: "+(d.account.last_sign_in_at?new Date(d.account.last_sign_in_at).toLocaleString("de-CH"):"Noch nie")+" · Login-E-Mail: "+(d.account.email||"—")+" · E-Mail bestätigt: "+(d.account.email_confirmed_at?"Ja":"Nein");
-  $("#detail-username").value=d.profile.username||"";$("#detail-coins").value=Number(d.economy.coins||0);$("#detail-playtime").value=Number(d.economy.playtime_seconds||0);
+  $("#detail-username").value=d.profile.username||"";$("#detail-coins").value=Number(d.economy.coins||0);$("#detail-playtime").value=(Number(d.economy.playtime_seconds||0)/3600).toFixed(2);
   $("#detail-rank").textContent=rankLabel(d.economy.free_rank_code);$("#detail-supporter-rank").value=d.economy.supporter_rank_code||"";$("#detail-role").textContent=({owner:"Owner",mod:"Mod",dev:"Dev",player:"Spieler"}[d.staffRole]||"Spieler");
   $("#detail-scores").innerHTML=(d.scores||[]).map(s=>'<tr><td>'+safe(s.game_slug)+'</td><td><input aria-label="Score" type="number" min="0" step="1" value="'+safe(s.score)+'" data-score-value="'+s.id+'" style="width:110px"></td><td>'+safe(s.created_at?new Date(s.created_at).toLocaleDateString("de-CH"):"—")+'</td><td><div class="user-actions"><button type="button" data-score-save="'+s.id+'">Speichern</button><button type="button" class="danger" data-score-delete="'+s.id+'">Löschen</button></div></td></tr>').join("")||'<tr><td colspan="4">Keine Scores gespeichert.</td></tr>';
   $("#detail-transactions").innerHTML=(d.transactions||[]).map(t=>'<div class="item"><strong>'+safe(t.transaction_type)+' · '+(Number(t.coin_delta)>0?"+":"")+safe(t.coin_delta)+' Coins</strong><small>'+safe(t.note||t.rank_code||"—")+' · '+safe(t.created_at?new Date(t.created_at).toLocaleString("de-CH"):"—")+'</small></div>').join("")||'<div class="muted">Keine Transaktionen.</div>';
@@ -143,8 +143,8 @@ $("#supporter-rank-save").addEventListener("click",async()=>{const userId=$("#de
 $("#player-edit-form").addEventListener("submit",async e=>{
  e.preventDefault();const b=$("#player-edit-save"),out=$("#player-detail-status"),userId=$("#detail-user-id").value;
  try{
-  const username=$("#detail-username").value.trim(),coins=Number($("#detail-coins").value),playtimeSeconds=Number($("#detail-playtime").value);
-  if(!Number.isSafeInteger(coins)||!Number.isSafeInteger(playtimeSeconds))throw Error("Coins und Spielzeit müssen ganze Zahlen sein.");
+  const username=$("#detail-username").value.trim(),coins=Number($("#detail-coins").value),playtimeHours=Number($("#detail-playtime").value),playtimeSeconds=Math.round(playtimeHours*3600);
+  if(!Number.isSafeInteger(coins)||!Number.isFinite(playtimeHours)||playtimeHours<0||!Number.isSafeInteger(playtimeSeconds))throw Error("Bitte gültige Coins und Spielstunden eingeben.");
   if(!confirm("Profil, Coins und Spielzeit von "+username+" speichern?"))return;
   b.disabled=true;b.textContent="Speichere …";
   await api("update-player",{userId,username,coins,playtimeSeconds});

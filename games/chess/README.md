@@ -4,21 +4,12 @@ Eigenständiges Browser-Schachspiel für GitHub Pages. Alle Pfade sind relativ; 
 
 ## Phase 1 einrichten
 
-### Bibliotheken lokal ablegen
+### Aktuelle Engine-Anbindung
 
-1. Lade **chess.js 1.4.0** aus dem npm-Paket herunter: https://www.npmjs.com/package/chess.js
-   - Datei: `package/dist/esm/chess.js`
-   - Ziel: `games/chess/vendor/chess.js`
-   - Das ist die ES-Modul-Version, die die Regel- und FEN/PGN-Logik bereitstellt.
-2. Lade **Stockfish 17.1.0**, Single-Thread-Lite-Build, aus dem npm-Paket herunter: https://www.npmjs.com/package/stockfish
-   - Quelle im Paket: `package/src/stockfish-17.1-lite-single-03e3232.js`
-   - Zielname: `games/chess/vendor/stockfish.js`
-   - Dazu die passende Datei `package/src/stockfish-17.1-lite-single-03e3232.wasm`
-   - Zielname: `games/chess/vendor/stockfish.wasm`
-   - Beide Dateien müssen im selben Ordner liegen. Kein Multi-Thread-Build verwenden: GitHub Pages setzt hier keine COOP/COEP-Header.
-3. Lege beide Bibliotheken selbst in `vendor/`. Sie werden nicht von einem fremden Server geladen.
-
-> Wichtig: Ohne `vendor/chess.js` kann die Schach-Partie nicht starten, weil die vollständigen Schachregeln daraus kommen. Fehlt nur Stockfish, soll der integrierte vereinfachte Bot-Fallback übernehmen.
+- Die Regelbibliothek **chess.js 1.4.0** wird beim Start von jsDelivr geladen; falls das fehlschlägt, wird unpkg als zweiter Anbieter versucht.
+- Wenn beide Anbieter nicht erreichbar sind, erscheint eine verständliche Fehlermeldung mit Zurück-Link statt einer leeren Seite.
+- Stockfish ist optional. Fehlt die lokale Datei `vendor/stockfish.js`, verwendet das Spiel den integrierten Worker-Fallback unter `js/fallback-worker.js`.
+- Für vollständig offline-fähiges Schach muss chess.js später lokal in `vendor/` eingebunden und der Import auf diese Datei umgestellt werden.
 
 ## Verzeichnis
 

@@ -41,9 +41,7 @@ insert into public.zunox_market_items(sku,name,description,category,rarity,price
 ('bg-deep-space','Deep Space','Ein ruhiger, kosmischer Profilhintergrund.','profile_bg','rare',1000,'space',100),
 ('bg-toxic-grid','Toxic Grid','Ein dunkles Raster mit grünen Lichtlinien.','profile_bg','epic',2200,'toxic',110),
 ('theme-emerald','Emerald Interface','Ein abgestimmtes grünes Dashboard-Theme.','dashboard','rare',2000,'emerald',120),
-('theme-aurora','Aurora Interface','Ein mehrfarbiges Aurora-Theme für dein Dashboard.','dashboard','epic',3500,'aurora',130),
-('emote-gg','GG!','Ein klassischer GG-Chat-Emote.','emote','common',400,':gg:',140),
-('emote-ggwp','GG WP','Ein kleines Zeichen für faire Matches.','emote','rare',800,':ggwp:',150)
+('theme-aurora','Aurora Interface','Ein mehrfarbiges Aurora-Theme für dein Dashboard.','dashboard','epic',3500,'aurora',130)
 on conflict (sku) do update set name=excluded.name,description=excluded.description,category=excluded.category,rarity=excluded.rarity,price=excluded.price,style_value=excluded.style_value,active=true,sort_order=excluded.sort_order;
 create or replace function public.zunox_market_buy(p_user_id uuid,p_sku text)
 returns jsonb language plpgsql security invoker set search_path=public as $$

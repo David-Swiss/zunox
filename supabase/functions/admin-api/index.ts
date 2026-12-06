@@ -346,9 +346,21 @@ Deno.serve(async (req) => {
           method: "PUT", body: JSON.stringify({ ban_duration: "none" }),
         });
       }
-      const removed = await adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&restriction_type=eq." + type + "&select=id", {
-        method: "DELETE", headers: { Prefer: "return=representation" },
-      });
+      let removed: any[] = [];
+      try {
+        removed = await adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&restriction_type=eq." + type + "&select=id", {
+          method: "DELETE", headers: { Prefer: "return=representation" },
+        });
+      } catch (error) {
+        const previous = oldRows[0];
+        if (type === "ban" && previous && (!previous.expires_at || new Date(previous.expires_at).getTime() > Date.now())) {
+          const remainingHours = previous.expires_at ? Math.max(1, Math.ceil((new Date(previous.expires_at).getTime() - Date.now()) / 3600000)) : 876000;
+          await adminFetch("/auth/v1/admin/users/" + encodeURIComponent(userId), {
+            method: "PUT", body: JSON.stringify({ ban_duration: String(remainingHours) + "h" }),
+          }).catch(() => {});
+        }
+        throw error;
+      }
       const warning: string[] = [];
       try {
         await adminFetch("/rest/v1/admin_audit_log", {

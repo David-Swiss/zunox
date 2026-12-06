@@ -191,6 +191,15 @@ Deno.serve(async (req) => {
       await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "edit-player", reason: "Profil, Coins und Spielzeit aktualisiert" }) });
       return json({ ok: true, freeRank });
     }
+    if (action === "set-staff-role") {
+      const userId = String(body.userId || ""), role = String(body.role || "");
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID) throw new Error("Ungültiger Spieler.");
+      if (!["player","owner","mod","dev"].includes(role)) throw new Error("Ungültiger Team-Rang.");
+      if (role === "player") await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(userId), { method: "DELETE" });
+      else await adminFetch("/rest/v1/staff_roles?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: userId, role, assigned_by: user.id }) });
+      await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "staff-role", reason: role }) });
+      return json({ ok: true });
+    }
     if (action === "set-supporter-rank") {
       const userId = String(body.userId || ""), rankCode = body.rankCode == null || body.rankCode === "" ? null : String(body.rankCode);
       if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID) throw new Error("Ungültiger Spieler.");
@@ -279,17 +288,18 @@ Deno.serve(async (req) => {
       return json({ ok: true, ...(await currentCode()) });
     }
     if (action === "admin-data") {
-      const [users, reports, restrictions, audit, rankEconomy, roles] = await Promise.all([
+      const [users, reports, restrictions, audit, rankEconomy, roles, supporterRanks] = await Promise.all([
         adminFetch("/auth/v1/admin/users?page=1&per_page=200"),
         adminFetch("/rest/v1/feedback_reports?select=*&order=created_at.desc&limit=200"),
         adminFetch("/rest/v1/user_restrictions?select=*&order=created_at.desc&limit=500"),
         adminFetch("/rest/v1/admin_audit_log?select=*&order=created_at.desc&limit=500"),
         adminFetch("/rest/v1/rpc/zunox_admin_rank_data", { method: "POST", body: "{}" }),
         adminFetch("/rest/v1/staff_roles?select=user_id,role"),
+        adminFetch("/rest/v1/player_rank_economy?supporter_rank_code=not.is.null&select=user_id,supporter_rank_code"),
       ]);
       const profiles = await adminFetch("/rest/v1/profiles?select=id,username");
       const names = new Map(profiles.map((p: any) => [p.id, p.username]));
-      return json({ users: (users.users || []).map((u: any) => ({ id: u.id, username: names.get(u.id) || u.user_metadata?.username || u.email || "Spieler", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at })), reports, restrictions, audit, rankEconomy, roles });
+      return json({ users: (users.users || []).map((u: any) => ({ id: u.id, username: names.get(u.id) || u.user_metadata?.username || u.email || "Spieler", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at })), reports, restrictions, audit, rankEconomy, roles, supporterRanks });
     }
     if (action === "restrict") {
       const type = body.type;

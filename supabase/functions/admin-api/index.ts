@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
       const rank = await adminFetch("/rest/v1/rpc/zunox_rank_heartbeat", {
         method: "POST", body: JSON.stringify({ p_user_id: user.id }),
       });
-      return json(rank);
+      return json({ ...rank, unlimitedCoins: user.id === ADMIN_USER_ID });
     }
     if (action === "rank-buy-coins") {
       return json({ error: "Käufliche Ränge wurden bei ZUNOX deaktiviert." }, 410);
@@ -115,16 +115,35 @@ Deno.serve(async (req) => {
         adminFetch("/rest/v1/zunox_market_items?active=eq.true&select=sku,name,description,category,rarity,price,style_value&order=sort_order.asc"),
         adminFetch("/rest/v1/zunox_market_inventory?user_id=eq." + encodeURIComponent(user.id) + "&select=item_sku,category,equipped,purchased_at&order=purchased_at.desc"),
       ]);
-      return json({ coins: Number(walletRows[0]?.coins || 0), items, inventory });
+      const unlimitedCoins = user.id === ADMIN_USER_ID;
+      return json({ coins: unlimitedCoins ? Number.MAX_SAFE_INTEGER : Number(walletRows[0]?.coins || 0), unlimitedCoins, items, inventory });
     }
     if (action === "market-buy") {
       const sku = String(body.sku || "");
       if (!/^[a-z0-9-]{2,64}$/.test(sku)) throw new Error("Ungültiges Item.");
+      if (user.id === ADMIN_USER_ID) {
+        const [items, owned] = await Promise.all([
+          adminFetch("/rest/v1/zunox_market_items?sku=eq." + encodeURIComponent(sku) + "&active=eq.true&select=sku,name,category,price"),
+          adminFetch("/rest/v1/zunox_market_inventory?user_id=eq." + encodeURIComponent(user.id) + "&item_sku=eq." + encodeURIComponent(sku) + "&select=item_sku"),
+        ]);
+        const item = items[0];
+        if (!item) throw new Error("Dieses Item ist nicht verfügbar.");
+        if (owned.length) throw new Error("Du besitzt dieses Item bereits.");
+        await adminFetch("/rest/v1/zunox_market_inventory", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ user_id: user.id, item_sku: item.sku, category: item.category, equipped: false }),
+        });
+        await adminFetch("/rest/v1/rank_transactions", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ user_id: user.id, transaction_type: "shop_purchase", coin_delta: 0, note: "ZUNOX MARKET: " + item.name + " (kostenlos für Admin)" }),
+        });
+        return json({ ok: true, sku, price: 0, coins: Number.MAX_SAFE_INTEGER, unlimitedCoins: true });
+      }
       const purchase = await adminFetch("/rest/v1/rpc/zunox_market_buy", {
         method: "POST", body: JSON.stringify({ p_user_id: user.id, p_sku: sku }),
       });
       const walletRows = await adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(user.id) + "&select=coins");
-      return json({ ...purchase, coins: Number(walletRows[0]?.coins || 0) });
+      return json({ ...purchase, coins: Number(walletRows[0]?.coins || 0), unlimitedCoins: false });
     }
     if (action === "market-equip") {
       const sku = String(body.sku || "");

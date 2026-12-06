@@ -11,7 +11,7 @@ ZUNOX uses a public Supabase publishable key in `assets/supabase-config.js`. Nev
 ## Database
 1. Open the Supabase SQL Editor.
 2. Run `supabase/schema.sql` for the initial profiles, scores and leaderboard objects.
-3. The later moderation/inbox tables are managed separately and should not be dropped or recreated by rerunning the base schema.
+3. The later moderation/inbox tables are managed separately and should not be dropped or recreated by rerunning the base schema. After the moderation tables and helper functions exist, run `supabase/security-hardening.sql` to limit ban/mute lookup helpers to the caller's own account.
 4. Keep RLS enabled on all exposed tables.
 
 ## Leaderboard access model

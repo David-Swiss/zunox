@@ -17,7 +17,7 @@
   document.head.appendChild(uiStyle);
   const ensureBackLink = () => {
     const portalRoot = new URL("../", assetsUrl);
-    const normalizePath = path => path.replace(/index\\.html$/i, "").replace(/\\/?$/, "/");
+    const normalizePath = path => path.replace(/index\.html$/i, "").replace(/\/?$/, "/");
     const portalLink = Array.from(document.querySelectorAll("a[href]")).find(a => {
       try {
         const target = new URL(a.href, location.href);

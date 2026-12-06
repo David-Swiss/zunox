@@ -1,12 +1,16 @@
 (() => {
+  const accessScriptUrl = document.currentScript?.src || new URL("assets/zunox-access.js", location.href).href;
+  const assetsUrl = new URL("./", accessScriptUrl);
   const overlay = document.createElement("div");
   overlay.id = "zunox-access-lock";
   overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#080d12;color:#eff8f2;font:15px/1.5 system-ui,sans-serif;text-align:center";
   overlay.innerHTML = '<div style="max-width:440px;padding:28px;border:1px solid #385044;border-radius:16px;background:#101a20"><div style="font-size:25px;font-weight:1000">ZUNO<span style="color:#b9ff68">X</span></div><h1 style="font-size:22px">Zugriff wird geprüft …</h1><p id="zunox-access-message" style="color:#91a7a1">Bitte warten.</p><a href="../#account" style="display:inline-block;margin-top:12px;color:#b9ff68">Zurück zu ZUNOX</a></div>';
   document.documentElement.appendChild(overlay);
+  const backLink = overlay.querySelector("a");
+  if (backLink) backLink.href = new URL("../index.html#account", assetsUrl).href;
   const msg = overlay.querySelector("#zunox-access-message");
   const cfg = document.createElement("script");
-  cfg.src = "../assets/supabase-config.js";
+  cfg.src = new URL("supabase-config.js", assetsUrl).href;
   cfg.onload = async () => {
     try {
       const session = JSON.parse(localStorage.getItem("zunox-auth-session") || "null");

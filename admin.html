@@ -91,7 +91,7 @@ function renderRankPlayers(){
   const supporterLabel=({helper:"Helper",supporter:"Supporter",king:"King",god:"God",zunox_legend:"ZUNOX Legend"}[supporter]||"—");
   const last=u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString("de-CH"):"Noch nie";
   return '<tr><td><strong>'+safe(u.username)+'</strong><div class="muted">'+safe(u.id)+'</div></td><td>'+safe(rank)+'</td><td>'+safe(supporterLabel)+'</td><td>'+Number(r.coins||0).toLocaleString("de-CH")+'</td><td>'+fmtTime(r.playtime_seconds)+'</td><td>'+safe(last)+'</td></tr>';
- }).join("")||'<tr><td colspan="5">Keine Spieler vorhanden.</td></tr>';
+ }).join("")||'<tr><td colspan="6">Keine Spieler vorhanden.</td></tr>';
 }
 let selectedPlayerDetail=null;
 const rankLabel=code=>({unranked:"Unranked",rookie:"Rookie",member:"Member",pro:"Pro",elite:"Elite",legend:"Legend"}[code]||code||"Unranked");

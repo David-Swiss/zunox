@@ -30,7 +30,7 @@ grant all on public.player_rank_economy to service_role;
 grant all on public.rank_transactions to service_role;
 
 create or replace function public.zunox_rank_heartbeat(p_user_id uuid)
-returns jsonb language plpgsql security definer set search_path = public as $$
+returns jsonb language plpgsql security invoker set search_path = public as $$
 declare r public.player_rank_economy%rowtype; daily_bonus bigint := 0;
 begin
   if p_user_id is null then raise exception 'Invalid player'; end if;
@@ -61,7 +61,7 @@ begin
 end; $$;
 
 create or replace function public.zunox_purchase_rank(p_user_id uuid,p_rank_code text)
-returns jsonb language plpgsql security definer set search_path = public as $$
+returns jsonb language plpgsql security invoker set search_path = public as $$
 declare r public.player_rank_economy%rowtype; new_cost bigint; old_cost bigint := 0; charge bigint; new_order int; old_order int := 0;
 begin
   if p_rank_code not in ('vip','vip_plus','mvp','mvp_plus') then raise exception 'Ungültiger Premium-Rang'; end if;

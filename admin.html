@@ -2,6 +2,12 @@
 <style>
 :root{color-scheme:dark;--bg:#080d12;--panel:#101a20;--line:#263a3d;--text:#eff8f2;--muted:#91a7a1;--acid:#b9ff68;--red:#ff8878}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}.wrap{width:min(1200px,calc(100% - 28px));margin:auto}.top{padding:24px 0;border-bottom:1px solid #ffffff16;display:flex;justify-content:space-between;gap:12px;align-items:center}.brand{font-size:24px;font-weight:1000}.brand span{color:var(--acid)}.muted{color:var(--muted);font-size:12px}.panel{margin:20px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}h1{font-size:28px;margin:0}h2{font-size:19px;margin:0 0 14px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.code{font-size:42px;font-weight:1000;letter-spacing:9px;color:var(--acid);font-variant-numeric:tabular-nums}.timer{font-size:11px;color:var(--muted)}button,input,select,textarea{font:inherit;color:var(--text);background:#08120f;border:1px solid var(--line);border-radius:8px;padding:10px}button{cursor:pointer;font-weight:800}button.primary{background:var(--acid);color:#142015;border-color:var(--acid)}button.danger{border-color:#70423b;color:#ffb0a4}input,select,textarea{max-width:100%}input[type=text],input[type=search],textarea{width:100%}.stack{display:grid;gap:8px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}td,th{text-align:left;padding:10px;border-bottom:1px solid #ffffff12;font-size:12px;vertical-align:top}th{color:var(--muted)}.tag{display:inline-block;padding:3px 7px;border-radius:5px;background:#25342b;color:var(--acid);font-size:10px}.item{padding:12px;border:1px solid #ffffff15;border-radius:9px;margin:8px 0}.item strong{display:block}.item small{color:var(--muted)}.hidden{display:none!important}.msg{color:#ffc17a;min-height:18px;font-size:12px}.user-actions{display:flex;gap:6px;flex-wrap:wrap}.user-actions button{padding:7px 9px;font-size:11px}.restrictions{font-size:10px;color:#ffb0a4}@media(max-width:760px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.code{font-size:34px}}
 
+.supporter-tag{display:inline-flex;padding:4px 9px;border:1px solid currentColor;border-radius:999px;font-size:10px;font-weight:950}
+.supporter-tag.helper{color:#c5ced8;background:#c5ced812;border-color:#8793a3}
+.supporter-tag.supporter{color:#68e6a4;background:#68e6a412;border-color:#3b9b70}
+.supporter-tag.king{color:#71baff;background:#71baff12;border-color:#477db7}
+.supporter-tag.god{color:#d09aff;background:#d09aff12;border-color:#9565c4}
+.supporter-tag.zunox_legend{color:#ffd36a;background:#ffd36a12;border-color:#b88b35}
 /* Admin refresh: touch-friendly, readable and responsive */
 :root{--panel2:#142329;--good:#8de5b2}
 body{background:radial-gradient(ellipse at 85% -10%,#18352b 0,transparent 38%),var(--bg)}
@@ -90,7 +96,7 @@ function renderRankPlayers(){
   const supporter=(data.supporterRanks||[]).find(x=>x.user_id===u.id)?.supporter_rank_code||"";
   const supporterLabel=({helper:"Helper",supporter:"Supporter",king:"King",god:"God",zunox_legend:"ZUNOX Legend"}[supporter]||"—");
   const last=u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString("de-CH"):"Noch nie";
-  return '<tr><td><strong>'+safe(u.username)+'</strong><div class="muted">'+safe(u.id)+'</div></td><td>'+safe(rank)+'</td><td>'+safe(supporterLabel)+'</td><td>'+Number(r.coins||0).toLocaleString("de-CH")+'</td><td>'+fmtTime(r.playtime_seconds)+'</td><td>'+safe(last)+'</td></tr>';
+  return '<tr><td><strong>'+safe(u.username)+'</strong><div class="muted">'+safe(u.id)+'</div></td><td>'+safe(rank)+'</td><td>'+(supporterLabel==='—'?'—':'<span class="supporter-tag '+supporter+'">'+safe(supporterLabel)+'</span>')+'</td><td>'+Number(r.coins||0).toLocaleString("de-CH")+'</td><td>'+fmtTime(r.playtime_seconds)+'</td><td>'+safe(last)+'</td></tr>';
  }).join("")||'<tr><td colspan="6">Keine Spieler vorhanden.</td></tr>';
 }
 let selectedPlayerDetail=null;

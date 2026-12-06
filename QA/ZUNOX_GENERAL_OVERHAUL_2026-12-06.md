@@ -46,3 +46,22 @@
 3. Replace the Chess CDN dependency with a committed local chess.js build for offline reliability.
 4. Add server-validated score submission before treating the leaderboard as competitive.
 5. Perform actual iPad Safari tests for touch controls, layout, save migration and admin actions.
+
+## Weitere Einzelspiel-Verbesserungen – 6. Dezember 2026
+
+### Auf main umgesetzt
+- **Drift Arena:** Gras bremst das Auto jetzt nur noch ungefähr 10 % gegenüber Asphalt statt durch einen separaten niedrigen Geschwindigkeitsdeckel massiv abzubremsen. Das Reifen-/Grip-Upgrade beeinflusst nun tatsächlich die seitliche Traktion; die zusätzliche Offroad-Abbremsung wurde reduziert.
+- **Lumen Realm:** Das erste Runenrätsel widersprach seiner eigenen Beschreibung: Der Hinweis erlaubte beide Runen in beliebiger Reihenfolge, die Logik verlangte aber links vor rechts. Die Reihenfolge ist für diesen Runenraum jetzt tatsächlich frei; andere Dungeons behalten ihre angezeigten Reihenfolgen.
+- **Pizza Rush:** Neustarts leeren alte Partikel, Kamera-Schütteln und Toast-Zeit. Die Partikelzahl ist begrenzt, damit Effekte bei längeren Runs nicht unbegrenzt anwachsen.
+- **Wobble Rumble:** Bot-Geschwindigkeit und Aggressivität wurden über alle vier Bot-Stufen reduziert, um Treffer und Arena-Kämpfe fairer zu machen.
+
+### Statische Prüfung
+- Drift Arena: Inline-JavaScript syntaktisch geprüft.
+- Pizza Rush: Inline-JavaScript syntaktisch geprüft.
+- Lumen Realm Dungeon-Modul: Import-/Export-Deklarationen für die Syntaxprüfung entfernt; Modulrumpf syntaktisch geprüft.
+- Wobble Rumble: Änderung an den vier Bot-Profilen gegen den aktuellen Quelltext geprüft.
+- Keine Aussage über manuelle Browser-, iPad- oder vollständige Gameplay-Tests.
+
+### Noch nicht abgeschlossen
+Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jedes übrige Spiel sind weiterhin eigene Gameplay-Änderungen und Laufzeittests nötig. Priorität bleibt: Chess-Abhängigkeiten, Void Survivors, Crystal Duel, Neon Bastion, Frontlines 1939 und danach die übrigen Titel.
+

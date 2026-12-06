@@ -59,6 +59,7 @@ select user_id, username, sum(score)::bigint as total_score, count(*)::int as ga
 from public.leaderboard_by_game
 group by user_id, username;
 
+grant select on public.profiles, public.game_scores to anon;
 grant select on public.leaderboard_by_game to anon, authenticated;
 grant select on public.leaderboard_overall to anon, authenticated;
 grant select, update on public.profiles to authenticated;

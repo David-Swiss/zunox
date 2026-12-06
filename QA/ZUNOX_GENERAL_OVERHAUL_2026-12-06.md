@@ -120,3 +120,10 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - **QA:** `main.js` wurde nach Entfernen der ES-Modul-Importzeilen syntaktisch geprüft. Die Pause-Funktion und der Touch-Reset wurden anhand der tatsächlichen Handler geprüft.
 - **Grenze:** Kein echter Touch-/Pointer-Playtest und kein vollständiger Bot-Kampf im Browser durchgeführt.
 
+## Qualitätsrunde 9 – Panic Pizza / Pizza Rush
+- **Canvas-Performance:** Gebäude ausserhalb des sichtbaren Kamerabereichs werden nicht mehr samt Fenstern gezeichnet. Verkehr und Partikel ausserhalb des Viewports werden ebenfalls übersprungen. Strassenmarkierungen werden nur noch für den sichtbaren Kartenausschnitt berechnet.
+- **Mobile-Leistung:** Die maximale Canvas-Pixelratio wurde für Touch-Geräte von 1,25 auf 1,1 und für Desktop von 1,6 auf 1,5 reduziert, um die Zahl der zu zeichnenden Pixel auf schwächeren Geräten zu senken.
+- **Eingabe-Sicherheit:** Bei Browser-Fokusverlust pausiert der Lauf automatisch, wie bereits beim Tabwechsel.
+- **QA:** Inline-JavaScript syntaktisch geprüft; Gebäude-, Verkehrs-, Partikel- und Strassen-Culling sowie die Pixelratio-Grenzen im Code kontrolliert.
+- **Grenze:** Die tatsächliche FPS-Verbesserung muss noch auf dem iPad und auf schwächerer Hardware gemessen werden.
+

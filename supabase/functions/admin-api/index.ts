@@ -108,6 +108,13 @@ Deno.serve(async (req) => {
       const mute = active.find((x: any) => x.restriction_type === "mute");
       return json({ allowed: !ban, banned: !!ban, muted: !!mute, restriction: ban || mute || null });
     }
+    if (action === "rank-resume") {
+      await adminFetch("/rest/v1/player_rank_economy?on_conflict=user_id", {
+        method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ user_id: user.id, last_heartbeat_at: new Date().toISOString() }),
+      });
+      return json({ ok: true });
+    }
     if (action === "rank-info" || action === "rank-heartbeat") {
       const rank = await adminFetch("/rest/v1/rpc/zunox_rank_heartbeat", {
         method: "POST", body: JSON.stringify({ p_user_id: user.id }),

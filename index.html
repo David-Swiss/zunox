@@ -274,6 +274,62 @@ body.market-theme-ocean{--acid:#58c9ee;--mint:#56e6b2;--line:#245064;background:
 @media(max-width:1050px){.market-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.market-filters input{grid-column:span 2}}
 @media(max-width:560px){.market-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.market-filters input{grid-column:1/-1}.market-filter-toggle,.market-filter-reset{font-size:9px;padding:9px 7px}.market-result-count{font-size:9px}}
 
+
+/* Additional ZUNOX cosmetic slots: independent slots can be equipped together. */
+.preview-extra{z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:78%;height:92px;border:1px solid #ffffff28;border-radius:13px;background:linear-gradient(135deg,#172c31,#101820);box-shadow:0 10px 25px #0004}
+.preview-extra>span{font-size:25px;color:var(--acid);text-shadow:0 0 16px currentColor}
+.preview-extra b{font-size:12px}.preview-extra small{font-size:8px;letter-spacing:1px;color:#9ab2a7;font-weight:900}
+.preview-avatar-effect-ember>span,.preview-avatar-effect-ember{color:#ff9861}
+.preview-avatar-effect-frost>span,.preview-avatar-effect-frost{color:#8feaff}
+.preview-banner-aurora{background:linear-gradient(100deg,#30264f,#24545b,#263e63)}
+.preview-banner-glitch{background:repeating-linear-gradient(135deg,#172c31 0 8px,#24344b 8px 11px)}
+.preview-cursor-spark>span{color:#b9ff68}.preview-cursor-prism>span{color:#bd9aff}
+.preview-notice-glass{background:linear-gradient(120deg,#1c3840bb,#243e55bb);backdrop-filter:blur(6px)}
+.preview-notice-neon{border-color:#b9ff68;box-shadow:0 0 20px #b9ff6830}
+.preview-card-royal{border-color:#ffd078;background:linear-gradient(135deg,#302a20,#171c24)}
+.preview-card-void{border-color:#ad8bff;background:linear-gradient(135deg,#211a3c,#101722)}
+.preview-loading-orbit>span{animation:market-spin 2s linear infinite}
+.preview-loading-scan>span{animation:market-pulse 1.1s ease-in-out infinite}
+.preview-button-glow{box-shadow:0 0 24px #b9ff6850}.preview-button-ripple{background:radial-gradient(circle,#244e42,#101820)}
+.preview-badge-founder{border-color:#ffd078}.preview-badge-starlight{border-color:#b78cff}
+.preview-name-aurora b{background:linear-gradient(90deg,#56e6b2,#b78cff,#ff8fc7);background-clip:text;color:transparent}
+.preview-name-pulse b{color:#b9ff68;text-shadow:0 0 14px #b9ff68}
+.preview-online-pulse>span{color:#8cff9b;text-shadow:0 0 15px #8cff9b}
+.preview-online-stealth>span{color:#a7b5c4}
+.preview-chat-terminal{background:linear-gradient(135deg,#10251d,#0b1519);border-color:#56e6b2}
+.preview-chat-aurora{background:linear-gradient(135deg,#28204a,#173f4c);border-color:#b78cff}
+@keyframes market-spin{to{transform:rotate(360deg)}}@keyframes market-pulse{50%{opacity:.35;transform:scale(.86)}}
+.account-card{position:relative;overflow:hidden}
+.account-card>.account-heading,.account-card>.account-fields{position:relative;z-index:1}
+.account-card[class*="market-banner-"]{padding-top:25px}
+.account-card.market-banner-aurora:before,.account-card.market-banner-glitch:before{content:"";position:absolute;inset:0 0 auto;height:105px;pointer-events:none;opacity:.8}
+.account-card.market-banner-aurora:before{background:radial-gradient(ellipse at 80% 0%,#b78cff88,transparent 65%),linear-gradient(100deg,#173c44,#30254e 55%,transparent)}
+.account-card.market-banner-glitch:before{background:repeating-linear-gradient(135deg,#56e6b230 0 7px,transparent 7px 13px),linear-gradient(100deg,#122a30,#20233d)}
+.account-card.market-card-royal{border-color:#9d7d48;box-shadow:inset 0 0 35px #ffd07812}
+.account-card.market-card-void{border-color:#7862a8;box-shadow:inset 0 0 35px #b78cff17}
+.avatar.market-avatar-orbit{outline:3px dotted #b78cff;outline-offset:4px;animation:market-spin 12s linear infinite}
+.avatar.market-avatar-ember{box-shadow:0 0 0 3px #ff8a4d,0 0 22px #ff8a4d99!important}
+.avatar.market-avatar-frost{box-shadow:0 0 0 3px #8feaff,0 0 22px #8feaff99!important}
+.market-cosmetic-badge{display:inline-block;margin:5px 0 0 7px;padding:3px 7px;border:1px solid #ffd07866;border-radius:999px;background:#ffd07816;color:#ffe0a0;font-size:8px;font-weight:950;letter-spacing:.8px;vertical-align:middle}
+.market-cosmetic-badge.mini{margin:0 0 0 5px;padding:2px 5px;font-size:7px}
+.profile-chip.market-online-status-pulse:after,.account-heading .market-online-status-pulse:after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7dff92;box-shadow:0 0 0 0 #7dff9288;animation:market-online-pulse 1.6s infinite}
+.profile-chip.market-online-status-stealth:after,.account-heading .market-online-status-stealth:after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#9aa8b8}
+@keyframes market-online-pulse{70%{box-shadow:0 0 0 8px #7dff9200}100%{box-shadow:0 0 0 0 #7dff9200}}
+body.market-cursor-spark,body.market-cursor-spark *{cursor:crosshair!important}
+body.market-cursor-prism,body.market-cursor-prism *{cursor:cell!important}
+body.market-notice-glass .market-status,body.market-notice-glass .inbox-message{backdrop-filter:blur(9px);background:#183342bb;border-color:#6dcde055}
+body.market-notice-neon .market-status,body.market-notice-neon .inbox-message{border-color:#b9ff68aa;box-shadow:0 0 15px #b9ff6817}
+body.market-loading-orbit .market-empty:before{content:"◌";display:block;margin:0 auto 8px;color:var(--acid);font-size:25px;animation:market-spin 2s linear infinite}
+body.market-loading-scan .market-empty:before{content:"";display:block;width:70%;height:3px;margin:0 auto 13px;background:linear-gradient(90deg,transparent,var(--acid),transparent);animation:market-pulse 1s infinite}
+body.market-button-glow button:hover,body.market-button-glow .primary:hover,body.market-button-glow .market-action:hover{box-shadow:0 0 0 2px #b9ff6840,0 0 20px #b9ff6840;transform:translateY(-2px)}
+body.market-button-ripple button:hover,body.market-button-ripple .primary:hover,body.market-button-ripple .market-action:hover{background-image:radial-gradient(circle at center,#ffffff33,transparent 70%);filter:brightness(1.12)}
+body.market-name-anim-aurora .profile-chip strong,body.market-name-anim-aurora #account-player-name{background:linear-gradient(90deg,#56e6b2,#b78cff,#ff8fc7,#56e6b2);background-size:220% 100%;background-clip:text;color:transparent!important;animation:market-gradient 4s linear infinite}
+body.market-name-anim-pulse .profile-chip strong,body.market-name-anim-pulse #account-player-name{animation:market-name-pulse 1.8s ease-in-out infinite}
+@keyframes market-gradient{to{background-position:220% 0}}@keyframes market-name-pulse{50%{text-shadow:0 0 12px #b9ff68}}
+body.market-chat-terminal .inbox-message{background:#0c2018;border-color:#286a4c}
+body.market-chat-aurora .inbox-message{background:linear-gradient(120deg,#1b1b38,#16343c);border-color:#68549a}
+@media(prefers-reduced-motion:reduce){.avatar.market-avatar-orbit,body.market-name-anim-aurora .profile-chip strong,body.market-name-anim-pulse .profile-chip strong{animation:none!important}}
+
 </style>
 <link rel="stylesheet" href="assets/zunox-ui.css?v=1"></head><body>
 <header class="wrap topbar"><a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#14251e" stroke="#b9ff68" stroke-width="2"/><path d="M12 14h24L15 34h21" fill="none" stroke="#d8ff9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 14h5v5" fill="none" stroke="#56e6b2" stroke-width="2.5" stroke-linecap="round"/></svg><span>ZUNO<b>X</b></span></a><nav class="toplinks" aria-label="Hauptnavigation" id="main-navigation"><a href="#home" data-page="home">START</a><a href="#leaderboard" data-page="leaderboard">RANGLISTE</a><a href="#about" data-page="about">ÜBER UNS</a><a href="#account" data-page="account">ACCOUNT</a><a href="clubs.html" id="clubs-nav">CLUBS</a><a href="#ranks" data-page="ranks">ZUNOX+ &amp; RÄNGE</a><a href="#market" data-page="market">MARKET</a><a href="#inbox" data-page="inbox" id="inbox-nav">POSTFACH <span id="inbox-badge" class="inbox-badge" hidden>0</span></a><a href="#feedback" data-page="feedback">BUG REPORT</a><a href="admin.html" id="admin-nav" hidden>ADMIN</a></nav><div class="top-right"><select class="language-select" id="language" aria-label="Language"><option value="de">DE</option><option value="en">EN</option></select><span class="status"><i></i> ALL SYSTEMS ONLINE</span><button class="auth-button" id="auth-open" type="button">LOGIN / SIGN UP</button><div class="profile-chip"><span class="avatar">Z</span><span><strong>GUEST PLAYER</strong><small>LOCAL PROFILE · LVL 1</small><span id="profile-supporter-badge" class="supporter-badge" hidden></span></span></div></div></header>
@@ -326,7 +382,7 @@ body.market-theme-ocean{--acid:#58c9ee;--mint:#56e6b2;--line:#245064;background:
   <div class="market-toolbar"><div><div class="kicker" id="market-section-kicker">ZUNOX COLLECTION</div><h2 id="market-section-title">Cosmetics entdecken</h2><p id="market-result-count" class="market-result-count">52 Items im Market</p></div></div>
   <div class="market-filters" aria-label="Market-Filter">
     <input id="market-search" type="search" placeholder="Items suchen …" aria-label="Items suchen">
-    <select id="market-category" aria-label="Kategorie filtern"><option value="all">Alle Kategorien</option><option value="frame">Profilrahmen</option><option value="name_color">Namensfarben</option><option value="title">Titel</option><option value="profile_bg">Profilhintergründe</option><option value="dashboard">Interfaces</option></select>
+    <select id="market-category" aria-label="Kategorie filtern"><option value="all">Alle Kategorien</option></select>
     <select id="market-rarity" aria-label="Seltenheit filtern"><option value="all">Alle Seltenheiten</option><option value="common">Common</option><option value="rare">Rare</option><option value="epic">Epic</option><option value="legendary">Legendary</option></select>
     <select id="market-sort" aria-label="Sortierung"><option value="featured">Empfohlen</option><option value="price-asc">Preis: niedrig → hoch</option><option value="price-desc">Preis: hoch → niedrig</option><option value="name">Name: A–Z</option></select>
     <button id="market-owned-only" class="market-filter-toggle" type="button" aria-pressed="false">Nur meine Items</button>
@@ -459,7 +515,9 @@ let currentRankData=null,rankHeartbeatTimer=null;
 async function loadRankInfo(){const status=document.querySelector('#rank-status');if(!zunoxSession?.access_token){status.textContent='Bitte melde dich an, um Ränge und Coins zu sehen.';document.querySelector('#rank-current-title').textContent='Gast-Spieler';document.querySelector('#rank-current-sub').textContent='Erstelle kostenlos ein Profil.';document.querySelector('#rank-coins').textContent='—';return;}status.textContent='Rangdaten werden aktualisiert …';try{currentRankData=await inboxRequest('rank-info');window.zunoxRankLabel=(rankLabels[currentRankData.freeRank]||'ROOKIE')+' · F2P';updateAccountUI();renderRankInfo();status.textContent=Number(currentRankData.dailyBonus||0)>0?'Fortschritt gespeichert. Tagesbonus: +'+Number(currentRankData.dailyBonus)+' Coins.':'Fortschritt gespeichert. Tagesbonus heute bereits erhalten.';}catch(e){status.textContent='Rangdaten konnten nicht geladen werden: '+e.message;}}
 
 const marketState={items:[],inventory:[],view:'shop',category:'all',rarity:'all',search:'',sort:'featured',ownedOnly:false,coins:0,unlimitedCoins:false,busy:false};
-const marketCategoryNames={frame:'Profilrahmen',name_color:'Namensfarben',title:'Titel',profile_bg:'Profilhintergründe',dashboard:'Interfaces'};
+const marketCategoryNames={frame:'Profilrahmen',name_color:'Namensfarben',title:'Spielertitel',profile_bg:'Profilhintergründe',dashboard:'Interfaces',avatar_effect:'Avatar-Effekte',profile_banner:'Profilbanner',cursor_skin:'Cursor-Skins',notification_skin:'Benachrichtigungs-Skins',player_card_skin:'Spielerkarten-Designs',loading_skin:'Ladebildschirm-Skins',button_effect:'Button-Effekte',profile_badge:'Profil-Badges',name_animation:'Namensanimationen',online_status:'Online-Status-Skins',chat_theme:'Chat-Designs'};
+const marketCategoryOrder=['frame','name_color','title','profile_bg','dashboard','avatar_effect','profile_banner','cursor_skin','notification_skin','player_card_skin','loading_skin','button_effect','profile_badge','name_animation','online_status','chat_theme'];
+function populateMarketCategories(){const select=document.querySelector('#market-category');if(!select)return;const selected=marketState.category;select.innerHTML='<option value="all">Alle Kategorien ('+marketState.items.length+')</option>'+marketCategoryOrder.filter(key=>marketState.items.some(item=>item.category===key)).map(key=>'<option value="'+key+'">'+marketCategoryNames[key]+' ('+marketState.items.filter(item=>item.category===key).length+')</option>').join('');select.value=selected;}
 const marketRarityNames={common:'COMMON',rare:'RARE',epic:'EPIC',legendary:'LEGENDARY'};
 const marketFrameColors={verdant:'#b9ff68',glitch:'#56e6b2',void:'#b78cff'};
 const marketBackgrounds={
@@ -483,7 +541,9 @@ function marketPreview(item){
  if(item.category==='title')return '<div class="preview-title"><span>'+marketSafe(item.name)+'</span><small>SPIELERTITEL</small></div>';
  if(item.category==='profile_bg'){const bg=marketBackgrounds[item.style_value]||marketBackgrounds.space;return '<div class="preview-profile-card" style="background:'+bg+'"><div class="preview-avatar">Y</div><div><b>YourName</b><small>DEIN PROFIL</small></div></div>';}
  if(item.category==='dashboard'){const theme=/^[a-z0-9-]+$/.test(String(item.style_value||''))?item.style_value:'emerald',accent=marketThemeAccents[theme]||'#b9ff68';return '<div class="preview-dashboard '+marketSafe(theme)+'"><div class="preview-dash-top"><i></i><i></i><i></i></div><div class="preview-dash-logo">ZUNOX</div><div class="preview-dash-lines"><i></i><i></i><i></i></div><div class="preview-dash-button" style="background:'+accent+'"></div></div>';}
- return '<div class="preview-profile"><div class="preview-avatar">Z</div><b>'+marketSafe(item.name)+'</b></div>';
+ const glyphs={avatar_effect:'✦',profile_banner:'▰',cursor_skin:'↖',notification_skin:'▣',player_card_skin:'▤',loading_skin:'◌',button_effect:'◈',profile_badge:'✪',name_animation:'Aa',online_status:'●',chat_theme:'▥'};
+ const previewClass='preview-extra preview-'+item.category+' '+marketSafe(item.style_value);
+ return '<div class="'+previewClass+'"><span>'+marketSafe(glyphs[item.category]||'✦')+'</span><b>'+marketSafe(item.name)+'</b><small>'+marketSafe(marketCategoryNames[item.category]||item.category)+'</small></div>';
 }
 function setMarketStatus(message,type='info'){const el=document.querySelector('#market-status');if(!el)return;el.textContent=message;el.classList.toggle('is-error',type==='error');el.classList.toggle('is-success',type==='success');el.setAttribute('role',type==='error'?'alert':'status');}
 function updateMarketWallet(coins,unlimited=false){marketState.unlimitedCoins=!!unlimited||Number(coins)>=Number.MAX_SAFE_INTEGER;marketState.coins=Number(coins||0);const label=marketState.unlimitedCoins?'∞':marketState.coins.toLocaleString('de-CH');document.querySelector('#market-coins').textContent=label;const rankCoins=document.querySelector('#rank-coins');if(rankCoins)rankCoins.textContent=label;if(currentRankData){currentRankData.coins=marketState.coins;currentRankData.unlimitedCoins=marketState.unlimitedCoins;}}
@@ -502,6 +562,22 @@ function applyMarketCosmetics(){
  const titleItem=marketState.items.find(i=>i.sku===get('title')?.item_sku),sub=document.querySelector('.profile-chip small');
  if(sub&&zunoxSession?.user){const base=window.zunoxRankLabel||'ZUNOX PLAYER';sub.textContent=base+(titleItem?' · '+titleItem.name.toUpperCase():'');}
  const accountTitle=document.querySelector('#account-market-title');if(accountTitle){accountTitle.textContent=titleItem?.name||'';accountTitle.hidden=!titleItem;}
+ const accountCard=document.querySelector('#page-account .account-card'),profileBanner=marketState.items.find(i=>i.sku===get('profile_banner')?.item_sku),cardSkin=marketState.items.find(i=>i.sku===get('player_card_skin')?.item_sku);
+ if(accountCard){for(const cls of [...accountCard.classList])if(cls.startsWith('market-banner-')||cls.startsWith('market-card-'))accountCard.classList.remove(cls);if(profileBanner)accountCard.classList.add('market-banner-'+profileBanner.style_value);if(cardSkin)accountCard.classList.add('market-card-'+cardSkin.style_value);}
+ const avatarEffect=marketState.items.find(i=>i.sku===get('avatar_effect')?.item_sku),nameAnimation=marketState.items.find(i=>i.sku===get('name_animation')?.item_sku),onlineSkin=marketState.items.find(i=>i.sku===get('online_status')?.item_sku);
+ [avatar,accountAvatar].forEach(el=>{if(!el)return;for(const cls of [...el.classList])if(cls.startsWith('market-avatar-'))el.classList.remove(cls);if(avatarEffect)el.classList.add('market-avatar-'+avatarEffect.style_value);});
+ [name,accountName].forEach(el=>{if(!el)return;for(const cls of [...el.classList])if(cls.startsWith('market-name-anim-'))el.classList.remove(cls);if(nameAnimation)el.classList.add('market-name-anim-'+nameAnimation.style_value);});
+ const cosmeticClasses=['market-cursor-','market-notice-','market-loading-','market-button-','market-chat-'];
+ for(const cls of [...document.body.classList])if(cosmeticClasses.some(prefix=>cls.startsWith(prefix)))document.body.classList.remove(cls);
+ const classItems=[['cursor_skin','market-cursor-'],['notification_skin','market-notice-'],['loading_skin','market-loading-'],['button_effect','market-button-'],['chat_theme','market-chat-']];
+ classItems.forEach(([category,prefix])=>{const item=marketState.items.find(i=>i.sku===get(category)?.item_sku);if(item&&/^[a-z0-9-]+$/.test(item.style_value))document.body.classList.add(prefix+item.style_value);});
+ const badge=marketState.items.find(i=>i.sku===get('profile_badge')?.item_sku);
+ document.querySelectorAll('.market-cosmetic-badge').forEach(el=>el.remove());
+ if(badge){const badgeEl=document.createElement('span');badgeEl.className='market-cosmetic-badge';badgeEl.textContent=badge.name;const target=document.querySelector('#account-player-name');if(target)target.insertAdjacentElement('afterend',badgeEl);const chip=document.querySelector('.profile-chip strong');if(chip){const mini=document.createElement('span');mini.className='market-cosmetic-badge mini';mini.textContent=badge.name;chip.insertAdjacentElement('afterend',mini);}}
+ const profileStatus=document.querySelector('#account-state'),profileChip=document.querySelector('.profile-chip');
+ [profileStatus,profileChip].forEach(el=>{if(!el)return;el.classList.remove('market-online-status');if(onlineSkin)el.classList.add('market-online-status-'+onlineSkin.style_value);});
+ const chatTheme=marketState.items.find(i=>i.sku===get('chat_theme')?.item_sku);
+ try{if(chatTheme)localStorage.setItem('zunox_market_chat_theme',chatTheme.style_value);else localStorage.removeItem('zunox_market_chat_theme');}catch{}
 }
 function renderAccountCollection(){
  const grid=document.querySelector('#account-collection-grid');if(!grid)return;
@@ -511,6 +587,7 @@ function renderAccountCollection(){
  grid.innerHTML=owned.map(({row,item})=>'<article class="account-owned-item"><div class="account-owned-swatch">'+marketPreview(item)+'</div><div><strong>'+marketSafe(item.name)+'</strong><small>'+marketSafe(marketCategoryNames[item.category]||item.category)+(row.equipped?' · <span class="owned-equipped">AUSGERÜSTET</span>':' · IM INVENTAR')+'</small></div></article>').join('');
 }
 function renderMarket(){
+ populateMarketCategories();
  const grid=document.querySelector('#market-grid'),owned=new Map(marketState.inventory.map(x=>[x.item_sku,x]));
  let list=marketState.view==='inventory'?marketState.inventory.map(x=>marketState.items.find(i=>i.sku===x.item_sku)).filter(Boolean):marketState.items.slice();
  if(marketState.category!=='all')list=list.filter(i=>i.category===marketState.category);

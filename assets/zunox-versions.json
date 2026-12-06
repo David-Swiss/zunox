@@ -6,14 +6,15 @@
       "id": "site",
       "name": "ZUNOX Website",
       "path": "index.html",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen, Tastaturfokus, Touch-Feedback und Reduced-Motion.",
         "1.1.0 – Portal als Spiele-Hub mit überarbeitetem Layout, Kategorien, Suche und Spielkatalog.",
         "1.2.0 – Account-/Markt-Oberfläche mit Kosmetik, Inventar, Kauf- und Ausrüstungsabläufen erweitert.",
         "1.3.0 – Kosmetik portalweit angewendet, Bannprüfung integriert und mobile Bedienung überarbeitet.",
         "1.4.0 – Portalnavigation und gemeinsame Spieloberfläche vereinheitlicht; Back-Link-Unterstützung und Domain-Pfadbehandlung verbessert.",
-        "1.4.1 – Admin-Konto erhält unbegrenzte ZUNOX-Coins und kostenlose Market-Käufe."
+        "1.4.1 – Admin-Konto erhält unbegrenzte ZUNOX-Coins und kostenlose Market-Käufe.",
+        "1.4.2 – Unbegrenztes Admin-Coin-Guthaben wird auch bei technischem Höchstwert zuverlässig als ∞ angezeigt."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },

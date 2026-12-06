@@ -82,3 +82,11 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - Keine echte Browser-/Safari-/iPad-Session und kein visueller Screenshotvergleich ausgeführt.
 - Die Änderungen sind ein weiterer Teil der Gesamtüberarbeitung, nicht die Behauptung, dass bereits alle 19 Spiele fertig überarbeitet sind.
 
+## Qualitätsrunde 3 – Chain Blast
+- Daily Challenge verwendet jetzt das lokale Kalenderdatum statt UTC, damit der tägliche Seed in der Schweizer Zeitzone nicht am Abend vorzeitig wechselt.
+- Ein neuer Daily-Lauf setzt die Streak zurück.
+- Toast-Timer werden vor dem nächsten Toast bereinigt; dadurch verschwindet eine neuere Meldung nicht durch den Timeout einer älteren.
+- Die Bestätigungen für Daily Challenge und Level-Neustart sowie die Erfolgsübersicht verwenden jetzt In-Game-Dialoge statt nativer Browser-Dialoge.
+- Chain Blast pausiert automatisch, wenn der Tab in den Hintergrund wechselt.
+- Inline-JavaScript nach der Änderung syntaktisch geprüft; keine verbleibenden nativen confirm- oder alert-Aufrufe in dieser Spielseite.
+

@@ -1,6 +1,20 @@
 (() => {
   const accessScriptUrl = document.currentScript?.src || new URL("assets/zunox-access.js", location.href).href;
   const assetsUrl = new URL("./", accessScriptUrl);
+  const uiStyle = document.createElement("style");
+  uiStyle.id = "zunox-game-ui-polish";
+  uiStyle.textContent = `
+    :where(button,a,input,select,textarea,[role="button"],[tabindex]):focus-visible{outline:2px solid var(--lime,var(--cyan,var(--zunox-accent,#a8ff60)))!important;outline-offset:3px!important}
+    :where(button,a){-webkit-tap-highlight-color:transparent}
+    :where(button,[role="button"]){transition:filter .16s ease,border-color .16s ease,background-color .16s ease,transform .16s ease}
+    :where(button,[role="button"]):not(:disabled):not([aria-disabled="true"]):hover{filter:brightness(1.08)}
+    :where(button,[role="button"]):not(:disabled):not([aria-disabled="true"]):active{transform:translateY(1px) scale(.985)}
+    :where(button,[role="button"]):disabled,:where(button,[role="button"])[aria-disabled="true"]{cursor:not-allowed;filter:saturate(.65);opacity:.58}
+    :where(input,select,textarea){accent-color:var(--lime,var(--cyan,#a8ff60))}
+    @media(max-width:700px){:where(.panel,.modal,.menu-panel,.dialog,.popup,.settings-panel){overscroll-behavior:contain}:where(.overlay,.modal-overlay,.screen-overlay) :where(.panel,.modal,.menu-panel,.dialog,.popup){max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom)));overflow:auto}}
+    @media(prefers-reduced-motion:reduce){:where(button,[role="button"],a){transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+  `;
+  document.head.appendChild(uiStyle);
   const overlay = document.createElement("div");
   overlay.id = "zunox-access-lock";
   overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#080d12;color:#eff8f2;font:15px/1.5 system-ui,sans-serif;text-align:center";

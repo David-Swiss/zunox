@@ -149,3 +149,8 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - **QA:** Inline-JavaScript syntaktisch geprüft; Pixelratio-Grenzen, Idle-Render-Drosselung, Fokus-Pause und Pointer-Capture-Freigabe im Quelltext geprüft.
 - **Grenze:** Keine echte FPS-Messung oder iPad-/Safari-Spielrunde durchgeführt.
 
+## Gesamt-QA – Syntax- und Rätselprüfung
+- **Alle Spielseiten:** Die 19 aktuellen Spiel-HTML-Dateien wurden erneut aus `main` geladen. Alle 15 Seiten mit Inline-JavaScript wurden syntaktisch geprüft; es wurden keine Syntaxfehler gefunden. Die übrigen vier Spielseiten verwenden externe JavaScript-Dateien.
+- **Prism Relay:** Alle 18 Level wurden automatisiert gegen ihre gespeicherten Lösungspfade geprüft. Jeder Pfad bleibt innerhalb des 7×7-Rasters, enthält nur benachbarte Schritte, kreuzt keine Wand und wird durch die berechneten Spiegelstellungen vollständig bis zum Ziel geleitet: 18/18 erfolgreich.
+- **Grenze:** Syntax- und Datenprüfung ersetzt keinen visuellen Browser-Test, keine Prüfung externer CDN-Abhängigkeiten und keinen vollständigen Spieltest.
+

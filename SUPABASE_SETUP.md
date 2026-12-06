@@ -22,7 +22,7 @@ ZUNOX uses a public Supabase publishable key in `assets/supabase-config.js`. Nev
 - Score submission is not cheat-proof while clients can submit arbitrary score values. Do not treat scores as prize-bearing or competitive until each game submits validated results through a server-side scoring flow.
 
 ## Rangsystem
-- `player_rank_economy` und `rank_transactions` sind serverseitig geschützt; Browser-Clients erhalten keinen direkten Lese- oder Schreibzugriff.
+- `player_rank_economy` und `rank_transactions` sind serverseitig geschützt; Browser-Clients erhalten keinen direkten Lese- oder Schreibzugriff. Die RPC-Funktionen laufen als `SECURITY INVOKER` und sind nur für `service_role` ausführbar.
 - F2P-Ränge werden über aktive Spielzeit vergeben: Rookie 1 h, Member 5 h, Pro 15 h, Elite 40 h, Legend 100 h.
 - Premium-Ränge VIP, VIP+, MVP und MVP+ sind dauerhaft und können mit ZUNOX-Coins freigeschaltet werden. Upgrades berechnen nur die Preisdifferenz.
 - Tägliche Coin-Boni: F2P 100, VIP 200, VIP+ 300, MVP 500, MVP+ 750.

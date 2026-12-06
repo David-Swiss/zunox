@@ -169,3 +169,14 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - 20 ABYSS-DIVER-JavaScript-/Datenmodule mit Syntaxparser geprüft: alle bestanden.
 - Alle relativen Imports der 15 JavaScript-Module gegen den finalen Repository-Baum geprüft: keine fehlenden Ziele.
 - Die drei veralteten Phasen-PRs #47–#49 wurden nach der direkten Integration geschlossen.
+
+
+## Admin-Dashboard-Reparatur (2026-12-06)
+
+- Ursache eingegrenzt: Die Datenbank enthält weiterhin Accounts/Profile und Admin-Datensätze; die Edge Function `admin-api` ist aktiv und die Admin-Datenanfragen lieferten HTTP 200. Es wurden keine Spielerdaten gelöscht.
+- Im letzten Admin-UI-Stand war `renderRankPlayers()` leer und der Rangbereich zeigte nur noch einen statischen Hinweis. Das wurde durch eine echte Spieler-Rangübersicht ersetzt.
+- Rangübersicht zeigt jetzt Spielername/ID, erspielten Rang, Coins, Spielzeit und letzten Login. Premium-Rangvergabe bleibt deaktiviert.
+- Stat-Karten werden jetzt vor den einzelnen Tabellen gerendert, damit ein Fehler in einem Detailbereich nicht mehr sämtliche Kennzahlen auf `—` stehen lässt.
+- Inline-JavaScript von `admin.html` syntaktisch geprüft.
+- Datenbank-Read-only-Prüfung: 3 Auth-Accounts/Profile, 2 Reports, 0 aktive Restriction-Datensätze, 3 Audit-Einträge, 1 Inbox-Nachricht und 2 Rang-Datensätze.
+- Noch ausstehend: Sichtprüfung im Browser des Nutzers nach Aktualisierung der GitHub-Pages-Seite.

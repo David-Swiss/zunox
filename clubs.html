@@ -21,6 +21,8 @@ button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visib
 .feed-item{border:1px solid #ffffff17;border-radius:10px;padding:12px;margin:9px 0;background:#0b1519}.feed-item strong{display:block}.feed-item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}.feed-item small{color:var(--muted)}.message-list{display:grid;gap:7px;max-height:310px;overflow:auto}.chat-msg{padding:8px 10px;border-radius:9px;background:#0b1519;border:1px solid #ffffff12}.chat-msg p{margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}.chat-msg small{color:var(--muted)}
 .member-row{display:grid;grid-template-columns:minmax(100px,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff12}.member-row:last-child{border:0}.member-name{font-weight:850}.permissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.permissions label{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--muted)}.permissions input{width:auto;min-height:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notice{padding:12px;border:1px dashed #46634e;border-radius:10px;color:var(--muted);font-size:12px}
+.global-club-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.global-club-card{padding:13px;border:1px solid #ffffff18;border-radius:11px;background:#0b1519}.global-club-card.active{border-color:var(--lime)}.global-detail-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.global-member{padding:12px 0;border-bottom:1px solid #ffffff15}.global-member:last-child{border:0}.global-member-tools{display:grid;grid-template-columns:120px 130px minmax(150px,1fr) auto;gap:7px;margin-top:8px}.global-member-tools input,.global-member-tools select{font-size:11px;padding:7px}.global-chat{display:grid;gap:7px;max-height:620px;overflow:auto;padding:10px;border:1px solid #ffffff16;border-radius:11px;background:#08120f}.global-chat-line{padding:8px 10px;border:1px solid #ffffff12;border-radius:8px;background:#0b1519}.global-chat-line p{margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}.global-chat-line small{color:var(--muted)}.global-badge{display:inline-flex;margin:3px 4px 3px 0;padding:3px 7px;border:1px solid #ffffff25;border-radius:99px;font-size:10px;color:var(--muted)}
+@media(max-width:700px){.global-member-tools{grid-template-columns:1fr 1fr}.global-member-tools input{grid-column:1/-1}.global-member-tools button{grid-column:1/-1}}
 footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero{align-items:start;flex-direction:column}.member-row{grid-template-columns:1fr auto}.member-row .member-tools{grid-column:1/-1}}
 @media(max-width:520px){.wrap{width:min(100% - 18px,1280px)}header{align-items:flex-start;flex-direction:column}.toplinks{gap:12px}.panel{padding:13px}.grid2{grid-template-columns:1fr}.club-head{flex-direction:column}.permissions{grid-template-columns:1fr}}
@@ -35,13 +37,14 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
 <div id="app" class="layout hidden">
 <aside>
 <section class="panel"><h2>Clubs entdecken</h2><input id="club-search" type="search" placeholder="Club suchen …"><div id="club-list" class="club-list" style="margin-top:10px"></div></section>
-<section class="panel" id="create-panel"><h2>Eigenen Club gründen</h2><form id="create-form" class="stack"><label class="small muted">Clubname</label><input id="create-name" maxlength="28" minlength="3" required placeholder="z. B. Neon Raiders"><label class="small muted">Beschreibung</label><textarea id="create-description" maxlength="600" placeholder="Worum geht es in deinem Club?"></textarea><div class="grid2"><div><label class="small muted">Sichtbarkeit</label><select id="create-visibility"><option value="public">Öffentlich</option><option value="private">Privat</option></select></div><div><label class="small muted">Clubfarbe</label><input id="create-color" type="color" value="#b9ff68"></div></div><button class="primary" type="submit">CLUB ERSTELLEN</button><div class="msg" id="create-msg"></div></form><p class="small muted">Du kannst maximal 3 Clubs besitzen. Ein Club kann bis zu 100 Mitglieder haben.</p></section>
+<section class="panel" id="create-panel"><h2>Eigenen Club gründen</h2><form id="create-form" class="stack"><label class="small muted">Clubname</label><input id="create-name" maxlength="28" minlength="3" required placeholder="z. B. Neon Raiders"><label class="small muted">Beschreibung</label><textarea id="create-description" maxlength="600" placeholder="Worum geht es in deinem Club?"></textarea><div class="grid2"><div><label class="small muted">Sichtbarkeit</label><select id="create-visibility"><option value="public">Öffentlich</option><option value="private">Privat</option></select></div><div><label class="small muted">Clubfarbe</label><input id="create-color" type="color" value="#b9ff68"></div></div><button class="primary" type="submit">CLUB ERSTELLEN</button><div class="msg" id="create-msg"></div></form><p class="small muted">Jeder Spieler darf nur einem Club gleichzeitig angehören. Ein Club kann bis zu 100 Mitglieder haben.</p></section>
 <section class="panel"><h2>Einladungen</h2><div id="invites" class="stack"><span class="muted small">Keine offenen Einladungen.</span></div><h3 style="margin-top:15px">Deine Beitrittsanfragen</h3><div id="my-requests" class="stack"><span class="muted small">Keine offenen Anfragen.</span></div></section>
 <section class="panel"><h2>Spieler & Freunde</h2><form id="friend-form" class="row"><input id="friend-name" placeholder="Spielername" maxlength="18" required><button class="primary" type="submit">Hinzufügen</button></form><div class="msg" id="friend-msg"></div><div id="friends" class="stack" style="margin-top:10px"></div><div id="friend-requests" class="stack" style="margin-top:10px"></div></section>
 <section class="panel"><h2>Dein Profil</h2><div id="player-profile" class="muted small">Wird geladen …</div><h3 style="margin-top:14px">Spiel-Favoriten</h3><div id="favorites" class="stack"></div><h3 style="margin-top:14px">Erfolge</h3><div id="achievements" class="stack"></div></section>
-<section class="panel hidden" id="global-admin"><h2>Globale Club-Administration</h2><p class="muted small">Nur ZUNOX Owner. Diese Aktionen betreffen die gesamte Plattform.</p><button id="global-refresh">Alle Clubs laden</button><div id="global-clubs" class="stack" style="margin-top:10px"></div></section>
 </aside>
 <main>
+<section class="panel hidden" id="global-admin"><div class="row between"><div><h2>Globale Club-Administration</h2><p class="muted small">Owner-Konsole · Alle öffentlichen und privaten Clubs, Mitglieder und Chatverläufe.</p></div><button id="global-refresh">Alle Clubs laden ↻</button></div><div id="global-clubs" class="global-club-grid" style="margin-top:12px"></div></section>
+<section class="panel hidden" id="global-detail"><div class="notice">Wähle einen Club aus der globalen Übersicht.</div></section>
 <section class="panel" id="club-view"><div class="notice">Wähle links einen Club aus oder gründe deinen eigenen. Hier erscheinen Club-Beiträge, Chat, Mitglieder, Rollen und Events.</div></section>
 </main>
 </div>
@@ -55,7 +58,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
   const OWNER_ID = "882282c8-df8a-4015-b901-f5ac3f3353b1";
   const session = (() => { try { return JSON.parse(localStorage.getItem("zunox-auth-session") || "null"); } catch { return null; } })();
   const cfg = window.ZUNOX_SUPABASE || {};
-  let hub = null, directory = [], selected = null, clubData = null, tab = "overview";
+  let hub = null, directory = [], selected = null, clubData = null, tab = "overview", globalClubSelected = null;
   const permissionNames = {manage_club:"Club-Einstellungen verwalten",invite_members:"Mitglieder einladen",approve_requests:"Beitrittsanfragen annehmen",kick_members:"Mitglieder entfernen",manage_roles:"Rollen & Rechte vergeben",moderate_chat:"Beiträge & Chat moderieren",publish_announcements:"Ankündigungen schreiben",manage_events:"Events erstellen/verwalten"};
   const roleDefaults = {admin:Object.keys(permissionNames),moderator:["moderate_chat","publish_announcements"],member:[]};
   const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -90,6 +93,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
       const isOwner=session.user?.id===OWNER_ID;
       $("#admin-link").classList.toggle("hidden",!isOwner);
       $("#global-admin").classList.toggle("hidden",!isOwner);
+      if(isOwner) await loadGlobal();
     } catch(e){$("#club-view").innerHTML='<div class="notice">'+esc(e.message)+'</div>';}
   }
   function renderDirectory() {
@@ -159,13 +163,17 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
       if(b.dataset.deleteChat){await call("club-chat-delete",{clubId:selected,messageId:b.dataset.deleteChat});await openClub(selected);tab="chat";renderClub();return;}
       if(b.dataset.cancelEvent){await call("club-event-cancel",{clubId:selected,eventId:b.dataset.cancelEvent});await openClub(selected);tab="events";renderClub();return;}
       if(b.id==="leave-club"){if(clubData.member.isOwner){if(confirm("Club endgültig löschen? Alle Club-Inhalte und Mitgliedschaften werden entfernt.")){await call("club-delete",{clubId:selected});selected=null;clubData=null;await refresh();}}else if(confirm("Club verlassen?")){await call("club-leave",{clubId:selected});selected=null;clubData=null;await refresh();}return;}
+      if(b.dataset.globalOpen){await loadGlobalClub(b.dataset.globalOpen);return;}
+      if(b.dataset.globalUnrestrict){await call("global-club-unrestrict",{clubId:globalClubSelected,userId:b.dataset.globalUnrestrict,type:b.dataset.type});await loadGlobalClub(globalClubSelected);return;}
+      if(b.id==="global-chat-refresh"){await loadGlobalClub(globalClubSelected);return;}
       if(b.id==="global-refresh"){await loadGlobal();return;}
-      if(b.dataset.globalDelete){if(confirm("Diesen Club global löschen?")){await call("global-club-delete",{clubId:b.dataset.globalDelete});await loadGlobal();await refresh();}return;}
+      if(b.dataset.globalDelete){if(confirm("Diesen Club endgültig löschen? Alle Mitglieder, Beiträge, Events und Chat-Nachrichten werden entfernt.")){await call("global-club-delete",{clubId:b.dataset.globalDelete});if(globalClubSelected===b.dataset.globalDelete){globalClubSelected=null;$("#global-detail").classList.add("hidden");}await loadGlobal();await refresh();}return;}
     }catch(err){alert(err.message);}
   });
   document.addEventListener("submit",async e=>{
     e.preventDefault();const f=e.target;
     try{
+      if(f.classList.contains("global-restrict-form")){await call("global-club-restrict",{clubId:globalClubSelected,userId:f.dataset.user,type:f.elements.type.value,duration:f.elements.duration.value,reason:f.elements.reason.value});await loadGlobalClub(globalClubSelected);return;}
       if(f.id==="create-form"){status("#create-msg","Club wird erstellt …");await call("club-create",{name:$("#create-name").value,description:$("#create-description").value,visibility:$("#create-visibility").value,accentColor:$("#create-color").value});f.reset();$("#create-color").value="#b9ff68";status("#create-msg","Club erstellt!");await refresh();return;}
       if(f.id==="friend-form"){const d=await call("player-friend-request",{username:$("#friend-name").value});status("#friend-msg","Anfrage an "+d.username+" gesendet.");f.reset();return;}
       if(f.id==="post-form"){await call("club-post",{clubId:selected,title:$("#post-title").value,body:$("#post-body").value,postType:$("#post-type").value,pinned:$("#post-pinned").checked});await openClub(selected);return;}
@@ -178,7 +186,30 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
     }catch(err){const target=f.querySelector(".msg");if(target)target.textContent=err.message;else alert(err.message);}
   });
   async function loadGlobal(){
-    const d=await call("global-clubs-list");$("#global-clubs").innerHTML=(d.clubs||[]).map(c=>'<div class="feed-item"><strong>'+esc(c.name)+'</strong><small>'+c.memberCount+' Mitglieder · '+esc(c.visibility)+' · '+esc(c.owner_id)+'</small><div class="row"><button class="button-small danger" data-global-delete="'+c.id+'">Global löschen</button></div></div>').join("")||'<span class="muted small">Keine Clubs.</span>';
+    const d=await call("global-clubs-list");
+    $("#global-clubs").innerHTML=(d.clubs||[]).map(c=>'<article class="global-club-card '+(globalClubSelected===c.id?'active':'')+'"><div class="row between"><strong>'+esc(c.name)+'</strong><span class="pill">'+(c.visibility==="private"?"PRIVAT":"ÖFFENTLICH")+'</span></div><p class="small muted">'+c.memberCount+' Mitglieder · Besitzer-ID '+esc(c.owner_id.slice(0,8))+'</p><div class="row"><button class="button-small primary" data-global-open="'+c.id+'">Club & Chat öffnen</button><button class="button-small danger" data-global-delete="'+c.id+'">Löschen</button></div></article>').join("")||'<span class="muted small">Keine Clubs vorhanden.</span>';
+    if(globalClubSelected && !(d.clubs||[]).some(c=>c.id===globalClubSelected)){globalClubSelected=null;$("#global-detail").classList.add("hidden");}
+  }
+  async function loadGlobalClub(clubId){
+    globalClubSelected=clubId;$("#global-detail").classList.remove("hidden");$("#global-detail").innerHTML='<div class="muted">Club-Daten und vollständiger Chat werden geladen …</div>';await loadGlobal();
+    const d=await call("global-club-data",{clubId});
+    let messages=[],offset=0,hasMore=true;
+    while(hasMore){
+      const page=await call("global-club-chat",{clubId,offset,limit:1000});
+      messages=messages.concat(page.messages||[]);offset=page.nextOffset||messages.length;hasMore=!!page.hasMore;
+      $("#global-detail").innerHTML='<div class="muted">Chat wird geladen … '+messages.length+' Nachrichten</div>';
+    }
+    const now=Date.now(),active=(d.restrictions||[]).filter(r=>!r.expires_at||new Date(r.expires_at).getTime()>now);
+    const memberHtml=(d.members||[]).map(m=>{
+      const isOwner=m.role==="owner",restrictions=active.filter(r=>r.user_id===m.user_id);
+      const badges=restrictions.map(r=>'<span class="global-badge">'+(r.restriction_type==="ban"?"GEBANNT":"GEMUTET")+' · '+(r.expires_at?"bis "+new Date(r.expires_at).toLocaleString("de-CH"):"Dauerhaft")+'</span>').join("");
+      const controls=isOwner?"":'<form class="global-restrict-form" data-user="'+m.user_id+'"><div class="global-member-tools"><select name="type"><option value="ban">Club-Bann</option><option value="mute">Chat-Mute</option></select><select name="duration"><option value="1h">1 Stunde</option><option value="24h">24 Stunden</option><option value="7d">7 Tage</option><option value="30d">30 Tage</option><option value="permanent">Permanent</option></select><input name="reason" maxlength="200" placeholder="Grund der Massnahme" required><button class="button-small danger">Anwenden</button></div></form>';
+      const clear=restrictions.map(r=>'<button class="button-small" data-global-unrestrict="'+m.user_id+'" data-type="'+r.restriction_type+'">'+(r.restriction_type==="ban"?"Entbannen":"Mute aufheben")+'</button>').join(" ");
+      return '<div class="global-member"><div class="row between"><div><strong>'+esc(m.username)+'</strong> <span class="pill">'+esc(m.role).toUpperCase()+'</span><div class="small muted">'+esc(m.user_id)+'</div>'+badges+'</div><div class="row">'+clear+'</div></div>'+controls+'</div>';
+    }).join("");
+    const chatHtml=messages.map(x=>'<article class="global-chat-line"><div class="row between"><strong>'+esc(x.username)+'</strong><small>'+new Date(x.created_at).toLocaleString("de-CH")+'</small></div><p>'+esc(x.body)+'</p></article>').join("");
+    $("#global-detail").innerHTML='<div class="global-detail-head"><div><span class="eyebrow">OWNER CONTROL CENTER</span><h2>'+esc(d.club.name)+'</h2><p class="muted">'+esc(d.club.description||"Keine Beschreibung")+'</p><span class="pill">'+(d.club.visibility==="private"?"PRIVAT":"ÖFFENTLICH")+'</span> <span class="pill">'+d.members.length+' Mitglieder</span> <span class="pill">'+messages.length+' Chat-Nachrichten</span></div><div class="row"><button id="global-chat-refresh" class="button-small">Chat neu laden</button><button class="button-small danger" data-global-delete="'+d.club.id+'">Club endgültig löschen</button></div></div><hr style="border-color:#ffffff18;margin:16px 0"><h3>Mitglieder verwalten</h3><p class="small muted">Banns gelten nur für diesen Club. Mutes sperren nur das Schreiben im Club-Chat. Der Club-Besitzer ist von diesen Massnahmen ausgenommen.</p><div>'+memberHtml+'</div><hr style="border-color:#ffffff18;margin:16px 0"><div class="row between"><h3>Vollständiger Club-Chat</h3><span class="small muted">'+messages.length+' Nachrichten geladen</span></div><div class="global-chat">'+(chatHtml||'<span class="muted small">Dieser Club hat noch keine Chat-Nachrichten.</span>')+'</div>';
+    $("#global-detail").scrollIntoView({behavior:"smooth",block:"start"});
   }
   $("#club-search").addEventListener("input",renderDirectory);
   $("#refresh").addEventListener("click",refresh);

@@ -115,3 +115,8 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - **QA:** Das Modulskript wurde nach Entfernen des externen Import-Headers syntaktisch geprüft. Pause-Overlay, CSS, Tastatursteuerung, automatisches Pausieren und Simulations-Stopp wurden im Quelltext geprüft.
 - **Grenze:** Kein echter WebGL-/Safari-/iPad-Playtest durchgeführt; die externe Three.js-CDN-Abhängigkeit bleibt bestehen.
 
+## Qualitätsrunde 8 – Crystal Duel
+- **Touch-Steuerung:** Beim Pausieren werden jetzt neben Tastaturtasten auch der virtuelle Joystick und der Kamera-Touchzustand zurückgesetzt. Damit kann nach Pause, Tabwechsel oder Fokusverlust keine alte Bewegungsrichtung weiterlaufen.
+- **QA:** `main.js` wurde nach Entfernen der ES-Modul-Importzeilen syntaktisch geprüft. Die Pause-Funktion und der Touch-Reset wurden anhand der tatsächlichen Handler geprüft.
+- **Grenze:** Kein echter Touch-/Pointer-Playtest und kein vollständiger Bot-Kampf im Browser durchgeführt.
+

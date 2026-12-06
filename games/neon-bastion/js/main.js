@@ -4,9 +4,14 @@ import { MAPS, DEFAULT_MAP_ID } from "../data/maps.js";
 import { COMMANDERS, MUTATORS, rollRelics } from "../data/progression.js";
 import { canPlaceTower } from "./pathing.js";
 import { now, formatNumber } from "./utils.js";
+import { AudioFX } from "./audio.js";
 import { BattleSystem, TOWER_TYPES } from "./combat.js";
 
 const $=id=>document.getElementById(id);
+const audio=new AudioFX();
+const soundButton=$("soundButton");
+function refreshSoundButton(){soundButton.textContent=audio.enabled?"♫":"♩";soundButton.setAttribute("aria-pressed",String(audio.enabled));soundButton.setAttribute("aria-label",audio.enabled?"Sound ausschalten":"Sound einschalten");soundButton.title=audio.enabled?"Sound ist an":"Sound ist aus";}
+refreshSoundButton();
 const canvas=$("game"),hud=$("hud"),buildbar=$("buildbar"),speedbar=$("speedbar"),menu=$("menu"),pauseOverlay=$("pauseOverlay");
 let mapData=MAPS.find(m=>m.id===DEFAULT_MAP_ID)||MAPS[0];
 let board=new BastionMap(mapData),battle=null;
@@ -103,6 +108,7 @@ function showRelicDraft(){
 }
 function handleBattleEvent(kind){
   refreshHud();
+  audio.play(kind==="wave"?"wave":kind==="won"?"victory":"defeat");
   if(kind==="wave"){
     state="draft";engine.setPaused(true);showRelicDraft();
     toast("NEUE WELLE VORBEREITET · RELIKT GEFUNDEN");
@@ -110,6 +116,7 @@ function handleBattleEvent(kind){
   if(kind==="won"||kind==="lost")finishRun(kind);
 }
 function beginRun(){
+  audio.unlock();audio.play("start");
   mapData=selectedItem(MAPS,selection.map);
   const commander=selectedItem(COMMANDERS,selection.commander),mutator=selectedItem(MUTATORS,selection.mutator);
   board=new BastionMap(mapData);battle=new BattleSystem(mapData,{commander,mutator},handleBattleEvent);
@@ -129,18 +136,18 @@ function placeTower(type=buildType){
   battle.energy-=cost;
   const relay=(mapData.relays||[]).some(c=>c.x===selected.x&&c.y===selected.y);
   const tower={id:globalThis.crypto?.randomUUID?.()||String(now()),type,x:selected.x,y:selected.y,level:1,cooldown:0,relay};
-  towers.push(tower);lastPlacement={tower,time:now(),cost};
+  towers.push(tower);audio.play("place");lastPlacement={tower,time:now(),cost};
   refreshHud();refreshButtons();toast(TOWER_TYPES[type].name+(relay?" · RELAIS VERBUNDEN":"-Turm platziert"));
 }
 function upgradeTower(){
   const tower=towers.find(t=>selected&&t.x===selected.x&&t.y===selected.y);if(!tower||!battle)return;
   const cost=battle.upgradeCost(tower.level);if(battle.energy<cost)return;
-  battle.energy-=cost;tower.level++;refreshHud();refreshButtons();toast("TURM AUF STUFE "+tower.level+" VERBESSERT");
+  battle.energy-=cost;tower.level++;audio.play("upgrade");refreshHud();refreshButtons();toast("TURM AUF STUFE "+tower.level+" VERBESSERT");
 }
 function undoPlacement(){
   if(!lastPlacement||now()-lastPlacement.time>3000||!battle)return;
   const i=towers.indexOf(lastPlacement.tower);if(i<0)return;
-  towers.splice(i,1);battle.energy+=lastPlacement.cost;lastPlacement=null;
+  towers.splice(i,1);battle.energy+=lastPlacement.cost;lastPlacement=null;audio.play("undo");
   refreshHud();refreshButtons();toast("Platzierung rückgängig");
 }
 function finishRun(result){
@@ -155,12 +162,12 @@ function finishRun(result){
 }
 function togglePause(force){
   if(force==="menu"){
-    state="menu";engine.setPaused(true);pauseOverlay.classList.add("hidden");
+    state="menu";engine.setPaused(true);audio.play("pause");pauseOverlay.classList.add("hidden");
     $("selectionOverlay").classList.add("hidden");$("relicOverlay").classList.add("hidden");menu.classList.remove("hidden");resetMenuCopy();return;
   }
   if(state==="menu"||state==="result"||state==="draft")return;
-  if(state==="playing"){state="paused";engine.setPaused(true);pauseOverlay.classList.remove("hidden");}
-  else if(state==="paused"){state="playing";engine.setPaused(false);pauseOverlay.classList.add("hidden");}
+  if(state==="playing"){state="paused";engine.setPaused(true);audio.play("pause");pauseOverlay.classList.remove("hidden");}
+  else if(state==="paused"){state="playing";engine.setPaused(false);audio.play("resume");pauseOverlay.classList.add("hidden");}
 }
 canvas.addEventListener("pointerdown",e=>{
   if(state!=="playing"||e.pointerType==="touch"&&e.isPrimary===false)return;
@@ -180,7 +187,7 @@ $("undoButton").addEventListener("click",undoPlacement);
 $("pauseButton").addEventListener("click",()=>togglePause());
 $("resumeButton").addEventListener("click",()=>togglePause());
 $("menuButton").addEventListener("click",()=>togglePause("menu"));
-$("soundButton").addEventListener("click",()=>toast("Audio folgt in Phase 6"));
+$("soundButton").addEventListener("click",()=>{audio.toggle();refreshSoundButton();if(audio.enabled){audio.unlock();audio.play("select");}else toast("Sound ausgeschaltet");});
 document.querySelectorAll("[data-speed]").forEach(button=>button.addEventListener("click",()=>{
   engine.setSpeed(button.dataset.speed);
   document.querySelectorAll("[data-speed]").forEach(b=>b.classList.toggle("active",b===button));

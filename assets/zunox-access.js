@@ -58,7 +58,7 @@
       const heartbeat=()=>fetch(c.url.replace(/\/$/, "") + "/functions/v1/admin-api", {method:"POST",keepalive:true,headers:{apikey:c.anonKey,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"rank-heartbeat"})}).catch(()=>{});
       heartbeat();
       const rankTimer=setInterval(()=>{if(document.visibilityState==="visible")heartbeat();},30000);
-      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")heartbeat();else heartbeat();});
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")heartbeat();else fetch(c.url.replace(/\/$/, "") + "/functions/v1/admin-api", {method:"POST",keepalive:true,headers:{apikey:c.anonKey,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"rank-resume"})}).catch(()=>{});});
       window.addEventListener("pagehide",()=>{heartbeat();clearInterval(rankTimer);},{once:true});
       overlay.remove();
       ensureBackLink();

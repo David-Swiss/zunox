@@ -99,9 +99,9 @@ let throttle=keys.gas?1:0,brake=keys.brake?1:0,hand=keys.hand?1:0;
 let fwdX=Math.cos(car.a),fwdY=Math.sin(car.a),rightX=-fwdY,rightY=fwdX;
 let forward=car.vx*fwdX+car.vy*fwdY,side=car.vx*rightX+car.vy*rightY;
 let near=nearest(car.x,car.y),onRoad=near.d<roadW*.47;
-let upgradeSpeed=1+engineLevel*.08,grassFactor=onRoad?1:.68;
-let maxSpeed=(onRoad?330:190)*upgradeSpeed;
-forward+=throttle*(onRoad?270:155)*upgradeSpeed*dt;
+let upgradeSpeed=1+engineLevel*.08,grassFactor=onRoad?1:.9;
+let maxSpeed=330*upgradeSpeed*grassFactor;
+forward+=throttle*270*upgradeSpeed*grassFactor*dt;
 if(brake)forward-=Math.sign(forward)*Math.min(Math.abs(forward),620*dt);
 if(!throttle&&!brake)forward*=Math.pow(onRoad?.994:.975,dt*60);
 forward=Math.max(-105,Math.min(maxSpeed,forward));
@@ -112,17 +112,19 @@ let turnRate=(.7+speedFactor*1.55)*(hand?1.28:1);
 car.a+=steer*turnRate*dt*Math.sign(forward||1);
 fwdX=Math.cos(car.a);fwdY=Math.sin(car.a);rightX=-fwdY;rightY=fwdX;
 // Rear grip is deliberately lower under steering, creating a controllable power-slide.
-let grip=hand?.982:(onRoad?(steer?.972:.91):.86);
+let baseGrip=hand?.982:(onRoad?(steer?.972:.91):.86);
+// Grip upgrades reduce unwanted lateral slide without removing handbrake drift.
+let grip=Math.max(.82,baseGrip-Math.min(.06,gripLevel*.012));
 side+=steer*Math.abs(forward)*(hand?1.7:1.12)*dt;
 side*=Math.pow(grip,dt*60);
-let velocityDamp=onRoad?1:.975;
+let velocityDamp=onRoad?1:.992;
 car.vx=(fwdX*forward+rightX*side)*Math.pow(velocityDamp,dt*60);
 car.vy=(fwdY*forward+rightY*side)*Math.pow(velocityDamp,dt*60);
 car.x+=car.vx*dt;car.y+=car.vy*dt;
 // Leaving the asphalt now has a clear cost and gently pulls the car back toward the road.
 near=nearest(car.x,car.y);
 if(near.d>roadW*.49){let dx=near.p.x-car.x,dy=near.p.y-car.y,len=Math.hypot(dx,dy)||1;let pull=Math.min(1,(near.d-roadW*.49)/45)*dt*5;car.vx+=dx/len*pull*150;car.vy+=dy/len*pull*150;}
-if(near.d>roadW*.82){car.vx*=.94;car.vy*=.94;}
+if(near.d>roadW*.82){car.vx*=.99;car.vy*=.99;}
 // fixed arena walls with elastic bounce
 const r=14;if(car.x<wall+r){car.x=wall+r;car.vx=Math.abs(car.vx)*.48;car.vy*=.82}if(car.x>W-wall-r){car.x=W-wall-r;car.vx=-Math.abs(car.vx)*.48;car.vy*=.82}if(car.y<wall+r){car.y=wall+r;car.vy=Math.abs(car.vy)*.48;car.vx*=.82}if(car.y>H-wall-r){car.y=H-wall-r;car.vy=-Math.abs(car.vy)*.48;car.vx*=.82}
 let slip=Math.atan2(Math.abs(side),Math.max(25,Math.abs(forward)));

@@ -1,0 +1,15 @@
+/* Shared ZUNOX surface polish. Kept deliberately non-invasive so game-specific controls stay intact. */
+:root{--zunox-focus:var(--lime,var(--acid,var(--mint,#b9ff68)))}
+html{scroll-padding-top:14px}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:where(button,a,input,select,textarea,[role="button"],[tabindex]){-webkit-tap-highlight-color:transparent}
+:where(button,a){touch-action:manipulation}
+:where(button:not(:disabled)){transition:filter .16s ease,transform .16s ease,border-color .16s ease,background-color .16s ease}
+:where(button:not(:disabled)):active{transform:translateY(1px)}
+:where(button:disabled,[aria-disabled="true"]){cursor:not-allowed;opacity:.58}
+:where(input,select,textarea){transition:border-color .16s ease,box-shadow .16s ease}
+:where(input,select,textarea):focus-visible{outline:2px solid var(--zunox-focus);outline-offset:2px;border-color:var(--zunox-focus)}
+:where(a,button,[role="button"]):focus-visible{outline:2px solid var(--zunox-focus);outline-offset:3px}
+::selection{background:#b9ff6855;color:var(--text,#eff8f2)}
+@media(max-width:700px){:where(.panel){scroll-margin-block:14px}:where(input,select,textarea,button){max-width:100%}}
+@media(prefers-reduced-motion:reduce){:where(button,a,input,select,textarea,[role="button"]){transition:none!important;scroll-behavior:auto!important}}

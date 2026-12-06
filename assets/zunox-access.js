@@ -19,7 +19,7 @@
     const hasPortalLink = Array.from(document.querySelectorAll("a[href]")).some(a => {
       try {
         const path = new URL(a.href, location.href).pathname;
-        return /\\/zunox\\/(?:index\\.html)?$/.test(path) || /Zurück zu ZUNOX/i.test(a.textContent || "");
+        return path.endsWith("/zunox/") || path.endsWith("/zunox/index.html") || /Zurück zu ZUNOX/i.test(a.textContent || "");
       } catch { return false; }
     });
     if (hasPortalLink || document.querySelector(".zunox-global-back")) return;

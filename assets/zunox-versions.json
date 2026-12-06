@@ -20,14 +20,15 @@
       "id": "admin",
       "name": "ZUNOX Admin",
       "path": "admin.html",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen.",
         "1.1.0 – Sicheres Admin- und Moderationsdashboard mit geschützter API aufgebaut.",
         "1.2.0 – Spielerprofile, Rollen- und Profilverwaltungs-API sowie übersichtlichere Verwaltung ergänzt.",
         "1.3.0 – Vollständige Spieler-Detailansicht mit Accountdaten, Economy, Scores, Transaktionen, Postfach und Einschränkungen ergänzt.",
         "1.4.0 – Rangübersicht und Kennzahlen repariert; Coins-/Spielzeitbearbeitung und Team-Rollenbearbeitung ergänzt.",
-        "1.5.0 – Moderationsaktionen, Ban-/Unban-Sicherheit, Bestätigungen und Feedback verbessert."
+        "1.5.0 – Moderationsaktionen, Ban-/Unban-Sicherheit, Bestätigungen und Feedback verbessert.",
+        "1.5.1 – Aktive Bans und Mutes mit Grund und Ablaufdatum in allen Spielerverwaltungs-, Rang-, Team- und Empfängerlisten sichtbar gemacht."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },

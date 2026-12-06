@@ -10,11 +10,25 @@
     :where(button,[role="button"]):not(:disabled):not([aria-disabled="true"]):hover{filter:brightness(1.08)}
     :where(button,[role="button"]):not(:disabled):not([aria-disabled="true"]):active{transform:translateY(1px) scale(.985)}
     :where(button,[role="button"]):disabled,:where(button,[role="button"])[aria-disabled="true"]{cursor:not-allowed;filter:saturate(.65);opacity:.58}
-    :where(input,select,textarea){accent-color:var(--lime,var(--cyan,#a8ff60))}
+    :where(input,select,textarea){accent-color:var(--lime,var(--cyan,#a8ff60))}\n    .zunox-global-back{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 10px)!important;left:12px!important;z-index:2147483646!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:42px!important;padding:0 14px!important;border:1px solid #ffffff38!important;border-radius:12px!important;background:rgba(8,17,31,.9)!important;color:#fff!important;font:800 13px/1 system-ui!important;text-decoration:none!important;box-shadow:0 5px 20px #0005!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;touch-action:manipulation!important}
     @media(max-width:700px){:where(.panel,.modal,.menu-panel,.dialog,.popup,.settings-panel){overscroll-behavior:contain}:where(.overlay,.modal-overlay,.screen-overlay) :where(.panel,.modal,.menu-panel,.dialog,.popup){max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom)));overflow:auto}}
     @media(prefers-reduced-motion:reduce){:where(button,[role="button"],a){transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
   `;
   document.head.appendChild(uiStyle);
+  const ensureBackLink = () => {
+    const hasPortalLink = Array.from(document.querySelectorAll("a[href]")).some(a => {
+      try {
+        const path = new URL(a.href, location.href).pathname;
+        return /\\/zunox\\/(?:index\\.html)?$/.test(path) || /Zurück zu ZUNOX/i.test(a.textContent || "");
+      } catch { return false; }
+    });
+    if (hasPortalLink || document.querySelector(".zunox-global-back")) return;
+    const link = document.createElement("a");
+    link.className = "zunox-global-back";
+    link.href = new URL("../index.html", assetsUrl).href;
+    link.textContent = "← Zurück zu ZUNOX";
+    document.documentElement.appendChild(link);
+  };
   const overlay = document.createElement("div");
   overlay.id = "zunox-access-lock";
   overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#080d12;color:#eff8f2;font:15px/1.5 system-ui,sans-serif;text-align:center";
@@ -44,7 +58,7 @@
       fetch(c.url.replace(/\/$/, "") + "/functions/v1/admin-api", {method:"POST",headers:{apikey:c.anonKey,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"rank-heartbeat"})}).catch(()=>{});
       const rankTimer=setInterval(()=>{if(document.visibilityState==="visible")fetch(c.url.replace(/\/$/, "") + "/functions/v1/admin-api", {method:"POST",headers:{apikey:c.anonKey,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"rank-heartbeat"})}).catch(()=>{});},60000);
       window.addEventListener("pagehide",()=>clearInterval(rankTimer),{once:true});
-      overlay.remove();
+      overlay.remove();\n      ensureBackLink();
     } catch (e) {
       msg.textContent = e.message || "Zugriff konnte nicht geprüft werden.";
     }

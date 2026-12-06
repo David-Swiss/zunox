@@ -90,3 +90,9 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - Chain Blast pausiert automatisch, wenn der Tab in den Hintergrund wechselt.
 - Inline-JavaScript nach der Änderung syntaktisch geprüft; keine verbleibenden nativen confirm- oder alert-Aufrufe in dieser Spielseite.
 
+## Qualitätsrunde 4 – Prism Relay & Courtside: 3PT Rush
+- **Prism Relay:** Ergänzt wurde eine beim ersten Besuch angezeigte, überspringbare Anleitung mit Spiegelregeln, Ziel-/Wand-Erklärung, Sternwertung und Touch-/Tastatursteuerung. Ein jederzeit erreichbarer Hilfe-Button öffnet dieselbe Anleitung erneut. Die Einstellung, die automatische Anzeige zu unterdrücken, wird lokal gespeichert.
+- **Courtside: 3PT Rush:** Ergänzt wurde ein vollständiger Pause-Flow mit Pause-/Weiter-Button, Tastenkürzel P/Escape und Run-Neustart. Der aktuelle Wurf und die verbleibende Zeit bleiben beim Pausieren erhalten. Beim Wechsel in einen anderen Tab pausiert das Spiel automatisch, damit keine Zeit verloren geht. Die Bedienung ist auch auf schmalen Displays angepasst.
+- **QA:** Beide geänderten Inline-JavaScript-Blöcke wurden nach dem Patch syntaktisch geprüft. Die Tutorial-Elemente und Pause-Steuerelemente wurden auf ihre HTML-/CSS-Verankerung geprüft.
+- **Grenze:** Noch kein echter visueller Safari-/iPad-Test und kein manuelles Durchspielen der Level bzw. eines vollständigen 60-Sekunden-Runs.
+

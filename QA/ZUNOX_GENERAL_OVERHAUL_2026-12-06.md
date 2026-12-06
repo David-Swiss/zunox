@@ -180,3 +180,12 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - Inline-JavaScript von `admin.html` syntaktisch geprüft.
 - Datenbank-Read-only-Prüfung: 3 Auth-Accounts/Profile, 2 Reports, 0 aktive Restriction-Datensätze, 3 Audit-Einträge, 1 Inbox-Nachricht und 2 Rang-Datensätze.
 - Noch ausstehend: Sichtprüfung im Browser des Nutzers nach Aktualisierung der GitHub-Pages-Seite.
+
+
+## Runde 13 – zentrale Spielerverwaltung (06.12.2026)
+- Admin-Detailansicht je Spieler ergänzt: Account-Erstellungsdatum, letzter Login und Bestätigungsstatus sowie Profil, Economy, Scores, Transaktionen, Postfach und Einschränkungen.
+- Owner können Benutzername, Coins und Spielzeit bearbeiten. Coins-Änderungen erzeugen einen nachvollziehbaren `admin_adjustment`-Eintrag.
+- Highscores eines Spielers können einzeln angepasst oder gelöscht werden; Aktionen werden im Admin-Audit protokolliert.
+- Team-Rang und kostenloser Spielerrang werden angezeigt; der kostenlose Rang bleibt aus der Spielzeit abgeleitet. Premium-Ränge bleiben entsprechend dem bestehenden Free-to-Play-System deaktiviert.
+- Alle Detail-/Änderungsaktionen sind serverseitig Owner-geschützt; Passwörter werden weder angezeigt noch auslesbar gemacht.
+- Verifikation: Edge-Function- und Admin-JS-Syntaxchecks sowie Datenbank- und RPC-Schema-Prüfung. Kein vollständiger Browser-/Safari-End-to-End-Test.

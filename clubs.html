@@ -28,6 +28,13 @@ button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visib
 footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero{align-items:start;flex-direction:column}.member-row{grid-template-columns:1fr auto}.member-row .member-tools{grid-column:1/-1}}
 @media(max-width:520px){.wrap{width:min(100% - 18px,1280px)}header{align-items:flex-start;flex-direction:column}.toplinks{gap:12px}.panel{padding:13px}.grid2{grid-template-columns:1fr}.club-head{flex-direction:column}.permissions{grid-template-columns:1fr}}
+
+/* ZUNOX Market chat cosmetic themes */
+body.market-chat-terminal .chat-msg{background:linear-gradient(135deg,#0c2018,#0b1519);border-color:#286a4c}
+body.market-chat-aurora .chat-msg{background:linear-gradient(120deg,#1b1b38,#16343c);border-color:#68549a}
+body.market-chat-terminal .chat-msg strong{color:#9effbe}
+body.market-chat-aurora .chat-msg strong{color:#d0b7ff}
+
 </style>
 <link rel="stylesheet" href="assets/zunox-ui.css?v=1"></head>
 <body>
@@ -256,4 +263,8 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
 </script>
 
 <script src="assets/zunox-version.js" defer></script>
+
+<script>
+(()=>{try{const theme=localStorage.getItem('zunox_market_chat_theme');if(theme==='terminal'||theme==='aurora')document.body.classList.add('market-chat-'+theme);}catch{}})();
+</script>
 </body></html>

@@ -1,0 +1,95 @@
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const root = process.cwd();
+const gameRoots = ["games", "chain-blast", "drift-arena", "farm", "neon-orbit", "shooter"];
+const errors = [];
+const htmlFiles = [];
+const jsFiles = [];
+
+function walk(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full);
+    else if (entry.isFile()) {
+      if (entry.name.toLowerCase().endsWith(".html")) htmlFiles.push(full);
+      if (/\.(?:js|mjs|cjs)$/i.test(entry.name)) jsFiles.push(full);
+    }
+  }
+}
+for (const dir of gameRoots) walk(path.join(root, dir));
+
+function rel(file) {
+  return path.relative(root, file).split(path.sep).join("/");
+}
+function localTarget(fromFile, raw) {
+  if (!raw || /^(?:[a-z]+:|\/\/|#|data:)/i.test(raw)) return null;
+  const clean = decodeURIComponent(raw.split(/[?#]/, 1)[0]);
+  if (!clean) return null;
+  return path.resolve(path.dirname(fromFile), clean);
+}
+function existsWebPath(target) {
+  if (fs.existsSync(target) && fs.statSync(target).isFile()) return true;
+  if (fs.existsSync(target) && fs.statSync(target).isDirectory()) {
+    return ["index.html", "index.js", "index.mjs"].some(name => fs.existsSync(path.join(target, name)));
+  }
+  return false;
+}
+function checkSyntax(file, source, moduleMode) {
+  const args = ["--check"];
+  if (moduleMode) args.push("--input-type=module");
+  const result = spawnSync(process.execPath, args, { input: source, encoding: "utf8" });
+  if (result.status !== 0) {
+    const detail = (result.stderr || result.stdout || "unknown syntax error").trim();
+    errors.push(`Syntax error in ${rel(file)}: ${detail.split("\n").slice(-3).join(" ")}`);
+  }
+}
+function checkImports(file, source) {
+  const importPattern = /(?:\bimport\s+(?:[^'";]*?\s+from\s*)?|\bexport\s+[^'";]*?\s+from\s*|\bimport\s*\()(['"])(\.\.?\/[^'"]+)\1/g;
+  for (const match of source.matchAll(importPattern)) {
+    const target = localTarget(file, match[2]);
+    if (target && !existsWebPath(target)) {
+      errors.push(`Missing relative import in ${rel(file)}: ${match[2]}`);
+    }
+  }
+}
+
+for (const file of htmlFiles) {
+  const source = fs.readFileSync(file, "utf8");
+  for (const match of source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+    const attrs = match[1];
+    const body = match[2];
+    const type = attrs.match(/\btype\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase() || "";
+    const src = attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
+    if (src) {
+      const target = localTarget(file, src);
+      if (target && !existsWebPath(target)) errors.push(`Missing script in ${rel(file)}: ${src}`);
+    } else if (body.trim() && !["application/json", "importmap", "speculationrules"].includes(type)) {
+      checkSyntax(file, body, type === "module");
+    }
+  }
+  for (const match of source.matchAll(/<link\b([^>]*?)\bhref\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
+    if (/\brel\s*=\s*["'][^"']*stylesheet/i.test(match[1])) {
+      const target = localTarget(file, match[2]);
+      if (target && !existsWebPath(target)) errors.push(`Missing stylesheet in ${rel(file)}: ${match[2]}`);
+    }
+  }
+}
+
+for (const file of jsFiles) {
+  const source = fs.readFileSync(file, "utf8");
+  checkSyntax(file, source, file.endsWith(".mjs"));
+  checkImports(file, source);
+}
+
+console.log(`ZUNOX game QA: ${htmlFiles.length} HTML pages, ${jsFiles.length} JavaScript files checked.`);
+if (errors.length) {
+  console.error(`Found ${errors.length} issue(s):`);
+  for (const error of errors) console.error(`- ${error}`);
+  process.exitCode = 1;
+} else {
+  console.log("No syntax errors or missing local script/style/import targets found.");
+}

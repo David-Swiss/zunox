@@ -65,3 +65,20 @@
 ### Noch nicht abgeschlossen
 Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jedes übrige Spiel sind weiterhin eigene Gameplay-Änderungen und Laufzeittests nötig. Priorität bleibt: Chess-Abhängigkeiten, Void Survivors, Crystal Duel, Neon Bastion, Frontlines 1939 und danach die übrigen Titel.
 
+## Qualitätsrunde 2 – 6. Dezember 2026
+
+### Weitere Einzelspiel-Änderungen auf main
+- **Neon Bastion:** Der bisherige Sound-Button war nur ein Platzhalter. Er schaltet jetzt echte, prozedural erzeugte Web-Audio-Effekte ein/aus und merkt sich die Einstellung lokal. Platzieren, Upgraden, Rückgängig, Wellen, Pause/Fortsetzen sowie Sieg/Niederlage haben eigene kurze Sounds. Die Audio-Wiedergabe wartet korrekt auf das Entsperren des AudioContext.
+- **Void Survivors:** Boss-Angriffe erhalten eine sichtbare, in Angriffsrichtung ausgerichtete Telegraphed-Fläche, damit die Fächerattacke lesbar angekündigt wird. Gegnerische Projektile werden auf 280 begrenzt; eigene Projektile bleiben davon unberührt.
+- **Frontlines 1939:** Speichern/Laden nutzt jetzt einen responsiven In-Game-Slotdialog statt Browser-Prompts. Überschreiben verlangt eine zweite Bestätigung. Rekrutierung, Forschung, Diplomatie, Luftwaffe, Marine, Nachrichtendienst und Politik verwenden nun auswählbare In-Game-Menüs statt Texteingaben per prompt(). Die automatische Speicherung nach Zügen, bei Seitenwechsel und beim Öffnen einer Partie bleibt erhalten.
+
+### Prüfungen
+- JavaScript-Syntax geprüft: Frontlines 1939 Hauptmodul, Neon Bastion Hauptmodul und Audio-Modul, Void Survivors Gegner-Modul, Pizza Rush, Drift Arena, Wobble Rumble sowie Lumen Realm Dungeon-Modul.
+- Void Survivors Projektilbegrenzung mit einem kleinen Laufzeittest geprüft: 300 gegnerische Projektile werden auf 280 reduziert; 10 eigene Projektile bleiben erhalten.
+- Frontlines 1939: keine verbleibenden prompt() oder alert() Aufrufe im Hauptmodul; Save-Slot- und Auswahlmenüs sind im HTML/CSS vorhanden.
+- Neon Bastion: Sound-Toggle und alle definierten Soundereignisse sind mit den Gameplay-Aktionen verbunden; der frühere Platzhaltertext ist entfernt.
+
+### Grenzen
+- Keine echte Browser-/Safari-/iPad-Session und kein visueller Screenshotvergleich ausgeführt.
+- Die Änderungen sind ein weiterer Teil der Gesamtüberarbeitung, nicht die Behauptung, dass bereits alle 19 Spiele fertig überarbeitet sind.
+

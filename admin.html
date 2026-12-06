@@ -89,8 +89,35 @@ async function api(action,extra={},retry=true){
   return d;
 }
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function activeRestrictionsFor(userId){
+ return (Array.isArray(data.restrictions)?data.restrictions:[]).filter(x=>x.user_id===userId&&(!x.expires_at||new Date(x.expires_at)>new Date()));
+}
+function restrictionSummaryHTML(userId){
+ const active=activeRestrictionsFor(userId);
+ if(!active.length)return '<span class="muted">Keine Einschränkung</span>';
+ return active.map(x=>{
+  const label=x.restriction_type==="ban"?"GEBANNT":x.restriction_type==="mute"?"STUMM":String(x.restriction_type||"EINGESCHRÄNKT").toUpperCase();
+  const until=x.expires_at?" · bis "+new Date(x.expires_at).toLocaleString("de-CH"):" · permanent";
+  return '<span class="restrictions">'+label+' · '+safe(x.reason||"Kein Grund angegeben")+safe(until)+'</span>';
+ }).join('<br>');
+}
+function restrictionSummaryText(userId){
+ const active=activeRestrictionsFor(userId);
+ if(!active.length)return "Keine Einschränkung";
+ return active.map(x=>(x.restriction_type==="ban"?"GEBANNT":x.restriction_type==="mute"?"STUMM":String(x.restriction_type||"EINGESCHRÄNKT").toUpperCase())+" · "+(x.reason||"Kein Grund angegeben")+(x.expires_at?" · bis "+new Date(x.expires_at).toLocaleString("de-CH"):" · permanent")).join(" | ");
+}
 async function load(){try{S=session();if(!S?.access_token)throw Error("Bitte zuerst auf ZUNOX anmelden und dann diese Seite neu laden.");const d=await api("admin-data");data=d;render();msg("Spielerdaten geladen.");}catch(e){msg(e.message);}}
-function renderPlayers(){const q=$("#player-search").value.toLowerCase();const rows=data.users.filter(u=>{const match=(u.username+" "+u.id).toLowerCase().includes(q);const restricted=data.restrictions.some(x=>x.user_id===u.id&&(!x.expires_at||new Date(x.expires_at)>new Date()));const filter=$("#player-filter").value;return match&&(filter==="all"||(filter==="restricted"&&restricted)||(filter==="clear"&&!restricted));});$("#players").innerHTML=rows.map(u=>{const rs=data.restrictions.filter(x=>x.user_id===u.id&&(!x.expires_at||new Date(x.expires_at)>new Date()));const ban=rs.find(x=>x.restriction_type==="ban"),mute=rs.find(x=>x.restriction_type==="mute");return '<tr><td><strong>'+safe(u.username)+'</strong><div class="restrictions">'+(ban?"GEBANNT · "+safe(ban.reason):"")+(mute?" · STUMM · "+safe(mute.reason):"")+'</div></td><td><code>'+safe(u.id)+'</code></td><td>'+safe(u.created_at?.slice(0,10)||"—")+'</td><td><div class="user-actions">'+(ban?'<button data-action="unban" data-id="'+u.id+'">Entbannen</button>':'<button class="danger" data-action="ban" data-id="'+u.id+'">Bannen</button>')+(mute?'<button data-action="unmute" data-id="'+u.id+'">Stummschaltung aufheben</button>':'<button data-action="mute" data-id="'+u.id+'">Stummschalten</button>')+'<button data-player-detail="'+u.id+'">Daten verwalten</button></div></td></tr>'}).join("")||'<tr><td colspan="4">Keine Spieler gefunden.</td></tr>'}
+function renderPlayers(){
+ const q=$("#player-search").value.toLowerCase();
+ const rows=data.users.filter(u=>{
+  const match=(u.username+" "+u.id).toLowerCase().includes(q),restricted=activeRestrictionsFor(u.id).length>0,filter=$("#player-filter").value;
+  return match&&(filter==="all"||(filter==="restricted"&&restricted)||(filter==="clear"&&!restricted));
+ });
+ $("#players").innerHTML=rows.map(u=>{
+  const active=activeRestrictionsFor(u.id),ban=active.find(x=>x.restriction_type==="ban"),mute=active.find(x=>x.restriction_type==="mute");
+  return '<tr><td><strong>'+safe(u.username)+'</strong><div>'+restrictionSummaryHTML(u.id)+'</div></td><td><code>'+safe(u.id)+'</code></td><td>'+safe(u.created_at?.slice(0,10)||"—")+'</td><td><div class="user-actions">'+(ban?'<button data-action="unban" data-id="'+u.id+'">Entbannen</button>':'<button class="danger" data-action="ban" data-id="'+u.id+'">Bannen</button>')+(mute?'<button data-action="unmute" data-id="'+u.id+'">Stummschaltung aufheben</button>':'<button data-action="mute" data-id="'+u.id+'">Stummschalten</button>')+'<button data-player-detail="'+u.id+'">Daten verwalten</button></div></td></tr>';
+ }).join("")||'<tr><td colspan="4">Keine Spieler gefunden.</td></tr>';
+}
 function renderReports(){
  const archived=r=>["done","closed"].includes(String(r.status||"").toLowerCase());
  const active=data.reports.filter(r=>!archived(r)),done=data.reports.filter(archived);
@@ -117,7 +144,7 @@ function renderRankPlayers(){
   const supporter=(data.supporterRanks||[]).find(x=>x.user_id===u.id)?.supporter_rank_code||"";
   const supporterLabel=({helper:"Helper",supporter:"Supporter",king:"King",god:"God",zunox_legend:"ZUNOX Legend"}[supporter]||"—");
   const last=u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString("de-CH"):"Noch nie";
-  return '<tr><td><strong>'+safe(u.username)+'</strong><div class="muted">'+safe(u.id)+'</div></td><td>'+safe(rank)+'</td><td>'+(supporterLabel==='—'?'—':'<span class="supporter-tag '+supporter+'">'+safe(supporterLabel)+'</span>')+'</td><td>'+Number(r.coins||0).toLocaleString("de-CH")+'</td><td>'+fmtTime(r.playtime_seconds)+'</td><td>'+safe(last)+'</td></tr>';
+  return '<tr><td><strong>'+safe(u.username)+'</strong><div class="muted">'+safe(u.id)+'</div><div>'+restrictionSummaryHTML(u.id)+'</div></td><td>'+safe(rank)+'</td><td>'+(supporterLabel==='—'?'—':'<span class="supporter-tag '+supporter+'">'+safe(supporterLabel)+'</span>')+'</td><td>'+Number(r.coins||0).toLocaleString("de-CH")+'</td><td>'+fmtTime(r.playtime_seconds)+'</td><td>'+safe(last)+'</td></tr>';
  }).join("")||'<tr><td colspan="6">Keine Spieler vorhanden.</td></tr>';
 }
 let selectedPlayerDetail=null;
@@ -170,10 +197,14 @@ function renderStaffRoles(){
  const currentUserId=S?.user?.id;
  $("#staff-roles").innerHTML=data.users.map(u=>{
   const current=u.id==="882282c8-df8a-4015-b901-f5ac3f3353b1"?"owner":(roles.find(r=>r.user_id===u.id)?.role||"player");
-  return '<tr><td><strong>'+safe(u.username)+'</strong><div class="muted">'+safe(u.id.slice(0,8))+'</div></td><td><span class="tag">'+roleNames[current]+'</span></td><td><select data-staff-role="'+safe(u.id)+'"><option value="player" '+(current==="player"?"selected":"")+'>Spieler</option><option value="owner" '+(current==="owner"?"selected":"")+'>Owner</option><option value="mod" '+(current==="mod"?"selected":"")+'>Mod</option><option value="dev" '+(current==="dev"?"selected":"")+'>Dev</option></select></td><td><button type="button" class="primary" data-staff-save="'+safe(u.id)+'" '+(u.id===currentUserId?"disabled":"")+'>Speichern</button></td></tr>';
+  return '<tr><td><strong>'+safe(u.username)+'</strong><div class="muted">'+safe(u.id.slice(0,8))+'</div><div>'+restrictionSummaryHTML(u.id)+'</div></td><td><span class="tag">'+roleNames[current]+'</span></td><td><select data-staff-role="'+safe(u.id)+'"><option value="player" '+(current==="player"?"selected":"")+'>Spieler</option><option value="owner" '+(current==="owner"?"selected":"")+'>Owner</option><option value="mod" '+(current==="mod"?"selected":"")+'>Mod</option><option value="dev" '+(current==="dev"?"selected":"")+'>Dev</option></select></td><td><button type="button" class="primary" data-staff-save="'+safe(u.id)+'" '+(u.id===currentUserId?"disabled":"")+'>Speichern</button></td></tr>';
  }).join("")||'<tr><td colspan="4">Keine Spieler vorhanden.</td></tr>';
 }
-function renderMessageRecipients(){const select=$("#message-recipient"),current=select.value;select.innerHTML='<option value="">Spieler auswählen …</option>'+data.users.filter(u=>u.id!==S?.user?.id).map(u=>'<option value="'+safe(u.id)+'">'+safe(u.username)+' · '+safe(u.id.slice(0,8))+'</option>').join("");if(data.users.some(u=>u.id===current))select.value=current;}
+function renderMessageRecipients(){
+ const select=$("#message-recipient"),current=select.value;
+ select.innerHTML='<option value="">Spieler auswählen …</option>'+data.users.filter(u=>u.id!==S?.user?.id).map(u=>'<option value="'+safe(u.id)+'">'+safe(u.username)+' · '+safe(u.id.slice(0,8))+' · '+safe(restrictionSummaryText(u.id))+'</option>').join("");
+ if(data.users.some(u=>u.id===current))select.value=current;
+}
 $("#reload").onclick=load;$("#player-search").oninput=renderPlayers;
 $("#message-target").onchange=()=>{$("#single-recipient-wrap").classList.toggle("hidden",$("#message-target").value!=="one");$("#send-announcement").textContent=$("#message-target").value==="one"?"Private Nachricht senden":"An alle Spieler senden";};
 $("#send-announcement").onclick=async()=>{const title=$("#announcement-title").value.trim(),message=$("#announcement-body").value.trim(),out=$("#announcement-message"),target=$("#message-target").value;try{if(title.length<3||!message)throw Error("Bitte Titel und Nachricht ausfüllen.");let result;if(target==="one"){const userId=$("#message-recipient").value;if(!userId)throw Error("Bitte einen Spieler auswählen.");const player=data.users.find(u=>u.id===userId);if(!confirm("Private Nachricht an "+(player?.username||"diesen Spieler")+" senden?"))return;result=await api("send-player-message",{userId,title,message});out.textContent="Private Nachricht an "+result.recipient+" gesendet.";}else{if(!confirm("Diese Ankündigung an alle registrierten ZUNOX-Spieler senden?"))return;result=await api("send-announcement",{title,message});out.textContent="Ankündigung an "+result.recipients+" Spieler gesendet.";}$("#announcement-title").value="";$("#announcement-body").value="";await load();}catch(e){out.textContent=e.message;}finally{$("#send-announcement").disabled=false;}};

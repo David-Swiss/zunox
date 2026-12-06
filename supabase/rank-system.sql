@@ -31,7 +31,7 @@ grant all on public.rank_transactions to service_role;
 
 create or replace function public.zunox_rank_heartbeat(p_user_id uuid)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare r public.player_rank_economy%rowtype; daily_bonus bigint := 20;
+declare r public.player_rank_economy%rowtype; daily_bonus bigint := 0;
 begin
   if p_user_id is null then raise exception 'Invalid player'; end if;
   insert into public.player_rank_economy(user_id) values (p_user_id) on conflict (user_id) do nothing;
@@ -51,7 +51,7 @@ begin
       updated_at = now()
   where user_id = p_user_id returning * into r;
   if r.last_daily_reward_at is distinct from current_date then
-    daily_bonus := case r.premium_rank_code when 'vip' then 60 when 'vip_plus' then 100 when 'mvp' then 160 when 'mvp_plus' then 240 else 20 end;
+    daily_bonus := case r.premium_rank_code when 'vip' then 200 when 'vip_plus' then 300 when 'mvp' then 500 when 'mvp_plus' then 750 else 100 end;
     update public.player_rank_economy set coins = coins + daily_bonus, last_daily_reward_at = current_date, updated_at = now()
       where user_id = p_user_id returning * into r;
     insert into public.rank_transactions(user_id, transaction_type, coin_delta, rank_code, note)

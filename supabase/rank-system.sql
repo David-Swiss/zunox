@@ -84,3 +84,33 @@ revoke all on function public.zunox_rank_heartbeat(uuid) from public,anon,authen
 revoke all on function public.zunox_purchase_rank(uuid,text) from public,anon,authenticated;
 grant execute on function public.zunox_rank_heartbeat(uuid) to service_role;
 grant execute on function public.zunox_purchase_rank(uuid,text) to service_role;
+
+-- Admin-only RPCs: keep the underlying tables out of the public Data API.
+create or replace function public.zunox_admin_rank_data()
+returns jsonb language sql security invoker set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'user_id', user_id, 'coins', coins, 'playtime_seconds', playtime_seconds,
+    'free_rank_code', free_rank_code, 'premium_rank_code', premium_rank_code
+  ) order by updated_at desc), '[]'::jsonb)
+  from public.player_rank_economy;
+$$;
+
+create or replace function public.zunox_admin_set_rank(p_user_id uuid, p_rank_code text)
+returns jsonb language plpgsql security invoker set search_path = public as $$
+declare r public.player_rank_economy%rowtype;
+begin
+  if p_user_id is null then raise exception 'Ungültiger Spieler'; end if;
+  if p_rank_code is not null and p_rank_code not in ('vip','vip_plus','mvp','mvp_plus') then raise exception 'Ungültiger Premium-Rang'; end if;
+  insert into public.player_rank_economy(user_id,premium_rank_code)
+    values (p_user_id,p_rank_code)
+    on conflict (user_id) do update set premium_rank_code=excluded.premium_rank_code,updated_at=now()
+    returning * into r;
+  insert into public.rank_transactions(user_id,transaction_type,coin_delta,rank_code,note)
+    values (p_user_id,'admin_adjustment',0,p_rank_code,'Premium-Rang durch Admin gesetzt');
+  return jsonb_build_object('user_id',r.user_id,'premium_rank_code',r.premium_rank_code);
+end; $$;
+
+revoke all on function public.zunox_admin_rank_data() from public,anon,authenticated;
+revoke all on function public.zunox_admin_set_rank(uuid,text) from public,anon,authenticated;
+grant execute on function public.zunox_admin_rank_data() to service_role;
+grant execute on function public.zunox_admin_set_rank(uuid,text) to service_role;

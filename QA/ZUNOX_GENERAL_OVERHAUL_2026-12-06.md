@@ -133,3 +133,12 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - **QA:** Sieben Auswahloptionen geprüft, Datenliste und Auswahlindex abgeglichen und `bots.js` nach dem Patch syntaktisch geprüft.
 - **Grenze:** Keine vollständigen Partien gegen alle sieben Stufen und kein Online-Multiplayer-Verbindungstest durchgeführt.
 
+## Qualitätsrunde 11 – Neon Orbit, Arena Shooter & Chicken Valley
+- **Neon Orbit:** Ergänzt wurde automatisches Pausieren beim Verlust des Browser-Fokus, zusätzlich zur bereits vorhandenen Pause beim Tabwechsel.
+- **Arena Shooter:** Beim Pausieren werden Tastatur-, Feuer-, Ziel-, Duck- und Touch-Joystick-Zustände zurückgesetzt. Das Match pausiert automatisch bei Tabwechsel und Fokusverlust; beim Fortsetzen startet es ohne hängende Eingabe.
+- **Chicken Valley 3D:** Neues Pause-Overlay mit Weiter-Button und P/Escape-Steuerung. Die Hofsimulation stoppt in der Pause. Joystick, Kamera-Geste und Tastatureingaben werden zurückgesetzt; Tabwechsel und Fokusverlust lösen automatisch die Pause aus.
+- **Chess-Portal-Synchronisierung:** Der Beschreibungstext auf der ZUNOX-Startseite nennt jetzt korrekt sieben statt zwölf Elo-Bots.
+- **QA:** Die drei geänderten Spielskripte wurden syntaktisch geprüft. Pause-/Fokus-Handler, Touch-Reset und Simulations-Stopp wurden im Quelltext kontrolliert.
+- **Inventar-Abgleich:** Das aktuelle `GAMES`-Array enthält 19 Spieleinträge. Davon liegen 14 Spielseiten unter `games/` und fünf ältere Spielordner auf oberster Ebene (`chain-blast`, `neon-orbit`, `drift-arena`, `shooter`, `farm`). Die Gesamtzahl 19 bezieht sich auf das Portal-Inventar, nicht nur auf `games/*`.
+- **Grenze:** Kein echter iPad-/Safari-Playtest, keine Messung der FPS und keine vollständige Runde in diesen Spielen durchgeführt.
+

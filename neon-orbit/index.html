@@ -114,7 +114,7 @@ function input(e){if(e&&e.type==="pointerdown"&&e.button!==0)return;if(e&&e.type
 canvas.addEventListener("pointerdown",input);$("#switch").addEventListener("pointerdown",e=>{e.preventDefault();input(e)});document.addEventListener("keydown",e=>{if(["Space","ArrowUp","ArrowDown"].includes(e.code)){e.preventDefault();input(e)}if(e.code==="KeyP"||e.code==="Escape"){e.preventDefault();pause()}});$("#pause").addEventListener("click",pause);
 $("#mute").addEventListener("click",()=>{initAudio();muted=!muted;put("neonOrbitMuted",muted);updateMute();if(master)master.gain.setTargetAtTime(muted?0:.2,audio.currentTime,.04)});
 $("#start").addEventListener("click",start);addEventListener("pointerdown",initAudio,{once:true,passive:true});addEventListener("keydown",initAudio,{once:true});
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing")pause()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing")pause()});addEventListener("blur",()=>{if(state==="playing")pause()});
 function update(dt){for(let s of stars){s.y+=(8+s.z*13)*dt;if(s.y>H+4){s.y=-4;s.x=Math.random()*W}}
 for(let p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.96,dt*60);p.vy*=Math.pow(.96,dt*60)}particles=particles.filter(p=>p.life>0);
 for(let p of popups){p.life-=dt;p.y-=35*dt}popups=popups.filter(p=>p.life>0);

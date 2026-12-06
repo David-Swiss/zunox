@@ -117,6 +117,31 @@ Deno.serve(async (req) => {
     if (action === "rank-buy-coins") {
       return json({ error: "Käufliche Ränge wurden bei ZUNOX deaktiviert." }, 410);
     }
+    if (action === "market-catalog") {
+      const [walletRows, items, inventory] = await Promise.all([
+        adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(user.id) + "&select=coins"),
+        adminFetch("/rest/v1/zunox_market_items?active=eq.true&select=sku,name,description,category,rarity,price,style_value&order=sort_order.asc"),
+        adminFetch("/rest/v1/zunox_market_inventory?user_id=eq." + encodeURIComponent(user.id) + "&select=item_sku,category,equipped,purchased_at&order=purchased_at.desc"),
+      ]);
+      return json({ coins: Number(walletRows[0]?.coins || 0), items, inventory });
+    }
+    if (action === "market-buy") {
+      const sku = String(body.sku || "");
+      if (!/^[a-z0-9-]{2,64}$/.test(sku)) throw new Error("Ungültiges Item.");
+      const purchase = await adminFetch("/rest/v1/rpc/zunox_market_buy", {
+        method: "POST", body: JSON.stringify({ p_user_id: user.id, p_sku: sku }),
+      });
+      const walletRows = await adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(user.id) + "&select=coins");
+      return json({ ...purchase, coins: Number(walletRows[0]?.coins || 0) });
+    }
+    if (action === "market-equip") {
+      const sku = String(body.sku || "");
+      if (!/^[a-z0-9-]{2,64}$/.test(sku)) throw new Error("Ungültiges Item.");
+      const equipped = await adminFetch("/rest/v1/rpc/zunox_market_equip", {
+        method: "POST", body: JSON.stringify({ p_user_id: user.id, p_sku: sku }),
+      });
+      return json(equipped);
+    }
     if (action === "inbox") {
       const rows = await adminFetch("/rest/v1/inbox_messages?recipient_user_id=eq." + encodeURIComponent(user.id) + "&select=id,message_type,title,body,created_at,read_at&order=created_at.desc&limit=100");
       return json({ messages: rows, unreadCount: rows.filter((x: any) => !x.read_at).length });

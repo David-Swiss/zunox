@@ -1,17 +1,23 @@
 # ZUNOX
 
-**Deine Gamezone. Deine Spiele.**
+**Play beyond ordinary.** ZUNOX ist ein kostenloses Browsergame-Portal mit eigenen Spielen – direkt im Browser, ohne Download und ohne Build-Schritt.
 
-ZUNOX ist ein kostenloses Browsergame-Portal mit eigenen Spielen – direkt im Browser und ohne Download.
+🌐 **Website:** https://david-swiss.github.io/zunox/
 
-## Spiele
+## Entwicklung
+- GitHub Pages mit reinem HTML, CSS und JavaScript.
+- Neue Spiele liegen bevorzugt unter `games/<slug>/` und besitzen eine eigene `index.html`.
+- Relative Pfade verwenden, damit das Projekt unter `/zunox/` funktioniert.
+- Das Portal und die Spiele müssen auf Desktop, iPad und Touch-Geräten bedienbar bleiben.
+- Kein Service-Role-Key und keine geheimen Supabase-Schlüssel in Frontend-Dateien.
 
-- [Afterglow City](./afterglow-city/) – Erkunde die Stadt und fahre durch die Nacht.
-- [Rival Strike](./shooter/) – Kämpfe in einer Arena im First-Person-Modus.
-- [Chicken Valley 3D](./farm/) – Baue deine Farm auf, sammle Eier und ziehe Küken gross.
+## Portal-Funktionen
+- Spielekatalog mit Suche, Genre-Filtern, Favoriten und Sortierung.
+- ZUNOX-Account, globale Rangliste und Spieler-Postfach mit Benachrichtigungen.
+- Bug-Reports, private Admin-Nachrichten und globale Ankündigungen.
+- Separates Admin-Panel für Reports und Moderation.
 
-## Spielen
-
-**[ZUNOX jetzt öffnen](https://david-swiss.github.io/zuno/)**
+## QA
+Vor einem Merge mindestens JavaScript-Syntax, relative Imports, DOM-IDs, Save-Kompatibilität und mobile Layouts prüfen. Ein Syntaxcheck ersetzt keinen echten Browser-Playtest. iPad/Safari und schwächere Hardware müssen bei Gameplay-Änderungen zusätzlich manuell geprüft werden.
 
 © ZUNOX

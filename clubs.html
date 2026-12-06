@@ -87,8 +87,9 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
       renderDirectory();renderHub(list); 
       if(selected && directory.some(c=>c.id===selected)) await openClub(selected);
       else if(selected){selected=null;$("#club-view").innerHTML='<div class="notice">Dieser Club ist nicht mehr verfügbar oder du bist kein Mitglied mehr.</div>';}
-      $("#admin-link").classList.toggle("hidden",!directory.some(c=>c.owner_id===OWNER_ID)&&!session);
-      if(session.user?.id===OWNER_ID || session.user_id===OWNER_ID) $("#global-admin").classList.remove("hidden");
+      const isOwner=session.user?.id===OWNER_ID;
+      $("#admin-link").classList.toggle("hidden",!isOwner);
+      $("#global-admin").classList.toggle("hidden",!isOwner);
     } catch(e){$("#club-view").innerHTML='<div class="notice">'+esc(e.message)+'</div>';}
   }
   function renderDirectory() {

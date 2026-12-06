@@ -22,6 +22,7 @@ button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visib
 .member-row{display:grid;grid-template-columns:minmax(100px,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff12}.member-row:last-child{border:0}.member-name{font-weight:850}.permissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.permissions label{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--muted)}.permissions input{width:auto;min-height:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notice{padding:12px;border:1px dashed #46634e;border-radius:10px;color:var(--muted);font-size:12px}
 .global-club-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.global-club-card{padding:13px;border:1px solid #ffffff18;border-radius:11px;background:#0b1519}.global-club-card.active{border-color:var(--lime)}.global-detail-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.global-member{padding:12px 0;border-bottom:1px solid #ffffff15}.global-member:last-child{border:0}.global-member-tools{display:grid;grid-template-columns:120px 130px minmax(150px,1fr) auto;gap:7px;margin-top:8px}.global-member-tools input,.global-member-tools select{font-size:11px;padding:7px}.global-chat{display:grid;gap:7px;max-height:620px;overflow:auto;padding:10px;border:1px solid #ffffff16;border-radius:11px;background:#08120f}.global-chat-line{padding:8px 10px;border:1px solid #ffffff12;border-radius:8px;background:#0b1519}.global-chat-line p{margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}.global-chat-line small{color:var(--muted)}.global-badge{display:inline-flex;margin:3px 4px 3px 0;padding:3px 7px;border:1px solid #ffffff25;border-radius:99px;font-size:10px;color:var(--muted)}
+.notification-panel{padding:12px 15px;margin:0 0 14px;border-color:#455a3a;background:linear-gradient(120deg,#18271c,#101a20)}.notification-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.notification-count{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:99px;background:var(--lime);color:#122015;font-weight:950;font-size:11px}.notification-list{display:grid;gap:6px;margin-top:10px}.notification-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #ffffff16;border-radius:9px;background:#08120f}.notification-item.unread{border-color:#b9ff6870}.notification-item strong{display:block;font-size:12px}.notification-item small{display:block;color:var(--muted);font-size:10px}.notification-item p{margin:3px 0 0;color:#d4e2da;font-size:11px;overflow-wrap:anywhere}.toast{position:fixed;right:16px;bottom:16px;z-index:20;max-width:min(380px,calc(100% - 32px));padding:12px 15px;border:1px solid #b9ff68;border-radius:12px;background:#102018;box-shadow:0 12px 36px #0009;color:var(--text)}.toast strong{color:var(--lime)}
 @media(max-width:700px){.global-member-tools{grid-template-columns:1fr 1fr}.global-member-tools input{grid-column:1/-1}.global-member-tools button{grid-column:1/-1}}
 footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero{align-items:start;flex-direction:column}.member-row{grid-template-columns:1fr auto}.member-row .member-tools{grid-column:1/-1}}
@@ -33,6 +34,8 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
 <header><div class="brand">ZUNO<b>X</b> <span class="muted">/ PLAYER HUB</span></div><nav class="toplinks"><a href="./">STARTSEITE</a><a href="./#leaderboard">RANGLISTE</a><a href="./#account">ACCOUNT</a><a href="admin.html" id="admin-link" class="hidden">ADMIN</a></nav></header>
 <section class="hero"><div><div class="eyebrow">ZUNOX COMMUNITY NETWORK</div><h1>Dein Team. Deine Community.</h1><p>Finde Spieler, gründe Clubs, organisiere Events und verwalte dein eigenes Team. Club-Rechte gelten nur innerhalb des jeweiligen Clubs.</p></div><div class="row"><button class="primary" id="scroll-create">+ CLUB ERSTELLEN</button><button id="refresh">AKTUALISIEREN ↻</button></div></section>
 <section class="stats"><div class="stat"><small>DEINE CLUBS</small><strong id="stat-clubs">—</strong></div><div class="stat"><small>FREUNDE</small><strong id="stat-friends">—</strong></div><div class="stat"><small>UNGelesene NACHRICHTEN</small><strong id="stat-inbox">—</strong></div><div class="stat"><small>FAVORITEN</small><strong id="stat-favorites">—</strong></div></section>
+<section class="panel notification-panel hidden" id="club-notification-panel"><div class="notification-heading"><div><strong>Club-Benachrichtigungen</strong> <span class="notification-count" id="club-notification-count">0</span><div class="small muted">Neue Nachrichten aus deinen Clubs</div></div><button class="button-small" id="notifications-refresh">Aktualisieren</button></div><div class="notification-list" id="club-notification-list"></div></section>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="login-notice" class="panel hidden"><h2>Bitte anmelden</h2><p class="muted">Du brauchst einen ZUNOX-Account, um Clubs und Spielerfunktionen zu verwenden.</p><a class="primary" href="./#account">Zum Login auf ZUNOX →</a></div>
 <div id="app" class="layout hidden">
 <aside>
@@ -58,7 +61,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
   const OWNER_ID = "882282c8-df8a-4015-b901-f5ac3f3353b1";
   const session = (() => { try { return JSON.parse(localStorage.getItem("zunox-auth-session") || "null"); } catch { return null; } })();
   const cfg = window.ZUNOX_SUPABASE || {};
-  let hub = null, directory = [], selected = null, clubData = null, tab = "overview", globalClubSelected = null;
+  let hub = null, directory = [], selected = null, clubData = null, tab = "overview", globalClubSelected = null, clubNotifications = [], notificationUnread = 0, lastNotificationIds = new Set();
   const permissionNames = {manage_club:"Club-Einstellungen verwalten",invite_members:"Mitglieder einladen",approve_requests:"Beitrittsanfragen annehmen",kick_members:"Mitglieder entfernen",manage_roles:"Rollen & Rechte vergeben",moderate_chat:"Beiträge & Chat moderieren",publish_announcements:"Ankündigungen schreiben",manage_events:"Events erstellen/verwalten"};
   const roleDefaults = {admin:Object.keys(permissionNames),moderator:["moderate_chat","publish_announcements"],member:[]};
   const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -87,7 +90,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
     try {
       const [list, player] = await Promise.all([call("clubs-list"),call("player-hub")]);
       directory=list.clubs||[];hub=player;
-      renderDirectory();renderHub(list); 
+      renderDirectory();renderHub(list);await loadNotifications(false); 
       if(selected && directory.some(c=>c.id===selected)) await openClub(selected);
       else if(selected){selected=null;$("#club-view").innerHTML='<div class="notice">Dieser Club ist nicht mehr verfügbar oder du bist kein Mitglied mehr.</div>';}
       const isOwner=session.user?.id===OWNER_ID;
@@ -99,7 +102,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
   function renderDirectory() {
     const q=$("#club-search").value.toLowerCase();
     const rows=directory.filter(c=>(c.name+" "+c.description).toLowerCase().includes(q));
-    $("#club-list").innerHTML=rows.map(c=>'<article class="club-card '+(selected===c.id?'active':'')+'"><div class="row between"><strong>'+esc(c.name)+'</strong><span class="pill">'+(c.visibility==="private"?"PRIVAT":"ÖFFENTLICH")+'</span></div><p>'+esc(c.description||"Noch keine Beschreibung.")+'</p><div class="row between"><span class="small muted">'+c.memberCount+' Mitglieder</span>'+(c.isMember?'<button class="button-small" data-open="'+c.id+'">Öffnen</button>':'<button class="button-small primary" data-join="'+c.id+'">Beitreten</button>')+'</div></article>').join("")||'<div class="muted small">Keine Clubs gefunden.</div>';
+    $("#club-list").innerHTML=rows.map(c=>'<article class="club-card '+(selected===c.id?'active':'')+'"><div class="row between"><strong>'+esc(c.name)+'</strong><span class="pill">'+(c.visibility==="private"?"PRIVAT":"ÖFFENTLICH")+'</span></div><p>'+esc(c.description||"Noch keine Beschreibung.")+'</p><div class="row between"><span class="small muted">'+c.memberCount+' Mitglieder</span>'+(c.isMember?'<button class="button-small" data-open="'+c.id+'">'+(c.isPlatformOwner?"Ansehen":"Öffnen")+'</button>':'<button class="button-small primary" data-join="'+c.id+'">Beitreten</button>')+'</div></article>').join("")||'<div class="muted small">Keine Clubs gefunden.</div>';
   }
   function renderHub(list) {
     $("#stat-clubs").textContent=String((list.memberships||[]).length+directory.filter(c=>c.owner_id===session.user?.id).length);
@@ -121,6 +124,32 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
     try {clubData=await call("club-data",{clubId:id});renderClub();}
     catch(e){clubData=null;$("#club-view").innerHTML='<div class="notice">'+esc(e.message)+'</div>';}
   }
+  async function loadNotifications(showToast=true){
+    try{
+      const d=await call("club-notifications");clubNotifications=d.notifications||[];notificationUnread=d.unread||0;
+      $("#club-notification-panel").classList.toggle("hidden",clubNotifications.length===0);
+      $("#club-notification-count").textContent=String(notificationUnread);
+      $("#club-notification-list").innerHTML=clubNotifications.slice(0,12).map(n=>'<div class="notification-item '+(!n.read_at?"unread":"")+'"><div><strong>'+esc(n.club_name||"Club")+'</strong><small>'+esc(n.title)+' · '+new Date(n.created_at).toLocaleString("de-CH")+'</small><p>'+esc(n.body)+'</p></div><button class="button-small" data-notification="'+n.id+'" data-club="'+(n.club_id||"")+'">'+(n.read_at?"Öffnen":"Ansehen")+'</button></div>').join("");
+      const fresh=clubNotifications.filter(n=>!n.read_at&&!lastNotificationIds.has(n.id));
+      if(showToast&&fresh.length){const n=fresh[0];$("#toast").innerHTML='<strong>Neue Club-Nachricht</strong><br>'+esc(n.club_name)+': '+esc(n.body);$("#toast").classList.remove("hidden");window.clearTimeout(window.__zunoxToastTimer);window.__zunoxToastTimer=window.setTimeout(()=>$("#toast").classList.add("hidden"),6500);}
+      lastNotificationIds=new Set(clubNotifications.map(n=>n.id));
+    }catch(e){console.warn("Club-Benachrichtigungen:",e.message);}
+  }
+  async function markClubNotificationsRead(clubId){
+    await call("club-notifications-read",{clubId});await loadNotifications(false);
+  }
+  async function refreshVisibleChat(){
+    if(!selected||tab!=="chat"||document.hidden)return;
+    try{
+      const d=await call("club-chat-recent",{clubId:selected});
+      if(!clubData)return;
+      clubData.messages=d.messages||[];
+      const list=$("#chat-list");if(!list)return;
+      const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
+      list.innerHTML=(clubData.messages||[]).map(x=>'<div class="chat-msg"><div class="row between"><strong>'+esc(x.username)+'</strong><small>'+new Date(x.created_at).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})+'</small></div><p>'+esc(x.body)+'</p>'+(can("moderate_chat")?'<button class="button-small danger" data-delete-chat="'+x.id+'">Entfernen</button>':"")+'</div>').join("")||'<span class="muted small">Noch keine Nachrichten.</span>';
+      if(nearBottom)list.scrollTop=list.scrollHeight;
+    }catch(e){console.warn("Chat-Aktualisierung:",e.message);}
+  }
   function renderClub() {
     if(!clubData)return;
     const c=clubData.club,m=clubData.member;
@@ -130,7 +159,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
       html+='<section class="panel"><h3>Beiträge & Ankündigungen</h3><form id="post-form" class="stack"><input id="post-title" maxlength="90" required placeholder="Titel"><textarea id="post-body" maxlength="2500" required placeholder="Schreibe etwas in deinen Club …"></textarea><div class="row"><select id="post-type"><option value="post">Beitrag</option>'+(can("publish_announcements")?'<option value="announcement">Ankündigung</option>':"")+'</select><label class="small"><input id="post-pinned" type="checkbox" style="width:auto"> Anheften</label><button class="primary" type="submit">Veröffentlichen</button></div><div class="msg" id="post-msg"></div></form></section>';
       html+=(clubData.posts||[]).map(p=>'<article class="feed-item"><div class="row between"><strong>'+esc(p.title)+'</strong><span class="pill">'+(p.post_type==="announcement"?"ANKÜNDIGUNG":"BEITRAG")+(p.pinned?" · ANGEHEFTET":"")+'</span></div><small>'+esc(p.username)+' · '+new Date(p.created_at).toLocaleString("de-CH")+'</small><p>'+esc(p.body)+'</p>'+(can("moderate_chat")?'<button class="button-small danger" data-delete-post="'+p.id+'">Beitrag löschen</button>':"")+'</article>').join("")||'<div class="notice">Noch keine Beiträge. Starte die Unterhaltung!</div>';
     } else if(tab==="chat"){
-      html+='<section class="panel"><h3>Club-Chat</h3><div class="message-list" id="chat-list">'+(clubData.messages||[]).map(x=>'<div class="chat-msg"><div class="row between"><strong>'+esc(x.username)+'</strong><small>'+new Date(x.created_at).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})+'</small></div><p>'+esc(x.body)+'</p>'+(can("moderate_chat")?'<button class="button-small danger" data-delete-chat="'+x.id+'">Entfernen</button>':"")+'</div>').join("")||'<span class="muted small">Noch keine Nachrichten.</span>'+'</div><form id="chat-form" class="row" style="margin-top:10px"><input id="chat-text" maxlength="1000" required placeholder="Nachricht schreiben …"><button class="primary">Senden</button></form><div class="msg" id="chat-msg"></div></section>';
+      html+='<section class="panel"><div class="row between"><div><h3>Club-Chat</h3><span class="small muted">Nachrichten erscheinen automatisch, ohne Neuladen.</span></div><button class="button-small" id="chat-refresh">↻ Aktualisieren</button></div><div class="message-list" id="chat-list">'+(clubData.messages||[]).map(x=>'<div class="chat-msg"><div class="row between"><strong>'+esc(x.username)+'</strong><small>'+new Date(x.created_at).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})+'</small></div><p>'+esc(x.body)+'</p>'+(can("moderate_chat")?'<button class="button-small danger" data-delete-chat="'+x.id+'">Entfernen</button>':"")+'</div>').join("")||'<span class="muted small">Noch keine Nachrichten.</span>'+'</div><form id="chat-form" class="row" style="margin-top:10px"><input id="chat-text" maxlength="1000" required placeholder="Nachricht schreiben …"><button class="primary">Senden</button></form><div class="msg" id="chat-msg"></div></section>';
     } else if(tab==="members"){
       html+='<section class="panel"><h3>Mitglieder einladen</h3>'+(can("invite_members")?'<form id="invite-form" class="row"><input id="invite-name" maxlength="18" required placeholder="ZUNOX-Spielername"><button class="primary">Einladung senden</button></form><div class="msg" id="invite-msg"></div>':'<div class="muted small">Du hast keine Berechtigung, Mitglieder einzuladen.</div>')+'</section>';
       if(can("approve_requests"))html+='<section class="panel"><h3>Beitrittsanfragen</h3>'+(clubData.requests||[]).map(r=>'<div class="member-row"><span>'+esc(r.username)+'</span><div class="row"><button class="button-small primary" data-request="'+r.id+'" data-status="accepted">Annehmen</button><button class="button-small" data-request="'+r.id+'" data-status="declined">Ablehnen</button></div></div>').join("")||'<span class="muted small">Keine offenen Anfragen.</span>'+'</section>';
@@ -149,9 +178,12 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
   document.addEventListener("click",async e=>{
     const b=e.target.closest("button");if(!b)return;
     try{
+      if(b.dataset.notification){await call("club-notification-read",{notificationId:b.dataset.notification});const clubId=b.dataset.club;if(clubId){await openClub(clubId);tab="chat";renderClub();await markClubNotificationsRead(clubId);}await loadNotifications(false);return;}
+      if(b.id==="notifications-refresh"){await loadNotifications(false);return;}
+      if(b.id==="chat-refresh"){await refreshVisibleChat();return;}
       if(b.dataset.open){await openClub(b.dataset.open);return;}
       if(b.dataset.join){const d=await call("club-join",{clubId:b.dataset.join});await refresh();status("#create-msg",d.requestPending?"Beitrittsanfrage gesendet.":"Du bist dem Club beigetreten.");return;}
-      if(b.dataset.tab){tab=b.dataset.tab;renderClub();return;}
+      if(b.dataset.tab){tab=b.dataset.tab;renderClub();if(tab==="chat")await markClubNotificationsRead(selected);return;}
       if(b.dataset.invite){await call("club-invite-respond",{inviteId:b.dataset.invite,status:b.dataset.status});await refresh();return;}
       if(b.dataset.request){await call("club-request-respond",{requestId:b.dataset.request,status:b.dataset.status});await openClub(selected);return;}
       if(b.dataset.friend){await call("player-friend-respond",{requestId:b.dataset.friend,status:b.dataset.status});await refresh();return;}
@@ -177,7 +209,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
       if(f.id==="create-form"){status("#create-msg","Club wird erstellt …");await call("club-create",{name:$("#create-name").value,description:$("#create-description").value,visibility:$("#create-visibility").value,accentColor:$("#create-color").value});f.reset();$("#create-color").value="#b9ff68";status("#create-msg","Club erstellt!");await refresh();return;}
       if(f.id==="friend-form"){const d=await call("player-friend-request",{username:$("#friend-name").value});status("#friend-msg","Anfrage an "+d.username+" gesendet.");f.reset();return;}
       if(f.id==="post-form"){await call("club-post",{clubId:selected,title:$("#post-title").value,body:$("#post-body").value,postType:$("#post-type").value,pinned:$("#post-pinned").checked});await openClub(selected);return;}
-      if(f.id==="chat-form"){await call("club-chat-send",{clubId:selected,body:$("#chat-text").value});await openClub(selected);tab="chat";renderClub();return;}
+      if(f.id==="chat-form"){await call("club-chat-send",{clubId:selected,body:$("#chat-text").value});const input=$("#chat-text");if(input)input.value="";await refreshVisibleChat();await loadNotifications(false);return;}
       if(f.id==="invite-form"){const d=await call("club-invite",{clubId:selected,username:$("#invite-name").value});status("#invite-msg","Einladung an "+d.username+" gesendet.");f.reset();return;}
       if(f.classList.contains("permission-form")){const permissions={};Object.keys(permissionNames).forEach(k=>permissions[k]=!!f.elements[k]?.checked);await call("club-member-role",{clubId:selected,userId:f.dataset.member,role:f.elements.role.value,permissions});await openClub(selected);return;}
       if(f.id==="event-form"){await call("club-event-create",{clubId:selected,title:$("#event-title").value,description:$("#event-description").value,startsAt:new Date($("#event-date").value).toISOString()});await openClub(selected);tab="events";renderClub();return;}
@@ -213,7 +245,10 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:11px;text-align:center}
     $("#global-detail").scrollIntoView({behavior:"smooth",block:"start"});
   }
   $("#club-search").addEventListener("input",renderDirectory);
+  $("#notifications-refresh").addEventListener("click",()=>loadNotifications(false));
   $("#refresh").addEventListener("click",refresh);
+  window.setInterval(()=>{if(!document.hidden)loadNotifications(true);},12000);
+  window.setInterval(()=>refreshVisibleChat(),6000);
   $("#scroll-create").addEventListener("click",()=>$("#create-panel").scrollIntoView({behavior:"smooth"}));
   refresh();
 })();

@@ -101,3 +101,9 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - **QA:** Das aktualisierte Inline-JavaScript wurde syntaktisch geprüft. Countdown, Warnphase und Fortschrittsbalken wurden im Quellcode gegen den vorhandenen Boss-Timer abgeglichen.
 - **Grenze:** Kein visueller Boss-Wellen-Playtest im Browser durchgeführt.
 
+## Qualitätsrunde 6 – Skyforge Flight Sim
+- **Eingabe-Stabilität:** Tastatur- und Touch-Steuerungszustände werden beim Pausieren, Missionswechsel sowie bei Missionsende/-abbruch zurückgesetzt. Dadurch bleibt nach einem Tab-Wechsel oder einem unterbrochenen Touch-/Tastaturkontakt kein Steuerinput hängen.
+- **Pause-Bedienung:** Während der Pause werden neue Steuerungstasten (ausser Escape zum Fortsetzen) nicht mehr als Fluginput gespeichert.
+- **QA:** Aktualisiertes Inline-JavaScript syntaktisch geprüft; Reset-Aufrufe in Pause, Missionsstart und beiden Ergebniswegen im Quellcode kontrolliert.
+- **Grenze:** Kein echter Fluglauf auf iPad/Safari durchgeführt.
+

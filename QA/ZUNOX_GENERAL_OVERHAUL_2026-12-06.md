@@ -154,3 +154,13 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - **Prism Relay:** Alle 18 Level wurden automatisiert gegen ihre gespeicherten Lösungspfade geprüft. Jeder Pfad bleibt innerhalb des 7×7-Rasters, enthält nur benachbarte Schritte, kreuzt keine Wand und wird durch die berechneten Spiegelstellungen vollständig bis zum Ziel geleitet: 18/18 erfolgreich.
 - **Grenze:** Syntax- und Datenprüfung ersetzt keinen visuellen Browser-Test, keine Prüfung externer CDN-Abhängigkeiten und keinen vollständigen Spieltest.
 
+
+
+## Runde 12 – ABYSS DIVER Complete Edition (2026-12-06)
+
+- Die vollständigen Inhalte aus der Phasen-Kette 1–5 wurden direkt in `main` übernommen, ohne die veraltete Root-`index.html` aus dem PR-Zweig zu überschreiben.
+- Enthalten: fünf Tiefsee-Zonen, 28 Kreaturenarten, fünf Bossbegegnungen, Wracks und Reliktfelder, Sonar, Fotomodus, Hangar, drei U-Boote, Lackierungen, 30 Aufträge, Tagesmission, Kodex und Erfolge.
+- Save-Migration v1 → v2 und Erhalt bestehender Credits/Rekorde/Upgrades sind laut Phasen-QA vorgesehen.
+- Katalogeintrag und Spielpfad `games/abyss-diver/` auf `main` registriert.
+- Die ursprünglichen PRs #47–#49 hatten eine veraltete, mit der aktuellen ZUNOX-Startseite kollidierende Index-Änderung. Deshalb wurde nur der vollständige Spielordner aus dem finalen Phasenstand übernommen; die aktuelle Startseite blieb erhalten.
+- Noch nicht in echter iPad-Safari / im Live-GitHub-Pages-Browser bestätigt. Vorhandene Phasen-QA ist keine Bestätigung eines manuellen End-to-End-Tests.

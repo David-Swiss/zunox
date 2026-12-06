@@ -175,7 +175,7 @@ function draw(){ctx.save();if(shake>0){ctx.translate(randRange(-shake,shake),ran
 function pointerPos(e){let r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
 function beginAim(e){if(state!=='playing'||phase!=='aim')return;e.preventDefault();initAudio();if(audio&&audio.state==='suspended')audio.resume();aiming=true;canvas.setPointerCapture?.(e.pointerId);aim=pointerPos(e);if(aim.y>player.y-20)aim.y=player.y-100;}
 function moveAim(e){if(!aiming)return;e.preventDefault();aim=pointerPos(e);if(aim.y>player.y-25)aim.y=player.y-100;}
-function releaseAim(e){if(!aiming)return;aiming=false;moveAim(e);startVolley();}
+function releaseAim(e){if(!aiming)return;/* Pointer-up kann an einer anderen Position als der letzte pointermove eintreffen. */if(e&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY)){aim=pointerPos(e);if(aim.y>player.y-25)aim.y=player.y-100;}aiming=false;startVolley();}
 canvas.addEventListener('pointerdown',beginAim);canvas.addEventListener('pointermove',moveAim);canvas.addEventListener('pointerup',releaseAim);canvas.addEventListener('pointercancel',()=>aiming=false);
 function togglePause(){if(state==='playing'){state='paused';setScreen('pause');}else if(state==='paused'){state='playing';setScreen(null);lastTime=performance.now();}}
 function frame(t){if(!lastTime)lastTime=t;let elapsed=Math.min(CFG.maxFrame,(t-lastTime)/1000);lastTime=t;if(state==='playing'){acc+=elapsed*speedMult;let loops=0;while(acc>=CFG.fixedStep&&loops++<20){update(CFG.fixedStep);acc-=CFG.fixedStep;}}draw();requestAnimationFrame(frame);}

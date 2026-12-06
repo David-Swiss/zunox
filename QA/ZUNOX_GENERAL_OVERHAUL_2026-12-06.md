@@ -96,3 +96,8 @@ Diese Änderungen sind nur der erste Teil der 19-Spiele-Überarbeitung. Für jed
 - **QA:** Beide geänderten Inline-JavaScript-Blöcke wurden nach dem Patch syntaktisch geprüft. Die Tutorial-Elemente und Pause-Steuerelemente wurden auf ihre HTML-/CSS-Verankerung geprüft.
 - **Grenze:** Noch kein echter visueller Safari-/iPad-Test und kein manuelles Durchspielen der Level bzw. eines vollständigen 60-Sekunden-Runs.
 
+## Qualitätsrunde 5 – Ballstorm: Breakout
+- **Boss-Lesbarkeit:** Die Boss-Einheit zeigt jetzt einen sichtbaren Countdown samt Fortschrittsbalken bis zum nächsten Verstärkungsangriff. In der letzten Phase wechselt die Anzeige auf eine auffällige Warnfarbe und der Boss-Rahmen pulsiert. Die Anzeige verwendet denselben 4,5-Sekunden-Takt wie der vorhandene Spawn-Code und ist damit an die echte Spielmechanik gekoppelt.
+- **QA:** Das aktualisierte Inline-JavaScript wurde syntaktisch geprüft. Countdown, Warnphase und Fortschrittsbalken wurden im Quellcode gegen den vorhandenen Boss-Timer abgeglichen.
+- **Grenze:** Kein visueller Boss-Wellen-Playtest im Browser durchgeführt.
+

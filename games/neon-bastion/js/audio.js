@@ -23,7 +23,7 @@ export class AudioFX{
   }
   play(kind="select"){
     if(!this.enabled)return;
-    this.unlock();if(!this.ctx||!this.master||this.ctx.state!=="running")return;
+    this.unlock();if(!this.ctx||!this.master)return;if(this.ctx.state==="suspended"){this.ctx.resume().then(()=>this.play(kind)).catch(()=>{});return;}if(this.ctx.state!=="running")return;
     const patterns={
       select:[[520,.055,"sine",.13]],
       start:[[260,.08,"triangle",.16],[390,.11,"triangle",.13]],

@@ -115,12 +115,7 @@ Deno.serve(async (req) => {
       return json(rank);
     }
     if (action === "rank-buy-coins") {
-      const rankCode = String(body.rankCode || "");
-      if (!["vip","vip_plus","mvp","mvp_plus"].includes(rankCode)) throw new Error("Ungültiger Premium-Rang.");
-      const result = await adminFetch("/rest/v1/rpc/zunox_purchase_rank", {
-        method: "POST", body: JSON.stringify({ p_user_id: user.id, p_rank_code: rankCode }),
-      });
-      return json({ ok: true, ...result });
+      return json({ error: "Käufliche Ränge wurden bei ZUNOX deaktiviert." }, 410);
     }
     if (action === "inbox") {
       const rows = await adminFetch("/rest/v1/inbox_messages?recipient_user_id=eq." + encodeURIComponent(user.id) + "&select=id,message_type,title,body,created_at,read_at&order=created_at.desc&limit=100");
@@ -150,20 +145,15 @@ Deno.serve(async (req) => {
     }
     await requireCode(String(body.code || ""));
     if (action === "set-player-rank") {
-      const userId = String(body.userId || ""), rankCode = String(body.rankCode || "");
-      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID) throw new Error("Ungültiger Spieler.");
-      if (!["null","vip","vip_plus","mvp","mvp_plus"].includes(rankCode)) throw new Error("Ungültiger Rang.");
-      const premiumRank = rankCode === "null" ? null : rankCode;
+      const rankCode = String(body.rankCode || "null");
+      if (rankCode !== "null") throw new Error("Premium-Ränge sind deaktiviert. Spieler-Ränge werden erspielt.");
+      const userId = String(body.userId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error("Ungültiger Spieler.");
       await adminFetch("/rest/v1/rpc/zunox_admin_set_rank", {
-        method: "POST", body: JSON.stringify({ p_user_id: userId, p_rank_code: premiumRank }),
+        method: "POST", body: JSON.stringify({ p_user_id: userId, p_rank_code: null }),
       });
-      await adminFetch("/rest/v1/admin_audit_log", {
-        method: "POST", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "set-rank", reason: "Premium-Rang: " + (premiumRank || "entfernt") }),
-      });
-      return json({ ok: true, rankCode: premiumRank });
+      return json({ ok: true, rankCode: null });
     }
-
     if (action === "send-player-message") {
       const title = String(body.title || "").trim();
       const message = String(body.message || "").trim();

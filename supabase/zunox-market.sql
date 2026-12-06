@@ -133,3 +133,35 @@ begin
    where user_id=p_user_id and item_sku=p_sku;
  return jsonb_build_object('ok',true,'sku',p_sku,'category',inv.category);
 end; $$;
+
+
+-- ZUNOX MARKET 1.6.0: 11 additional equip slots (17 categories total).
+alter table public.zunox_market_items drop constraint if exists zunox_market_items_category_check;
+alter table public.zunox_market_items add constraint zunox_market_items_category_check check (category in ('frame','name_color','title','profile_bg','dashboard','emote','avatar_effect','profile_banner','cursor_skin','notification_skin','player_card_skin','loading_skin','button_effect','profile_badge','name_animation','online_status','chat_theme'));
+alter table public.zunox_market_inventory drop constraint if exists zunox_market_inventory_category_check;
+alter table public.zunox_market_inventory add constraint zunox_market_inventory_category_check check (category in ('frame','name_color','title','profile_bg','dashboard','emote','avatar_effect','profile_banner','cursor_skin','notification_skin','player_card_skin','loading_skin','button_effect','profile_badge','name_animation','online_status','chat_theme'));
+
+insert into public.zunox_market_items(sku,name,description,category,rarity,price,style_value,sort_order,active) values
+('avatar-orbit','Orbit Aura','Ein violetter Orbit kreist um deinen Avatar.','avatar_effect','epic',2800,'orbit',141,true),
+('avatar-ember','Ember Core','Ein warmer Glut-Effekt für deinen Avatar.','avatar_effect','rare',1900,'ember',142,true),
+('banner-aurora','Aurora Banner','Fliessende Polarlichter hinter deinem Profil.','profile_banner','epic',3200,'aurora',151,true),
+('banner-glitch','Glitch Banner','Digitale Störlinien und futuristische Akzente.','profile_banner','rare',2400,'glitch',152,true),
+('cursor-spark','Spark Cursor','Ein präziser Cursor im ZUNOX-Neon-Stil.','cursor_skin','common',900,'spark',161,true),
+('cursor-prism','Prism Cursor','Ein kantiger Cursor für deinen Desktop-Look.','cursor_skin','rare',1400,'prism',162,true),
+('notice-glass','Glass Alerts','Transparente Glasoptik für Hinweise.','notification_skin','rare',1600,'glass',171,true),
+('notice-neon','Neon Alerts','Leuchtende Rahmen für Benachrichtigungen.','notification_skin','epic',2200,'neon',172,true),
+('card-royal','Royal Card','Goldene Akzente für deine Spielerkarte.','player_card_skin','epic',2800,'royal',181,true),
+('card-void','Void Card','Dunkles Violett mit dezentem Leuchten.','player_card_skin','rare',2100,'void',182,true),
+('loading-orbit','Orbit Loader','Ein rotierender Ladeindikator.','loading_skin','common',1000,'orbit',191,true),
+('loading-scan','Scanline Loader','Ein futuristischer Scan-Ladebalken.','loading_skin','rare',1500,'scan',192,true),
+('button-glow','Neon Hover','Leuchtender Hover-Effekt für Schaltflächen.','button_effect','rare',1700,'glow',201,true),
+('button-ripple','Ripple Click','Ein dezenter Lichtimpuls bei Hover.','button_effect','epic',2300,'ripple',202,true),
+('badge-founder','Founder Mark','Ein exklusiv wirkendes Sammler-Badge für dein Profil.','profile_badge','legendary',4200,'founder',211,true),
+('badge-starlight','Starlight','Ein leuchtendes Sternen-Badge neben deinem Namen.','profile_badge','epic',2600,'starlight',212,true),
+('name-aurora','Aurora Name','Ein animierter Farbverlauf für deinen Spielernamen.','name_animation','epic',3000,'aurora',221,true),
+('name-pulse','Pulse Name','Ein sanfter Neon-Puls für deinen Namen.','name_animation','rare',1900,'pulse',222,true),
+('online-pulse','Pulse Status','Ein pulsierender Online-Punkt an deinem Profil.','online_status','rare',1500,'pulse',231,true),
+('online-stealth','Stealth Status','Ein dezenter Statuspunkt ohne Glow.','online_status','common',800,'stealth',232,true),
+('chat-terminal','Terminal Chat','Ein grünes Terminal-Design für den Club-Chat.','chat_theme','epic',2600,'terminal',241,true),
+('chat-aurora','Aurora Chat','Violett-blaue Chatblasen für deine Clubs.','chat_theme','epic',2700,'aurora',242,true)
+on conflict (sku) do update set name=excluded.name,description=excluded.description,category=excluded.category,rarity=excluded.rarity,price=excluded.price,style_value=excluded.style_value,sort_order=excluded.sort_order,active=true;

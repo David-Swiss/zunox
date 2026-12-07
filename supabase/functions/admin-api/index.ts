@@ -344,7 +344,7 @@ Deno.serve(async (req) => {
       const status = String(body.status || "");
       const staffNote = String(body.staffNote || "").trim();
       if (!Number.isSafeInteger(id) || id < 1) throw new Error("Ungültige Bewerbungs-ID.");
-      if (!["reviewing", "accepted", "rejected"].includes(status)) throw new Error("Ungültiger Bewerbungsstatus.");
+      if (!["new", "reviewing", "accepted", "rejected"].includes(status)) throw new Error("Ungültiger Bewerbungsstatus.");
       if (staffNote.length > 1000) throw new Error("Interne Notiz darf maximal 1.000 Zeichen lang sein.");
       const rows = await adminFetch("/rest/v1/zunox_job_applications?id=eq." + id + "&select=id,user_id,status");
       if (!rows.length) throw new Error("Bewerbung wurde nicht gefunden.");
@@ -353,7 +353,7 @@ Deno.serve(async (req) => {
         method: "PATCH", headers: { Prefer: "return=representation" },
         body: JSON.stringify({ status, staff_note: staffNote || null, reviewed_by: user.id, reviewed_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
       });
-      const statusLabels: Record<string, string> = { reviewing: "wird geprüft", accepted: "angenommen", rejected: "abgelehnt" };
+      const statusLabels: Record<string, string> = { new: "wurde als neu markiert", reviewing: "wird geprüft", accepted: "angenommen", rejected: "abgelehnt" };
       await sendInboxMessage(application.user_id, "Update zu deiner Mod-Bewerbung",
         "Deine Bewerbung bei ZUNOX " + statusLabels[status] + ". " + (status === "reviewing" ? "Das Team meldet sich, sobald es Neuigkeiten gibt." : "Du findest den aktuellen Stand im Bereich Tickets → Mod-Bewerbung."),
         "system", user.id);

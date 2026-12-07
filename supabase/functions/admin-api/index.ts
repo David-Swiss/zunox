@@ -397,6 +397,17 @@ Deno.serve(async (req) => {
       await adminFetch("/rest/v1/staff_chat_messages?id=eq." + messageId, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ pinned: body.pinned === true }) });
       return json({ ok: true, pinned: body.pinned === true });
     }
+    if (["fishing-state", "fishing-cast", "fishing-buy-bait", "fishing-buy-rod", "fishing-sell-fish", "fishing-activate-boost"].includes(action)) {
+      const fishing = await adminFetch("/rest/v1/rpc/zunox_fishing_action", {
+        method: "POST",
+        body: JSON.stringify({
+          p_user_id: user.id,
+          p_action: action,
+          p_payload: body,
+        }),
+      });
+      return json(fishing);
+    }
     await requireAdmin(user);
     if (action === "player-detail") {
       const userId = String(body.userId || "");

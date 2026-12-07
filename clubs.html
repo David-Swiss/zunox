@@ -98,13 +98,15 @@ body.market-chat-aurora .chat-msg strong{color:#d0b7ff}
     try {
       const [list, player] = await Promise.all([call("clubs-list"),call("player-hub")]);
       directory=list.clubs||[];hub=player;
-      renderDirectory();renderHub(list);await loadNotifications(false); 
-      if(selected && directory.some(c=>c.id===selected)) await openClub(selected);
-      else if(selected){selected=null;$("#club-view").innerHTML='<div class="notice">Dieser Club ist nicht mehr verfügbar oder du bist kein Mitglied mehr.</div>';}
+      renderDirectory();renderHub(list);
       const isOwner=session.user?.id===OWNER_ID;
       $("#admin-link").classList.toggle("hidden",!isOwner);
       $("#global-admin").classList.toggle("hidden",!isOwner);
-      if(isOwner) await loadGlobal();
+      const background=[loadNotifications(false)];
+      if(selected && directory.some(c=>c.id===selected)) background.push(openClub(selected));
+      else if(selected){selected=null;$("#club-view").innerHTML='<div class="notice">Dieser Club ist nicht mehr verfügbar oder du bist kein Mitglied mehr.</div>';}
+      if(isOwner) background.push(loadGlobal());
+      await Promise.all(background);
     } catch(e){$("#club-view").innerHTML='<div class="notice">'+esc(e.message)+'</div>';}
   }
   function renderDirectory() {

@@ -56,7 +56,7 @@
 
     pending = true;
     try {
-      const response = await fetch(config.url.replace(/\/$/, "") + "/functions/v1/admin-api",
+      const response = await fetch(config.url.replace(/\/$/, "") + "/functions/v1/admin-api", {
         method: "POST",
         headers: {
           apikey: config.anonKey,

@@ -6,7 +6,7 @@
       "id": "site",
       "name": "ZUNOX Website",
       "path": "index.html",
-      "version": "1.8.2",
+      "version": "1.8.3",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen, Tastaturfokus, Touch-Feedback und Reduced-Motion.",
         "1.1.0 – Portal als Spiele-Hub mit überarbeitetem Layout, Kategorien, Suche und Spielkatalog.",
@@ -24,7 +24,8 @@
         "1.7.3 – Fishing-Navigation in Deutsch und Englisch vereinheitlicht; Wallet, Status, Inventarlisten und mobile Karten an das gemeinsame ZUNOX-Panel-Design angepasst.",
         "1.8.0 – Angelwürfe kosten 1.000 Coins; Ködershop mit Mengenwahl bis 100 und drei neuen Premiumködern; Korallenriff und Abgrund mit erweitertem Fisch- und Lootpool; animiertes Fisch-Emoji bei jedem Wurf.",
         "1.8.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
-        "1.8.2 – Separater Ticket-Bereich für Mod-Bewerbungen mit Job-Application-Formular ergänzt."
+        "1.8.2 – Separater Ticket-Bereich für Mod-Bewerbungen mit Job-Application-Formular ergänzt.",
+        "1.8.3 – Mod-Bewerbungsformular mit Statusanzeige und Login-Prüfung verbessert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -331,9 +332,10 @@
       "id": "team-center",
       "name": "ZUNOX Team Center",
       "path": "tickets.html",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "versionHistory": [
-        "1.0.1 – Separater Bereich für Mod-Bewerbungen, Bewerbungsprüfung, interne Notizen und Statusmeldungen ergänzt."
+        "1.0.1 – Separater Bereich für Mod-Bewerbungen, Bewerbungsprüfung, interne Notizen und Statusmeldungen ergänzt.",
+        "1.0.2 – Bewerbungsstatus lässt sich im Team Center korrekt anzeigen und zurücksetzen."
       ]
     }
   ],

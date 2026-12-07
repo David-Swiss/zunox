@@ -165,6 +165,49 @@ Deno.serve(async (req) => {
       });
       return json({ ok: true });
     }
+    if (action === "team-access") {
+      const roles = user.id === ADMIN_USER_ID ? [{ role: "owner" }] :
+        await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
+      const role = roles[0]?.role === "mod" || roles[0]?.role === "owner" ? roles[0].role : "player";
+      return json({ role, canManageTickets: role === "mod" || role === "owner" });
+    }
+    if (action === "ticket-data" || action === "ticket-status" || action === "ticket-reward") {
+      const isOwner = user.id === ADMIN_USER_ID;
+      const roles = isOwner ? [{ role: "owner" }] :
+        await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
+      const role = roles[0]?.role || "player";
+      if (!isOwner && role !== "mod") throw new Error("Kein Mod- oder Owner-Zugriff.");
+      if (action === "ticket-data") {
+        const [reports, profiles] = await Promise.all([
+          adminFetch("/rest/v1/feedback_reports?select=*&order=created_at.desc&limit=300"),
+          adminFetch("/rest/v1/profiles?select=id,username"),
+        ]);
+        const names = new Map(profiles.map((p: any) => [p.id, p.username]));
+        return json({ role, tickets: reports.map((r: any) => ({ ...r, username: names.get(r.user_id) || "Spieler" })) });
+      }
+      const reportId = Number(body.reportId);
+      if (!Number.isSafeInteger(reportId) || reportId < 1) throw new Error("Ungültige Ticket-ID.");
+      if (action === "ticket-reward") {
+        const result = await adminFetch("/rest/v1/rpc/zunox_reward_feedback_report", {
+          method: "POST",
+          body: JSON.stringify({ p_report_id: reportId, p_reviewer_id: user.id }),
+        });
+        return json(result);
+      }
+      const status = String(body.status || "");
+      if (!["new", "reviewing", "done", "closed"].includes(status)) throw new Error("Ungültiger Ticket-Status.");
+      const updated = await adminFetch("/rest/v1/feedback_reports?id=eq." + reportId + "&select=id,status,rewarded_at", {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ status }),
+      });
+      if (!Array.isArray(updated) || updated.length !== 1) throw new Error("Ticket wurde nicht gefunden.");
+      await adminFetch("/rest/v1/admin_audit_log", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ admin_id: user.id, action: "ticket-status", reason: "Ticket #" + reportId + " → " + status }),
+      });
+      return json({ ok: true, ticket: updated[0] });
+    }
     await requireAdmin(user);
     if (action === "player-detail") {
       const userId = String(body.userId || "");

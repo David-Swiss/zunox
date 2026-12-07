@@ -726,7 +726,7 @@ const fishingRods=[
  {id:'king',name:'Königsangel',price:25000,detail:'Die stärkste Angelrute',bonus:'+60% Fischwert'}
 ];
 const fishingBaits=[['worm','Wurm'],['shrimp','Garnele'],['glitter','Glitzer'],['lucky','Glück'],['star','Stern']];
-let fishingData=null,fishingBusy=false;
+let fishingData=null,fishingBusy=false,fishingClockTimer=null;
 function fishingSafe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fishingStatus(message,error=false){const el=document.querySelector('#fishing-status');if(el){el.textContent=message;el.classList.toggle('error',error);}}
 function fishingCoins(data){return data?.unlimitedCoins?'∞':Number(data?.coins||0).toLocaleString('de-CH');}
@@ -735,10 +735,11 @@ function renderFishing(data){
  const owned=fishingData.ownedRods||['wood'],baits=fishingData.baitInventory||{},fish=fishingData.fishInventory||[],boosts=fishingData.boostInventory||[];
  document.querySelector('#fishing-coins').textContent=fishingCoins(fishingData);
  document.querySelector('#fishing-catches').textContent=Number(fishingData.totalCatches||0).toLocaleString('de-CH');
- const active=Number(fishingData.activeBoostMultiplier||1),expires=fishingData.activeBoostExpiresAt;
+ const expires=fishingData.activeBoostExpiresAt,active=expires&&new Date(expires).getTime()>Date.now()?Number(fishingData.activeBoostMultiplier||1):1;
  document.querySelector('#fishing-boost-active').textContent=active>1&&expires?'×'+active:'—';
- const activeText=active>1&&expires?'×'+active+' Coin-Boost aktiv · bis '+new Date(expires).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}):'Kein Booster aktiv.';
+ const activeText=active>1&&expires?'×'+active+' Coin-Boost aktiv':'Kein Booster aktiv.';
  document.querySelector('#fishing-boost-timer').textContent=activeText;
+ updateFishingBoostClock();
  const area=document.querySelector('#fishing-area');
  area.querySelector('option[value="river"]').disabled=!(owned.includes('pro')||owned.includes('crystal')||owned.includes('king'));
  area.querySelector('option[value="deep"]').disabled=!(owned.includes('crystal')||owned.includes('king'));
@@ -752,12 +753,42 @@ function renderFishing(data){
  document.querySelector('#fishing-cast').disabled=fishingBusy||!fishingData;
  document.querySelector('#fishing-cast').textContent=fishingBusy?'WIRD AUSGEWORFEN …':'ANGEL AUSWERFEN ↗';
 }
+function clearFishingView(message){
+ fishingData=null;
+ document.querySelector('#fishing-coins').textContent='—';
+ document.querySelector('#fishing-catches').textContent='0';
+ document.querySelector('#fishing-boost-active').textContent='—';
+ document.querySelector('#fishing-boost-timer').textContent='Kein Booster aktiv.';
+ document.querySelector('#fishing-bait-counts').textContent='Köder werden nach dem Login geladen.';
+ document.querySelector('#fishing-rods').innerHTML='<div class="fishing-empty">Bitte anmelden, um dauerhaft zu angeln.</div>';
+ document.querySelector('#fishing-fish-list').innerHTML='<div class="fishing-empty">Dein Fischinventar wird nach dem Login geladen.</div>';
+ document.querySelector('#fishing-boost-list').innerHTML='<div class="fishing-empty">Deine Booster werden nach dem Login geladen.</div>';
+ document.querySelector('#fishing-sell').disabled=true;
+ document.querySelector('#fishing-cast').disabled=true;
+ document.querySelector('#fishing-login').hidden=false;
+ if(message)fishingStatus(message);
+}
+function updateFishingBoostClock(){
+ if(!fishingData)return;
+ const expires=fishingData.activeBoostExpiresAt,remaining=expires?new Date(expires).getTime()-Date.now():0;
+ const active=Number(fishingData.activeBoostMultiplier||1)>1&&remaining>0;
+ document.querySelector('#fishing-boost-active').textContent=active?'×'+Number(fishingData.activeBoostMultiplier):'—';
+ document.querySelector('#fishing-boost-timer').textContent=active
+  ?'×'+Number(fishingData.activeBoostMultiplier)+' Coin-Boost · noch '+Math.floor(remaining/60000)+'m '+Math.floor((remaining%60000)/1000)+'s'
+  :(expires?'Booster abgelaufen.':'Kein Booster aktiv.');
+ document.querySelectorAll('#fishing-boost-list [data-fishing-boost]').forEach(button=>{button.disabled=active||fishingBusy;});
+}
+if(!fishingClockTimer)fishingClockTimer=window.setInterval(updateFishingBoostClock,1000);
 async function loadFishing(){
  const login=document.querySelector('#fishing-login'),cast=document.querySelector('#fishing-cast');
- if(!zunoxSession?.access_token){fishingData=null;login.hidden=false;cast.disabled=true;document.querySelector('#fishing-coins').textContent='—';document.querySelector('#fishing-catches').textContent='0';document.querySelector('#fishing-rods').innerHTML='<div class="fishing-empty">Bitte anmelden, um dauerhaft zu angeln.</div>';fishingStatus('Melde dich mit deinem ZUNOX-Account an, um deine Fänge zu speichern.');return;}
- login.hidden=true;cast.disabled=true;fishingStatus('Deine Angel-Ausrüstung wird geladen …');
+ if(!zunoxSession?.access_token){clearFishingView('Melde dich mit deinem ZUNOX-Account an, um deine Fänge zu speichern.');return;}
+ fishingData=null;login.hidden=true;cast.disabled=true;
+ document.querySelector('#fishing-coins').textContent='…';
+ document.querySelector('#fishing-fish-list').innerHTML='<div class="fishing-empty">Inventar wird geladen …</div>';
+ document.querySelector('#fishing-boost-list').innerHTML='<div class="fishing-empty">Booster werden geladen …</div>';
+ fishingStatus('Deine Angel-Ausrüstung wird geladen …');
  try{fishingData=await inboxRequest('fishing-state');renderFishing(fishingData);fishingStatus('Alles bereit. Viel Erfolg am Wasser!');}
- catch(error){cast.disabled=true;fishingStatus('Angeln konnte nicht geladen werden: '+error.message,true);}
+ catch(error){clearFishingView('Angeln konnte nicht geladen werden: '+error.message);fishingStatus('Angeln konnte nicht geladen werden: '+error.message,true);}
 }
 async function runFishingAction(action,payload={}){
  if(fishingBusy)throw new Error('Bitte warte, bis deine aktuelle Aktion abgeschlossen ist.');

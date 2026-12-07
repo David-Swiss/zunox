@@ -106,6 +106,18 @@ Deno.serve(async (req) => {
       });
       return json({ ...rank, unlimitedCoins: user.id === ADMIN_USER_ID });
     }
+    if (action === "game-reward") {
+      const gameSlug = String(body.gameSlug || "").toLowerCase();
+      const activeSeconds = Number(body.activeSeconds);
+      if (!/^[a-z0-9-]{2,40}$/.test(gameSlug) || !Number.isInteger(activeSeconds) || activeSeconds < 50 || activeSeconds > 75) {
+        throw new Error("Ungültige Spielbelohnung.");
+      }
+      const reward = await adminFetch("/rest/v1/rpc/zunox_game_play_reward", {
+        method: "POST",
+        body: JSON.stringify({ p_user_id: user.id, p_game_slug: gameSlug, p_active_seconds: activeSeconds }),
+      });
+      return json({ ...reward, unlimitedCoins: user.id === ADMIN_USER_ID });
+    }
     if (action === "rank-buy-coins") {
       return json({ error: "Käufliche Ränge wurden bei ZUNOX deaktiviert." }, 410);
     }

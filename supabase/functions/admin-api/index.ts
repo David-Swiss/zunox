@@ -81,6 +81,7 @@ Deno.serve(async (req) => {
       return json(await passwordLogin(username, password));
     }
     if (action === "username-register") {
+      if (username.toLowerCase() === "zunox_test") throw new Error("Dieser Benutzername ist für den ZUNOX-Testaccount reserviert.");
       if (!validUsername) throw new Error("Benutzername: 3–18 Zeichen, nur Buchstaben, Zahlen, _ oder -.");
       if (password.length < 8 || password.length > 72) throw new Error("Passwort muss 8–72 Zeichen haben.");
       const existing = await adminFetch("/rest/v1/profiles?select=id&username=eq." + encodeURIComponent(username) + "&limit=1");
@@ -103,6 +104,53 @@ Deno.serve(async (req) => {
       return json(await passwordLogin(name, password));
     }
     const user = await getUser(req.headers.get("authorization") || "");
+    if (action === "start-player-test") {
+      await requireAdmin(user);
+      const testName = "zunox_test";
+      const testEmail = playerEmail(testName);
+      const existing = await adminFetch("/rest/v1/profiles?select=id&username=eq." + encodeURIComponent(testName) + "&limit=1");
+      const temporaryPassword = crypto.randomUUID() + crypto.randomUUID();
+      let testUserId = existing[0]?.id || "";
+      if (testUserId) {
+        const current = await adminFetch("/auth/v1/admin/users/" + encodeURIComponent(testUserId));
+        const account = current.user || current;
+        if (account.user_metadata?.zunox_test_account !== true) throw new Error("Der reservierte Test-Spielername ist bereits anderweitig vergeben.");
+        await adminFetch("/auth/v1/admin/users/" + encodeURIComponent(testUserId), {
+          method: "PUT",
+          body: JSON.stringify({ email: testEmail, email_confirm: true, password: temporaryPassword, ban_duration: "none", user_metadata: { ...account.user_metadata, username: testName, zunox_test_account: true } }),
+        });
+      } else {
+        const created = await adminFetch("/auth/v1/admin/users", {
+          method: "POST",
+          body: JSON.stringify({ email: testEmail, email_confirm: true, password: temporaryPassword, user_metadata: { username: testName, zunox_test_account: true } }),
+        });
+        const account = created.user || created;
+        testUserId = account.id;
+        if (!testUserId) throw new Error("Der Test-Account konnte nicht erstellt werden.");
+      }
+      const filter = encodeURIComponent(testUserId);
+      await adminFetch("/rest/v1/player_rank_economy?on_conflict=user_id", {
+        method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ user_id: testUserId, coins: 0, playtime_seconds: 0, free_rank_code: "unranked", premium_rank_code: null, supporter_rank_code: null, last_heartbeat_at: null, last_daily_reward_at: null }),
+      });
+      for (const path of [
+        "/rest/v1/rank_transactions?user_id=eq." + filter,
+        "/rest/v1/game_scores?user_id=eq." + filter,
+        "/rest/v1/zunox_game_reward_claims?user_id=eq." + filter,
+        "/rest/v1/zunox_fishing_profiles?user_id=eq." + filter,
+        "/rest/v1/zunox_market_inventory?user_id=eq." + filter,
+        "/rest/v1/player_achievements?user_id=eq." + filter,
+        "/rest/v1/player_favorites?user_id=eq." + filter,
+        "/rest/v1/inbox_messages?recipient_user_id=eq." + filter,
+        "/rest/v1/staff_roles?user_id=eq." + filter,
+        "/rest/v1/user_restrictions?user_id=eq." + filter,
+      ]) await adminFetch(path, { method: "DELETE" });
+      await adminFetch("/rest/v1/admin_audit_log", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ admin_id: user.id, target_user_id: testUserId, action: "start-player-test", reason: "Separater normaler Spieler-Testaccount zurückgesetzt" }),
+      });
+      return json(await passwordLogin(testName, temporaryPassword));
+    }
     if (action === "status") {
       const rows = await adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(user.id) + "&select=restriction_type,reason,expires_at");
       const now = Date.now();

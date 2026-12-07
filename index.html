@@ -790,7 +790,7 @@ function renderFishing(data){
  document.querySelector('#fishing-sell').disabled=!fish.length||fishingBusy;
  document.querySelector('#fishing-boost-list').innerHTML=boosts.length?boosts.slice().reverse().map(item=>'<div class="fishing-item"><div><b>×'+Number(item.multiplier)+' Coin-Booster</b><small>'+Number(item.minutes)+' Minuten · beim Angeln gefunden</small></div><button class="market-action" data-fishing-boost="'+fishingSafe(item.id)+'" type="button" '+(active>1||fishingBusy?'disabled':'')+'>AKTIVIEREN</button></div>').join(''):'<div class="fishing-empty">Noch keine Booster gefunden.</div>';
  document.querySelector('#fishing-cast').disabled=fishingBusy||!fishingData;
- document.querySelector('#fishing-cast').textContent=fishingBusy?'🐟 ANGELT …':'ANGEL AUSWERFEN · 1 000 COINS ↗';
+ document.querySelector('#fishing-cast').textContent=fishingBusy?'🐟 ANGELT …':'ANGEL AUSWERFEN · 1'000 COINS ↗';
 }
 function clearFishingView(message){
  fishingData=null;
@@ -844,7 +844,7 @@ document.querySelector('#fishing-login').addEventListener('click',()=>showAuth('
 document.querySelector('#fishing-cast').addEventListener('click',async()=>{
  const box=document.querySelector('#fishing-last-catch');
  box.classList.remove('fishing-cast-animation');void box.offsetWidth;box.classList.add('fishing-cast-animation');
- box.innerHTML='<span class="fishing-fish-emoji" aria-hidden="true">🐟</span><div><b>Angel ausgeworfen …</b><small>1 000 Coins · Der Fang wird eingeholt.</small></div>';
+ box.innerHTML='<span class="fishing-fish-emoji" aria-hidden="true">🐟</span><div><b>Angel ausgeworfen …</b><small>1'000 Coins · Der Fang wird eingeholt.</small></div>';
  try{const bait=document.querySelector('#fishing-bait').value,area=document.querySelector('#fishing-area').value;const result=await runFishingAction('fishing-cast',{bait,area});box.classList.remove('fishing-cast-animation');
  if(result.kind==='booster'){box.innerHTML='<span class="fishing-fish-emoji">🐟</span><div><b>×'+Number(result.booster.multiplier)+' Coin-Booster gefunden!</b><small>'+Number(result.booster.minutes)+' Minuten Extra-Coins · im Inventar aktivierbar.</small></div>';fishingStatus('Seltener Fund! Dein Booster liegt jetzt im Inventar.');}
  else{box.innerHTML='<span class="fishing-fish-emoji">🐟</span><div><b>'+fishingSafe(result.fish.name)+' gefangen!</b><small>'+fishingSafe(fishingRarityLabels[result.fish.rarity]||result.fish.rarity)+' · '+fishingSafe(fishingAreas[result.fish.area]||result.fish.area)+' · '+Number(result.fish.value).toLocaleString('de-CH')+' Coins</small></div>';fishingStatus('Guter Fang! Dein Fisch liegt jetzt im Inventar.');}}

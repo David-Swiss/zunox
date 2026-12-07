@@ -428,7 +428,7 @@ Deno.serve(async (req) => {
         adminFetch("/rest/v1/club_memberships?user_id=eq." + encodeURIComponent(userId) + "&select=club_id,role,joined_at&order=joined_at.desc&limit=100"),
         adminFetch("/rest/v1/player_warnings?user_id=eq." + encodeURIComponent(userId) + "&select=id,reason,created_by,created_at&order=created_at.desc&limit=100"),
         adminFetch("/rest/v1/feedback_reports?user_id=eq." + encodeURIComponent(userId) + "&select=id,report_type,game_name,title,description,status,created_at&order=created_at.desc&limit=100"),
-        adminFetch("/rest/v1/zunox_fishing_profiles?user_id=eq." + encodeURIComponent(userId) + "&select=owned_rods,fish_inventory,boost_inventory,active_boost_multiplier,active_boost_expires_at,total_catches,updated_at,last_cast_at"),
+        adminFetch("/rest/v1/zunox_fishing_profiles?user_id=eq." + encodeURIComponent(userId) + "&select=user_id,owned_rods,fish_inventory,boost_inventory,active_boost_multiplier,active_boost_expires_at,total_catches,updated_at,last_cast_at"),
         adminFetch("/rest/v1/zunox_market_inventory?user_id=eq." + encodeURIComponent(userId) + "&select=id,item_sku,category,equipped,purchased_at&order=purchased_at.desc&limit=200")
       ]);
       const profile = profiles[0];

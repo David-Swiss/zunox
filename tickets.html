@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d12"><title>ZUNOX · Tickets</title>
+<link rel="stylesheet" href="assets/zunox-ui.css?v=1">
+<style>
+:root{color-scheme:dark;--bg:#080d12;--panel:#101a20;--line:#263a3d;--text:#eff8f2;--muted:#91a7a1;--acid:#b9ff68;--mint:#56e6b2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#18352b 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}.wrap{width:min(1100px,calc(100% - 28px));margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0;border-bottom:1px solid #ffffff16}.brand{font-size:23px;font-weight:1000}.brand span{color:var(--acid)}a{color:var(--muted);text-decoration:none;font-size:12px;font-weight:800}
+h1{font-size:clamp(27px,5vw,38px);margin:0}h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:12px}.panel{margin:18px 0;padding:clamp(16px,3vw,24px);border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 12px 40px #0002}
+.hero{padding:25px 0 8px}.kicker{font-size:10px;letter-spacing:2px;color:var(--acid);font-weight:950}.hero p{color:var(--muted);max-width:650px}
+button,select{font:inherit;color:var(--text);background:#08120f;border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:40px}button{cursor:pointer;font-weight:850}button.primary{background:var(--acid);color:#142015;border-color:var(--acid)}button:disabled{opacity:.55;cursor:wait}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.toolbar select{min-width:160px}.toolbar button{margin-left:auto}
+.ticket{padding:16px;border:1px solid #ffffff18;border-radius:11px;background:#0c151a;margin:10px 0}.ticket-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.ticket h3{margin:0;font-size:16px;overflow-wrap:anywhere}.ticket p{white-space:pre-wrap;overflow-wrap:anywhere;color:#d0ddd6}.ticket small{display:block;color:var(--muted);margin:6px 0}.tag{display:inline-flex;padding:3px 8px;border:1px solid #a7e66c55;border-radius:5px;color:var(--acid);font-size:10px;font-weight:900}.rewarded{color:#8de5b2;border-color:#3d805a}.ticket-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.ticket-actions select{min-width:145px}.reward-note{color:#ffd47c;font-size:12px;font-weight:800}.status{min-height:20px;color:#ffd47c;font-size:12px}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+@media(max-width:580px){header{align-items:flex-start;flex-direction:column}.ticket-head{flex-direction:column}.toolbar select{flex:1}.toolbar button{margin-left:0}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div><div class="brand">ZUNO<span>X</span> / TICKETS</div><div class="muted">Team-Bereich · Owner & Moderatoren</div></div><div class="row"><a href="./">← Zur Website</a> &nbsp; <a href="admin.html">Adminbereich ↗</a></div></header>
+<section class="hero"><div class="kicker">COMMUNITY SUPPORT</div><h1>Tickets verwalten</h1><p>Prüfe Bugs, Verbesserungsvorschläge und Spielideen. Wenn eine Meldung ZUNOX wirklich weiterhilft, kannst du dem Ersteller einmalig 50.000 Coins geben.</p></section>
+<section class="panel"><div class="ticket-head"><div><h2>Community-Tickets</h2><div id="summary" class="muted">Tickets werden geladen …</div></div><button id="reload" class="primary" type="button">Neu laden</button></div><div class="toolbar"><select id="filter"><option value="open">Offene Tickets</option><option value="all">Alle Tickets</option><option value="new">Neu</option><option value="reviewing">In Bearbeitung</option><option value="done">Erledigt</option><option value="closed">Geschlossen</option></select><select id="kind"><option value="all">Alle Arten</option><option value="bug">Bugs</option><option value="improvement">Verbesserungen</option><option value="game">Spielideen</option></select></div><div id="status" class="status" role="status"></div><div id="tickets"><div class="empty">Tickets werden geladen …</div></div></section>
+</div>
+<script>
+let S=null, tickets=[], role="player";
+const $=s=>document.querySelector(s);
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function session(){try{return JSON.parse(localStorage.getItem("zunox-auth-session")||"null")}catch{return null}}
+async function refreshSession(){
+ const c=window.ZUNOX_SUPABASE||{};
+ if(!S?.refresh_token)throw Error("Bitte melde dich zuerst auf ZUNOX an.");
+ const r=await fetch(c.url.replace(/\/$/,"")+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:c.anonKey,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:S.refresh_token})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||!d.access_token)throw Error("Sitzung abgelaufen. Bitte erneut anmelden.");
+ S={...S,...d,user:d.user||S.user};localStorage.setItem("zunox-auth-session",JSON.stringify(S));
+}
+async function api(action,extra={},retry=true){
+ if(!S?.access_token)throw Error("Bitte zuerst auf ZUNOX anmelden.");
+ const c=window.ZUNOX_SUPABASE||{};
+ if(retry&&S.refresh_token&&S.expires_at&&Number(S.expires_at)<=Math.floor(Date.now()/1000)+60)await refreshSession();
+ const r=await fetch(c.url.replace(/\/$/,"")+"/functions/v1/admin-api",{method:"POST",headers:{apikey:c.anonKey,Authorization:"Bearer "+S.access_token,"Content-Type":"application/json"},body:JSON.stringify({action,...extra})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok&&retry&&r.status===401&&S.refresh_token){await refreshSession();return api(action,extra,false)}
+ if(!r.ok)throw Error(d.error||"Anfrage fehlgeschlagen.");
+ return d;
+}
+const kindName={bug:"Bug / Fehler",improvement:"Verbesserung",game:"Spielidee"};
+const statusName={new:"Neu",reviewing:"In Bearbeitung",done:"Erledigt",closed:"Geschlossen"};
+async function load(){
+ const out=$("#status");out.textContent="Lade Tickets …";
+ try{
+  S=session();if(!S?.access_token)throw Error("Bitte melde dich auf ZUNOX an und öffne danach diesen Bereich erneut.");
+  const access=await api("team-access");role=access.role;
+  if(!access.canManageTickets)throw Error("Dieser Bereich ist nur für Mods und Owner.");
+  const d=await api("ticket-data");tickets=d.tickets||[];
+  out.textContent=role==="owner"?"Angemeldet als Owner.":"Angemeldet als Mod.";
+  render();
+ }catch(e){out.textContent=e.message;$("#tickets").innerHTML='<div class="empty">Kein Zugriff oder Tickets konnten nicht geladen werden.</div>';$("#summary").textContent=""; }
+}
+function render(){
+ const filter=$("#filter").value,kind=$("#kind").value;
+ const shown=tickets.filter(t=>(filter==="all"||filter==="open"?!((filter==="open")&&["done","closed"].includes(t.status)):t.status===filter)&&(kind==="all"||t.report_type===kind));
+ $("#summary").textContent=tickets.length+" Tickets insgesamt · "+tickets.filter(t=>!["done","closed"].includes(t.status)).length+" offen · "+tickets.filter(t=>t.rewarded_at).length+" belohnt";
+ $("#tickets").innerHTML=shown.map(t=>{
+  const reward=t.rewarded_at?'<span class="tag rewarded">50.000 Coins vergeben</span>':'<span class="reward-note">Belohnung: +50.000 Coins möglich</span>';
+  return '<article class="ticket"><div class="ticket-head"><div><h3>#'+safe(t.id)+' · '+safe(t.title)+'</h3><small>'+safe(kindName[t.report_type]||t.report_type)+' · '+safe(t.username)+' · '+safe(t.game_name||"Kein Spiel angegeben")+' · '+safe(new Date(t.created_at).toLocaleString("de-CH"))+'</small></div><span class="tag">'+safe(statusName[t.status]||t.status)+'</span></div><p>'+safe(t.description)+'</p><div class="ticket-actions"><select data-status="'+safe(t.id)+'">'+Object.entries(statusName).map(([v,n])=>'<option value="'+v+'" '+(t.status===v?"selected":"")+'>'+n+'</option>').join("")+'</select><button type="button" data-save="'+safe(t.id)+'">Status speichern</button>'+(t.rewarded_at?reward:'<button type="button" class="primary" data-reward="'+safe(t.id)+'">Hilfreich · 50.000 Coins vergeben</button>')+'</div>'+(t.rewarded_at?'<div class="muted" style="margin-top:8px">Belohnt am '+safe(new Date(t.rewarded_at).toLocaleString("de-CH"))+'</div>':'')+'</article>';
+ }).join("")||'<div class="empty">Keine Tickets in diesem Filter.</div>';
+}
+$("#tickets").addEventListener("click",async e=>{
+ const reward=e.target.closest("button[data-reward]"),save=e.target.closest("button[data-save]");
+ if(reward){
+  const id=Number(reward.dataset.reward),t=tickets.find(x=>x.id===id);if(!t)return;
+  if(!confirm("Ticket #"+id+" als hilfreich bestätigen und "+t.username+" einmalig 50.000 Coins geben?"))return;
+  reward.disabled=true;reward.textContent="Vergabe läuft …";$("#status").textContent="Prüfe Ticket und vergebe Coins …";
+  try{const result=await api("ticket-reward",{reportId:id});if(!result.ok)throw Error("Belohnung wurde nicht bestätigt.");$("#status").textContent="Ticket #"+id+" bestätigt: +50.000 Coins für "+t.username+".";await load();}
+  catch(err){$("#status").textContent=err.message;reward.disabled=false;reward.textContent="Hilfreich · 50.000 Coins vergeben";}
+  return;
+ }
+ if(save){
+  const id=Number(save.dataset.save),select=$("#tickets").querySelector('select[data-status="'+id+'"]');if(!select)return;
+  save.disabled=true;save.textContent="Speichere …";
+  try{const result=await api("ticket-status",{reportId:id,status:select.value});if(!result.ok)throw Error("Status konnte nicht gespeichert werden.");$("#status").textContent="Ticket #"+id+" aktualisiert.";await load();}
+  catch(err){$("#status").textContent=err.message;save.disabled=false;save.textContent="Status speichern";}
+ }
+});
+$("#filter").addEventListener("change",render);$("#kind").addEventListener("change",render);$("#reload").addEventListener("click",load);
+const cfg=document.createElement("script");cfg.src="assets/supabase-config.js";cfg.onload=load;cfg.onerror=()=>{$("#status").textContent="Supabase-Konfiguration fehlt."};document.head.append(cfg);
+</script>
+<script src="assets/zunox-version.js" defer></script>
+</body></html>

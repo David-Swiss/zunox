@@ -22,7 +22,8 @@ input,select,textarea,button{font:inherit;color:var(--text);background:#08120f;b
 <section class="panel hidden" id="detail"><div class="row" style="justify-content:space-between"><div><h2 id="player-name">Spieler</h2><div class="muted" id="player-id"></div></div><button id="close-detail" type="button">Schliessen</button></div>
 <div class="grid">
 <div class="stack"><h2>Moderationsaktion</h2><label for="action">Aktion</label><select id="action"><option value="warn">Verwarnung</option><option value="mute">Mute</option><option value="ban">Ban</option></select><div id="duration-wrap" class="stack hidden"><label for="duration">Dauer (maximal 24 Stunden)</label><select id="duration"><option value="1">1 Stunde</option><option value="6">6 Stunden</option><option value="12">12 Stunden</option><option value="24" selected>24 Stunden</option></select></div><label for="reason">Grund</label><textarea id="reason" rows="4" maxlength="500" placeholder="Regelverstoss kurz beschreiben …"></textarea><button class="primary" id="submit-action" type="button">Aktion ausführen</button><div class="msg" id="action-status" role="status"></div></div>
-<div class="stack"><div><h2>Aktuelle Einschränkungen</h2><div id="restrictions" class="history muted">Wird geladen …</div></div><div><h2>Verwarnungen</h2><div id="warnings" class="history muted">Wird geladen …</div></div></div>
+<div class="stack"><div><h2>Aktuelle Einschränkungen</h2><div id="restrictions" class="history muted">Wird geladen …</div></div><div><h2>Verwarnungen</h2><div id="warnings" class="history muted">Wird geladen …</div></div>
+<div class="stack"><h2>Interne Team-Notizen</h2><div class="muted">Nur für Mods und Owner sichtbar.</div><div id="staff-notes" class="history muted">Wird geladen …</div><textarea id="staff-note-input" rows="3" maxlength="1200" placeholder="Wichtige Beobachtung für das Team …"></textarea><button type="button" id="staff-note-add">Notiz speichern</button><div class="msg" id="staff-note-status" role="status"></div></div></div>
 </div></section>
 </div>
 <script>
@@ -65,12 +66,15 @@ async function openPlayer(id){
  $("#player-name").textContent=selected.username;$("#player-id").textContent=selected.id;
  $("#restrictions").innerHTML=(d.restrictions||[]).filter(x=>!x.expires_at||new Date(x.expires_at).getTime()>Date.now()).map(x=>'<div class="history-item"><strong>'+safe(x.restriction_type==="ban"?"Ban":"Mute")+'</strong><div>'+safe(x.reason)+'</div><small>Bis '+(x.expires_at?safe(new Date(x.expires_at).toLocaleString("de-CH")):"Unbefristet")+'</small>'+(x.created_by===S.user.id&&x.expires_at?'<button type="button" class="danger" data-remove="'+safe(x.restriction_type)+'">Eigene Einschränkung aufheben</button>':'')+'</div>').join("")||'<div class="muted">Keine aktiven Einschränkungen.</div>';
  $("#warnings").innerHTML=(d.warnings||[]).map(x=>'<div class="history-item">'+safe(x.reason)+'<small>'+safe(new Date(x.created_at).toLocaleString("de-CH"))+'</small></div>').join("")||'<div class="muted">Keine Verwarnungen.</div>';
+ $("#staff-notes").innerHTML=(d.notes||[]).map(x=>'<div class="history-item">'+safe(x.note)+'<small>'+safe(x.author_name||"Team")+' · '+safe(new Date(x.created_at).toLocaleString("de-CH"))+'</small></div>').join("")||'<div class="muted">Noch keine internen Notizen.</div>';
+ $("#staff-note-input").value="";$("#staff-note-status").textContent="";
  $("#detail").classList.remove("hidden");$("#action-status").textContent="";
  }catch(e){$("#status").textContent=e.message;}
 }
 $("#search-btn").addEventListener("click",search);$("#search").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
 $("#results").addEventListener("click",e=>{const b=e.target.closest("[data-user]");if(b)openPlayer(b.dataset.user)});
 $("#close-detail").addEventListener("click",()=>$("#detail").classList.add("hidden"));
+$("#staff-note-add").addEventListener("click",async()=>{if(!selected)return;const field=$("#staff-note-input"),note=field.value.trim();if(note.length<3){$("#staff-note-status").textContent="Bitte mindestens 3 Zeichen eingeben.";return}const b=$("#staff-note-add");b.disabled=true;try{await api("mod-note-add",{userId:selected.id,note});field.value="";$("#staff-note-status").textContent="Interne Notiz gespeichert.";await openPlayer(selected.id)}catch(e){$("#staff-note-status").textContent=e.message}finally{b.disabled=false}});
 $("#action").addEventListener("change",()=>$("#duration-wrap").classList.toggle("hidden",$("#action").value==="warn"));
 $("#submit-action").addEventListener("click",async()=>{
  if(!selected)return;const type=$("#action").value,reason=$("#reason").value.trim();if(reason.length<3){$("#action-status").textContent="Bitte einen Grund mit mindestens 3 Zeichen angeben.";return}

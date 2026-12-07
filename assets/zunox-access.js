@@ -1,6 +1,12 @@
 (() => {
   const accessScriptUrl = document.currentScript?.src || new URL("assets/zunox-access.js", location.href).href;
   const assetsUrl = new URL("./", accessScriptUrl);
+  if (!document.querySelector('script[data-zunox-version-loader]')) {
+    const versionLoader = document.createElement("script");
+    versionLoader.src = new URL("zunox-version.js", assetsUrl).href;
+    versionLoader.dataset.zunoxVersionLoader = "true";
+    document.head.appendChild(versionLoader);
+  }
   const uiStyle = document.createElement("style");
   uiStyle.id = "zunox-game-ui-polish";
   uiStyle.textContent = `

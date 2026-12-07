@@ -331,7 +331,7 @@ Deno.serve(async (req) => {
       const actorRoles = user.id === ADMIN_USER_ID ? [{ role: "owner" }] :
         await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
       const actorRole = actorRoles[0]?.role || "player";
-      if (actorRole !== "owner" && actorRole !== "mod") throw new Error("Mod-Bewerbungen sind nur für Mods und Owner sichtbar.");
+      if (actorRole !== "owner") throw new Error("Nur der Owner darf Mod-Bewerbungen ansehen oder verwalten.");
       if (action === "job-applications-data") {
         const [applications, profiles] = await Promise.all([
           adminFetch("/rest/v1/zunox_job_applications?select=*&order=created_at.desc&limit=300"),

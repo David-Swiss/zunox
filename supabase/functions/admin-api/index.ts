@@ -171,22 +171,49 @@ Deno.serve(async (req) => {
       const role = roles[0]?.role === "mod" || roles[0]?.role === "owner" ? roles[0].role : "player";
       return json({ role, canManageTickets: role === "mod" || role === "owner" });
     }
-    if (action === "ticket-data" || action === "ticket-status" || action === "ticket-reward") {
+    if (action === "ticket-data" || action === "ticket-status" || action === "ticket-reward" || action === "ticket-assign" || action === "ticket-comment") {
       const isOwner = user.id === ADMIN_USER_ID;
       const roles = isOwner ? [{ role: "owner" }] :
         await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
       const role = roles[0]?.role || "player";
       if (!isOwner && role !== "mod") throw new Error("Kein Mod- oder Owner-Zugriff.");
       if (action === "ticket-data") {
-        const [reports, profiles] = await Promise.all([
+        const [reports, profiles, staffRoles, comments] = await Promise.all([
           adminFetch("/rest/v1/feedback_reports?select=*&order=created_at.desc&limit=300"),
           adminFetch("/rest/v1/profiles?select=id,username"),
+          adminFetch("/rest/v1/staff_roles?select=user_id,role"),
+          adminFetch("/rest/v1/ticket_staff_comments?select=*&order=created_at.asc&limit=600"),
         ]);
         const names = new Map(profiles.map((p: any) => [p.id, p.username]));
-        return json({ role, tickets: reports.map((r: any) => ({ ...r, username: names.get(r.user_id) || "Spieler" })) });
+        const staff = staffRoles.filter((x: any) => x.role === "mod" || x.role === "owner").map((x: any) => ({ user_id: x.user_id, role: x.role, username: names.get(x.user_id) || "Team" }));
+        return json({ role, staff, comments: comments.map((x: any) => ({ ...x, username: names.get(x.author_id) || "Team" })), tickets: reports.map((r: any) => ({ ...r, username: names.get(r.user_id) || "Spieler" })) });
       }
       const reportId = Number(body.reportId);
       if (!Number.isSafeInteger(reportId) || reportId < 1) throw new Error("Ungültige Ticket-ID.");
+      if (action === "ticket-assign") {
+        const assignedTo = body.assignedTo ? String(body.assignedTo) : null;
+        if (assignedTo && !/^[0-9a-f-]{36}$/i.test(assignedTo)) throw new Error("Ungültiger Team-Account.");
+        if (assignedTo) {
+          const target = await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(assignedTo) + "&select=role");
+          if (!target.length || !["mod", "owner"].includes(target[0].role)) throw new Error("Tickets können nur Mods oder Owner zugewiesen werden.");
+        }
+        const updated = await adminFetch("/rest/v1/feedback_reports?id=eq." + reportId + "&select=id,assigned_to", {
+          method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ assigned_to: assignedTo }),
+        });
+        if (!Array.isArray(updated) || updated.length !== 1) throw new Error("Ticket wurde nicht gefunden.");
+        await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, action: "ticket-assign", reason: "Ticket #" + reportId + " zugewiesen an " + (assignedTo || "niemand") }) });
+        return json({ ok: true, assignedTo });
+      }
+      if (action === "ticket-comment") {
+        const comment = String(body.comment || "").trim();
+        if (comment.length < 1 || comment.length > 1200) throw new Error("Interne Notiz muss 1–1200 Zeichen lang sein.");
+        await adminFetch("/rest/v1/ticket_staff_comments", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ report_id: reportId, author_id: user.id, body: comment }),
+        });
+        await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, action: "ticket-comment", reason: "Interne Notiz zu Ticket #" + reportId }) });
+        return json({ ok: true });
+      }
       if (action === "ticket-reward") {
         const result = await adminFetch("/rest/v1/rpc/zunox_reward_feedback_report", {
           method: "POST",
@@ -214,7 +241,7 @@ Deno.serve(async (req) => {
       });
       return json({ ok: true, ticket: updated[0] });
     }
-    if (action === "mod-search" || action === "mod-player-detail" || action === "mod-action" || action === "mod-remove-restriction") {
+    if (action === "mod-search" || action === "mod-player-detail" || action === "mod-action" || action === "mod-remove-restriction" || action === "mod-note-add") {
       const actorRoles = user.id === ADMIN_USER_ID ? [{ role: "owner" }] :
         await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
       const actorRole = actorRoles[0]?.role || "player";
@@ -235,11 +262,24 @@ Deno.serve(async (req) => {
       const targetRole = targetRoles[0]?.role || "player";
       if (targetRole !== "player") throw new Error("Team-Mitglieder können nur vom Owner verwaltet werden.");
       if (action === "mod-player-detail") {
-        const [restrictions, warnings] = await Promise.all([
+        const [restrictions, warnings, notes] = await Promise.all([
           adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&select=id,restriction_type,reason,expires_at,created_by,created_at&order=created_at.desc"),
           adminFetch("/rest/v1/player_warnings?user_id=eq." + encodeURIComponent(userId) + "&select=id,reason,created_by,created_at&order=created_at.desc&limit=30"),
+          adminFetch("/rest/v1/staff_player_notes?user_id=eq." + encodeURIComponent(userId) + "&select=id,note,author_id,created_at&order=created_at.desc&limit=50"),
         ]);
-        return json({ player: profiles[0], restrictions, warnings });
+        const staffProfiles = await adminFetch("/rest/v1/profiles?select=id,username");
+        const staffNames = new Map(staffProfiles.map((p: any) => [p.id, p.username]));
+        return json({ player: profiles[0], restrictions, warnings, notes: notes.map((n: any) => ({ ...n, author_name: staffNames.get(n.author_id) || "Team" })) });
+      }
+      if (action === "mod-note-add") {
+        const note = String(body.note || "").trim();
+        if (note.length < 3 || note.length > 1200) throw new Error("Interne Notiz muss 3–1200 Zeichen lang sein.");
+        await adminFetch("/rest/v1/staff_player_notes", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ user_id: userId, author_id: user.id, note }),
+        });
+        await adminFetch("/rest/v1/admin_audit_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "staff-player-note", reason: "Interne Spielernotiz hinzugefügt" }) });
+        return json({ ok: true });
       }
       if (action === "mod-action") {
         const type = String(body.type || "");
@@ -317,6 +357,45 @@ Deno.serve(async (req) => {
           "Deine zeitlich begrenzte Einschränkung wurde durch einen Moderator aufgehoben.", "moderation", user.id);
         return json({ ok: true });
       }
+    }
+    if (action === "team-chat-data" || action === "team-chat-send" || action === "team-chat-delete" || action === "team-chat-pin") {
+      const actorRoles = user.id === ADMIN_USER_ID ? [{ role: "owner" }] :
+        await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
+      const actorRole = actorRoles[0]?.role || "player";
+      if (actorRole !== "owner" && actorRole !== "mod") throw new Error("Team-Chat ist nur für Mods und Owner.");
+      if (action === "team-chat-data") {
+        const [messages, profiles, roleRows] = await Promise.all([
+          adminFetch("/rest/v1/staff_chat_messages?select=*&order=created_at.desc&limit=120"),
+          adminFetch("/rest/v1/profiles?select=id,username"),
+          adminFetch("/rest/v1/staff_roles?select=user_id,role"),
+        ]);
+        const names = new Map(profiles.map((p: any) => [p.id, p.username]));
+        const roleMap = new Map(roleRows.map((x: any) => [x.user_id, x.role]));
+        return json({ role: actorRole, messages: messages.reverse().map((m: any) => ({ ...m, username: names.get(m.sender_id) || "Team", sender_role: m.sender_id === ADMIN_USER_ID ? "owner" : (roleMap.get(m.sender_id) || "mod") })) });
+      }
+      if (action === "team-chat-send") {
+        const channel = String(body.channel || "team");
+        const message = String(body.message || "").trim();
+        if (!["team", "announcements"].includes(channel)) throw new Error("Ungültiger Chat-Bereich.");
+        if (channel === "announcements" && actorRole !== "owner") throw new Error("Ankündigungen können nur vom Owner gesendet werden.");
+        if (message.length < 1 || message.length > 1200) throw new Error("Nachricht muss 1–1200 Zeichen lang sein.");
+        const recent = await adminFetch("/rest/v1/staff_chat_messages?sender_id=eq." + encodeURIComponent(user.id) + "&created_at=gte." + encodeURIComponent(new Date(Date.now() - 5000).toISOString()) + "&select=id&limit=5");
+        if (recent.length >= 3) throw new Error("Bitte warte kurz, bevor du weitere Nachrichten sendest.");
+        await adminFetch("/rest/v1/staff_chat_messages", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ sender_id: user.id, channel, message }) });
+        return json({ ok: true });
+      }
+      const messageId = Number(body.messageId);
+      if (!Number.isSafeInteger(messageId) || messageId < 1) throw new Error("Ungültige Chat-Nachricht.");
+      const rows = await adminFetch("/rest/v1/staff_chat_messages?id=eq." + messageId + "&select=id,sender_id,pinned");
+      if (!rows.length) throw new Error("Nachricht nicht gefunden.");
+      if (action === "team-chat-delete") {
+        if (actorRole !== "owner" && rows[0].sender_id !== user.id) throw new Error("Mods können nur eigene Chat-Nachrichten löschen.");
+        await adminFetch("/rest/v1/staff_chat_messages?id=eq." + messageId, { method: "DELETE" });
+        return json({ ok: true });
+      }
+      if (actorRole !== "owner") throw new Error("Nur der Owner kann Nachrichten anheften.");
+      await adminFetch("/rest/v1/staff_chat_messages?id=eq." + messageId, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ pinned: body.pinned === true }) });
+      return json({ ok: true, pinned: body.pinned === true });
     }
     await requireAdmin(user);
     if (action === "player-detail") {

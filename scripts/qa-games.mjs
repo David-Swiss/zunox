@@ -106,12 +106,13 @@ if (fs.existsSync(portalFile)) {
   if (/const action=has\?/.test(portal)) {
     errors.push("Fishing rod renderer reassigns a const action variable.");
   }
+  const idCounts = new Map();
   for (const match of portal.matchAll(/\bid="([^"]+)"/g)) {
-    const id = match[1];
-    const occurrences = [...portal.matchAll(new RegExp(`\\\\bid=["']${id.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\for (const file of jsFiles) {
-  const source = fs.readFileSync(file, "utf8");
-  checkSyntax(file, source, true);
-  checkImports(file, source);
+    idCounts.set(match[1], (idCounts.get(match[1]) || 0) + 1);
+  }
+  for (const [id, count] of idCounts) {
+    if (count > 1) errors.push(`Duplicate id in index.html: ${id}`);
+  }
 }
 
 console.log(`ZUNOX game QA: ${htmlFiles.length} HTML pages, ${jsFiles.length} JavaScript files checked.`);")}["']`, "g"))];

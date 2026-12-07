@@ -6,7 +6,7 @@
       "id": "site",
       "name": "ZUNOX Website",
       "path": "index.html",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen, Tastaturfokus, Touch-Feedback und Reduced-Motion.",
         "1.1.0 – Portal als Spiele-Hub mit überarbeitetem Layout, Kategorien, Suche und Spielkatalog.",
@@ -17,7 +17,8 @@
         "1.4.2 – Unbegrenztes Admin-Coin-Guthaben wird auch bei technischem Höchstwert zuverlässig als ∞ angezeigt.",
         "1.4.3 – Fiktive XP-Belohnung und scorebasierte Gesamt-Rangliste entfernt; individuelle Spielrekorde bleiben erhalten.",
         "1.5.0 – ZUNOX MARKET auf 52 Cosmetics erweitert; Suche, Seltenheits-/Kategorie-Filter, Sortierung und Inventarfilter ergänzt; Interface-Wechsel exklusiv und gegen parallele Ausrüstvorgänge abgesichert.",
-        "1.6.0 – 11 neue Cosmetic-Kategorien mit 22 Items; Avatar-Effekte, Profilbanner, Cursor, Benachrichtigungen, Spielerkarten, Ladeanzeigen, Button-Effekte, Badges, Namensanimationen, Online-Status und Club-Chat-Themes ergänzt."
+        "1.6.0 – 11 neue Cosmetic-Kategorien mit 22 Items; Avatar-Effekte, Profilbanner, Cursor, Benachrichtigungen, Spielerkarten, Ladeanzeigen, Button-Effekte, Badges, Namensanimationen, Online-Status und Club-Chat-Themes ergänzt.",
+        "1.7.0 – Integriertes Fishing-System mit dauerhaften Angelruten, täglichem Ködervorrat, Fischinventar, Coin-Verkauf und aktivierbaren Coin-Boostern ergänzt."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -299,5 +300,5 @@
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     }
   ],
-  "lastReconstructedAt": "2026-12-06"
+  "lastReconstructedAt": "2026-12-07"
 }

@@ -2,8 +2,8 @@
   const script = document.currentScript;
   if (!script) return;
   const root = new URL("../", script.src);
-  const dataUrl = new URL("zunox-versions.json", root);
-  const normalize = value => String(value || "").replace(/^\/+|\/+$/g, "");
+  const dataUrl = new URL("assets/zunox-versions.json", root);
+  const normalize = value => String(value || "").replace(/\/?index\.html$/i, "").replace(/^\/+|\/+$/g, "");
   const currentPath = normalize(location.pathname.startsWith(root.pathname)
     ? location.pathname.slice(root.pathname.length)
     : location.pathname);

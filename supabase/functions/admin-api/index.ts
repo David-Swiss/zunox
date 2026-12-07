@@ -746,7 +746,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, recipients: profiles.length });
     }
     if (action === "admin-data") {
-      const [users, reports, restrictions, audit, rankEconomy, roles, supporterRanks] = await Promise.all([
+      const [users, reports, restrictions, audit, rankEconomy, roles, supporterRanks, profiles] = await Promise.all([
         adminFetch("/auth/v1/admin/users?page=1&per_page=200"),
         adminFetch("/rest/v1/feedback_reports?select=*&order=created_at.desc&limit=200"),
         adminFetch("/rest/v1/user_restrictions?select=*&order=created_at.desc&limit=500"),
@@ -754,8 +754,8 @@ Deno.serve(async (req) => {
         adminFetch("/rest/v1/rpc/zunox_admin_rank_data", { method: "POST", body: "{}" }),
         adminFetch("/rest/v1/staff_roles?select=user_id,role"),
         adminFetch("/rest/v1/player_rank_economy?supporter_rank_code=not.is.null&select=user_id,supporter_rank_code"),
+        adminFetch("/rest/v1/profiles?select=id,username"),
       ]);
-      const profiles = await adminFetch("/rest/v1/profiles?select=id,username");
       const names = new Map(profiles.map((p: any) => [p.id, p.username]));
       return json({ users: (users.users || []).map((u: any) => ({ id: u.id, username: names.get(u.id) || u.user_metadata?.username || u.email || "Spieler", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at })), reports, restrictions, audit, rankEconomy, roles, supporterRanks });
     }

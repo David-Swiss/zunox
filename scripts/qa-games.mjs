@@ -139,6 +139,23 @@ if (fs.existsSync(portalFile)) {
 }
 
 
+const neonSwingFile = path.join(root, "games/neon-swing/index.html");
+if (fs.existsSync(neonSwingFile)) {
+  const neonSwing = fs.readFileSync(neonSwingFile, "utf8");
+  if (!neonSwing.includes("function resetInput()")) {
+    errors.push("Neon Swing must reset held pointer/keyboard input safely.");
+  }
+  if (!/function pause\(\)\{if\(state!=='play'\)return;resetInput\(\);/.test(neonSwing)) {
+    errors.push("Neon Swing pause must clear held input before pausing.");
+  }
+  if (!neonSwing.includes("addEventListener('blur',()=>{if(state==='play')pause();else resetInput();});")) {
+    errors.push("Neon Swing must handle browser focus loss without stuck input.");
+  }
+  if (!neonSwing.includes("distance>=260") || !neonSwing.includes("Die ersten 260 m")) {
+    errors.push("Neon Swing intro guidance must match the 260 m assisted section.");
+  }
+}
+
 const wobbleFile = path.join(root, "games/wobble-brawl/index.html");
 if (fs.existsSync(wobbleFile)) {
   const wobble = fs.readFileSync(wobbleFile, "utf8");

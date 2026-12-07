@@ -47,19 +47,37 @@ Deno.serve(async (req) => {
     const username = String(body.username || "").trim();
     const password = String(body.password || "");
     const validUsername = /^[a-zA-Z0-9_-]{3,18}$/.test(username);
+    const validEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(username);
     const playerEmail = (name: string) => name.toLowerCase() + "@players.zunox.invalid";
     async function passwordLogin(name: string, pass: string) {
+      const profiles = await adminFetch("/rest/v1/profiles?select=id&username=eq." + encodeURIComponent(name) + "&limit=1");
+      let loginEmail = playerEmail(name);
+      if (profiles[0]?.id) {
+        const account = await adminFetch("/auth/v1/admin/users/" + encodeURIComponent(profiles[0].id));
+        const authUser = account.user || account;
+        if (typeof authUser.email === "string" && authUser.email) loginEmail = authUser.email;
+      }
       const r = await fetch(env("SUPABASE_URL") + "/auth/v1/token?grant_type=password", {
         method: "POST",
         headers: { apikey: env("SUPABASE_ANON_KEY"), "Content-Type": "application/json" },
-        body: JSON.stringify({ email: playerEmail(name), password: pass }),
+        body: JSON.stringify({ email: loginEmail, password: pass }),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error("Benutzername oder Passwort falsch.");
       return data;
     }
     if (action === "username-login") {
-      if (!validUsername || password.length < 8) throw new Error("Benutzername oder Passwort falsch.");
+      if ((!validUsername && !validEmail) || password.length < 8) throw new Error("Benutzername/E-Mail oder Passwort falsch.");
+      if (validEmail) {
+        const r = await fetch(env("SUPABASE_URL") + "/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { apikey: env("SUPABASE_ANON_KEY"), "Content-Type": "application/json" },
+          body: JSON.stringify({ email: username.toLowerCase(), password }),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error("Benutzername/E-Mail oder Passwort falsch.");
+        return json(data);
+      }
       return json(await passwordLogin(username, password));
     }
     if (action === "username-register") {
@@ -80,7 +98,7 @@ Deno.serve(async (req) => {
       if (password.length < 8 || password.length > 72) throw new Error("Passwort muss 8–72 Zeichen haben.");
       await adminFetch("/auth/v1/admin/users/" + encodeURIComponent(user.id), {
         method: "PUT",
-        body: JSON.stringify({ email: playerEmail(name), password, email_confirm: true, user_metadata: { ...user.user_metadata, username: name } }),
+        body: JSON.stringify({ ...(String(user.email || "").endsWith("@players.zunox.invalid") || !user.email ? { email: playerEmail(name), email_confirm: true } : {}), password, user_metadata: { ...user.user_metadata, username: name } }),
       });
       return json(await passwordLogin(name, password));
     }

@@ -90,6 +90,24 @@ for (const file of jsFiles) {
 const portalFile = path.join(root, "index.html");
 if (fs.existsSync(portalFile)) {
   const portal = fs.readFileSync(portalFile, "utf8");
+
+  const gameRegistry = portal.match(/const GAMES=\[([\s\S]*?)\n\];/);
+  if (!gameRegistry) {
+    errors.push("Could not locate the ZUNOX game registry.");
+  } else {
+    const entries = [...gameRegistry[1].matchAll(/\{[^{}]*?title:'([^']+)'[^{}]*?path:'([^']+)'[^{}]*?thumbnail:'([^']+)'[^{}]*?\}/g)];
+    if (!entries.length) errors.push("No game entries found in the ZUNOX game registry.");
+    for (const entry of entries) {
+      const [, title, gamePath, thumbnail] = entry;
+      const target = localTarget(portalFile, gamePath);
+      if (!target || !existsWebPath(target)) errors.push("Missing game page for " + title + ": " + gamePath);
+      const imageTarget = localTarget(portalFile, thumbnail);
+      if (!imageTarget || !fs.existsSync(imageTarget) || !fs.statSync(imageTarget).isFile()) {
+        errors.push("Missing game thumbnail for " + title + ": " + thumbnail);
+      }
+    }
+  }
+
   const requiredFishingHooks = [
     'data-page="fishing"',
     'data-zunox-page="fishing"',

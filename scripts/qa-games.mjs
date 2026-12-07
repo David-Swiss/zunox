@@ -173,6 +173,35 @@ if (fs.existsSync(wobbleFile)) {
   }
 }
 
+const gameFocusChecks = [
+  ["games/chess/js/engine.js", "p(legal[Math.floor(Math.random()*legal.length)]||null);", "Chess must recover with a legal move if its engine times out."],
+  ["games/prism-relay/index.html", "function onVisibility(){if(document.hidden){cancelAnimationFrame(raf);}", "Prism Relay must stop its render loop while hidden."],
+  ["games/flight-sim/index.html", "addEventListener('blur',()=>{if(state==='play')pause();else clearControls();});", "Flight Sim must clear controls and pause on focus loss."],
+  ["games/lumen-realm/js/main.js", 'addEventListener("blur",pauseOnFocusLoss);', "Lumen Realm must pause and clear keys on focus loss."],
+  ["games/aetherfall-rebuild/index.html", "addEventListener('blur',()=>{if(state.started&&!state.paused)pauseGame()});", "Aetherfall must pause and save on focus loss."],
+  ["chain-blast/index.html", "addEventListener('blur',pauseOnFocusLoss);", "Chain Blast must pause on focus loss."],
+  ["games/neon-bastion/js/main.js", 'addEventListener("blur",()=>{if(state==="playing")togglePause();});', "Neon Bastion must pause on focus loss."],
+  ["games/void-survivors/js/main.js", 'keys.clear();touch.id=null;touch.dx=0;touch.dy=0;input.x=0;input.y=0;', "Void Survivors must clear keyboard and touch input on pause."],
+  ["neon-orbit/index.html", 'addEventListener("blur",()=>{if(state==="playing")pause()})', "Neon Orbit must pause on focus loss."],
+  ["drift-arena/index.html", "addEventListener('blur',clearDriveInput);", "Drift Arena must clear held driving controls on focus loss."],
+  ["shooter/index.html", "addEventListener('blur',()=>{if(playing)pauseMatch()});", "Rival Strike must pause and clear controls on focus loss."],
+  ["farm/index.html", "addEventListener('blur',pauseFarm);", "Chicken Valley must pause and clear controls on focus loss."],
+  ["games/ballstorm/index.html", "aiming=false;state='paused';", "Ballstorm must cancel aiming when paused."],
+  ["games/courtside-3pt/index.html", "if(drag&&canvas.hasPointerCapture(drag.id))", "Courtside must release an active pointer drag when paused."],
+  ["games/crystal-duel/js/main.js", 'addEventListener("blur",()=>{p.keys.clear();if(active)pauseGame()})', "Crystal Duel must clear input and pause on focus loss."],
+  ["games/frontlines-1939/js/main.js", 'addEventListener("blur",pauseCampaignOnFocusLoss);', "Frontlines must save and pause the campaign on focus loss."],
+  ["games/abyss-diver/js/main.js", 'window.addEventListener("blur",()=>{state.keys.clear();state.touch.x=0;state.touch.y=0;', "Abyss Diver must clear all movement input and pause on focus loss."]
+];
+for (const [relative, required, message] of gameFocusChecks) {
+  const file = path.join(root, relative);
+  if (!fs.existsSync(file)) {
+    errors.push("Missing game safety file: " + relative);
+    continue;
+  }
+  const source = fs.readFileSync(file, "utf8");
+  if (!source.includes(required)) errors.push(message);
+}
+
 const adminApiFile = path.join(root, "supabase/functions/admin-api/index.ts");
 if (fs.existsSync(adminApiFile)) {
   const api = fs.readFileSync(adminApiFile, "utf8");

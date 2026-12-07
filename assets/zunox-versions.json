@@ -163,11 +163,12 @@
       "id": "neon-grapple",
       "name": "Neon Grapple",
       "path": "games/neon-swing/",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Ersten Swing verzeihender gestaltet und Best-Streak-/Release-Tracking verbessert.",
-        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.1.2 – Eingaben werden bei Fokusverlust sicher zurückgesetzt; Pause verhindert hängende Seil-/Tastatureingaben. Die angezeigte Einstiegshilfe stimmt jetzt mit der tatsächlichen 260-m-Einsteigerphase überein."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },

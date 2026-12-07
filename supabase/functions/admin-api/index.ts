@@ -551,7 +551,7 @@ Deno.serve(async (req) => {
     throw new Error("Unbekannte Aktion.");
   } catch (e) {
     const message = e instanceof Error ? e.message : "Unbekannter Fehler.";
-    const status = message.includes("Kein Admin") ? 403 : message.includes("Sitzung") || message.includes("anmelden") ? 401 : 400;
+    const status = message.includes("Kein Admin") || message.includes("Kein Mod") || message.includes("Team-Mitglieder") ? 403 : message.includes("Sitzung") || message.includes("anmelden") ? 401 : 400;
     return json({ error: message }, status);
   }
 });

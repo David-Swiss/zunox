@@ -412,7 +412,7 @@ Deno.serve(async (req) => {
     if (action === "player-detail") {
       const userId = String(body.userId || "");
       if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error("Ungültiger Spieler.");
-      const [account, profiles, economyRows, scores, transactions, messages, restrictions, roles, notes] = await Promise.all([
+      const [account, profiles, economyRows, scores, transactions, messages, restrictions, roles, notes, achievements, favorites, friendships, memberships, warnings, reports, fishingRows, marketInventory] = await Promise.all([
         adminFetch("/auth/v1/admin/users/" + encodeURIComponent(userId)),
         adminFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(userId) + "&select=id,username,created_at"),
         adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(userId) + "&select=*"),
@@ -421,12 +421,28 @@ Deno.serve(async (req) => {
         adminFetch("/rest/v1/inbox_messages?recipient_user_id=eq." + encodeURIComponent(userId) + "&select=id,message_type,title,body,created_at,read_at&order=created_at.desc&limit=100"),
         adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&select=*&order=created_at.desc"),
         adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(userId) + "&select=role"),
-        adminFetch("/rest/v1/staff_player_notes?user_id=eq." + encodeURIComponent(userId) + "&select=id,note,author_id,created_at&order=created_at.desc&limit=50")
+        adminFetch("/rest/v1/staff_player_notes?user_id=eq." + encodeURIComponent(userId) + "&select=id,note,author_id,created_at&order=created_at.desc&limit=50"),
+        adminFetch("/rest/v1/player_achievements?user_id=eq." + encodeURIComponent(userId) + "&select=achievement_code,unlocked_at,metadata&order=unlocked_at.desc&limit=100"),
+        adminFetch("/rest/v1/player_favorites?user_id=eq." + encodeURIComponent(userId) + "&select=game_slug,created_at&order=created_at.desc&limit=100"),
+        adminFetch("/rest/v1/player_friendships?or=(requester_id.eq." + encodeURIComponent(userId) + ",addressee_id.eq." + encodeURIComponent(userId) + ")&select=id,requester_id,addressee_id,status,created_at,updated_at&order=created_at.desc&limit=100"),
+        adminFetch("/rest/v1/club_memberships?user_id=eq." + encodeURIComponent(userId) + "&select=club_id,role,joined_at&order=joined_at.desc&limit=100"),
+        adminFetch("/rest/v1/player_warnings?user_id=eq." + encodeURIComponent(userId) + "&select=id,reason,created_by,created_at&order=created_at.desc&limit=100"),
+        adminFetch("/rest/v1/feedback_reports?user_id=eq." + encodeURIComponent(userId) + "&select=id,report_type,game_name,title,description,status,created_at&order=created_at.desc&limit=100"),
+        adminFetch("/rest/v1/zunox_fishing_profiles?user_id=eq." + encodeURIComponent(userId) + "&select=owned_rods,fish_inventory,boost_inventory,active_boost_multiplier,active_boost_expires_at,total_catches,updated_at,last_cast_at"),
+        adminFetch("/rest/v1/zunox_market_inventory?user_id=eq." + encodeURIComponent(userId) + "&select=id,item_sku,category,equipped,purchased_at&order=purchased_at.desc&limit=200")
       ]);
       const profile = profiles[0];
       if (!profile) throw new Error("Spielerprofil nicht gefunden.");
+      const friendIds = [...new Set((friendships || []).map(x => x.requester_id === userId ? x.addressee_id : x.requester_id).filter(Boolean))];
+      const clubIds = [...new Set((memberships || []).map(x => x.club_id).filter(Boolean))];
+      const marketSkus = [...new Set((marketInventory || []).map(x => x.item_sku).filter(Boolean))];
+      const [friendProfiles, clubRows, marketItems] = await Promise.all([
+        friendIds.length ? adminFetch("/rest/v1/profiles?id=in.(" + friendIds.join(",") + ")&select=id,username") : Promise.resolve([]),
+        clubIds.length ? adminFetch("/rest/v1/clubs?id=in.(" + clubIds.join(",") + ")&select=id,name,slug,visibility") : Promise.resolve([]),
+        marketSkus.length ? adminFetch("/rest/v1/zunox_market_items?sku=in.(" + marketSkus.map(encodeURIComponent).join(",") + ")&select=sku,name,category,rarity,style_value") : Promise.resolve([])
+      ]);
       const economy = economyRows[0] || { user_id: userId, coins: 0, playtime_seconds: 0, free_rank_code: "unranked", supporter_rank_code: null };
-      return json({ account: account.user || account, profile, economy, scores, transactions, messages, restrictions, notes, staffRole: roles[0]?.role || "player" });
+      return json({ account: account.user || account, profile, economy, scores, transactions, messages, restrictions, notes, staffRole: roles[0]?.role || "player", achievements, favorites, friendships, friendProfiles, memberships, clubs: clubRows, warnings, reports, fishing: fishingRows[0] || null, marketInventory, marketItems });
     }
     if (action === "update-player") {
       const userId = String(body.userId || ""), username = String(body.username || "").trim();

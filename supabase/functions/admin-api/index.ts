@@ -214,6 +214,110 @@ Deno.serve(async (req) => {
       });
       return json({ ok: true, ticket: updated[0] });
     }
+    if (action === "mod-search" || action === "mod-player-detail" || action === "mod-action" || action === "mod-remove-restriction") {
+      const actorRoles = user.id === ADMIN_USER_ID ? [{ role: "owner" }] :
+        await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
+      const actorRole = actorRoles[0]?.role || "player";
+      if (actorRole !== "owner" && actorRole !== "mod") throw new Error("Kein Mod- oder Owner-Zugriff.");
+      if (action === "mod-search") {
+        const query = String(body.query || "").trim();
+        if (!/^[A-Za-z0-9_-]{3,18}$/.test(query)) throw new Error("Bitte mindestens 3 gültige Zeichen eingeben.");
+        const profiles = await adminFetch("/rest/v1/profiles?username=ilike.*" + encodeURIComponent(query) + "*&select=id,username&order=username.asc&limit=20");
+        return json({ players: profiles });
+      }
+      const userId = String(body.userId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === user.id) throw new Error("Ungültiger Spieler.");
+      const [profiles, targetRoles] = await Promise.all([
+        adminFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(userId) + "&select=id,username"),
+        adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(userId) + "&select=role"),
+      ]);
+      if (!profiles.length) throw new Error("Spielerprofil wurde nicht gefunden.");
+      const targetRole = targetRoles[0]?.role || "player";
+      if (targetRole !== "player") throw new Error("Team-Mitglieder können nur vom Owner verwaltet werden.");
+      if (action === "mod-player-detail") {
+        const [restrictions, warnings] = await Promise.all([
+          adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&select=id,restriction_type,reason,expires_at,created_by,created_at&order=created_at.desc"),
+          adminFetch("/rest/v1/player_warnings?user_id=eq." + encodeURIComponent(userId) + "&select=id,reason,created_by,created_at&order=created_at.desc&limit=30"),
+        ]);
+        return json({ player: profiles[0], restrictions, warnings });
+      }
+      if (action === "mod-action") {
+        const type = String(body.type || "");
+        const reason = String(body.reason || "").trim().slice(0, 500);
+        if (reason.length < 3) throw new Error("Bitte einen Grund mit mindestens 3 Zeichen angeben.");
+        if (type === "warn") {
+          await adminFetch("/rest/v1/player_warnings", {
+            method: "POST", headers: { Prefer: "return=representation" },
+            body: JSON.stringify({ user_id: userId, reason, created_by: user.id }),
+          });
+          await adminFetch("/rest/v1/admin_audit_log", {
+            method: "POST", headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "warning", reason }),
+          });
+          await sendInboxMessage(userId, "Du hast eine Verwarnung erhalten", "Grund: " + reason + "\n\nBitte beachte die ZUNOX-Regeln.", "moderation", user.id);
+          return json({ ok: true, type });
+        }
+        if (type !== "ban" && type !== "mute") throw new Error("Ungültige Moderationsaktion.");
+        const hours = Number(body.hours);
+        if (!Number.isInteger(hours) || hours < 1 || hours > 24) throw new Error("Mods dürfen nur zeitlich begrenzt bis maximal 24 Stunden bannen oder muten.");
+        const oldRows = await adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&restriction_type=eq." + type + "&select=*");
+        const previous = oldRows[0] || null;
+        if (previous && (!previous.expires_at || new Date(previous.expires_at).getTime() > Date.now())) {
+          throw new Error("Es besteht bereits eine aktive Einschränkung. Bitte zuerst den Owner kontaktieren.");
+        }
+        const expires = new Date(Date.now() + hours * 3600000).toISOString();
+        await adminFetch("/rest/v1/user_restrictions?on_conflict=user_id,restriction_type", {
+          method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({ user_id: userId, restriction_type: type, reason, expires_at: expires, created_by: user.id }),
+        });
+        if (type === "ban") {
+          try {
+            await adminFetch("/auth/v1/admin/users/" + encodeURIComponent(userId), {
+              method: "PUT", body: JSON.stringify({ ban_duration: String(hours) + "h" }),
+            });
+          } catch (error) {
+            if (previous) {
+              await adminFetch("/rest/v1/user_restrictions?on_conflict=user_id,restriction_type", {
+                method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+                body: JSON.stringify({ user_id: userId, restriction_type: type, reason: previous.reason, expires_at: previous.expires_at, created_by: previous.created_by }),
+              }).catch(() => {});
+            } else {
+              await adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&restriction_type=eq." + type, { method: "DELETE" }).catch(() => {});
+            }
+            throw error;
+          }
+        }
+        await adminFetch("/rest/v1/admin_audit_log", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: type, reason, expires_at: expires }),
+        });
+        await sendInboxMessage(userId, type === "ban" ? "Dein Account wurde gebannt" : "Du wurdest stummgeschaltet",
+          "Grund: " + reason + "\nDauer: " + hours + " Stunde(n).", "moderation", user.id);
+        return json({ ok: true, type, expires_at: expires });
+      }
+      if (action === "mod-remove-restriction") {
+        const type = String(body.type || "");
+        if (type !== "ban" && type !== "mute") throw new Error("Ungültige Einschränkung.");
+        const rows = await adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&restriction_type=eq." + type + "&select=*");
+        const restriction = rows[0];
+        if (!restriction || restriction.created_by !== user.id || !restriction.expires_at || new Date(restriction.expires_at).getTime() <= Date.now()) {
+          throw new Error("Du kannst nur deine eigenen aktiven, zeitlich begrenzten Einschränkungen aufheben.");
+        }
+        if (type === "ban") {
+          await adminFetch("/auth/v1/admin/users/" + encodeURIComponent(userId), {
+            method: "PUT", body: JSON.stringify({ ban_duration: "none" }),
+          });
+        }
+        await adminFetch("/rest/v1/user_restrictions?id=eq." + encodeURIComponent(restriction.id), { method: "DELETE" });
+        await adminFetch("/rest/v1/admin_audit_log", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "remove-" + type, reason: "Durch Mod aufgehoben" }),
+        });
+        await sendInboxMessage(userId, type === "ban" ? "Dein Bann wurde aufgehoben" : "Deine Stummschaltung wurde aufgehoben",
+          "Deine zeitlich begrenzte Einschränkung wurde durch einen Moderator aufgehoben.", "moderation", user.id);
+        return json({ ok: true });
+      }
+    }
     await requireAdmin(user);
     if (action === "player-detail") {
       const userId = String(body.userId || "");

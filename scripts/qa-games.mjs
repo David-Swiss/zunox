@@ -120,6 +120,25 @@ if (fs.existsSync(portalFile)) {
   }
 }
 
+
+const adminApiFile = path.join(root, "supabase/functions/admin-api/index.ts");
+if (fs.existsSync(adminApiFile)) {
+  const api = fs.readFileSync(adminApiFile, "utf8");
+  const submit = api.indexOf('if (action === "job-application-submit")');
+  const mine = api.indexOf('if (action === "my-job-application")');
+  const password = api.indexOf('if (action === "set-username-password")');
+  if (submit < 0 || mine <= submit || password <= mine) {
+    errors.push("Admin API job-application handlers must be separate from set-username-password.");
+  } else {
+    if (!api.slice(submit, mine).includes('const user = await getUser')) {
+      errors.push("Job application submission is missing its own authenticated user lookup.");
+    }
+    if (!api.slice(mine, password).includes('const user = await getUser')) {
+      errors.push("My-job-application lookup is missing its own authenticated user lookup.");
+    }
+  }
+}
+
 console.log("ZUNOX game QA: " + htmlFiles.length + " HTML pages, " + jsFiles.length + " JavaScript files checked.");
 if (errors.length) {
   console.error("Found " + errors.length + " issue(s):");

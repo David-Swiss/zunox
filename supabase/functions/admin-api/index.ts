@@ -105,6 +105,37 @@ Deno.serve(async (req) => {
     }
     if (action === "set-username-password") {
       const user = await getUser(req.headers.get("authorization") || "");
+    if (action === "job-application-submit") {
+      const motivation = String(body.motivation || "").trim();
+      const experience = String(body.experience || "").trim();
+      const scenario = String(body.scenario || "").trim();
+      if (motivation.length < 30 || motivation.length > 1200) throw new Error("Die Motivation muss 30–1.200 Zeichen lang sein.");
+      if (experience.length < 20 || experience.length > 1200) throw new Error("Die Erfahrung muss 20–1.200 Zeichen lang sein.");
+      if (scenario.length < 20 || scenario.length > 1200) throw new Error("Die Situationsantwort muss 20–1.200 Zeichen lang sein.");
+      const [existing, profile, roles] = await Promise.all([
+        adminFetch("/rest/v1/zunox_job_applications?user_id=eq." + encodeURIComponent(user.id) + "&status=in.(new,reviewing)&select=id&limit=1"),
+        adminFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=id,username&limit=1"),
+        adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role"),
+      ]);
+      if (!profile.length) throw new Error("Dein ZUNOX-Profil wurde nicht gefunden.");
+      if (roles.some((r: any) => ["owner", "mod", "dev"].includes(r.role))) throw new Error("Team-Mitglieder können keine Mod-Bewerbung einreichen.");
+      if (existing.length) throw new Error("Du hast bereits eine offene Bewerbung. Das Team prüft sie zuerst.");
+      const recent = await adminFetch("/rest/v1/zunox_job_applications?user_id=eq." + encodeURIComponent(user.id) + "&created_at=gte." + encodeURIComponent(new Date(Date.now() - 7 * 86400000).toISOString()) + "&select=id&limit=1");
+      if (recent.length) throw new Error("Nach einer Bewerbung kannst du nach 7 Tagen erneut eine einreichen.");
+      const created = await adminFetch("/rest/v1/zunox_job_applications", {
+        method: "POST", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ user_id: user.id, motivation, experience, scenario }),
+      });
+      await adminFetch("/rest/v1/admin_audit_log", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ admin_id: user.id, action: "job-application-submit", reason: "Mod-Bewerbung eingereicht" }),
+      });
+      return json({ ok: true, applicationId: created[0]?.id });
+    }
+    if (action === "my-job-application") {
+      const rows = await adminFetch("/rest/v1/zunox_job_applications?user_id=eq." + encodeURIComponent(user.id) + "&select=id,status,created_at,updated_at&order=created_at.desc&limit=1");
+      return json({ application: rows[0] || null });
+    }
       const name = String(user.user_metadata?.username || "").trim();
       if (!/^[a-zA-Z0-9_-]{3,18}$/.test(name)) throw new Error("Für diesen Account wurde kein gültiger Spielername gefunden.");
       if (password.length < 8 || password.length > 72) throw new Error("Passwort muss 8–72 Zeichen haben.");
@@ -292,6 +323,42 @@ Deno.serve(async (req) => {
         openTickets: reports.filter((r: any) => !["done", "closed"].includes(r.status)).length,
         activeBans: activeRestrictions.filter((r: any) => r.restriction_type === "ban").length,
         activeMutes: activeRestrictions.filter((r: any) => r.restriction_type === "mute").length, auditEvents30d: audit.length });
+    }
+    if (["job-applications-data", "job-application-update"].includes(action)) {
+      const actorRoles = user.id === ADMIN_USER_ID ? [{ role: "owner" }] :
+        await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
+      const actorRole = actorRoles[0]?.role || "player";
+      if (actorRole !== "owner" && actorRole !== "mod") throw new Error("Mod-Bewerbungen sind nur für Mods und Owner sichtbar.");
+      if (action === "job-applications-data") {
+        const [applications, profiles] = await Promise.all([
+          adminFetch("/rest/v1/zunox_job_applications?select=*&order=created_at.desc&limit=300"),
+          adminFetch("/rest/v1/profiles?select=id,username"),
+        ]);
+        const names = new Map(profiles.map((p: any) => [p.id, p.username]));
+        return json({ applications: applications.map((a: any) => ({ ...a, username: names.get(a.user_id) || "Spieler" })) });
+      }
+      const id = Number(body.applicationId);
+      const status = String(body.status || "");
+      const staffNote = String(body.staffNote || "").trim();
+      if (!Number.isSafeInteger(id) || id < 1) throw new Error("Ungültige Bewerbungs-ID.");
+      if (!["reviewing", "accepted", "rejected"].includes(status)) throw new Error("Ungültiger Bewerbungsstatus.");
+      if (staffNote.length > 1000) throw new Error("Interne Notiz darf maximal 1.000 Zeichen lang sein.");
+      const rows = await adminFetch("/rest/v1/zunox_job_applications?id=eq." + id + "&select=id,user_id,status");
+      if (!rows.length) throw new Error("Bewerbung wurde nicht gefunden.");
+      const application = rows[0];
+      const updated = await adminFetch("/rest/v1/zunox_job_applications?id=eq." + id + "&select=id,status,staff_note", {
+        method: "PATCH", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ status, staff_note: staffNote || null, reviewed_by: user.id, reviewed_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
+      });
+      const statusLabels: Record<string, string> = { reviewing: "wird geprüft", accepted: "angenommen", rejected: "abgelehnt" };
+      await sendInboxMessage(application.user_id, "Update zu deiner Mod-Bewerbung",
+        "Deine Bewerbung bei ZUNOX " + statusLabels[status] + ". " + (status === "reviewing" ? "Das Team meldet sich, sobald es Neuigkeiten gibt." : "Du findest den aktuellen Stand im Bereich Tickets → Mod-Bewerbung."),
+        "system", user.id);
+      await adminFetch("/rest/v1/admin_audit_log", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ admin_id: user.id, target_user_id: application.user_id, action: "job-application-" + status, reason: "Mod-Bewerbung #" + id + " bearbeitet" }),
+      });
+      return json({ ok: true, application: updated[0] });
     }
     if (action === "ticket-data" || action === "ticket-status" || action === "ticket-reward" || action === "ticket-assign" || action === "ticket-comment") {
       const isOwner = user.id === ADMIN_USER_ID;

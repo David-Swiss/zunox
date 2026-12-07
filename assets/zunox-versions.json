@@ -6,7 +6,7 @@
       "id": "site",
       "name": "ZUNOX Website",
       "path": "index.html",
-      "version": "1.9.0",
+      "version": "1.8.0",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen, Tastaturfokus, Touch-Feedback und Reduced-Motion.",
         "1.1.0 – Portal als Spiele-Hub mit überarbeitetem Layout, Kategorien, Suche und Spielkatalog.",
@@ -22,8 +22,7 @@
         "1.7.1 – Fishing-Login-Refresh, Aktionssperren gegen Doppelklicks, serverseitiger Wurf-Cooldown, Inventarlimits, korrekte Booster-Verteilung und eigener Fish-Sale-Transaktionstyp; Portal wird jetzt ebenfalls durch die statische QA geprüft.",
         "1.7.2 – Fishing-Ansicht beim Accountwechsel sicher geleert, Login-/Ladezustände gehärtet und Coin-Booster mit Live-Countdown sowie korrekter Ablaufbehandlung ergänzt; Fishing- und Portal-Smoke-Checks in QA erweitert.",
         "1.7.3 – Fishing-Navigation in Deutsch und Englisch vereinheitlicht; Wallet, Status, Inventarlisten und mobile Karten an das gemeinsame ZUNOX-Panel-Design angepasst.",
-        "1.8.0 – Angelwürfe kosten 100 Coins; Ködershop mit Mengenwahl bis 100 und drei neuen Premiumködern; Korallenriff und Abgrund mit erweitertem Fisch- und Lootpool; animiertes Fisch-Emoji bei jedem Wurf.",
-        "1.9.0 – Angelwirtschaft neu ausbalanciert: 1'000 tägliche Coins, 1'000 Coins je Wurf, zehnfach skalierte Fangwerte, teurere Köder und Angelruten; tägliche Gratis-Köder entfernt."
+        "1.8.0 – Angelwürfe kosten 100 Coins; Ködershop mit Mengenwahl bis 100 und drei neuen Premiumködern; Korallenriff und Abgrund mit erweitertem Fisch- und Lootpool; animiertes Fisch-Emoji bei jedem Wurf."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },

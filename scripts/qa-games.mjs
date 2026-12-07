@@ -3,7 +3,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 const root = process.cwd();
-const gameRoots = ["games", "chain-blast", "drift-arena", "farm", "neon-orbit", "shooter"];
+const gameRoots = ["assets", "games", "chain-blast", "drift-arena", "farm", "neon-orbit", "shooter"];
 const errors = [];
 const htmlFiles = [];
 const jsFiles = [];
@@ -20,6 +20,9 @@ function walk(dir) {
   }
 }
 for (const dir of gameRoots) walk(path.join(root, dir));
+for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+  if (entry.isFile() && entry.name.toLowerCase().endsWith(".html")) htmlFiles.push(path.join(root, entry.name));
+}
 
 function rel(file) {
   return path.relative(root, file).split(path.sep).join("/");

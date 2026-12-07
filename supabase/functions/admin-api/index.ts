@@ -103,9 +103,8 @@ Deno.serve(async (req) => {
       });
       return json(await passwordLogin(username, password));
     }
-    if (action === "set-username-password") {
-      const user = await getUser(req.headers.get("authorization") || "");
     if (action === "job-application-submit") {
+      const user = await getUser(req.headers.get("authorization") || "");
       const motivation = String(body.motivation || "").trim();
       const experience = String(body.experience || "").trim();
       const scenario = String(body.scenario || "").trim();
@@ -136,9 +135,12 @@ Deno.serve(async (req) => {
       return json({ ok: true, applicationId: created[0]?.id });
     }
     if (action === "my-job-application") {
+      const user = await getUser(req.headers.get("authorization") || "");
       const rows = await adminFetch("/rest/v1/zunox_job_applications?user_id=eq." + encodeURIComponent(user.id) + "&select=id,status,created_at,updated_at&order=created_at.desc&limit=1");
       return json({ application: rows[0] || null });
     }
+    if (action === "set-username-password") {
+      const user = await getUser(req.headers.get("authorization") || "");
       const name = String(user.user_metadata?.username || "").trim();
       if (!/^[a-zA-Z0-9_-]{3,18}$/.test(name)) throw new Error("Für diesen Account wurde kein gültiger Spielername gefunden.");
       if (password.length < 8 || password.length > 72) throw new Error("Passwort muss 8–72 Zeichen haben.");

@@ -399,14 +399,14 @@ body.market-chat-aurora .inbox-message{background:linear-gradient(120deg,#1b1b38
       <div id="fishing-bait-counts" class="fishing-bait-counts">Dein Ködervorrat wird geladen …</div>
       <div class="fishing-bait-shop"><div class="fishing-shop-heading"><b>KÖDER-SHOP</b><small>Bis zu 100 Stück pro Kauf</small></div>
         <div class="fishing-shop-controls">
-          <select id="fishing-buy-bait-type" aria-label="Köder zum Kaufen"><option value="worm">Wurm · 80 Coins</option><option value="shrimp">Garnele · 180 Coins</option><option value="glitter">Glitzerköder · 350 Coins</option><option value="lucky">Glücksköder · 500 Coins</option><option value="star">Sternenköder · 900 Coins</option><option value="pearl">Perlenköder · 1.400 Coins</option><option value="abyss">Abgrundköder · 2.200 Coins</option><option value="ancient">Urzeitköder · 3.500 Coins</option></select>
+          <select id="fishing-buy-bait-type" aria-label="Köder zum Kaufen"><option value="worm">Wurm · 500 Coins</option><option value="shrimp">Garnele · 1.500 Coins</option><option value="glitter">Glitzerköder · 2.800 Coins</option><option value="lucky">Glücksköder · 2.500 Coins</option><option value="star">Sternenköder · 4.500 Coins</option><option value="pearl">Perlenköder · 6.000 Coins</option><option value="abyss">Abgrundköder · 8.500 Coins</option><option value="ancient">Urzeitköder · 10.000 Coins</option></select>
           <input id="fishing-bait-quantity" type="number" min="1" max="100" step="1" value="1" inputmode="numeric" aria-label="Anzahl Köder">
           <button class="market-action" id="fishing-buy-bait" type="button">KAUFEN</button>
         </div><small class="fishing-shop-total" id="fishing-bait-total">Gesamt: 80 Coins</small></div>
-      <button class="primary fishing-cast-button" id="fishing-cast" type="button">ANGEL AUSWERFEN · 100 COINS <span>↗</span></button>
+      <button class="primary fishing-cast-button" id="fishing-cast" type="button">ANGEL AUSWERFEN · 1'000 COINS <span>↗</span></button>
       <button class="secondary fishing-login-button" id="fishing-login" type="button" hidden>LOGIN / SIGN UP</button>
       <div class="fishing-catch-result" id="fishing-last-catch"><span>🐟</span><div><b>Bereit zum Angeln</b><small>Dein nächster Fang wartet bereits.</small></div></div>
-      <p class="fishing-note">Jeder Wurf kostet 100 Coins. Bessere Köder erhöhen deine Chance auf seltene und wertvolle Fänge.</p>
+      <p class="fishing-note">Jeder Wurf kostet 1'000 Coins. Bessere Köder erhöhen deine Chance auf seltene und wertvolle Fänge.</p>
     </section>
     <section class="info-panel fishing-rods-panel">
       <div class="kicker">02 / DEINE AUSRÜSTUNG</div><h2>Angelruten</h2>
@@ -463,7 +463,7 @@ body.market-chat-aurora .inbox-message{background:linear-gradient(120deg,#1b1b38
 <section class="page" data-zunox-page="market" id="page-market" aria-labelledby="market-title">
   <div class="subpage-hero market-hero"><div class="kicker">ZUNOX / COSMETIC STORE</div><h1 id="market-title">ZUNOX <span>MARKET.</span></h1><p>Verdiene Coins durchs Spielen und gestalte dein Profil. Alle Items sind kosmetisch – kein Pay-to-win.</p></div>
   <section class="market-wallet info-panel">
-    <div><div class="kicker">DEIN COIN-KONTO</div><h2><span id="market-coins">—</span> <small>COINS</small></h2><p>100 tägliche Coins für alle Spieler. Deine Käufe bleiben dauerhaft in deinem Inventar.</p></div>
+    <div><div class="kicker">DEIN COIN-KONTO</div><h2><span id="market-coins">—</span> <small>COINS</small></h2><p>1'000 tägliche Coins für alle Spieler. Deine Käufe bleiben dauerhaft in deinem Inventar.</p></div>
     <div class="market-wallet-actions"><button class="market-tab active" type="button" data-market-view="shop">MARKET</button><button class="market-tab" type="button" data-market-view="inventory">MEIN INVENTAR <span id="market-inventory-count">0</span></button></div>
   </section>
   <div class="market-toolbar"><div><div class="kicker" id="market-section-kicker">ZUNOX COLLECTION</div><h2 id="market-section-title">Cosmetics entdecken</h2><p id="market-result-count" class="market-result-count">52 Items im Market</p></div></div>
@@ -747,12 +747,12 @@ grid.addEventListener('click',e=>{const link=e.target.closest('a.play');if(!link
 /* ZUNOX Fishing — all rewards and Coin changes are validated server-side. */
 const fishingRods=[
  {id:'wood',name:'Holzangel',price:0,detail:'Starterrute · Waldsee',bonus:'Grundwert'},
- {id:'pro',name:'Pro-Angel',price:2500,detail:'Schaltet den Silberfluss frei',bonus:'+15% Fischwert'},
- {id:'crystal',name:'Kristall-Angel',price:8000,detail:'Schaltet die Tiefsee frei',bonus:'+35% Fischwert'},
- {id:'king',name:'Königsangel',price:25000,detail:'Die stärkste Angelrute',bonus:'+60% Fischwert'}
+ {id:'pro',name:'Pro-Angel',price:25000,detail:'Schaltet den Silberfluss frei',bonus:'+15% Fischwert'},
+ {id:'crystal',name:'Kristall-Angel',price:80000,detail:'Schaltet Tiefsee und Korallenriff frei',bonus:'+35% Fischwert'},
+ {id:'king',name:'Königsangel',price:250000,detail:'Schaltet den Abgrund frei',bonus:'+60% Fischwert'}
 ];
 const fishingBaits=[['worm','Wurm'],['shrimp','Garnele'],['glitter','Glitzer'],['lucky','Glück'],['star','Stern'],['pearl','Perle'],['abyss','Abgrund'],['ancient','Urzeit']];
-const fishingBaitPrices={worm:80,shrimp:180,glitter:350,lucky:500,star:900,pearl:1400,abyss:2200,ancient:3500};
+const fishingBaitPrices={worm:500,shrimp:1500,glitter:2800,lucky:2500,star:4500,pearl:6000,abyss:8500,ancient:10000};
 const fishingAreas={lake:'Waldsee',river:'Silberfluss',deep:'Tiefsee',reef:'Korallenriff',abyss:'Abgrund'};
 const fishingRarityLabels={common:'Gewöhnlich',rare:'Selten',epic:'Episch',legendary:'Legendär'};
 let fishingData=null,fishingBusy=false,fishingClockTimer=null;
@@ -790,7 +790,7 @@ function renderFishing(data){
  document.querySelector('#fishing-sell').disabled=!fish.length||fishingBusy;
  document.querySelector('#fishing-boost-list').innerHTML=boosts.length?boosts.slice().reverse().map(item=>'<div class="fishing-item"><div><b>×'+Number(item.multiplier)+' Coin-Booster</b><small>'+Number(item.minutes)+' Minuten · beim Angeln gefunden</small></div><button class="market-action" data-fishing-boost="'+fishingSafe(item.id)+'" type="button" '+(active>1||fishingBusy?'disabled':'')+'>AKTIVIEREN</button></div>').join(''):'<div class="fishing-empty">Noch keine Booster gefunden.</div>';
  document.querySelector('#fishing-cast').disabled=fishingBusy||!fishingData;
- document.querySelector('#fishing-cast').textContent=fishingBusy?'🐟 ANGELT …':'ANGEL AUSWERFEN · 100 COINS ↗';
+ document.querySelector('#fishing-cast').textContent=fishingBusy?'🐟 ANGELT …':'ANGEL AUSWERFEN · 1'000 COINS ↗';
 }
 function clearFishingView(message){
  fishingData=null;
@@ -844,7 +844,7 @@ document.querySelector('#fishing-login').addEventListener('click',()=>showAuth('
 document.querySelector('#fishing-cast').addEventListener('click',async()=>{
  const box=document.querySelector('#fishing-last-catch');
  box.classList.remove('fishing-cast-animation');void box.offsetWidth;box.classList.add('fishing-cast-animation');
- box.innerHTML='<span class="fishing-fish-emoji" aria-hidden="true">🐟</span><div><b>Angel ausgeworfen …</b><small>100 Coins · Der Fang wird eingeholt.</small></div>';
+ box.innerHTML='<span class="fishing-fish-emoji" aria-hidden="true">🐟</span><div><b>Angel ausgeworfen …</b><small>1'000 Coins · Der Fang wird eingeholt.</small></div>';
  try{const bait=document.querySelector('#fishing-bait').value,area=document.querySelector('#fishing-area').value;const result=await runFishingAction('fishing-cast',{bait,area});box.classList.remove('fishing-cast-animation');
  if(result.kind==='booster'){box.innerHTML='<span class="fishing-fish-emoji">🐟</span><div><b>×'+Number(result.booster.multiplier)+' Coin-Booster gefunden!</b><small>'+Number(result.booster.minutes)+' Minuten Extra-Coins · im Inventar aktivierbar.</small></div>';fishingStatus('Seltener Fund! Dein Booster liegt jetzt im Inventar.');}
  else{box.innerHTML='<span class="fishing-fish-emoji">🐟</span><div><b>'+fishingSafe(result.fish.name)+' gefangen!</b><small>'+fishingSafe(fishingRarityLabels[result.fish.rarity]||result.fish.rarity)+' · '+fishingSafe(fishingAreas[result.fish.area]||result.fish.area)+' · '+Number(result.fish.value).toLocaleString('de-CH')+' Coins</small></div>';fishingStatus('Guter Fang! Dein Fisch liegt jetzt im Inventar.');}}

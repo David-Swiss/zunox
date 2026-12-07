@@ -193,6 +193,6 @@ document.querySelectorAll("[data-speed]").forEach(button=>button.addEventListene
   document.querySelectorAll("[data-speed]").forEach(b=>b.classList.toggle("active",b===button));
   toast("Simulationsgeschwindigkeit "+button.dataset.speed+"×");
 }));
-addEventListener("keydown",e=>{if(e.code==="Escape"&&!e.repeat)togglePause();});
+addEventListener("keydown",e=>{if(e.code==="Escape"&&!e.repeat)togglePause();});addEventListener("blur",()=>{if(state==="playing")togglePause();});document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing")togglePause();});
 engine.start();refreshHud();refreshButtons();
 addEventListener("error",e=>{const el=$("bootError");el.hidden=false;el.textContent="SYSTEMFEHLER: "+(e.message||"Unbekannter Fehler");});

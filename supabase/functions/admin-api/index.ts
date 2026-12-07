@@ -194,7 +194,7 @@ Deno.serve(async (req) => {
         const assignedTo = body.assignedTo ? String(body.assignedTo) : null;
         if (assignedTo && !/^[0-9a-f-]{36}$/i.test(assignedTo)) throw new Error("Ungültiger Team-Account.");
         if (assignedTo) {
-          const target = await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(assignedTo) + "&select=role");
+          const target = assignedTo === ADMIN_USER_ID ? [{ role: "owner" }] : await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(assignedTo) + "&select=role");
           if (!target.length || !["mod", "owner"].includes(target[0].role)) throw new Error("Tickets können nur Mods oder Owner zugewiesen werden.");
         }
         const updated = await adminFetch("/rest/v1/feedback_reports?id=eq." + reportId + "&select=id,assigned_to", {

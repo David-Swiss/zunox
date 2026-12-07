@@ -5,7 +5,8 @@
 
   const parts = location.pathname.split("/").filter(Boolean);
   const gamesIndex = parts.lastIndexOf("games");
-  const gameSlug = String(gamesIndex >= 0 ? parts[gamesIndex + 1] : parts[parts.length - 1] || "").replace(/index\\.html$/i, "");
+  const lastPart = parts[parts.length - 1] || "";
+  const gameSlug = String(gamesIndex >= 0 ? parts[gamesIndex + 1] : (lastPart === "index.html" ? parts[parts.length - 2] : lastPart) || "");
   const allowedGames = new Set([
     "chain-blast", "drift-arena", "farm", "abyss-diver", "aetherfall-rebuild",
     "ballstorm", "chess", "courtside-3pt", "crystal-duel", "flight-sim",
@@ -55,7 +56,7 @@
 
     pending = true;
     try {
-      const response = await fetch(config.url.replace(/\\/$/, "") + "/functions/v1/admin-api", {
+      const response = await fetch(config.url.replace(/\/$/, "") + "/functions/v1/admin-api",
         method: "POST",
         headers: {
           apikey: config.anonKey,

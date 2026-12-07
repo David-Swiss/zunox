@@ -399,7 +399,7 @@ body.market-chat-aurora .inbox-message{background:linear-gradient(120deg,#1b1b38
       <div id="fishing-bait-counts" class="fishing-bait-counts">Dein Ködervorrat wird geladen …</div>
       <div class="fishing-bait-shop"><div class="fishing-shop-heading"><b>KÖDER-SHOP</b><small>Bis zu 100 Stück pro Kauf</small></div>
         <div class="fishing-shop-controls">
-          <select id="fishing-buy-bait" aria-label="Köder zum Kaufen"><option value="worm">Wurm · 80 Coins</option><option value="shrimp">Garnele · 180 Coins</option><option value="glitter">Glitzerköder · 350 Coins</option><option value="lucky">Glücksköder · 500 Coins</option><option value="star">Sternenköder · 900 Coins</option><option value="pearl">Perlenköder · 1.400 Coins</option><option value="abyss">Abgrundköder · 2.200 Coins</option><option value="ancient">Urzeitköder · 3.500 Coins</option></select>
+          <select id="fishing-buy-bait-type" aria-label="Köder zum Kaufen"><option value="worm">Wurm · 80 Coins</option><option value="shrimp">Garnele · 180 Coins</option><option value="glitter">Glitzerköder · 350 Coins</option><option value="lucky">Glücksköder · 500 Coins</option><option value="star">Sternenköder · 900 Coins</option><option value="pearl">Perlenköder · 1.400 Coins</option><option value="abyss">Abgrundköder · 2.200 Coins</option><option value="ancient">Urzeitköder · 3.500 Coins</option></select>
           <input id="fishing-bait-quantity" type="number" min="1" max="100" step="1" value="1" inputmode="numeric" aria-label="Anzahl Köder">
           <button class="market-action" id="fishing-buy-bait" type="button">KAUFEN</button>
         </div><small class="fishing-shop-total" id="fishing-bait-total">Gesamt: 80 Coins</small></div>
@@ -777,7 +777,7 @@ function renderFishing(data){
  const baitSelect=document.querySelector('#fishing-bait');
  for(const [id,label] of fishingBaits){const option=baitSelect.querySelector('option[value="'+id+'"]');const count=Number(baits[id]||0);option.disabled=count<1;option.textContent=label+' · '+count+' übrig';}
  document.querySelector('#fishing-bait-counts').innerHTML=fishingBaits.map(([id,label])=>'<span>'+label+': <b>'+Number(baits[id]||0)+'</b></span>').join('')+'<span>Ohne Spezialköder: ∞</span>';
- const buyType=document.querySelector('#fishing-buy-bait').value;
+ const buyType=document.querySelector('#fishing-buy-bait-type').value;
  const qtyInput=document.querySelector('#fishing-bait-quantity');
  const qty=Math.max(1,Math.min(100,Math.floor(Number(qtyInput.value)||1)));
  qtyInput.value=String(qty);
@@ -846,12 +846,12 @@ document.querySelector('#fishing-cast').addEventListener('click',async()=>{
  catch(error){box.classList.remove('fishing-cast-animation');}
 });
 document.querySelector('#fishing-buy-bait').addEventListener('click',async()=>{
- const baitId=document.querySelector('#fishing-buy-bait').value;
+ const baitId=document.querySelector('#fishing-buy-bait-type').value;
  const quantity=Math.max(1,Math.min(100,Math.floor(Number(document.querySelector('#fishing-bait-quantity').value)||1)));
  try{const result=await runFishingAction('fishing-buy-bait',{baitId,quantity});fishingStatus(quantity+'× '+(fishingBaits.find(x=>x[0]===baitId)?.[1]||baitId)+' gekauft für '+Number(result.purchaseCost).toLocaleString('de-CH')+' Coins.');}catch(error){}
 });
-const updateFishingBaitTotal=()=>{const id=document.querySelector('#fishing-buy-bait').value;const qty=Math.max(1,Math.min(100,Math.floor(Number(document.querySelector('#fishing-bait-quantity').value)||1)));document.querySelector('#fishing-bait-total').textContent='Gesamt: '+(fishingBaitPrices[id]*qty).toLocaleString('de-CH')+' Coins';};
-document.querySelector('#fishing-buy-bait').addEventListener('change',updateFishingBaitTotal);
+const updateFishingBaitTotal=()=>{const id=document.querySelector('#fishing-buy-bait-type').value;const qty=Math.max(1,Math.min(100,Math.floor(Number(document.querySelector('#fishing-bait-quantity').value)||1)));document.querySelector('#fishing-bait-total').textContent='Gesamt: '+(fishingBaitPrices[id]*qty).toLocaleString('de-CH')+' Coins';};
+document.querySelector('#fishing-buy-bait-type').addEventListener('change',updateFishingBaitTotal);
 document.querySelector('#fishing-bait-quantity').addEventListener('input',updateFishingBaitTotal);
 document.querySelector('#fishing-rods').addEventListener('click',async event=>{const button=event.target.closest('[data-fishing-buy]');if(!button)return;try{await runFishingAction('fishing-buy-rod',{rodId:button.dataset.fishingBuy});fishingStatus('Angelrute freigeschaltet – sie gehört dir dauerhaft!');}catch(error){}});
 document.querySelector('#fishing-sell').addEventListener('click',async()=>{try{const result=await runFishingAction('fishing-sell-fish');fishingStatus(result.soldCount+' Fische verkauft. Du erhältst '+Number(result.earnedCoins).toLocaleString('de-CH')+' Coins.');}catch(error){}});

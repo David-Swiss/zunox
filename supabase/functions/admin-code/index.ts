@@ -33,7 +33,8 @@ async function makeCode(secret: string): Promise<{ code: string; expiresAt: numb
   const counter = Math.floor(now / periodSeconds);
   const message = new Uint8Array(8);
   new DataView(message.buffer).setBigUint64(0, BigInt(counter), false);
-  const key = await crypto.subtle.importKey("raw", base32ToBytes(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const keyBytes = base32ToBytes(secret).buffer as ArrayBuffer;
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, message));
   const offset = mac[mac.length - 1] & 0x0f;
   const binary = ((mac[offset] & 0x7f) << 24) | ((mac[offset + 1] & 0xff) << 16) | ((mac[offset + 2] & 0xff) << 8) | (mac[offset + 3] & 0xff);

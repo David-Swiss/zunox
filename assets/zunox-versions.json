@@ -250,12 +250,13 @@
       "id": "rival-strike",
       "name": "Rival Strike: Zero Hour",
       "path": "shooter/",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – QWERTZ-Steuerung und FPS-Controls ergänzt.",
         "1.2.0 – Bot-Druck und Schwierigkeitsbalance angepasst.",
-        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.2.2 – Ein laufender Nachlade-Timer wird beim Pausieren gestoppt und die Waffenposition zurückgesetzt."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -263,12 +264,13 @@
       "id": "chicken-valley",
       "name": "Chicken Valley Tycoon",
       "path": "farm/",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Tägliche Farm-Aufträge, persistente Wallet und Inventarinteraktionen ergänzt.",
         "1.2.0 – Pause-Menü, Fokus-Sicherheit, Touch-Steuerung und responsive Oberfläche verbessert.",
-        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.2.2 – Touch-Joystick und Look-Zone geben Pointer-Captures beim Pausieren sauber frei."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -303,14 +305,15 @@
       "id": "crystal-duel",
       "name": "Crystal Duel",
       "path": "games/crystal-duel/",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Bot-Duelle, Match-Fortschritt, Hotbar und Spielstatistiken ergänzt.",
         "1.2.0 – CPvP-Kampfsystem mit Kristall-Explosionen, Rüstung, Heilung und Bot-Taktik ergänzt.",
         "1.3.0 – Bewegung, Touch-Steuerung, Dash und Parier-Fähigkeiten erweitert; Start-/CDN-Fehler behoben.",
         "1.4.0 – Mobile Pause setzt Joystick- und Kamera-Touchzustände zuverlässig zurück.",
-        "1.4.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.4.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.4.2 – Mobile Bewegungs- und Blick-Pointer werden beim Pausieren sicher freigegeben."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },

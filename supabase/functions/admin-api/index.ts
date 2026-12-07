@@ -196,7 +196,7 @@ Deno.serve(async (req) => {
         try {
           await sendInboxMessage(String(result.user_id), "Dein Ticket hat ZUNOX geholfen!",
             "Danke für deinen Beitrag! Dein Ticket #" + reportId + " wurde vom Team als hilfreich bestätigt. Dir wurden einmalig 50.000 Coins gutgeschrieben.",
-            "ticket-reward", user.id);
+            "system", user.id);
         } catch (error) { warning.push("Die Coin-Belohnung wurde vergeben, aber die Nachricht konnte nicht gesendet werden."); }
         return json({ ...result, warning });
       }

@@ -158,8 +158,8 @@ function renderRankPlayers(){
  const fmtTime=seconds=>{const n=Math.max(0,Math.floor(Number(seconds)||0));return Math.floor(n/3600)+" h "+Math.floor(n%3600/60)+" min "+(n%60)+" s";};
  $("#rank-players").innerHTML=data.users.map(u=>{
   const r=ranks.find(x=>x.user_id===u.id)||{};
-  const rank=String(r.free_rank_code||"unranked").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
-  const supporter=(data.supporterRanks||[]).find(x=>x.user_id===u.id)?.supporter_rank_code||"";
+  const rank=u.id==="882282c8-df8a-4015-b901-f5ac3f3353b1"?"Owner":String(r.free_rank_code||"unranked").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+  const supporter=r.supporter_rank_code||(data.supporterRanks||[]).find(x=>x.user_id===u.id)?.supporter_rank_code||"";
   const supporterLabel=({helper:"Helper",supporter:"Supporter",king:"King",god:"God",zunox_legend:"ZUNOX Legend"}[supporter]||"—");
   const last=u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString("de-CH"):"Noch nie";
   return '<tr><td><strong>'+safe(u.username)+'</strong><div class="muted">'+safe(u.id)+'</div><div>'+restrictionSummaryHTML(u.id)+'</div></td><td>'+safe(rank)+'</td><td>'+(supporterLabel==='—'?'—':'<span class="supporter-tag '+supporter+'">'+safe(supporterLabel)+'</span>')+'</td><td>'+(u.id==="882282c8-df8a-4015-b901-f5ac3f3353b1"?"∞":Number(r.coins||0).toLocaleString("de-CH"))+'</td><td>'+fmtTime(r.playtime_seconds)+'</td><td>'+safe(last)+'</td></tr>';

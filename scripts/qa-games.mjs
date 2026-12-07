@@ -101,24 +101,24 @@ if (fs.existsSync(portalFile)) {
     "function updateFishingBoostClock()"
   ];
   for (const hook of requiredFishingHooks) {
-    if (!portal.includes(hook)) errors.push(\`Missing fishing portal hook: \${hook}\`);
+    if (!portal.includes(hook)) errors.push("Missing fishing portal hook: " + hook);
   }
-  if (/const action=has\?/.test(portal)) {
+  if (portal.includes("const action=has?")) {
     errors.push("Fishing rod renderer reassigns a const action variable.");
   }
   const idCounts = new Map();
-  for (const match of portal.matchAll(/\bid="([^"]+)"/g)) {
+  for (const match of portal.matchAll(/id="([^"]+)"/g)) {
     idCounts.set(match[1], (idCounts.get(match[1]) || 0) + 1);
   }
   for (const [id, count] of idCounts) {
-    if (count > 1) errors.push(\`Duplicate id in index.html: \${id}\`);
+    if (count > 1) errors.push("Duplicate id in index.html: " + id);
   }
 }
 
-console.log(\`ZUNOX game QA: \${htmlFiles.length} HTML pages, \${jsFiles.length} JavaScript files checked.\`);
+console.log("ZUNOX game QA: " + htmlFiles.length + " HTML pages, " + jsFiles.length + " JavaScript files checked.");
 if (errors.length) {
-  console.error(\`Found \${errors.length} issue(s):\`);
-  for (const error of errors) console.error(\`- \${error}\`);
+  console.error("Found " + errors.length + " issue(s):");
+  for (const error of errors) console.error("- " + error);
   process.exitCode = 1;
 } else {
   console.log("No syntax errors or missing local script/style/import targets found.");

@@ -6,7 +6,7 @@
       "id": "site",
       "name": "ZUNOX Website",
       "path": "index.html",
-      "version": "1.8.1",
+      "version": "1.8.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen, Tastaturfokus, Touch-Feedback und Reduced-Motion.",
         "1.1.0 – Portal als Spiele-Hub mit überarbeitetem Layout, Kategorien, Suche und Spielkatalog.",
@@ -23,7 +23,8 @@
         "1.7.2 – Fishing-Ansicht beim Accountwechsel sicher geleert, Login-/Ladezustände gehärtet und Coin-Booster mit Live-Countdown sowie korrekter Ablaufbehandlung ergänzt; Fishing- und Portal-Smoke-Checks in QA erweitert.",
         "1.7.3 – Fishing-Navigation in Deutsch und Englisch vereinheitlicht; Wallet, Status, Inventarlisten und mobile Karten an das gemeinsame ZUNOX-Panel-Design angepasst.",
         "1.8.0 – Angelwürfe kosten 1.000 Coins; Ködershop mit Mengenwahl bis 100 und drei neuen Premiumködern; Korallenriff und Abgrund mit erweitertem Fisch- und Lootpool; animiertes Fisch-Emoji bei jedem Wurf.",
-        "1.8.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.8.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.8.2 – Separater Ticket-Bereich für Mod-Bewerbungen mit Job-Application-Formular ergänzt."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -325,6 +326,15 @@
         "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
+    },
+    {
+      "id": "team-center",
+      "name": "ZUNOX Team Center",
+      "path": "tickets.html",
+      "version": "1.0.1",
+      "versionHistory": [
+        "1.0.1 – Separater Bereich für Mod-Bewerbungen, Bewerbungsprüfung, interne Notizen und Statusmeldungen ergänzt."
+      ]
     }
   ],
   "lastReconstructedAt": "2026-12-07"

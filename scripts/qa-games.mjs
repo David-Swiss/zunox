@@ -139,6 +139,23 @@ if (fs.existsSync(portalFile)) {
 }
 
 
+const wobbleFile = path.join(root, "games/wobble-brawl/index.html");
+if (fs.existsSync(wobbleFile)) {
+  const wobble = fs.readFileSync(wobbleFile, "utf8");
+  if (!wobble.includes("function clearControls()")) {
+    errors.push("Wobble Brawl must reset all input state through clearControls().");
+  }
+  if (!/function pause\(\)\{if\(screen==='game'\)\{clearControls\(\);/.test(wobble)) {
+    errors.push("Wobble Brawl pause must clear held input before pausing.");
+  }
+  if (!wobble.includes("addEventListener('blur',()=>{clearControls();if(screen==='game')pause();});")) {
+    errors.push("Wobble Brawl must pause and clear controls when browser focus is lost.");
+  }
+  if (!wobble.includes("stick.releasePointerCapture(sid)")) {
+    errors.push("Wobble Brawl must release an active touch-stick pointer capture on reset.");
+  }
+}
+
 const adminApiFile = path.join(root, "supabase/functions/admin-api/index.ts");
 if (fs.existsSync(adminApiFile)) {
   const api = fs.readFileSync(adminApiFile, "utf8");

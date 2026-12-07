@@ -6,7 +6,7 @@
       "id": "site",
       "name": "ZUNOX Website",
       "path": "index.html",
-      "version": "1.7.2",
+      "version": "1.7.3",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen, Tastaturfokus, Touch-Feedback und Reduced-Motion.",
         "1.1.0 – Portal als Spiele-Hub mit überarbeitetem Layout, Kategorien, Suche und Spielkatalog.",
@@ -20,7 +20,8 @@
         "1.6.0 – 11 neue Cosmetic-Kategorien mit 22 Items; Avatar-Effekte, Profilbanner, Cursor, Benachrichtigungen, Spielerkarten, Ladeanzeigen, Button-Effekte, Badges, Namensanimationen, Online-Status und Club-Chat-Themes ergänzt.",
         "1.7.0 – Integriertes Fishing-System mit dauerhaften Angelruten, täglichem Ködervorrat, Fischinventar, Coin-Verkauf und aktivierbaren Coin-Boostern ergänzt.",
         "1.7.1 – Fishing-Login-Refresh, Aktionssperren gegen Doppelklicks, serverseitiger Wurf-Cooldown, Inventarlimits, korrekte Booster-Verteilung und eigener Fish-Sale-Transaktionstyp; Portal wird jetzt ebenfalls durch die statische QA geprüft.",
-        "1.7.2 – Fishing-Ansicht beim Accountwechsel sicher geleert, Login-/Ladezustände gehärtet und Coin-Booster mit Live-Countdown sowie korrekter Ablaufbehandlung ergänzt; Fishing- und Portal-Smoke-Checks in QA erweitert."
+        "1.7.2 – Fishing-Ansicht beim Accountwechsel sicher geleert, Login-/Ladezustände gehärtet und Coin-Booster mit Live-Countdown sowie korrekter Ablaufbehandlung ergänzt; Fishing- und Portal-Smoke-Checks in QA erweitert.",
+        "1.7.3 – Fishing-Navigation in Deutsch und Englisch vereinheitlicht; Wallet, Status, Inventarlisten und mobile Karten an das gemeinsame ZUNOX-Panel-Design angepasst."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },

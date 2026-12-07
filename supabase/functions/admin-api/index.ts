@@ -192,7 +192,13 @@ Deno.serve(async (req) => {
           method: "POST",
           body: JSON.stringify({ p_report_id: reportId, p_reviewer_id: user.id }),
         });
-        return json(result);
+        const warning: string[] = [];
+        try {
+          await sendInboxMessage(String(result.user_id), "Dein Ticket hat ZUNOX geholfen!",
+            "Danke für deinen Beitrag! Dein Ticket #" + reportId + " wurde vom Team als hilfreich bestätigt. Dir wurden einmalig 50.000 Coins gutgeschrieben.",
+            "ticket-reward", user.id);
+        } catch (error) { warning.push("Die Coin-Belohnung wurde vergeben, aber die Nachricht konnte nicht gesendet werden."); }
+        return json({ ...result, warning });
       }
       const status = String(body.status || "");
       if (!["new", "reviewing", "done", "closed"].includes(status)) throw new Error("Ungültiger Ticket-Status.");

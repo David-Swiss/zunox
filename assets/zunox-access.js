@@ -74,6 +74,10 @@
       versionScript.src = new URL("zunox-version.js", assetsUrl).href;
       versionScript.defer = true;
       document.head.appendChild(versionScript);
+      const rewardScript = document.createElement("script");
+      rewardScript.src = new URL("zunox-rewards.js", assetsUrl).href;
+      rewardScript.defer = true;
+      document.head.appendChild(rewardScript);
     } catch (e) {
       msg.textContent = e.message || "Zugriff konnte nicht geprüft werden.";
     }

@@ -850,6 +850,8 @@ async function runFishingAction(action,payload={}){
  catch(error){fishingStatus(error.message,true);throw error;}
  finally{fishingBusy=false;renderFishing(fishingData);}
 }
+document.querySelector('#fishing-fish-sort').addEventListener('change',()=>{if(fishingData)renderFishing(fishingData);});
+document.querySelector('#fishing-boost-sort').addEventListener('change',()=>{if(fishingData)renderFishing(fishingData);});
 document.querySelector('#fishing-login').addEventListener('click',()=>showAuth('Melde dich an oder erstelle kostenlos ein ZUNOX-Profil.'));
 document.querySelector('#fishing-cast').addEventListener('click',async()=>{
  const box=document.querySelector('#fishing-last-catch');

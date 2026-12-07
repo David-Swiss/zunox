@@ -567,7 +567,6 @@ function render(){const t=translations[language];const q=search.value.trim().toL
 
 const authOverlay=document.querySelector('#auth-overlay');
 const authMessage=document.querySelector('#auth-message');
-const ZUNOX_OWNER_ID='882282c8-df8a-4015-b901-f5ac3f3353b1';
 let zunoxSession=null, pendingGame=null;
 const sb=window.ZUNOX_SUPABASE||{};
 const sbReady=!!(sb.url&&sb.anonKey&&!sb.url.includes('YOUR_')&&!sb.anonKey.includes('YOUR_'));
@@ -587,7 +586,7 @@ async function refreshAccount(){try{const raw=localStorage.getItem('zunox-auth-s
 
 function inboxSafe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function inboxRequest(action,extra={}){if(!zunoxSession?.access_token)throw new Error('Bitte melde dich zuerst an.');return sbRequest('/functions/v1/admin-api',{method:'POST',headers:{Authorization:'Bearer '+zunoxSession.access_token},body:JSON.stringify({action,...extra})});}
-async function refreshTeamLink(){const link=document.querySelector('#team-nav');const userId=zunoxSession?.user?.id;if(!link)return;if(!userId){link.hidden=true;link.dataset.accessUser='';return;}if(link.dataset.accessUser===userId)return;link.hidden=true;try{const access=await inboxRequest('team-access');link.hidden=!access.canManageTickets;link.dataset.accessUser=userId;}catch{link.hidden=true;link.dataset.accessUser=userId;}} function refreshAdminLink(){const link=document.querySelector('#admin-nav');if(!link)return;const userId=zunoxSession?.user?.id||'';link.hidden=userId!==ZUNOX_OWNER_ID;link.dataset.accessUser=userId;}
+async function refreshTeamLink(){const link=document.querySelector('#team-nav');const userId=zunoxSession?.user?.id;if(!link)return;if(!userId){link.hidden=true;link.dataset.accessUser='';return;}if(link.dataset.accessUser===userId)return;link.hidden=true;try{const access=await inboxRequest('team-access');link.hidden=!access.canManageTickets;link.dataset.accessUser=userId;}catch{link.hidden=true;link.dataset.accessUser=userId;}} async function refreshAdminLink(){const link=document.querySelector('#admin-nav');if(!link)return;if(!zunoxSession?.access_token){link.hidden=true;link.dataset.accessUser='';return;}link.hidden=false;try{const access=await inboxRequest('team-access');link.hidden=access.role!=='owner';}catch(error){console.warn('Admin-Navigation konnte nicht geprüft werden; Serverzugriff bleibt geschützt:',error.message);link.hidden=false;}}
 function showInboxToast(message){if(!message?.id)return;const key='zunox-inbox-last-notified-'+(zunoxSession?.user?.id||'guest');let last='';try{last=localStorage.getItem(key)||'';}catch{}if(last===String(message.id))return;try{localStorage.setItem(key,String(message.id));}catch{}document.querySelector('#inbox-toast-title').textContent=message.title||'Neue Nachricht';document.querySelector('#inbox-toast-body').textContent=message.body||'Du hast eine neue Mitteilung im Postfach.';document.querySelector('#inbox-toast').hidden=false;}
 function hideInboxToast(){document.querySelector('#inbox-toast').hidden=true;}
 document.querySelector('#inbox-toast-close').addEventListener('click',hideInboxToast);

@@ -24,6 +24,17 @@ async function adminFetch(path: string, init: RequestInit = {}) {
   if (!r.ok) throw new Error(body.message || body.msg || body.error || "Supabase-Anfrage fehlgeschlagen.");
   return body;
 }
+async function adminFetchAll(path: string, pageSize = 1000) {
+  const rows: any[] = [];
+  for (let offset = 0; offset < 100000; offset += pageSize) {
+    const separator = path.includes("?") ? "&" : "?";
+    const page = await adminFetch(path + separator + "limit=" + pageSize, { headers: { Range: offset + "-" + (offset + pageSize - 1) } });
+    if (!Array.isArray(page)) throw new Error("Statistikdaten konnten nicht gelesen werden.");
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+  }
+  throw new Error("Zu viele Datensätze für die Statistikabfrage.");
+}
 async function sendInboxMessage(recipientId: string, title: string, body: string, type: string, senderId: string | null = null) {
   await adminFetch("/rest/v1/inbox_messages", {
     method: "POST",
@@ -248,6 +259,39 @@ Deno.serve(async (req) => {
         await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
       const role = roles[0]?.role === "mod" || roles[0]?.role === "owner" ? roles[0].role : "player";
       return json({ role, canManageTickets: role === "mod" || role === "owner" });
+    }
+    if (action === "dashboard-stats") {
+      const isOwner = user.id === ADMIN_USER_ID;
+      const actorRoles = isOwner ? [{ role: "owner" }] : await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
+      const actorRole = actorRoles[0]?.role || "player";
+      if (actorRole !== "owner" && actorRole !== "mod") throw new Error("Kein Mod- oder Owner-Zugriff.");
+      const sinceWeek = new Date(Date.now() - 7 * 86400000).toISOString();
+      const sinceMonth = new Date(Date.now() - 30 * 86400000).toISOString();
+      const [profiles, economyRows, restrictions, reports, staffRoles, audit] = await Promise.all([
+        adminFetchAll("/rest/v1/profiles?select=id,username,created_at"),
+        adminFetchAll("/rest/v1/player_rank_economy?select=user_id,coins,playtime_seconds,last_heartbeat_at"),
+        adminFetchAll("/rest/v1/user_restrictions?select=restriction_type,expires_at"),
+        adminFetchAll("/rest/v1/feedback_reports?select=status"),
+        adminFetchAll("/rest/v1/staff_roles?select=user_id,role"),
+        adminFetchAll("/rest/v1/admin_audit_log?select=created_at&created_at=gte." + encodeURIComponent(sinceMonth)),
+      ]);
+      const players = profiles.filter((p: any) => p.username !== "zunox_test");
+      const playerIds = new Set(players.map((p: any) => p.id));
+      const economy = economyRows.filter((e: any) => playerIds.has(e.user_id));
+      const now = Date.now();
+      const activeRestrictions = restrictions.filter((r: any) => !r.expires_at || new Date(r.expires_at).getTime() > now);
+      const totalPlaytimeSeconds = economy.reduce((sum: number, e: any) => sum + Math.max(0, Number(e.playtime_seconds) || 0), 0);
+      const totalCoins = economy.reduce((sum: number, e: any) => sum + Math.max(0, Number(e.coins) || 0), 0);
+      const activePlayers = economy.filter((e: any) => e.last_heartbeat_at && now - new Date(e.last_heartbeat_at).getTime() <= 5 * 60 * 1000).length;
+      const teamIds = new Set(staffRoles.filter((r: any) => ["owner", "mod", "dev"].includes(r.role)).map((r: any) => r.user_id));
+      teamIds.add(ADMIN_USER_ID);
+      return json({ role: actorRole, generatedAt: new Date().toISOString(), players: players.length,
+        newPlayers7d: players.filter((p: any) => p.created_at && p.created_at >= sinceWeek).length,
+        totalPlaytimeSeconds, averagePlaytimeSeconds: players.length ? Math.round(totalPlaytimeSeconds / players.length) : 0,
+        activePlayers5m: activePlayers, totalCoins, teamMembers: teamIds.size,
+        openTickets: reports.filter((r: any) => !["done", "closed"].includes(r.status)).length,
+        activeBans: activeRestrictions.filter((r: any) => r.restriction_type === "ban").length,
+        activeMutes: activeRestrictions.filter((r: any) => r.restriction_type === "mute").length, auditEvents30d: audit.length });
     }
     if (action === "ticket-data" || action === "ticket-status" || action === "ticket-reward" || action === "ticket-assign" || action === "ticket-comment") {
       const isOwner = user.id === ADMIN_USER_ID;

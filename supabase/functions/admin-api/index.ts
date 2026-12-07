@@ -338,6 +338,7 @@ Deno.serve(async (req) => {
             }
             throw error;
           }
+          await adminFetch("/rest/v1/rpc/zunox_clear_banned_roles", { method: "POST", body: JSON.stringify({ p_user_id: userId }) });
         }
         await adminFetch("/rest/v1/admin_audit_log", {
           method: "POST", headers: { Prefer: "return=minimal" },
@@ -612,6 +613,7 @@ Deno.serve(async (req) => {
           }
           throw error;
         }
+        await adminFetch("/rest/v1/rpc/zunox_clear_banned_roles", { method: "POST", body: JSON.stringify({ p_user_id: userId }) });
       }
       const targetName = profiles[0].username || "Spieler";
       const durationText = expires ? "Dauer: bis " + new Date(expires).toLocaleString("de-CH") + "." : "Dauer: permanent.";

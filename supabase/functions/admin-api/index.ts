@@ -112,11 +112,14 @@ Deno.serve(async (req) => {
       if (motivation.length < 30 || motivation.length > 1200) throw new Error("Die Motivation muss 30–1.200 Zeichen lang sein.");
       if (experience.length < 20 || experience.length > 1200) throw new Error("Die Erfahrung muss 20–1.200 Zeichen lang sein.");
       if (scenario.length < 20 || scenario.length > 1200) throw new Error("Die Situationsantwort muss 20–1.200 Zeichen lang sein.");
-      const [existing, profile, roles] = await Promise.all([
+      const [existing, profile, roles, restrictions] = await Promise.all([
         adminFetch("/rest/v1/zunox_job_applications?user_id=eq." + encodeURIComponent(user.id) + "&status=in.(new,reviewing)&select=id&limit=1"),
         adminFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=id,username&limit=1"),
         adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role"),
+        adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(user.id) + "&select=restriction_type,expires_at"),
       ]);
+      const activeRestrictions = restrictions.filter((r: any) => !r.expires_at || new Date(r.expires_at).getTime() > Date.now());
+      if (activeRestrictions.some((r: any) => r.restriction_type === "ban" || r.restriction_type === "mute")) throw new Error("Dein Account hat eine aktive Einschränkung. Eine Bewerbung ist momentan nicht möglich.");
       if (!profile.length) throw new Error("Dein ZUNOX-Profil wurde nicht gefunden.");
       if (roles.some((r: any) => ["owner", "mod", "dev"].includes(r.role))) throw new Error("Team-Mitglieder können keine Mod-Bewerbung einreichen.");
       if (existing.length) throw new Error("Du hast bereits eine offene Bewerbung. Das Team prüft sie zuerst.");

@@ -101,7 +101,13 @@ if (fs.existsSync(portalFile)) {
     "function updateFishingBoostClock()",
     "fishing-buy-bait",
     "fishing-buy-bait',{baitId,quantity}",
-    "ANGEL AUSWERFEN · 100 COINS",
+    "ANGEL AUSWERFEN · 1'000 COINS",
+    "1'000 tägliche Coins für alle Spieler.",
+    "const fishingBaitPrices={worm:500,shrimp:1500,glitter:2800,lucky:2500,star:4500,pearl:6000,abyss:8500,ancient:10000};",
+    "price:250000,detail:'Schaltet den Abgrund frei',bonus:'+60% Fischwert'",
+    "daily_bonus := 1000",
+    "v_cast_cost integer := 1000",
+    "v_value:=18000",
     "Korallenriff · Kristall-Angel",
     "Urzeitköder"
   ];

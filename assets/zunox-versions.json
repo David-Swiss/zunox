@@ -67,13 +67,14 @@
       "id": "chess",
       "name": "ZUNOX Chess Arena",
       "path": "games/chess/",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Schach-Bots mit mehreren Elo-Stufen und Spielauswertung erweitert.",
         "1.2.0 – Online-1v1 mit Raumcode/Peer-Verbindung, Remisbehandlung und Kopierfunktion ergänzt.",
         "1.3.0 – Verbindungszustände, Bot-Züge und Statistiktrennung für Online-Partien gehärtet.",
-        "1.3.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.3.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.3.2 – Engine-Zeitüberschreitung blockiert den Botzug nicht mehr: Nach dem Fallback wird ein legaler Zug ausgeführt."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -123,10 +124,11 @@
       "id": "skyforge",
       "name": "SkyForge",
       "path": "games/flight-sim/",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht; Eingabestabilität des Flight Sims nachgebessert.",
-        "1.0.2 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.0.2 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.0.3 – Steuerung wird bei Fokusverlust zuverlässig zurückgesetzt; das Spiel pausiert statt Eingaben festzuhalten."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -134,7 +136,7 @@
       "id": "lumen-realm",
       "name": "Lumen Realm",
       "path": "games/lumen-realm/",
-      "version": "1.6.1",
+      "version": "1.6.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Kampf-, Gegner-, Truhen-, Waffen- und Beute-System sowie Dorf-NPCs und Quests ergänzt.",
@@ -143,7 +145,8 @@
         "1.4.0 – Startmenü und mobile Startaktionen repariert; Weltwahl entfernt.",
         "1.5.0 – Karte, Biome, Baumgrafik und Steuerung erweitert/überarbeitet.",
         "1.6.0 – Drei Postgame-Welten, seltene Materialien, Ausrüstungsslots und Epilog-Quests ergänzt; Modul-Syntaxfehler behoben.",
-        "1.6.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.6.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.6.2 – Das Spiel pausiert bei Browser-Fokusverlust und setzt Tastatureingaben zurück."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -176,10 +179,11 @@
       "id": "chain-reaction",
       "name": "Chain Reaction",
       "path": "chain-blast/",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
-        "1.0.2 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.0.2 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.0.3 – Lauf pausiert bei Fenster-/Tab-Fokusverlust, damit Eingaben und Spielzustand nicht unbemerkt weiterlaufen."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -187,14 +191,15 @@
       "id": "neon-bastion",
       "name": "Neon Bastion",
       "path": "games/neon-bastion/",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Ausbau der Tower-Defense-Spielschleife und unterschiedlicher Turmklassen.",
         "1.2.0 – Weitere Spielphasen, Maps und Gegner-/Run-Systeme ergänzt.",
         "1.3.0 – Phase 4 mit Schlachtfeldern, Commandern, Mutatoren und Relikt-Builds ergänzt.",
         "1.4.0 – Prozedurale Soundeffekte, Soundsteuerung und zuverlässiges Audio-Unlock ergänzt.",
-        "1.4.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.4.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.4.2 – Verteidigung pausiert automatisch bei Fokusverlust oder Tabwechsel."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -202,13 +207,14 @@
       "id": "voidfall-survivors",
       "name": "Voidfall Survivors",
       "path": "games/void-survivors/",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Gegnerwellen und Boss-Schwierigkeit überarbeitet.",
         "1.2.0 – Schwierigkeitskurve und Wellenintensität nachjustiert.",
         "1.3.0 – Phantom-Schiff als neue spielbare Option ergänzt und Startbonus repariert.",
-        "1.3.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.3.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.3.2 – Pause setzt Tastatur- und Touch-Bewegung vollständig zurück."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -229,13 +235,14 @@
       "id": "driftline-arena",
       "name": "Driftline Arena",
       "path": "drift-arena/",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Fahrverhalten, Grip und Streckenführung überarbeitet.",
         "1.2.0 – Sichere Speicherzugriffe und Storage-Fallbacks ergänzt.",
         "1.3.0 – Grasverhalten und Grip-Upgrades neu abgestimmt.",
-        "1.3.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.3.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.3.2 – Tastatur- und Touch-Lenkung werden bei Fokusverlust zurückgesetzt."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -269,12 +276,13 @@
       "id": "ballstorm",
       "name": "Ballstorm: Breakout",
       "path": "games/ballstorm/",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Combo-Rekordanzeige und fünf Spiele umfassende Progressionsverbesserungen ergänzt.",
         "1.2.0 – Boss-Telegraphen und Positionserfassung beim Schuss verbessert.",
-        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.2.2 – Aktives Zielen wird beim Pausieren abgebrochen und kann nicht hängen bleiben."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -310,11 +318,12 @@
       "id": "frontlines-1939",
       "name": "FRONTLINES 1939",
       "path": "games/frontlines-1939/",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Vollständiges Strategiespiel aus acht Entwicklungsphasen integriert; Kampagnenstart, Provinzkarte und Touch-Länderauswahl nachgebessert.",
-        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.1.2 – Kampagne wird bei Fokusverlust automatisch pausiert und gespeichert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -322,11 +331,12 @@
       "id": "abyss-diver",
       "name": "ABYSS DIVER",
       "path": "games/abyss-diver/",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Complete Edition mit fünf Tiefsee-Zonen, Kreaturen, Bossen, Aufträgen, Hangar, U-Booten, Kodex und Erfolgen integriert; Spielzeit-Tracking ergänzt.",
-        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
+        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
+        "1.1.2 – Tauchgang pausiert bei Fokusverlust; Bewegung, Boost und Bohrer werden zurückgesetzt."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },

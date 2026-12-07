@@ -48,7 +48,7 @@ async function api(action,extra={},retry=true){
  if(!r.ok)throw Error(d.error||"Anfrage fehlgeschlagen.");
  return d;
 }
-function formatPlaytime(seconds){const s=Math.max(0,Math.floor(Number(seconds)||0)),d=Math.floor(s/86400),h=Math.floor((s%86400)/3600),m=Math.floor((s%3600)/60);return d?d+" Tg. "+h+" Std.":h?h+" Std. "+m+" Min.":m+" Min.";}
+function formatPlaytime(seconds){const s=Math.max(0,Math.floor(Number(seconds)||0)),d=Math.floor(s/86400),h=Math.floor((s%86400)/3600),m=Math.floor((s%3600)/60);return d?d+" Tg. "+h+" Std. "+m+" Min.":h?h+" Std. "+m+" Min.":m?m+" Min. "+(s%60)+" Sek.":(s%60)+" Sek.";}
 async function loadStats(){try{const s=await api("dashboard-stats");const values={"#mod-stat-players":s.players,"#mod-stat-active":s.activePlayers5m,"#mod-stat-coins":s.totalCoins,"#mod-stat-tickets":s.openTickets,"#mod-stat-bans":s.activeBans,"#mod-stat-staff":s.teamMembers,"#mod-stat-new":s.newPlayers7d};for(const [selector,value] of Object.entries(values))$(selector).textContent=new Intl.NumberFormat("de-CH").format(Number(value)||0);$("#mod-stat-playtime").textContent=formatPlaytime(s.totalPlaytimeSeconds);$("#mod-stats-updated").textContent="Stand: "+new Date(s.generatedAt).toLocaleTimeString("de-CH");}catch(e){$("#mod-stats-updated").textContent="Statistiken konnten nicht geladen werden: "+e.message;}}
 async function load(){
  try{S=session();if(!S?.access_token)throw Error("Bitte zuerst auf ZUNOX anmelden.");

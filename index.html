@@ -240,6 +240,22 @@ body.market-theme-aurora{background:radial-gradient(ellipse at 10% 0%,#27315a 0,
 .profile-chip strong.market-name-mint{color:#56e6b2}.profile-chip strong.market-name-acid{color:#b9ff68}.profile-chip strong.market-name-violet{color:#b78cff}
 @media(max-width:850px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.market-wallet{align-items:flex-start;flex-direction:column}.market-toolbar{align-items:flex-start;flex-direction:column}.market-toolbar select{max-width:none;width:100%}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.market-preview{height:105px}.market-item-body{padding:10px}.market-item h3{font-size:13px}.market-item p{font-size:9px}.market-action{padding:7px 8px;font-size:8px}}
+
+/* ZUNOX Fishing */
+.fishing-hero{background:radial-gradient(circle at 85% 20%,#1f655a55,transparent 35%),linear-gradient(110deg,#14251e,#11232a 70%,#182d2c)}
+.fishing-wallet{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:14px 0;padding:18px 22px;border:1px solid #45634d;border-radius:13px;background:linear-gradient(120deg,#14251e,#14232b)}
+.fishing-wallet strong{display:inline-block;color:var(--acid);font-size:30px;font-variant-numeric:tabular-nums}.fishing-wallet small{font-size:9px;color:var(--muted);font-weight:900;letter-spacing:1px}
+.fishing-wallet-stats{display:flex;gap:24px}.fishing-wallet-stats span{display:grid;text-align:right}.fishing-wallet-stats b{font-size:16px}.fishing-status{min-height:22px;margin:10px 0 14px;color:var(--acid);font-size:12px}.fishing-status.error{color:#ff9e8e}
+.fishing-main-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.fishing-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:13px 0 42px}
+.fishing-cast-panel h2,.fishing-rods-panel h2,.fishing-bottom-grid h2{margin:7px 0 14px;font-size:21px}.fishing-cast-panel label{display:block;margin:12px 0 5px;color:#b8c9c1;font-size:11px;font-weight:850}.fishing-cast-panel select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#08120f;color:white}
+.fishing-bait-counts{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0;color:var(--muted);font-size:10px}.fishing-bait-counts span{padding:5px 8px;border:1px solid #ffffff15;border-radius:6px;background:#08120f}
+.fishing-cast-button{width:100%;justify-content:center;margin-top:10px;border:0;cursor:pointer}.fishing-login-button{width:100%;justify-content:center;margin-top:8px;cursor:pointer}
+.fishing-catch-result{display:flex;align-items:center;gap:12px;min-height:66px;margin-top:15px;padding:12px;border:1px solid #6c8a5944;border-radius:10px;background:#142019}.fishing-catch-result>span{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#b9ff6818;color:var(--acid);font-size:19px}.fishing-catch-result b,.fishing-catch-result small{display:block}.fishing-catch-result small{margin-top:3px;color:var(--muted);font-size:10px}.fishing-note,.fishing-muted{color:var(--muted);font-size:10px;line-height:1.6}
+.fishing-rods{display:grid;gap:8px}.fishing-rod{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #ffffff14;border-radius:9px;background:#0b1519}.fishing-rod.owned{border-color:#789b5555;background:#142019}.fishing-rod b,.fishing-rod small{display:block}.fishing-rod small{margin-top:3px;color:var(--muted);font-size:10px}.fishing-rod .market-action{white-space:nowrap}
+.fishing-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.fishing-list{display:grid;gap:7px}.fishing-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #ffffff12;border-radius:8px;background:#0b1519}.fishing-item b,.fishing-item small{display:block}.fishing-item small{margin-top:2px;color:var(--muted);font-size:10px}.fishing-item .market-action{white-space:nowrap}
+.fishing-empty{padding:18px;border:1px dashed var(--line);border-radius:9px;text-align:center;color:var(--muted);font-size:11px}.fishing-boost-timer{margin-top:10px;padding:10px;border-radius:8px;background:#b9ff6812;color:var(--acid);font-size:11px;font-weight:850}
+@media(max-width:760px){.fishing-main-grid,.fishing-bottom-grid{grid-template-columns:1fr}.fishing-wallet{align-items:flex-start}.fishing-wallet-stats{gap:12px}.fishing-wallet-stats b{font-size:13px}}
+@media(max-width:430px){.fishing-wallet{padding:14px}.fishing-wallet strong{font-size:24px}.fishing-wallet-stats{gap:8px}.fishing-rod,.fishing-item{align-items:flex-start}.fishing-section-head{align-items:flex-start;flex-direction:column}}
 </style>
 <style id="zunox-ui-polish">
 :where(button,a,input,select,textarea,[role="button"],[tabindex]):focus-visible{outline:2px solid var(--mint,var(--acid));outline-offset:3px}
@@ -332,7 +348,7 @@ body.market-chat-aurora .inbox-message{background:linear-gradient(120deg,#1b1b38
 
 </style>
 <link rel="stylesheet" href="assets/zunox-ui.css?v=1"></head><body>
-<header class="wrap topbar"><a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#14251e" stroke="#b9ff68" stroke-width="2"/><path d="M12 14h24L15 34h21" fill="none" stroke="#d8ff9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 14h5v5" fill="none" stroke="#56e6b2" stroke-width="2.5" stroke-linecap="round"/></svg><span>ZUNO<b>X</b></span></a><nav class="toplinks" aria-label="Hauptnavigation" id="main-navigation"><a href="#home" data-page="home">START</a><a href="#leaderboard" data-page="leaderboard">RANGLISTE</a><a href="#about" data-page="about">ÜBER UNS</a><a href="#account" data-page="account">ACCOUNT</a><a href="clubs.html" id="clubs-nav">CLUBS</a><a href="#ranks" data-page="ranks">ZUNOX+ &amp; RÄNGE</a><a href="#market" data-page="market">MARKET</a><a href="#inbox" data-page="inbox" id="inbox-nav">POSTFACH <span id="inbox-badge" class="inbox-badge" hidden>0</span></a><a href="#feedback" data-page="feedback">BUG REPORT</a><a href="admin.html" id="admin-nav" hidden>ADMIN</a></nav><div class="top-right"><select class="language-select" id="language" aria-label="Language"><option value="de">DE</option><option value="en">EN</option></select><span class="status"><i></i> ALL SYSTEMS ONLINE</span><button class="auth-button" id="auth-open" type="button">LOGIN / SIGN UP</button><div class="profile-chip"><span class="avatar">Z</span><span><strong>GUEST PLAYER</strong><small>LOCAL PROFILE · LVL 1</small><span id="profile-supporter-badge" class="supporter-badge" hidden></span></span></div></div></header>
+<header class="wrap topbar"><a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#14251e" stroke="#b9ff68" stroke-width="2"/><path d="M12 14h24L15 34h21" fill="none" stroke="#d8ff9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 14h5v5" fill="none" stroke="#56e6b2" stroke-width="2.5" stroke-linecap="round"/></svg><span>ZUNO<b>X</b></span></a><nav class="toplinks" aria-label="Hauptnavigation" id="main-navigation"><a href="#home" data-page="home">START</a><a href="#leaderboard" data-page="leaderboard">RANGLISTE</a><a href="#about" data-page="about">ÜBER UNS</a><a href="#account" data-page="account">ACCOUNT</a><a href="#fishing" data-page="fishing">ANGELN</a><a href="clubs.html" id="clubs-nav">CLUBS</a><a href="#ranks" data-page="ranks">ZUNOX+ &amp; RÄNGE</a><a href="#market" data-page="market">MARKET</a><a href="#inbox" data-page="inbox" id="inbox-nav">POSTFACH <span id="inbox-badge" class="inbox-badge" hidden>0</span></a><a href="#feedback" data-page="feedback">BUG REPORT</a><a href="admin.html" id="admin-nav" hidden>ADMIN</a></nav><div class="top-right"><select class="language-select" id="language" aria-label="Language"><option value="de">DE</option><option value="en">EN</option></select><span class="status"><i></i> ALL SYSTEMS ONLINE</span><button class="auth-button" id="auth-open" type="button">LOGIN / SIGN UP</button><div class="profile-chip"><span class="avatar">Z</span><span><strong>GUEST PLAYER</strong><small>LOCAL PROFILE · LVL 1</small><span id="profile-supporter-badge" class="supporter-badge" hidden></span></span></div></div></header>
 <main class="wrap" id="top">
 <section class="page active" data-zunox-page="home" id="page-home" aria-labelledby="home-title"><section class="intro"><div class="welcome"><div class="kicker">ZUNOX / PLAYER HUB — 001</div><h1>Dein nächster<br><span>Run beginnt hier.</span></h1><p>Keine Downloads. Keine komplizierte Anmeldung. Nur gute Spiele. Such dir deine nächste Herausforderung aus und leg direkt los.</p><div class="welcome-actions"><a class="primary" href="#games">SPIELE ENTDECKEN <span>↘</span></a><a class="secondary" href="#home">TAGESMISSION</a></div></div><aside class="mission" id="mission"><div class="kicker">DAILY RUN · 04 DEC</div><h2>Finde dein nächstes Lieblingsspiel.</h2><p>Entdecke heute einen Titel ausserhalb deiner üblichen Kategorie.</p><div class="mission-foot"><a href="#games">MISSION STARTEN ↗</a></div></aside></section>
 <section class="metrics" aria-label="Portal-Informationen"><div class="metric"><span class="metric-icon">◈</span><span><b>19</b><small>SPIELE IM PORTAL</small></span></div><div class="metric"><span class="metric-icon">↯</span><span><b>0 CHF</b><small>IMMER KOSTENLOS</small></span></div><div class="metric"><span class="metric-icon">◎</span><span><b>FREE ACCOUNT</b><small>SOFORT STARTKLAR</small></span></div><div class="metric"><span class="metric-icon">⌁</span><span><b>WEB READY</b><small>DESKTOP & MOBILE</small></span></div></section>
@@ -340,6 +356,51 @@ body.market-chat-aurora .inbox-message{background:linear-gradient(120deg,#1b1b38
 </section>
 </section>
 
+
+
+<section class="page" data-zunox-page="fishing" id="page-fishing" aria-labelledby="fishing-title">
+  <div class="subpage-hero fishing-hero">
+    <div class="kicker">ZUNOX / ANGLER-CLUB</div>
+    <h1 id="fishing-title">FANG DEINEN <span>COIN-MOMENT.</span></h1>
+    <p>Wirf deine Angel aus, entdecke verschiedene Gewässer und sammle Fische. Deine Ruten bleiben für immer – Köder werden pro Wurf verbraucht.</p>
+  </div>
+  <section class="fishing-wallet">
+    <div><div class="kicker">DEIN COIN-KONTO</div><strong id="fishing-coins">—</strong><small> COINS</small></div>
+    <div class="fishing-wallet-stats"><span><b id="fishing-catches">0</b><small>FÄNGE</small></span><span><b id="fishing-boost-active">—</b><small>AKTIVER BOOST</small></span></div>
+  </section>
+  <div id="fishing-status" class="fishing-status" role="status" aria-live="polite">Angelsystem wird geladen …</div>
+  <div class="fishing-main-grid">
+    <section class="info-panel fishing-cast-panel">
+      <div class="kicker">01 / ANGELPLATZ</div><h2>Wo möchtest du angeln?</h2>
+      <label for="fishing-area">Gewässer</label>
+      <select id="fishing-area"><option value="lake">Waldsee · Einsteiger</option><option value="river" disabled>Silberfluss · Pro-Angel</option><option value="deep" disabled>Tiefsee · Kristall-Angel</option></select>
+      <label for="fishing-bait">Köder auswählen</label>
+      <select id="fishing-bait"><option value="none">Ohne Köder · kostenlos</option><option value="worm">Wurm</option><option value="shrimp">Garnele</option><option value="glitter">Glitzerköder</option><option value="lucky">Glücksköder</option><option value="star">Sternenköder</option></select>
+      <div id="fishing-bait-counts" class="fishing-bait-counts">Dein täglicher Ködervorrat wird geladen …</div>
+      <button class="primary fishing-cast-button" id="fishing-cast" type="button">ANGEL AUSWERFEN <span>↗</span></button>
+      <button class="secondary fishing-login-button" id="fishing-login" type="button" hidden>LOGIN / SIGN UP</button>
+      <div class="fishing-catch-result" id="fishing-last-catch"><span>✦</span><div><b>Bereit zum Angeln</b><small>Dein nächster Fang wartet bereits.</small></div></div>
+      <p class="fishing-note">Du verlierst bei einem Wurf keine Coins. Köder erhältst du täglich kostenlos.</p>
+    </section>
+    <section class="info-panel fishing-rods-panel">
+      <div class="kicker">02 / DEINE AUSRÜSTUNG</div><h2>Angelruten</h2>
+      <p class="fishing-muted">Einmal freischalten – dauerhaft behalten.</p>
+      <div id="fishing-rods" class="fishing-rods"></div>
+    </section>
+  </div>
+  <div class="fishing-bottom-grid">
+    <section class="info-panel">
+      <div class="fishing-section-head"><div><div class="kicker">03 / DEIN FANG</div><h2>Fischinventar</h2></div><button class="market-action" id="fishing-sell" type="button" disabled>ALLE VERKAUFEN</button></div>
+      <div id="fishing-fish-list" class="fishing-list"><div class="fishing-empty">Noch keine Fische gefangen.</div></div>
+    </section>
+    <section class="info-panel">
+      <div class="kicker">04 / SELTENE FÄNGE</div><h2>Coin-Booster</h2>
+      <p class="fishing-muted">Booster werden beim Angeln gefunden und von dir aktiviert.</p>
+      <div id="fishing-boost-list" class="fishing-list"><div class="fishing-empty">Noch keine Booster gefunden.</div></div>
+      <div id="fishing-boost-timer" class="fishing-boost-timer">Kein Booster aktiv.</div>
+    </section>
+  </div>
+</section>
 
 <section class="page" data-zunox-page="leaderboard" id="page-leaderboard" aria-labelledby="leaderboard-title"><section class="leaderboard" id="leaderboard"><div class="leaderboard-head"><div><h2 id="leaderboard-title">Community-Ranglisten</h2><div class="leaderboard-sub" id="leaderboard-sub">Vergleiche bald Coins, Spielzeit und weitere echte Spielerstatistiken.</div></div><span class="kicker">COMMUNITY</span></div><div class="leaderboard-list" id="leaderboard-list"><div class="leader-empty">Neue Ranglisten-Kategorien werden vorbereitet. Deine persönlichen Spielrekorde bleiben erhalten.</div></div></section></section>
 <section class="page" data-zunox-page="about" id="page-about" aria-labelledby="about-title">
@@ -462,8 +523,8 @@ document.querySelector('.welcome h1').innerHTML=t.hero;document.querySelector('.
 document.querySelector('.mission .kicker').textContent=t.daily+' · 04 DEC';document.querySelector('.mission h2').textContent=t.mission;document.querySelector('.mission p').textContent=t.missionDesc;document.querySelector('.mission-foot a').textContent=t.start+' ↗';
 document.querySelectorAll('.metric small').forEach((e,i)=>e.textContent=t.metrics[i]);document.querySelector('.library-head .kicker').textContent=t.pick;document.querySelector('.library-head h2').textContent=t.library;document.querySelector('.library-head p').textContent=t.libraryDesc;document.querySelector('.sidepanel h3').textContent=t.filter;document.querySelector('.side-note b').textContent=t.playWay;document.querySelector('.side-note span').textContent=t.favs;search.placeholder=t.search;filters.querySelectorAll('button').forEach(b=>{const raw=b.dataset.category;b.textContent=raw==='Alle'?t.all:raw==='★ Favoriten'?t.favorite:(t.cats[raw]||raw);});document.querySelector('#count').textContent=GAMES.length+' '+(next==='en'?'TITLES':'TITEL');const sortLabel=document.querySelector('.sort-label');if(sortLabel)sortLabel.textContent=GAMES.length+' '+(next==='en'?'TITLES':'TITEL')+' · ZUNOX PICKS';render();}
 
-const pageIds=['home','leaderboard','about','account','ranks','market','inbox','feedback'];
-function showPage(name,updateHash=true){if(name==='games')name='home';if(!pageIds.includes(name))name='home';document.querySelectorAll('main > [data-zunox-page]').forEach(p=>p.classList.toggle('active',p.dataset.zunoxPage===name));document.querySelectorAll('.toplinks a[data-page]').forEach(a=>{if(a.dataset.page===name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(updateHash&&location.hash!=='#'+name)history.pushState({page:name},'', '#'+name);window.scrollTo({top:0,behavior:'instant'});if(name==='leaderboard')loadLeaderboard();if(name==='account'){renderAccountPage();loadMarket();}if(name==='ranks')loadRankInfo();if(name==='market')loadMarket();if(name==='inbox')loadInbox();}
+const pageIds=['home','leaderboard','about','account','fishing','ranks','market','inbox','feedback'];
+function showPage(name,updateHash=true){if(name==='games')name='home';if(!pageIds.includes(name))name='home';document.querySelectorAll('main > [data-zunox-page]').forEach(p=>p.classList.toggle('active',p.dataset.zunoxPage===name));document.querySelectorAll('.toplinks a[data-page]').forEach(a=>{if(a.dataset.page===name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(updateHash&&location.hash!=='#'+name)history.pushState({page:name},'', '#'+name);window.scrollTo({top:0,behavior:'instant'});if(name==='leaderboard')loadLeaderboard();if(name==='fishing')loadFishing();if(name==='account'){renderAccountPage();loadMarket();}if(name==='ranks')loadRankInfo();if(name==='market')loadMarket();if(name==='inbox')loadInbox();}
 function routeFromHash(){const raw=location.hash.replace(/^#/,'')||'home';const key=raw==='games'?'home':raw;showPage(key,false);if(raw==='games')requestAnimationFrame(()=>document.querySelector('#library')?.scrollIntoView({behavior:'smooth',block:'start'}));}
 window.addEventListener('hashchange',routeFromHash);window.addEventListener('popstate',routeFromHash);
 document.querySelectorAll('[data-page]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showPage(a.dataset.page);}));document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();showPage('home');});
@@ -655,6 +716,63 @@ document.querySelector('#auth-logout').addEventListener('click',async()=>{await 
 document.querySelector('#auth-form').addEventListener('submit',e=>{e.preventDefault();authFlow();});
 function loadLeaderboard(){const list=document.querySelector('#leaderboard-list');if(!list)return;list.innerHTML='<div class="leader-empty">Neue Ranglisten-Kategorien werden vorbereitet. Deine persönlichen Spielrekorde bleiben erhalten.</div>';}
 grid.addEventListener('click',e=>{const link=e.target.closest('a.play');if(!link)return;e.preventDefault();if(!zunoxSession?.user){pendingGame=link.getAttribute('href');showAuth('Du brauchst einen ZUNOX-Account, um zu spielen. Melde dich an oder erstelle kostenlos einen.');return;}location.href=link.href;});
+
+
+/* ZUNOX Fishing — all rewards and Coin changes are validated server-side. */
+const fishingRods=[
+ {id:'wood',name:'Holzangel',price:0,detail:'Starterrute · Waldsee',bonus:'Grundwert'},
+ {id:'pro',name:'Pro-Angel',price:2500,detail:'Schaltet den Silberfluss frei',bonus:'+15% Fischwert'},
+ {id:'crystal',name:'Kristall-Angel',price:8000,detail:'Schaltet die Tiefsee frei',bonus:'+35% Fischwert'},
+ {id:'king',name:'Königsangel',price:25000,detail:'Die stärkste Angelrute',bonus:'+60% Fischwert'}
+];
+const fishingBaits=[['worm','Wurm'],['shrimp','Garnele'],['glitter','Glitzer'],['lucky','Glück'],['star','Stern']];
+let fishingData=null,fishingBusy=false;
+function fishingSafe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fishingStatus(message,error=false){const el=document.querySelector('#fishing-status');if(el){el.textContent=message;el.classList.toggle('error',error);}}
+function fishingCoins(data){return data?.unlimitedCoins?'∞':Number(data?.coins||0).toLocaleString('de-CH');}
+function renderFishing(data){
+ fishingData=data||fishingData;if(!fishingData)return;
+ const owned=fishingData.ownedRods||['wood'],baits=fishingData.baitInventory||{},fish=fishingData.fishInventory||[],boosts=fishingData.boostInventory||[];
+ document.querySelector('#fishing-coins').textContent=fishingCoins(fishingData);
+ document.querySelector('#fishing-catches').textContent=Number(fishingData.totalCatches||0).toLocaleString('de-CH');
+ const active=Number(fishingData.activeBoostMultiplier||1),expires=fishingData.activeBoostExpiresAt;
+ document.querySelector('#fishing-boost-active').textContent=active>1&&expires?'×'+active:'—';
+ const activeText=active>1&&expires?'×'+active+' Coin-Boost aktiv · bis '+new Date(expires).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}):'Kein Booster aktiv.';
+ document.querySelector('#fishing-boost-timer').textContent=activeText;
+ const area=document.querySelector('#fishing-area');
+ area.querySelector('option[value="river"]').disabled=!(owned.includes('pro')||owned.includes('crystal')||owned.includes('king'));
+ area.querySelector('option[value="deep"]').disabled=!(owned.includes('crystal')||owned.includes('king'));
+ const baitSelect=document.querySelector('#fishing-bait');
+ for(const [id,label] of fishingBaits){const option=baitSelect.querySelector('option[value="'+id+'"]');const count=Number(baits[id]||0);option.disabled=count<1;option.textContent=label+' · '+count+' übrig';}
+ document.querySelector('#fishing-bait-counts').innerHTML=fishingBaits.map(([id,label])=>'<span>'+label+': <b>'+Number(baits[id]||0)+'</b></span>').join('')+'<span>Ohne Köder: ∞</span>';
+ document.querySelector('#fishing-rods').innerHTML=fishingRods.map(rod=>{const has=owned.includes(rod.id);const action=has?'<span class="tag">BESITZT</span>':'<button class="market-action" data-fishing-buy="'+rod.id+'" type="button">'+(fishingData.unlimitedCoins?'FREI':rod.price.toLocaleString('de-CH')+' ◈')+'</button>';return '<article class="fishing-rod '+(has?'owned':'')+'"><div><b>'+rod.name+'</b><small>'+rod.detail+' · '+rod.bonus+'</small></div>'+action+'</article>';}).join('');
+ document.querySelector('#fishing-fish-list').innerHTML=fish.length?fish.slice().reverse().map(item=>'<div class="fishing-item"><div><b>'+fishingSafe(item.name)+'</b><small>'+fishingSafe(item.rarity)+' · '+fishingSafe(item.area)+'</small></div><strong>'+Number(item.value||0).toLocaleString('de-CH')+' ◈</strong></div>').join(''):'<div class="fishing-empty">Noch keine Fische gefangen. Wirf deine Angel aus!</div>';
+ document.querySelector('#fishing-sell').disabled=!fish.length||fishingBusy;
+ document.querySelector('#fishing-boost-list').innerHTML=boosts.length?boosts.slice().reverse().map(item=>'<div class="fishing-item"><div><b>×'+Number(item.multiplier)+' Coin-Booster</b><small>'+Number(item.minutes)+' Minuten · beim Angeln gefunden</small></div><button class="market-action" data-fishing-boost="'+fishingSafe(item.id)+'" type="button" '+(active>1?'disabled':'')+'>AKTIVIEREN</button></div>').join(''):'<div class="fishing-empty">Noch keine Booster gefunden.</div>';
+ document.querySelector('#fishing-cast').disabled=fishingBusy;
+ document.querySelector('#fishing-cast').textContent=fishingBusy?'WIRD AUSGEWORFEN …':'ANGEL AUSWERFEN ↗';
+}
+async function loadFishing(){
+ const login=document.querySelector('#fishing-login'),cast=document.querySelector('#fishing-cast');
+ if(!zunoxSession?.access_token){fishingStatus('Melde dich mit deinem ZUNOX-Account an, um deine Fänge zu speichern.');login.hidden=false;cast.disabled=true;document.querySelector('#fishing-rods').innerHTML='<div class="fishing-empty">Bitte anmelden, um dauerhaft zu angeln.</div>';return;}
+ login.hidden=true;cast.disabled=false;fishingStatus('Deine Angel-Ausrüstung wird geladen …');
+ try{fishingData=await inboxRequest('fishing-state');renderFishing(fishingData);fishingStatus('Alles bereit. Viel Erfolg am Wasser!');}
+ catch(error){fishingStatus('Angeln konnte nicht geladen werden: '+error.message,true);}
+}
+async function runFishingAction(action,payload={}){
+ if(fishingBusy)return;fishingBusy=true;renderFishing(fishingData);
+ try{const result=await inboxRequest(action,payload);fishingData=result;renderFishing(result);return result;}
+ catch(error){fishingStatus(error.message,true);throw error;}
+ finally{fishingBusy=false;renderFishing(fishingData);}
+}
+document.querySelector('#fishing-login').addEventListener('click',()=>showAuth('Melde dich an oder erstelle kostenlos ein ZUNOX-Profil.'));
+document.querySelector('#fishing-cast').addEventListener('click',async()=>{
+ try{const bait=document.querySelector('#fishing-bait').value,area=document.querySelector('#fishing-area').value;const result=await runFishingAction('fishing-cast',{bait,area});const box=document.querySelector('#fishing-last-catch');if(result.kind==='booster'){box.innerHTML='<span>✦</span><div><b>×'+Number(result.booster.multiplier)+' Coin-Booster gefunden!</b><small>Du hast '+Number(result.booster.minutes)+' Minuten Extra-Coins entdeckt. Aktiviere ihn im Booster-Inventar.</small></div>';fishingStatus('Seltener Fund! Dein Booster liegt jetzt im Inventar.');}else{box.innerHTML='<span>🐟</span><div><b>'+fishingSafe(result.fish.name)+' gefangen!</b><small>'+fishingSafe(result.fish.rarity)+' · Verkaufswert '+Number(result.fish.value).toLocaleString('de-CH')+' Coins</small></div>';fishingStatus('Guter Fang! Dein Fisch liegt jetzt im Inventar.');}}
+ catch(error){}
+});
+document.querySelector('#fishing-rods').addEventListener('click',async event=>{const button=event.target.closest('[data-fishing-buy]');if(!button)return;try{await runFishingAction('fishing-buy-rod',{rodId:button.dataset.fishingBuy});fishingStatus('Angelrute freigeschaltet – sie gehört dir dauerhaft!');}catch(error){}});
+document.querySelector('#fishing-sell').addEventListener('click',async()=>{try{const result=await runFishingAction('fishing-sell-fish');fishingStatus(result.soldCount+' Fische verkauft. Du erhältst '+Number(result.earnedCoins).toLocaleString('de-CH')+' Coins.');}catch(error){}});
+document.querySelector('#fishing-boost-list').addEventListener('click',async event=>{const button=event.target.closest('[data-fishing-boost]');if(!button)return;try{const result=await runFishingAction('fishing-activate-boost',{boostId:button.dataset.fishingBoost});fishingStatus('×'+result.activatedBoost.multiplier+' Coin-Booster für '+result.activatedBoost.minutes+' Minuten aktiviert!');}catch(error){}});
 
 async function enforcePlatformBan(){if(!zunoxSession?.access_token)return;try{const state=await sbRequest('/functions/v1/admin-api',{method:'POST',headers:{Authorization:'Bearer '+zunoxSession.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'status'})});if(!state.banned)return;const cover=document.createElement('div');cover.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:#080d12;color:#eff8f2;text-align:center;font:14px/1.6 system-ui,sans-serif';const reason=String(state.restriction?.reason||'Nicht angegeben').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const until=state.restriction?.expires_at?'Bis '+new Date(state.restriction.expires_at).toLocaleString():'Permanent';cover.innerHTML='<div style="max-width:460px;padding:30px;border:1px solid #70423b;border-radius:16px;background:#101a20"><div style="font-size:24px;font-weight:1000">ZUNOX <span style="color:#ff8878">SUSPENDED</span></div><h1>Dein Account ist gesperrt.</h1><p style="color:#ffb0a4">Grund: '+reason+'</p><p style="color:#91a7a1">'+until+'</p><p style="color:#91a7a1">Der Zugriff auf ZUNOX und alle Spiele ist während des Banns gesperrt.</p></div>';document.body.appendChild(cover);}catch(e){console.warn('ZUNOX moderation status unavailable:',e.message);}}
 search.addEventListener('input',render);document.querySelector('#sort-games').addEventListener('change',render);let savedLanguage='de';try{savedLanguage=localStorage.getItem('zunox-language')||'de';}catch{}setLanguage(savedLanguage);refreshAccount().then(()=>{updateAccountUI();routeFromHash();loadLeaderboard();enforcePlatformBan();startInboxPolling();startRankHeartbeat();if(zunoxSession?.access_token&&location.hash!=='#market')loadMarket();});

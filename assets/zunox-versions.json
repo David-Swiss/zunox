@@ -6,7 +6,7 @@
       "id": "site",
       "name": "ZUNOX Website",
       "path": "index.html",
-      "version": "1.8.0",
+      "version": "1.8.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen, Tastaturfokus, Touch-Feedback und Reduced-Motion.",
         "1.1.0 – Portal als Spiele-Hub mit überarbeitetem Layout, Kategorien, Suche und Spielkatalog.",
@@ -22,7 +22,8 @@
         "1.7.1 – Fishing-Login-Refresh, Aktionssperren gegen Doppelklicks, serverseitiger Wurf-Cooldown, Inventarlimits, korrekte Booster-Verteilung und eigener Fish-Sale-Transaktionstyp; Portal wird jetzt ebenfalls durch die statische QA geprüft.",
         "1.7.2 – Fishing-Ansicht beim Accountwechsel sicher geleert, Login-/Ladezustände gehärtet und Coin-Booster mit Live-Countdown sowie korrekter Ablaufbehandlung ergänzt; Fishing- und Portal-Smoke-Checks in QA erweitert.",
         "1.7.3 – Fishing-Navigation in Deutsch und Englisch vereinheitlicht; Wallet, Status, Inventarlisten und mobile Karten an das gemeinsame ZUNOX-Panel-Design angepasst.",
-        "1.8.0 – Angelwürfe kosten 100 Coins; Ködershop mit Mengenwahl bis 100 und drei neuen Premiumködern; Korallenriff und Abgrund mit erweitertem Fisch- und Lootpool; animiertes Fisch-Emoji bei jedem Wurf."
+        "1.8.0 – Angelwürfe kosten 1.000 Coins; Ködershop mit Mengenwahl bis 100 und drei neuen Premiumködern; Korallenriff und Abgrund mit erweitertem Fisch- und Lootpool; animiertes Fisch-Emoji bei jedem Wurf.",
+        "1.8.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -30,7 +31,7 @@
       "id": "admin",
       "name": "ZUNOX Admin",
       "path": "admin.html",
-      "version": "1.5.3",
+      "version": "1.5.4",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen.",
         "1.1.0 – Sicheres Admin- und Moderationsdashboard mit geschützter API aufgebaut.",
@@ -40,7 +41,8 @@
         "1.5.0 – Moderationsaktionen, Ban-/Unban-Sicherheit, Bestätigungen und Feedback verbessert.",
         "1.5.1 – Aktive Bans und Mutes mit Grund und Ablaufdatum in allen Spielerverwaltungs-, Rang-, Team- und Empfängerlisten sichtbar gemacht.",
         "1.5.2 – Unbegrenztes Admin-Coin-Guthaben wird in der Rangliste angezeigt.",
-        "1.5.3 – Owner-Admin kann sein eigenes Profil, Coins/Spielzeit und Supporter-Rang verwalten; Owner-Team-Rang bleibt geschützt."
+        "1.5.3 – Owner-Admin kann sein eigenes Profil, Coins/Spielzeit und Supporter-Rang verwalten; Owner-Team-Rang bleibt geschützt.",
+        "1.5.4 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -48,13 +50,14 @@
       "id": "clubs",
       "name": "ZUNOX Clubs",
       "path": "clubs.html",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame UI-/Accessibility-Verbesserungen.",
         "1.1.0 – ZUNOX Clubs und Community-Hub mit Chat eingeführt.",
         "1.2.0 – Owner-weite Moderationskonsole und Chat-Benachrichtigungen ergänzt.",
         "1.3.0 – Club-Hub aufgeräumt und Spielertools einklappbar gemacht.",
-        "1.4.0 – Ausrüstbare ZUNOX-Chat-Themes aus dem Cosmetic Market werden im Club-Chat angewendet."
+        "1.4.0 – Ausrüstbare ZUNOX-Chat-Themes aus dem Cosmetic Market werden im Club-Chat angewendet.",
+        "1.4.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -62,12 +65,13 @@
       "id": "chess",
       "name": "ZUNOX Chess Arena",
       "path": "games/chess/",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Schach-Bots mit mehreren Elo-Stufen und Spielauswertung erweitert.",
         "1.2.0 – Online-1v1 mit Raumcode/Peer-Verbindung, Remisbehandlung und Kopierfunktion ergänzt.",
-        "1.3.0 – Verbindungszustände, Bot-Züge und Statistiktrennung für Online-Partien gehärtet."
+        "1.3.0 – Verbindungszustände, Bot-Züge und Statistiktrennung für Online-Partien gehärtet.",
+        "1.3.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -75,10 +79,11 @@
       "id": "prism-relay",
       "name": "Prism Relay",
       "path": "games/prism-relay/",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
-        "1.1.0 – Interaktives Erststart-Tutorial, In-Game-Hilfe und zuverlässige iPad-Touch-Eingabe ergänzt; 18 Level automatisiert validiert."
+        "1.1.0 – Interaktives Erststart-Tutorial, In-Game-Hilfe und zuverlässige iPad-Touch-Eingabe ergänzt; 18 Level automatisiert validiert.",
+        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -86,12 +91,13 @@
       "id": "wobble-rumble",
       "name": "Wobble Rumble",
       "path": "games/wobble-brawl/",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Rematch-/Replay-Abläufe und Neustartverhalten repariert; Bewegung und Dash ergänzt.",
         "1.2.0 – Fünf-Spiele-Gameplay-Pass mit Speicherkompatibilität und Bewegungsverbesserungen.",
-        "1.3.0 – Bot-Balance und Match-Fairness überarbeitet."
+        "1.3.0 – Bot-Balance und Match-Fairness überarbeitet.",
+        "1.3.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -99,13 +105,14 @@
       "id": "pizza-panic-rush",
       "name": "Pizza Panic Rush",
       "path": "games/panic-pizza/",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Pizza Rush zum Stadt-Liefer-Arcade-Spiel umgebaut; Strassen, Verkehr und Lieferziele überarbeitet.",
         "1.2.0 – Liefer-Loop, Zeitdruck und Zielpositionen verbessert.",
         "1.3.0 – Neustartstabilität, Partikel und mobile Canvas-Performance optimiert.",
-        "1.4.0 – Viewport-/Strassenbegrenzungen für mobile Geräte nachgebessert."
+        "1.4.0 – Viewport-/Strassenbegrenzungen für mobile Geräte nachgebessert.",
+        "1.4.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -113,9 +120,10 @@
       "id": "skyforge",
       "name": "SkyForge",
       "path": "games/flight-sim/",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "versionHistory": [
-        "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht; Eingabestabilität des Flight Sims nachgebessert."
+        "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht; Eingabestabilität des Flight Sims nachgebessert.",
+        "1.0.2 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -123,7 +131,7 @@
       "id": "lumen-realm",
       "name": "Lumen Realm",
       "path": "games/lumen-realm/",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Kampf-, Gegner-, Truhen-, Waffen- und Beute-System sowie Dorf-NPCs und Quests ergänzt.",
@@ -131,7 +139,8 @@
         "1.3.0 – Fünf Dungeons mit eigenen Rätseln, Bossen und Fortschrittsspeicherung ergänzt.",
         "1.4.0 – Startmenü und mobile Startaktionen repariert; Weltwahl entfernt.",
         "1.5.0 – Karte, Biome, Baumgrafik und Steuerung erweitert/überarbeitet.",
-        "1.6.0 – Drei Postgame-Welten, seltene Materialien, Ausrüstungsslots und Epilog-Quests ergänzt; Modul-Syntaxfehler behoben."
+        "1.6.0 – Drei Postgame-Welten, seltene Materialien, Ausrüstungsslots und Epilog-Quests ergänzt; Modul-Syntaxfehler behoben.",
+        "1.6.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -139,10 +148,11 @@
       "id": "aetherfall",
       "name": "AETHERFALL — The Lost Grove",
       "path": "games/aetherfall-rebuild/",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
-        "1.1.0 – Pause-/Auto-Pause, Fokusverlust-Sicherheit, mobile Pause-Schaltfläche und Eingabe-/Kamerahinweise verbessert."
+        "1.1.0 – Pause-/Auto-Pause, Fokusverlust-Sicherheit, mobile Pause-Schaltfläche und Eingabe-/Kamerahinweise verbessert.",
+        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -150,10 +160,11 @@
       "id": "neon-grapple",
       "name": "Neon Grapple",
       "path": "games/neon-swing/",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
-        "1.1.0 – Ersten Swing verzeihender gestaltet und Best-Streak-/Release-Tracking verbessert."
+        "1.1.0 – Ersten Swing verzeihender gestaltet und Best-Streak-/Release-Tracking verbessert.",
+        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -161,9 +172,10 @@
       "id": "chain-reaction",
       "name": "Chain Reaction",
       "path": "chain-blast/",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "versionHistory": [
-        "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht."
+        "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
+        "1.0.2 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -171,13 +183,14 @@
       "id": "neon-bastion",
       "name": "Neon Bastion",
       "path": "games/neon-bastion/",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Ausbau der Tower-Defense-Spielschleife und unterschiedlicher Turmklassen.",
         "1.2.0 – Weitere Spielphasen, Maps und Gegner-/Run-Systeme ergänzt.",
         "1.3.0 – Phase 4 mit Schlachtfeldern, Commandern, Mutatoren und Relikt-Builds ergänzt.",
-        "1.4.0 – Prozedurale Soundeffekte, Soundsteuerung und zuverlässiges Audio-Unlock ergänzt."
+        "1.4.0 – Prozedurale Soundeffekte, Soundsteuerung und zuverlässiges Audio-Unlock ergänzt.",
+        "1.4.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -185,12 +198,13 @@
       "id": "voidfall-survivors",
       "name": "Voidfall Survivors",
       "path": "games/void-survivors/",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Gegnerwellen und Boss-Schwierigkeit überarbeitet.",
         "1.2.0 – Schwierigkeitskurve und Wellenintensität nachjustiert.",
-        "1.3.0 – Phantom-Schiff als neue spielbare Option ergänzt und Startbonus repariert."
+        "1.3.0 – Phantom-Schiff als neue spielbare Option ergänzt und Startbonus repariert.",
+        "1.3.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -198,11 +212,12 @@
       "id": "neon-orbit",
       "name": "Neon Orbit: Hyperdrive",
       "path": "neon-orbit/",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Schwierigkeit, Ringgrössen, Tempo und Leben für fairere Runs angepasst.",
-        "1.2.0 – Pause bei Fokusverlust ergänzt."
+        "1.2.0 – Pause bei Fokusverlust ergänzt.",
+        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -210,12 +225,13 @@
       "id": "driftline-arena",
       "name": "Driftline Arena",
       "path": "drift-arena/",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Fahrverhalten, Grip und Streckenführung überarbeitet.",
         "1.2.0 – Sichere Speicherzugriffe und Storage-Fallbacks ergänzt.",
-        "1.3.0 – Grasverhalten und Grip-Upgrades neu abgestimmt."
+        "1.3.0 – Grasverhalten und Grip-Upgrades neu abgestimmt.",
+        "1.3.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -223,11 +239,12 @@
       "id": "rival-strike",
       "name": "Rival Strike: Zero Hour",
       "path": "shooter/",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – QWERTZ-Steuerung und FPS-Controls ergänzt.",
-        "1.2.0 – Bot-Druck und Schwierigkeitsbalance angepasst."
+        "1.2.0 – Bot-Druck und Schwierigkeitsbalance angepasst.",
+        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -235,11 +252,12 @@
       "id": "chicken-valley",
       "name": "Chicken Valley Tycoon",
       "path": "farm/",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Tägliche Farm-Aufträge, persistente Wallet und Inventarinteraktionen ergänzt.",
-        "1.2.0 – Pause-Menü, Fokus-Sicherheit, Touch-Steuerung und responsive Oberfläche verbessert."
+        "1.2.0 – Pause-Menü, Fokus-Sicherheit, Touch-Steuerung und responsive Oberfläche verbessert.",
+        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -247,11 +265,12 @@
       "id": "ballstorm",
       "name": "Ballstorm: Breakout",
       "path": "games/ballstorm/",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Combo-Rekordanzeige und fünf Spiele umfassende Progressionsverbesserungen ergänzt.",
-        "1.2.0 – Boss-Telegraphen und Positionserfassung beim Schuss verbessert."
+        "1.2.0 – Boss-Telegraphen und Positionserfassung beim Schuss verbessert.",
+        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -259,11 +278,12 @@
       "id": "courtside-3pt",
       "name": "COURTSIDE: 3PT Rush",
       "path": "games/courtside-3pt/",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Basketball-Arcade-Spiel mit Streak-/Rekordfortschritt ergänzt.",
-        "1.2.0 – Pause/Resume/Restart, mobile Render-Performance und Persistenz persönlicher Streaks verbessert."
+        "1.2.0 – Pause/Resume/Restart, mobile Render-Performance und Persistenz persönlicher Streaks verbessert.",
+        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -271,13 +291,14 @@
       "id": "crystal-duel",
       "name": "Crystal Duel",
       "path": "games/crystal-duel/",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
         "1.1.0 – Bot-Duelle, Match-Fortschritt, Hotbar und Spielstatistiken ergänzt.",
         "1.2.0 – CPvP-Kampfsystem mit Kristall-Explosionen, Rüstung, Heilung und Bot-Taktik ergänzt.",
         "1.3.0 – Bewegung, Touch-Steuerung, Dash und Parier-Fähigkeiten erweitert; Start-/CDN-Fehler behoben.",
-        "1.4.0 – Mobile Pause setzt Joystick- und Kamera-Touchzustände zuverlässig zurück."
+        "1.4.0 – Mobile Pause setzt Joystick- und Kamera-Touchzustände zuverlässig zurück.",
+        "1.4.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -285,10 +306,11 @@
       "id": "frontlines-1939",
       "name": "FRONTLINES 1939",
       "path": "games/frontlines-1939/",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
-        "1.1.0 – Vollständiges Strategiespiel aus acht Entwicklungsphasen integriert; Kampagnenstart, Provinzkarte und Touch-Länderauswahl nachgebessert."
+        "1.1.0 – Vollständiges Strategiespiel aus acht Entwicklungsphasen integriert; Kampagnenstart, Provinzkarte und Touch-Länderauswahl nachgebessert.",
+        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
@@ -296,10 +318,11 @@
       "id": "abyss-diver",
       "name": "ABYSS DIVER",
       "path": "games/abyss-diver/",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "versionHistory": [
         "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
-        "1.1.0 – Complete Edition mit fünf Tiefsee-Zonen, Kreaturen, Bossen, Aufträgen, Hangar, U-Booten, Kodex und Erfolgen integriert; Spielzeit-Tracking ergänzt."
+        "1.1.0 – Complete Edition mit fünf Tiefsee-Zonen, Kreaturen, Bossen, Aufträgen, Hangar, U-Booten, Kodex und Erfolgen integriert; Spielzeit-Tracking ergänzt.",
+        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     }

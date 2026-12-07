@@ -332,10 +332,11 @@
       "id": "team-center",
       "name": "ZUNOX Team Center",
       "path": "tickets.html",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "versionHistory": [
         "1.0.1 – Separater Bereich für Mod-Bewerbungen, Bewerbungsprüfung, interne Notizen und Statusmeldungen ergänzt.",
-        "1.0.2 – Bewerbungsstatus lässt sich im Team Center korrekt anzeigen und zurücksetzen."
+        "1.0.2 – Bewerbungsstatus lässt sich im Team Center korrekt anzeigen und zurücksetzen.",
+        "1.0.3 – Mod-Bewerbungen sind ausschliesslich für den Owner sichtbar und verwaltbar."
       ]
     }
   ],

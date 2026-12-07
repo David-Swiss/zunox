@@ -69,7 +69,7 @@ body.market-chat-aurora .chat-msg strong{color:#d0b7ff}
   const OWNER_ID = "882282c8-df8a-4015-b901-f5ac3f3353b1";
   const session = (() => { try { return JSON.parse(localStorage.getItem("zunox-auth-session") || "null"); } catch { return null; } })();
   const cfg = window.ZUNOX_SUPABASE || {};
-  let hub = null, directory = [], selected = null, clubData = null, tab = "overview", globalClubSelected = null, clubNotifications = [], notificationUnread = 0, lastNotificationIds = new Set();
+  let hub = null, directory = [], selected = null, clubData = null, tab = "overview", globalClubSelected = null, clubNotifications = [], notificationUnread = 0, lastNotificationIds = new Set(), notificationBusy = false, chatRefreshBusy = false;
   const permissionNames = {manage_club:"Club-Einstellungen verwalten",invite_members:"Mitglieder einladen",approve_requests:"Beitrittsanfragen annehmen",kick_members:"Mitglieder entfernen",manage_roles:"Rollen & Rechte vergeben",moderate_chat:"Beiträge & Chat moderieren",publish_announcements:"Ankündigungen schreiben",manage_events:"Events erstellen/verwalten"};
   const roleDefaults = {admin:Object.keys(permissionNames),moderator:["moderate_chat","publish_announcements"],member:[]};
   const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -133,6 +133,8 @@ body.market-chat-aurora .chat-msg strong{color:#d0b7ff}
     catch(e){clubData=null;$("#club-view").innerHTML='<div class="notice">'+esc(e.message)+'</div>';}
   }
   async function loadNotifications(showToast=true){
+    if(notificationBusy||document.hidden)return;
+    notificationBusy=true;
     try{
       const d=await call("club-notifications");clubNotifications=d.notifications||[];notificationUnread=d.unread||0;
       $("#club-notification-panel").classList.toggle("hidden",clubNotifications.length===0);
@@ -141,13 +143,14 @@ body.market-chat-aurora .chat-msg strong{color:#d0b7ff}
       const fresh=clubNotifications.filter(n=>!n.read_at&&!lastNotificationIds.has(n.id));
       if(showToast&&fresh.length){const n=fresh[0];$("#toast").innerHTML='<strong>Neue Club-Nachricht</strong><br>'+esc(n.club_name)+': '+esc(n.body);$("#toast").classList.remove("hidden");window.clearTimeout(window.__zunoxToastTimer);window.__zunoxToastTimer=window.setTimeout(()=>$("#toast").classList.add("hidden"),6500);}
       lastNotificationIds=new Set(clubNotifications.map(n=>n.id));
-    }catch(e){console.warn("Club-Benachrichtigungen:",e.message);}
+    }catch(e){console.warn("Club-Benachrichtigungen:",e.message);}finally{notificationBusy=false;}
   }
   async function markClubNotificationsRead(clubId){
     await call("club-notifications-read",{clubId});await loadNotifications(false);
   }
   async function refreshVisibleChat(){
-    if(!selected||tab!=="chat"||document.hidden)return;
+    if(!selected||tab!=="chat"||document.hidden||chatRefreshBusy)return;
+    chatRefreshBusy=true;
     try{
       const d=await call("club-chat-recent",{clubId:selected});
       if(!clubData)return;
@@ -156,7 +159,7 @@ body.market-chat-aurora .chat-msg strong{color:#d0b7ff}
       const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
       list.innerHTML=(clubData.messages||[]).map(x=>'<div class="chat-msg"><div class="row between"><strong>'+esc(x.username)+'</strong><small>'+new Date(x.created_at).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})+'</small></div><p>'+esc(x.body)+'</p>'+(can("moderate_chat")?'<button class="button-small danger" data-delete-chat="'+x.id+'">Entfernen</button>':"")+'</div>').join("")||'<span class="muted small">Noch keine Nachrichten.</span>';
       if(nearBottom)list.scrollTop=list.scrollHeight;
-    }catch(e){console.warn("Chat-Aktualisierung:",e.message);}
+    }catch(e){console.warn("Chat-Aktualisierung:",e.message);}finally{chatRefreshBusy=false;}
   }
   function renderClub() {
     if(!clubData)return;
@@ -255,8 +258,8 @@ body.market-chat-aurora .chat-msg strong{color:#d0b7ff}
   $("#club-search").addEventListener("input",renderDirectory);
   $("#notifications-refresh").addEventListener("click",()=>loadNotifications(false));
   $("#refresh").addEventListener("click",refresh);
-  window.setInterval(()=>{if(!document.hidden)loadNotifications(true);},12000);
-  window.setInterval(()=>refreshVisibleChat(),6000);
+  window.setInterval(()=>{if(!document.hidden)loadNotifications(true);},30000);
+  window.setInterval(()=>refreshVisibleChat(),15000);
   $("#scroll-create").addEventListener("click",()=>{$("#create-panel").open=true;$("#create-panel").scrollIntoView({behavior:"smooth"});});
   refresh();
 })();

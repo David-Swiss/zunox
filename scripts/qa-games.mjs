@@ -87,6 +87,38 @@ for (const file of jsFiles) {
   checkImports(file, source);
 }
 
+const portalFile = path.join(root, "index.html");
+if (fs.existsSync(portalFile)) {
+  const portal = fs.readFileSync(portalFile, "utf8");
+  const requiredFishingHooks = [
+    'data-page="fishing"',
+    'data-zunox-page="fishing"',
+    "if(name==='fishing')loadFishing()",
+    "inboxRequest('fishing-state')",
+    "inboxRequest(action,payload)",
+    "fishing-activate-boost",
+    "function clearFishingView(message)",
+    "function updateFishingBoostClock()"
+  ];
+  for (const hook of requiredFishingHooks) {
+    if (!portal.includes(hook)) errors.push(`Missing fishing portal hook: ${hook}`);
+  }
+  if (/const action=has\?/.test(portal)) {
+    errors.push("Fishing rod renderer reassigns a const action variable.");
+  }
+  for (const match of portal.matchAll(/\bid="([^"]+)"/g)) {
+    const id = match[1];
+    const occurrences = [...portal.matchAll(new RegExp(`\\\\bid=["']${id.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\for (const file of jsFiles) {
+  const source = fs.readFileSync(file, "utf8");
+  checkSyntax(file, source, true);
+  checkImports(file, source);
+}
+
+console.log(`ZUNOX game QA: ${htmlFiles.length} HTML pages, ${jsFiles.length} JavaScript files checked.`);")}["']`, "g"))];
+    if (occurrences.length > 1) errors.push(`Duplicate id in index.html: ${id}`);
+  }
+}
+
 console.log(`ZUNOX game QA: ${htmlFiles.length} HTML pages, ${jsFiles.length} JavaScript files checked.`);
 if (errors.length) {
   console.error(`Found ${errors.length} issue(s):`);

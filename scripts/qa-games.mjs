@@ -101,7 +101,7 @@ if (fs.existsSync(portalFile)) {
     "function updateFishingBoostClock()",
     "fishing-buy-bait",
     "fishing-buy-bait',{baitId,quantity}",
-    "ANGEL AUSWERFEN · 100 COINS",
+    "ANGEL AUSWERFEN · 1.000 COINS",
     "Korallenriff · Kristall-Angel",
     "Urzeitköder"
   ];

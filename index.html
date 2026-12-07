@@ -765,7 +765,7 @@ function clearFishingView(message){
  document.querySelector('#fishing-boost-list').innerHTML='<div class="fishing-empty">Deine Booster werden nach dem Login geladen.</div>';
  document.querySelector('#fishing-sell').disabled=true;
  document.querySelector('#fishing-cast').disabled=true;
- document.querySelector('#fishing-login').hidden=false;
+ document.querySelector('#fishing-login').hidden=!!zunoxSession?.access_token;
  if(message)fishingStatus(message);
 }
 function updateFishingBoostClock(){

@@ -259,7 +259,17 @@ body.market-theme-aurora{background:radial-gradient(ellipse at 10% 0%,#27315a 0,
 
 .fishing-cast-panel h2,.fishing-rods-panel h2,.fishing-bottom-grid h2{margin:7px 0 14px;font-size:21px}.fishing-cast-panel label{display:block;margin:12px 0 5px;color:#b8c9c1;font-size:11px;font-weight:850}.fishing-cast-panel select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#08120f;color:white}
 .fishing-bait-counts{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0;color:var(--muted);font-size:10px}.fishing-bait-counts span{padding:5px 8px;border:1px solid #ffffff15;border-radius:6px;background:#08120f}
-.fishing-cast-button{width:100%;justify-content:center;margin-top:10px;border:0;cursor:pointer}.fishing-login-button{width:100%;justify-content:center;margin-top:8px;cursor:pointer}
+.fishing-cast-button{width:100%;justify-content:center;margin-top:10px;border:0;cursor:pointer}.fishing-bait-shop{margin:12px 0;padding:11px;border:1px solid #29433b;border-radius:10px;background:#101b20}
+.fishing-shop-heading{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:10px;letter-spacing:.8px}
+.fishing-shop-heading small,.fishing-shop-total{color:var(--muted);font-size:10px;letter-spacing:0}
+.fishing-shop-controls{display:grid;grid-template-columns:minmax(0,1fr) 76px auto;gap:7px}
+.fishing-shop-controls select,.fishing-shop-controls input{min-width:0;width:100%;padding:10px 8px;border:1px solid #294044;border-radius:8px;background:#0b1519;color:#eaf5ed;font:inherit;font-size:10px}
+.fishing-shop-controls button{padding:9px 12px}.fishing-shop-total{display:block;margin-top:8px}
+.fishing-cast-animation{animation:fishing-cast-pulse .9s ease-in-out infinite alternate}
+.fishing-fish-emoji{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:#b9ff6818;font-size:25px;animation:fishing-fish-bob .7s ease-in-out infinite alternate}
+@keyframes fishing-fish-bob{from{transform:translateY(4px) rotate(-8deg)}to{transform:translateY(-5px) rotate(8deg)}}
+@keyframes fishing-cast-pulse{from{border-color:#385044;box-shadow:0 0 0 #b9ff6800}to{border-color:#b9ff68;box-shadow:0 0 24px #b9ff6825}}
+@media(max-width:430px){.fishing-shop-controls{grid-template-columns:minmax(0,1fr) 68px}.fishing-shop-controls button{grid-column:1/-1;width:100%}}.fishing-login-button{width:100%;justify-content:center;margin-top:8px;cursor:pointer}
 .fishing-catch-result{display:flex;align-items:center;gap:12px;min-height:66px;margin-top:15px;padding:12px;border:1px solid #6c8a5944;border-radius:10px;background:#142019}.fishing-catch-result>span{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#b9ff6818;color:var(--acid);font-size:19px}.fishing-catch-result b,.fishing-catch-result small{display:block}.fishing-catch-result small{margin-top:3px;color:var(--muted);font-size:10px}.fishing-note,.fishing-muted{color:var(--muted);font-size:10px;line-height:1.6}
 .fishing-rods{display:grid;gap:8px}.fishing-rod{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #ffffff14;border-radius:9px;background:#0b1519}.fishing-rod.owned{border-color:#789b5555;background:#142019}.fishing-rod b,.fishing-rod small{display:block}.fishing-rod small{margin-top:3px;color:var(--muted);font-size:10px}.fishing-rod .market-action{white-space:nowrap}
 .fishing-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.fishing-list{display:grid;gap:7px}.fishing-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #ffffff12;border-radius:8px;background:#0b1519}.fishing-item b,.fishing-item small{display:block}.fishing-item small{margin-top:2px;color:var(--muted);font-size:10px}.fishing-item .market-action{white-space:nowrap}
@@ -383,14 +393,20 @@ body.market-chat-aurora .inbox-message{background:linear-gradient(120deg,#1b1b38
     <section class="info-panel fishing-cast-panel">
       <div class="kicker">01 / ANGELPLATZ</div><h2>Wo möchtest du angeln?</h2>
       <label for="fishing-area">Gewässer</label>
-      <select id="fishing-area"><option value="lake">Waldsee · Einsteiger</option><option value="river" disabled>Silberfluss · Pro-Angel</option><option value="deep" disabled>Tiefsee · Kristall-Angel</option></select>
+      <select id="fishing-area"><option value="lake">Waldsee · Einsteiger</option><option value="river" disabled>Silberfluss · Pro-Angel</option><option value="deep" disabled>Tiefsee · Kristall-Angel</option><option value="reef" disabled>Korallenriff · Kristall-Angel</option><option value="abyss" disabled>Abgrund · Königsangel</option></select>
       <label for="fishing-bait">Köder auswählen</label>
-      <select id="fishing-bait"><option value="none">Ohne Köder · kostenlos</option><option value="worm">Wurm</option><option value="shrimp">Garnele</option><option value="glitter">Glitzerköder</option><option value="lucky">Glücksköder</option><option value="star">Sternenköder</option></select>
-      <div id="fishing-bait-counts" class="fishing-bait-counts">Dein täglicher Ködervorrat wird geladen …</div>
-      <button class="primary fishing-cast-button" id="fishing-cast" type="button">ANGEL AUSWERFEN <span>↗</span></button>
+      <select id="fishing-bait"><option value="none">Ohne Spezialköder</option><option value="worm">Wurm</option><option value="shrimp">Garnele</option><option value="glitter">Glitzerköder</option><option value="lucky">Glücksköder</option><option value="star">Sternenköder</option><option value="pearl">Perlenköder</option><option value="abyss">Abgrundköder</option><option value="ancient">Urzeitköder</option></select>
+      <div id="fishing-bait-counts" class="fishing-bait-counts">Dein Ködervorrat wird geladen …</div>
+      <div class="fishing-bait-shop"><div class="fishing-shop-heading"><b>KÖDER-SHOP</b><small>Bis zu 100 Stück pro Kauf</small></div>
+        <div class="fishing-shop-controls">
+          <select id="fishing-buy-bait" aria-label="Köder zum Kaufen"><option value="worm">Wurm · 80 Coins</option><option value="shrimp">Garnele · 180 Coins</option><option value="glitter">Glitzerköder · 350 Coins</option><option value="lucky">Glücksköder · 500 Coins</option><option value="star">Sternenköder · 900 Coins</option><option value="pearl">Perlenköder · 1.400 Coins</option><option value="abyss">Abgrundköder · 2.200 Coins</option><option value="ancient">Urzeitköder · 3.500 Coins</option></select>
+          <input id="fishing-bait-quantity" type="number" min="1" max="100" step="1" value="1" inputmode="numeric" aria-label="Anzahl Köder">
+          <button class="market-action" id="fishing-buy-bait" type="button">KAUFEN</button>
+        </div><small class="fishing-shop-total" id="fishing-bait-total">Gesamt: 80 Coins</small></div>
+      <button class="primary fishing-cast-button" id="fishing-cast" type="button">ANGEL AUSWERFEN · 100 COINS <span>↗</span></button>
       <button class="secondary fishing-login-button" id="fishing-login" type="button" hidden>LOGIN / SIGN UP</button>
-      <div class="fishing-catch-result" id="fishing-last-catch"><span>✦</span><div><b>Bereit zum Angeln</b><small>Dein nächster Fang wartet bereits.</small></div></div>
-      <p class="fishing-note">Du verlierst bei einem Wurf keine Coins. Köder erhältst du täglich kostenlos.</p>
+      <div class="fishing-catch-result" id="fishing-last-catch"><span>🐟</span><div><b>Bereit zum Angeln</b><small>Dein nächster Fang wartet bereits.</small></div></div>
+      <p class="fishing-note">Jeder Wurf kostet 100 Coins. Bessere Köder erhöhen deine Chance auf seltene und wertvolle Fänge.</p>
     </section>
     <section class="info-panel fishing-rods-panel">
       <div class="kicker">02 / DEINE AUSRÜSTUNG</div><h2>Angelruten</h2>
@@ -735,7 +751,10 @@ const fishingRods=[
  {id:'crystal',name:'Kristall-Angel',price:8000,detail:'Schaltet die Tiefsee frei',bonus:'+35% Fischwert'},
  {id:'king',name:'Königsangel',price:25000,detail:'Die stärkste Angelrute',bonus:'+60% Fischwert'}
 ];
-const fishingBaits=[['worm','Wurm'],['shrimp','Garnele'],['glitter','Glitzer'],['lucky','Glück'],['star','Stern']];
+const fishingBaits=[['worm','Wurm'],['shrimp','Garnele'],['glitter','Glitzer'],['lucky','Glück'],['star','Stern'],['pearl','Perle'],['abyss','Abgrund'],['ancient','Urzeit']];
+const fishingBaitPrices={worm:80,shrimp:180,glitter:350,lucky:500,star:900,pearl:1400,abyss:2200,ancient:3500};
+const fishingAreas={lake:'Waldsee',river:'Silberfluss',deep:'Tiefsee',reef:'Korallenriff',abyss:'Abgrund'};
+const fishingRarityLabels={common:'Gewöhnlich',rare:'Selten',epic:'Episch',legendary:'Legendär'};
 let fishingData=null,fishingBusy=false,fishingClockTimer=null;
 function fishingSafe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fishingStatus(message,error=false){const el=document.querySelector('#fishing-status');if(el){el.textContent=message;el.classList.toggle('error',error);}}
@@ -753,15 +772,23 @@ function renderFishing(data){
  const area=document.querySelector('#fishing-area');
  area.querySelector('option[value="river"]').disabled=!(owned.includes('pro')||owned.includes('crystal')||owned.includes('king'));
  area.querySelector('option[value="deep"]').disabled=!(owned.includes('crystal')||owned.includes('king'));
+ area.querySelector('option[value="reef"]').disabled=!(owned.includes('crystal')||owned.includes('king'));
+ area.querySelector('option[value="abyss"]').disabled=!owned.includes('king');
  const baitSelect=document.querySelector('#fishing-bait');
  for(const [id,label] of fishingBaits){const option=baitSelect.querySelector('option[value="'+id+'"]');const count=Number(baits[id]||0);option.disabled=count<1;option.textContent=label+' · '+count+' übrig';}
- document.querySelector('#fishing-bait-counts').innerHTML=fishingBaits.map(([id,label])=>'<span>'+label+': <b>'+Number(baits[id]||0)+'</b></span>').join('')+'<span>Ohne Köder: ∞</span>';
+ document.querySelector('#fishing-bait-counts').innerHTML=fishingBaits.map(([id,label])=>'<span>'+label+': <b>'+Number(baits[id]||0)+'</b></span>').join('')+'<span>Ohne Spezialköder: ∞</span>';
+ const buyType=document.querySelector('#fishing-buy-bait').value;
+ const qtyInput=document.querySelector('#fishing-bait-quantity');
+ const qty=Math.max(1,Math.min(100,Math.floor(Number(qtyInput.value)||1)));
+ qtyInput.value=String(qty);
+ document.querySelector('#fishing-bait-total').textContent='Gesamt: '+(fishingBaitPrices[buyType]*qty).toLocaleString('de-CH')+' Coins';
+ document.querySelector('#fishing-buy-bait').disabled=fishingBusy;
  document.querySelector('#fishing-rods').innerHTML=fishingRods.map(rod=>{const has=owned.includes(rod.id);let action=has?'<span class="tag">BESITZT</span>':'<button class="market-action" data-fishing-buy="'+rod.id+'" type="button">'+(fishingData.unlimitedCoins?'FREI':rod.price.toLocaleString('de-CH')+' ◈')+'</button>';if(fishingBusy&&!has)action='<button class="market-action" type="button" disabled>BITTE WARTEN</button>';return '<article class="fishing-rod '+(has?'owned':'')+'"><div><b>'+rod.name+'</b><small>'+rod.detail+' · '+rod.bonus+'</small></div>'+action+'</article>';}).join('');
- document.querySelector('#fishing-fish-list').innerHTML=fish.length?fish.slice().reverse().map(item=>'<div class="fishing-item"><div><b>'+fishingSafe(item.name)+'</b><small>'+fishingSafe(item.rarity)+' · '+fishingSafe(item.area)+'</small></div><strong>'+Number(item.value||0).toLocaleString('de-CH')+' ◈</strong></div>').join(''):'<div class="fishing-empty">Noch keine Fische gefangen. Wirf deine Angel aus!</div>';
+ document.querySelector('#fishing-fish-list').innerHTML=fish.length?fish.slice().reverse().map(item=>'<div class="fishing-item"><div><b>'+fishingSafe(item.name)+'</b><small>'+fishingSafe(fishingRarityLabels[item.rarity]||item.rarity)+' · '+fishingSafe(fishingAreas[item.area]||item.area)+'</small></div><strong>'+Number(item.value||0).toLocaleString('de-CH')+' ◈</strong></div>').join(''):'<div class="fishing-empty">Noch keine Fische gefangen. Wirf deine Angel aus!</div>';
  document.querySelector('#fishing-sell').disabled=!fish.length||fishingBusy;
  document.querySelector('#fishing-boost-list').innerHTML=boosts.length?boosts.slice().reverse().map(item=>'<div class="fishing-item"><div><b>×'+Number(item.multiplier)+' Coin-Booster</b><small>'+Number(item.minutes)+' Minuten · beim Angeln gefunden</small></div><button class="market-action" data-fishing-boost="'+fishingSafe(item.id)+'" type="button" '+(active>1||fishingBusy?'disabled':'')+'>AKTIVIEREN</button></div>').join(''):'<div class="fishing-empty">Noch keine Booster gefunden.</div>';
  document.querySelector('#fishing-cast').disabled=fishingBusy||!fishingData;
- document.querySelector('#fishing-cast').textContent=fishingBusy?'WIRD AUSGEWORFEN …':'ANGEL AUSWERFEN ↗';
+ document.querySelector('#fishing-cast').textContent=fishingBusy?'🐟 ANGELT …':'ANGEL AUSWERFEN · 100 COINS ↗';
 }
 function clearFishingView(message){
  fishingData=null;
@@ -810,9 +837,22 @@ async function runFishingAction(action,payload={}){
 }
 document.querySelector('#fishing-login').addEventListener('click',()=>showAuth('Melde dich an oder erstelle kostenlos ein ZUNOX-Profil.'));
 document.querySelector('#fishing-cast').addEventListener('click',async()=>{
- try{const bait=document.querySelector('#fishing-bait').value,area=document.querySelector('#fishing-area').value;const result=await runFishingAction('fishing-cast',{bait,area});const box=document.querySelector('#fishing-last-catch');if(result.kind==='booster'){box.innerHTML='<span>✦</span><div><b>×'+Number(result.booster.multiplier)+' Coin-Booster gefunden!</b><small>Du hast '+Number(result.booster.minutes)+' Minuten Extra-Coins entdeckt. Aktiviere ihn im Booster-Inventar.</small></div>';fishingStatus('Seltener Fund! Dein Booster liegt jetzt im Inventar.');}else{box.innerHTML='<span>🐟</span><div><b>'+fishingSafe(result.fish.name)+' gefangen!</b><small>'+fishingSafe(result.fish.rarity)+' · Verkaufswert '+Number(result.fish.value).toLocaleString('de-CH')+' Coins</small></div>';fishingStatus('Guter Fang! Dein Fisch liegt jetzt im Inventar.');}}
- catch(error){}
+ const box=document.querySelector('#fishing-last-catch');
+ box.classList.remove('fishing-cast-animation');void box.offsetWidth;box.classList.add('fishing-cast-animation');
+ box.innerHTML='<span class="fishing-fish-emoji" aria-hidden="true">🐟</span><div><b>Angel ausgeworfen …</b><small>100 Coins · Der Fang wird eingeholt.</small></div>';
+ try{const bait=document.querySelector('#fishing-bait').value,area=document.querySelector('#fishing-area').value;const result=await runFishingAction('fishing-cast',{bait,area});box.classList.remove('fishing-cast-animation');
+ if(result.kind==='booster'){box.innerHTML='<span class="fishing-fish-emoji">🐟</span><div><b>×'+Number(result.booster.multiplier)+' Coin-Booster gefunden!</b><small>'+Number(result.booster.minutes)+' Minuten Extra-Coins · im Inventar aktivierbar.</small></div>';fishingStatus('Seltener Fund! Dein Booster liegt jetzt im Inventar.');}
+ else{box.innerHTML='<span class="fishing-fish-emoji">🐟</span><div><b>'+fishingSafe(result.fish.name)+' gefangen!</b><small>'+fishingSafe(fishingRarityLabels[result.fish.rarity]||result.fish.rarity)+' · '+fishingSafe(fishingAreas[result.fish.area]||result.fish.area)+' · '+Number(result.fish.value).toLocaleString('de-CH')+' Coins</small></div>';fishingStatus('Guter Fang! Dein Fisch liegt jetzt im Inventar.');}}
+ catch(error){box.classList.remove('fishing-cast-animation');}
 });
+document.querySelector('#fishing-buy-bait').addEventListener('click',async()=>{
+ const baitId=document.querySelector('#fishing-buy-bait').value;
+ const quantity=Math.max(1,Math.min(100,Math.floor(Number(document.querySelector('#fishing-bait-quantity').value)||1)));
+ try{const result=await runFishingAction('fishing-buy-bait',{baitId,quantity});fishingStatus(quantity+'× '+(fishingBaits.find(x=>x[0]===baitId)?.[1]||baitId)+' gekauft für '+Number(result.purchaseCost).toLocaleString('de-CH')+' Coins.');}catch(error){}
+});
+const updateFishingBaitTotal=()=>{const id=document.querySelector('#fishing-buy-bait').value;const qty=Math.max(1,Math.min(100,Math.floor(Number(document.querySelector('#fishing-bait-quantity').value)||1)));document.querySelector('#fishing-bait-total').textContent='Gesamt: '+(fishingBaitPrices[id]*qty).toLocaleString('de-CH')+' Coins';};
+document.querySelector('#fishing-buy-bait').addEventListener('change',updateFishingBaitTotal);
+document.querySelector('#fishing-bait-quantity').addEventListener('input',updateFishingBaitTotal);
 document.querySelector('#fishing-rods').addEventListener('click',async event=>{const button=event.target.closest('[data-fishing-buy]');if(!button)return;try{await runFishingAction('fishing-buy-rod',{rodId:button.dataset.fishingBuy});fishingStatus('Angelrute freigeschaltet – sie gehört dir dauerhaft!');}catch(error){}});
 document.querySelector('#fishing-sell').addEventListener('click',async()=>{try{const result=await runFishingAction('fishing-sell-fish');fishingStatus(result.soldCount+' Fische verkauft. Du erhältst '+Number(result.earnedCoins).toLocaleString('de-CH')+' Coins.');}catch(error){}});
 document.querySelector('#fishing-boost-list').addEventListener('click',async event=>{const button=event.target.closest('[data-fishing-boost]');if(!button)return;try{const result=await runFishingAction('fishing-activate-boost',{boostId:button.dataset.fishingBoost});fishingStatus('×'+result.activatedBoost.multiplier+' Coin-Booster für '+result.activatedBoost.minutes+' Minuten aktiviert!');}catch(error){}});

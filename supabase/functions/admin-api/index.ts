@@ -628,13 +628,13 @@ Deno.serve(async (req) => {
       ]);
       const profile = profiles[0];
       if (!profile) throw new Error("Spielerprofil nicht gefunden.");
-      const friendIds = [...new Set((friendships || []).map(x => x.requester_id === userId ? x.addressee_id : x.requester_id).filter(Boolean))];
-      const clubIds = [...new Set((memberships || []).map(x => x.club_id).filter(Boolean))];
-      const marketSkus = [...new Set((marketInventory || []).map(x => x.item_sku).filter(Boolean))];
+      const friendIds = [...new Set((friendships || []).map((x: any) => x.requester_id === userId ? x.addressee_id : x.requester_id).filter(Boolean))];
+      const clubIds = [...new Set((memberships || []).map((x: any) => x.club_id).filter(Boolean))];
+      const marketSkus = [...new Set((marketInventory || []).map((x: any) => x.item_sku).filter(Boolean))];
       const [friendProfiles, clubRows, marketItems] = await Promise.all([
         friendIds.length ? adminFetch("/rest/v1/profiles?id=in.(" + friendIds.join(",") + ")&select=id,username") : Promise.resolve([]),
         clubIds.length ? adminFetch("/rest/v1/clubs?id=in.(" + clubIds.join(",") + ")&select=id,name,slug,visibility") : Promise.resolve([]),
-        marketSkus.length ? adminFetch("/rest/v1/zunox_market_items?sku=in.(" + marketSkus.map(encodeURIComponent).join(",") + ")&select=sku,name,category,rarity,style_value") : Promise.resolve([])
+        marketSkus.length ? adminFetch("/rest/v1/zunox_market_items?sku=in.(" + marketSkus.map((x: any) => encodeURIComponent(String(x))).join(",") + ")&select=sku,name,category,rarity,style_value") : Promise.resolve([])
       ]);
       const economy = economyRows[0] || { user_id: userId, coins: 0, playtime_seconds: 0, free_rank_code: "unranked", supporter_rank_code: null };
       return json({ account: account.user || account, profile, economy, scores, transactions, messages, restrictions, notes, staffRole: roles[0]?.role || "player", achievements, favorites, friendships, friendProfiles, memberships, clubs: clubRows, warnings, reports, fishing: fishingRows[0] || null, marketInventory, marketItems });

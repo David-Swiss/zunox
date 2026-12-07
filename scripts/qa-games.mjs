@@ -98,7 +98,12 @@ if (fs.existsSync(portalFile)) {
     "inboxRequest(action,payload)",
     "fishing-activate-boost",
     "function clearFishingView(message)",
-    "function updateFishingBoostClock()"
+    "function updateFishingBoostClock()",
+    "fishing-buy-bait",
+    "fishing-buy-bait',{baitId,quantity}",
+    "ANGEL AUSWERFEN · 100 COINS",
+    "Korallenriff · Kristall-Angel",
+    "Urzeitköder"
   ];
   for (const hook of requiredFishingHooks) {
     if (!portal.includes(hook)) errors.push("Missing fishing portal hook: " + hook);

@@ -401,7 +401,7 @@ Deno.serve(async (req) => {
     if (action === "player-detail") {
       const userId = String(body.userId || "");
       if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error("Ungültiger Spieler.");
-      const [account, profiles, economyRows, scores, transactions, messages, restrictions, roles] = await Promise.all([
+      const [account, profiles, economyRows, scores, transactions, messages, restrictions, roles, notes] = await Promise.all([
         adminFetch("/auth/v1/admin/users/" + encodeURIComponent(userId)),
         adminFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(userId) + "&select=id,username,created_at"),
         adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(userId) + "&select=*"),
@@ -409,12 +409,13 @@ Deno.serve(async (req) => {
         adminFetch("/rest/v1/rank_transactions?user_id=eq." + encodeURIComponent(userId) + "&select=id,transaction_type,coin_delta,rank_code,note,created_at&order=created_at.desc&limit=100"),
         adminFetch("/rest/v1/inbox_messages?recipient_user_id=eq." + encodeURIComponent(userId) + "&select=id,message_type,title,body,created_at,read_at&order=created_at.desc&limit=100"),
         adminFetch("/rest/v1/user_restrictions?user_id=eq." + encodeURIComponent(userId) + "&select=*&order=created_at.desc"),
-        adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(userId) + "&select=role")
+        adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(userId) + "&select=role"),
+        adminFetch("/rest/v1/staff_player_notes?user_id=eq." + encodeURIComponent(userId) + "&select=id,note,author_id,created_at&order=created_at.desc&limit=50")
       ]);
       const profile = profiles[0];
       if (!profile) throw new Error("Spielerprofil nicht gefunden.");
       const economy = economyRows[0] || { user_id: userId, coins: 0, playtime_seconds: 0, free_rank_code: "unranked", supporter_rank_code: null };
-      return json({ account: account.user || account, profile, economy, scores, transactions, messages, restrictions, staffRole: roles[0]?.role || "player" });
+      return json({ account: account.user || account, profile, economy, scores, transactions, messages, restrictions, notes, staffRole: roles[0]?.role || "player" });
     }
     if (action === "update-player") {
       const userId = String(body.userId || ""), username = String(body.username || "").trim();

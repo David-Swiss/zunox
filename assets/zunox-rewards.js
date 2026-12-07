@@ -80,7 +80,6 @@
 
   setInterval(() => {
     if (document.visibilityState !== "visible" || !lastInputAt || Date.now() - lastInputAt > 45000) {
-      activeSeconds = 0;
       return;
     }
     activeSeconds = Math.min(60, activeSeconds + 5);

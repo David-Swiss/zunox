@@ -11,7 +11,7 @@
     "chain-blast", "drift-arena", "farm", "abyss-diver", "aetherfall-rebuild",
     "ballstorm", "chess", "courtside-3pt", "crystal-duel", "flight-sim",
     "frontlines-1939", "lumen-realm", "neon-bastion", "neon-swing",
-    "panic-pizza", "prism-relay", "void-survivors", "wobble-brawl",
+    "prism-relay", "void-survivors", "wobble-brawl",
     "neon-orbit", "shooter"
   ]);
   if (!allowedGames.has(gameSlug)) return;

@@ -153,7 +153,7 @@ class Hero extends Phaser.Physics.Arcade.Sprite{
     this.autoAttack();
   }
   humanMove(delta){
-    const k=this.scene.keys;let x=(k.right.isDown?1:0)-(k.left.isDown?1:0),y=(k.down.isDown?1:0)-(k.up.isDown?1:0);
+    const k=this.scene.keys;let x=((k.right.isDown||k.right2.isDown)?1:0)-((k.left.isDown||k.left2.isDown)?1:0),y=((k.down.isDown||k.down2.isDown)?1:0)-((k.up.isDown||k.up2.isDown)?1:0);
     if(x||y){this.face.set(x,y).normalize();const mult=(this.scene.time.now<this.dashUntil?2.15:1)*(this.scene.time.now<this.speedBuffUntil?1.35:1)*(this.scene.time.now<this.slowUntil?.65:1);this.scene.physics.velocityFromRotation(Math.atan2(y,x),this.speed*mult);this.scene.physics.world.wrap(this,30);}
     else this.setVelocity(0,0);
     if(Phaser.Input.Keyboard.JustDown(k.next))this.scene.cycleTarget(k.dash.isDown);
@@ -262,7 +262,7 @@ class GameScene extends Phaser.Scene{
     this.towers=[new Tower(this,470,LANE,0),new Tower(this,760,LANE,0),new Tower(this,1430,LANE,1),new Tower(this,1140,LANE,1)];
     this.nexuses=[new Nexus(this,95,LANE,0),new Nexus(this,1805,LANE,1)];
     this.powerups=this.physics.add.group();this.neutral=null;this.elapsed=0;this.kills=[0,0];this.towerDamage=[0,0];this.levelChoice=false;this.shopOpen=false;this.shopIndex=0;this.recallEvent=null;this.toastText=null;this.lastDamageAt=0;
-    this.keys=this.input.keyboard.addKeys({up:'W',down:'S',left:'A',right:'D',up2:'UP',down2:'DOWN',left2:'LEFT',right2:'RIGHT',next:'TAB',focus:'F',dash:'SHIFT',recall:'H',h:'H',shop:'B',pause:'ESC',pauseAlt:'P',help:'F1',space:'SPACE',q:'Q',w:'W',e:'E',r:'R',enter:'ENTER',one:'ONE',two:'TWO',three:'THREE',four:'FOUR',five:'FIVE',six:'SIX',seven:'SEVEN',eight:'EIGHT',ctrl:'CTRL'});
+    this.keys=this.input.keyboard.addKeys({up:'W',down:'S',left:'A',right:'D',up2:'UP',down2:'DOWN',left2:'LEFT',right2:'RIGHT',next:CONFIG.keys.next,focus:CONFIG.keys.focus,dash:CONFIG.keys.dash,recall:CONFIG.keys.recall,h:CONFIG.keys.recall,shop:CONFIG.keys.shop,pause:CONFIG.keys.pause,pauseAlt:CONFIG.keys.pauseAlt,help:CONFIG.keys.help,space:'SPACE',q:CONFIG.keys.skills[0],w:CONFIG.keys.skills[1],e:CONFIG.keys.skills[2],r:CONFIG.keys.skills[3],enter:'ENTER',one:'ONE',two:'TWO',three:'THREE',four:'FOUR',five:'FIVE',six:'SIX',seven:'SEVEN',eight:'EIGHT',ctrl:'CTRL'});
     this.keys.up=this.keys.up;this.keys.down=this.keys.down;this.keys.left=this.keys.left;this.keys.right=this.keys.right;
     this.input.keyboard.addCapture([Phaser.Input.Keyboard.KeyCodes.UP,Phaser.Input.Keyboard.KeyCodes.DOWN,Phaser.Input.Keyboard.KeyCodes.LEFT,Phaser.Input.Keyboard.KeyCodes.RIGHT,Phaser.Input.Keyboard.KeyCodes.SPACE,Phaser.Input.Keyboard.KeyCodes.TAB]);
     this.cameras.main.startFollow(this.hero,true,.09,.09);this.cameras.main.setZoom(1);this.targetRing=this.add.circle(0,0,34).setStrokeStyle(3,0xfff2a6).setDepth(40).setVisible(false);
@@ -330,7 +330,7 @@ class GameScene extends Phaser.Scene{
   cancelRecall(){if(this.recallEvent){this.recallEvent.remove();this.recallEvent=null;}}
   openShop(){if(!this.nearBase(this.hero)){this.toast('Shop nur in deiner Basis');return;}this.shopOpen=true;this.shop.selected=0;this.scene.pause();this.scene.launch('PauseScene',{mode:'shop'});}
   showLevelChoice(){this.levelChoice=true;this.scene.pause();this.scene.launch('PauseScene',{mode:'level'});}
-  upgradeSkill(i){if(i<0||i>3||this.hero.skillRanks[i]>=4)return;this.hero.skillRanks[i]++;this.levelChoice=false;this.scene.resume();this.scene.stop('PauseScene');this.toast('Fähigkeit verbessert');}
+  upgradeSkill(i){if(i<0||i>3||this.hero.skillRanks[i]>=4)return;this.hero.skillRanks[i]++;this.levelChoice=false;this.scene.resume('GameScene');this.scene.stop('PauseScene');this.toast('Fähigkeit verbessert');}
   burst(x,y,color){const particles=this.add.particles(x,y,'projectile',{speed:{min:35,max:180},angle:{min:0,max:360},scale:{start:.8,end:0},alpha:{start:.9,end:0},lifespan:420,quantity:10,tint:color, emitting:false});particles.explode(10);this.time.delayedCall(500,()=>particles.destroy());}
   collectPowerup(hero,p){if(!p.active)return;if(p.powerType==='heal')hero.hp=Math.min(hero.maxHp,hero.hp+230);if(p.powerType==='speed')hero.speedBuffUntil=this.time.now+12000;if(p.powerType==='damage')hero.damageBuffUntil=this.time.now+12000;p.destroy();this.toast('Power-up eingesammelt');}
   toast(message){this.game.events.emit('hud:toast',message);}

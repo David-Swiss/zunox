@@ -7,11 +7,29 @@
 <title>Lane Legends — ZUNOX</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;color:#edf6ff;font-family:Inter,system-ui,Arial}body{display:grid;place-items:center}#game{width:100vw;height:100vh;outline:0}canvas{display:block;touch-action:none}
+#touch-ui{position:fixed;inset:0;z-index:20;pointer-events:none;display:none;font-family:Arial,sans-serif;touch-action:none}
+.touch-stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:138px;height:138px;border:2px solid #9bc7d5aa;border-radius:50%;background:#0a1b2bbb;pointer-events:auto;touch-action:none}
+.touch-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;transform:translate(-50%,-50%);border-radius:50%;background:#b9ff68bb;border:2px solid #eaffd0}
+.touch-actions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,54px);gap:7px;pointer-events:auto}
+.touch-btn{width:54px;height:54px;border:1px solid #8ab2c9;border-radius:15px;background:#10283bdd;color:#f4fbff;font-size:14px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
+.touch-btn:active,.touch-btn.pressed{background:#668d3b;border-color:#d5ff9b}.touch-btn.skill{border-color:#b9ff68;color:#d9ffb2}
+@media (pointer:fine){#touch-ui{display:none!important}}
+@media(max-width:700px){.touch-stick{width:116px;height:116px}.touch-knob{width:50px;height:50px}.touch-actions{grid-template-columns:repeat(3,46px);gap:5px}.touch-btn{width:46px;height:46px;font-size:12px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 </head>
 <body>
 <div id="game" tabindex="0" aria-label="Lane Legends MOBA"></div>
+<div id="touch-ui" aria-label="Touch-Steuerung">
+  <div class="touch-stick"><div class="touch-knob"></div></div>
+  <div class="touch-actions">
+    <button class="touch-btn" data-action="target">ZIEL</button><button class="touch-btn" data-action="focus">FOKUS</button><button class="touch-btn" data-action="pause">Ⅱ</button>
+    <button class="touch-btn skill" data-action="q">Q</button><button class="touch-btn skill" data-action="w">W</button><button class="touch-btn" data-action="attack">ANGRIFF</button>
+    <button class="touch-btn skill" data-action="e">E</button><button class="touch-btn skill" data-action="r">R</button><button class="touch-btn" data-action="dash">DASH</button>
+    <button class="touch-btn" data-action="recall">BASIS</button><button class="touch-btn" data-action="shop">SHOP</button>
+  </div>
+</div>
 <script>
 "use strict";
 
@@ -82,7 +100,7 @@ class MenuScene extends Phaser.Scene{
     this.add.text(640,205,'ZUNOX ORIGINAL · 1v1 LANE ARENA',{fontSize:'15px',color:'#9db6c8',letterSpacing:4}).setOrigin(.5);
     this.add.text(640,285,'Eine Lane. Zwei Helden. Ein Nexus.',{fontSize:'22px',color:'#edf6ff'}).setOrigin(.5);
     this.options=['MATCH STARTEN','STEUERUNG','ZURÜCK ZU ZUNOX'];this.selected=0;this.labels=[];
-    this.options.forEach((s,i)=>this.labels.push(this.add.text(640,380+i*58,s,{fontSize:'22px',fontStyle:'bold',color:'#eaf3ff'}).setOrigin(.5)));
+    this.options.forEach((s,i)=>{const t=this.add.text(640,380+i*58,s,{fontSize:'22px',fontStyle:'bold',color:'#eaf3ff'}).setOrigin(.5).setInteractive();t.on('pointerdown',()=>{this.selected=i;this.refresh();if(i===0)this.scene.start('HeroSelectScene');else if(i===1)this.showHelp();else location.href='../../index.html';});this.labels.push(t);});
     this.help=this.add.text(640,605,'WASD / Pfeile bewegen · ENTER wählen · ESC zurück',{fontSize:'14px',color:'#8fa9bc'}).setOrigin(.5);
     this.input.keyboard.addCapture([Phaser.Input.Keyboard.KeyCodes.UP,Phaser.Input.Keyboard.KeyCodes.DOWN,Phaser.Input.Keyboard.KeyCodes.LEFT,Phaser.Input.Keyboard.KeyCodes.RIGHT,Phaser.Input.Keyboard.KeyCodes.SPACE,Phaser.Input.Keyboard.KeyCodes.TAB]);
     this.keys=this.input.keyboard.addKeys('W,S,UP,DOWN,ENTER,ESC,F1');
@@ -109,7 +127,7 @@ class HeroSelectScene extends Phaser.Scene{
     this.add.text(640,90,'WÄHLE DEINEN HELDEN',{fontSize:'32px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);
     this.cards=[];
     CONFIG.heroes.forEach((h,i)=>{
-      const x=270+i*370,card=this.add.rectangle(x,340,300,330,0x11263a).setStrokeStyle(2,0x39566d);
+      const x=270+i*370,card=this.add.rectangle(x,340,300,330,0x11263a).setStrokeStyle(2,0x39566d).setInteractive();card.on('pointerdown',()=>{this.selected=i;this.refresh();});
       const orb=this.add.circle(x,235,43,h.color).setStrokeStyle(4,0xeaf6ff);
       const name=this.add.text(x,310,h.name,{fontSize:'25px',fontStyle:'bold',color:'#ffffff'}).setOrigin(.5);
       const role=this.add.text(x,350,h.title+'\n'+h.role,{fontSize:'15px',color:'#b9cbd8',align:'center',lineSpacing:7}).setOrigin(.5);
@@ -117,7 +135,7 @@ class HeroSelectScene extends Phaser.Scene{
       this.cards.push({card,orb,name,role,stats});
     });
     this.diffText=this.add.text(640,570,'Schwierigkeit: NORMAL  (↑ / ↓)',{fontSize:'18px',color:'#b9ff68'}).setOrigin(.5);
-    this.add.text(640,640,'← / → Held wählen · ↑ / ↓ Schwierigkeit · ENTER starten · ESC zurück',{fontSize:'13px',color:'#a2b8c9'}).setOrigin(.5);
+    this.add.text(640,640,'Karte antippen · Schwierigkeit ↑ / ↓ · ENTER starten',{fontSize:'13px',color:'#a2b8c9'}).setOrigin(.5);const startBtn=this.add.text(640,685,'MATCH STARTEN',{fontSize:'18px',fontStyle:'bold',color:'#b9ff68',backgroundColor:'#17334a',padding:10}).setOrigin(.5).setInteractive();startBtn.on('pointerdown',()=>this.scene.start('GameScene',{heroIndex:this.selected,difficulty:this.diff}));
     this.keys=this.input.keyboard.addKeys('A,D,LEFT,RIGHT,W,S,UP,DOWN,ENTER,ESC');
     this.refresh();
   }
@@ -159,6 +177,8 @@ class Hero extends Phaser.Physics.Arcade.Sprite{
     if(this.wWasDown&&!k.w.isDown){if(!this.wMove&&this.wPressAt)this.cast(1);this.wPressAt=0;this.wMove=false;}
     this.wWasDown=k.w.isDown;
     let x=((k.right.isDown||k.right2.isDown)?1:0)-((k.left.isDown||k.left2.isDown)?1:0),y=((k.down.isDown||k.down2.isDown)?1:0)-(((k.up2.isDown)||(k.up.isDown&&this.wMove))?1:0);
+    const touch=this.scene.touchMove||{x:0,y:0};if(Math.abs(touch.x)+Math.abs(touch.y)>.08){x=touch.x;y=touch.y;}
+    if(this.scene.touchAttack){this.autoAttack(true);this.scene.touchAttack=false;}
     if(x||y){this.face.set(x,y).normalize();const mult=(this.scene.time.now<this.dashUntil?2.15:1)*(this.scene.time.now<this.speedBuffUntil?1.35:1)*(this.scene.time.now<this.slowUntil?.65:1);this.scene.physics.velocityFromRotation(Math.atan2(y,x),this.speed*mult);this.scene.physics.world.wrap(this,30);}
     else this.setVelocity(0,0);
     if(Phaser.Input.Keyboard.JustDown(k.next))this.scene.cycleTarget(k.dash.isDown);
@@ -286,7 +306,32 @@ class GameScene extends Phaser.Scene{
     this.physics.add.overlap(this.enemy,this.powerups,(h,p)=>this.collectPowerup(h,p));
     this.scene.launch('UIScene');this.scene.bringToTop('UIScene');
     this.game.events.emit('hud:init');
-    this.game.canvas.focus();
+    this.game.canvas.focus();this.touchMove={x:0,y:0};this.createTouchControls();
+  }
+  createTouchControls(){
+    const ui=document.getElementById('touch-ui');ui.style.display='block';
+    const stick=ui.querySelector('.touch-stick'),knob=ui.querySelector('.touch-knob');let pointer=null;
+    const setStick=e=>{const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.34,len=Math.hypot(dx,dy)||1,m=Math.min(1,max/len);this.touchMove={x:dx/len*m,y:dy/len*m};knob.style.left=(50+this.touchMove.x*34)+'%';knob.style.top=(50+this.touchMove.y*34)+'%';};
+    stick.onpointerdown=e=>{e.preventDefault();pointer=e.pointerId;stick.setPointerCapture(pointer);setStick(e);};
+    stick.onpointermove=e=>{if(pointer===e.pointerId)setStick(e);};
+    const reset=()=>{pointer=null;this.touchMove={x:0,y:0};knob.style.left='50%';knob.style.top='50%';};
+    stick.onpointerup=reset;stick.onpointercancel=reset;stick.onlostpointercapture=reset;
+    ui.querySelectorAll('[data-action]').forEach(btn=>{
+      const act=btn.dataset.action;
+      const start=e=>{e.preventDefault();btn.classList.add('pressed');const h=this.hero;
+        if(act==='attack')this.touchAttack=true;
+        else if(act==='dash'&&h.dashCooldown<=0){h.dashUntil=this.time.now+260;h.dashCooldown=5500;this.burst(h.x,h.y,0x8ceaff);}
+        else if(act==='target')this.cycleTarget(false);
+        else if(act==='focus'){h.focus=!h.focus;this.toast(h.focus?'Ziel fixiert':'Zielfokus gelöst');}
+        else if(['q','w','e','r'].includes(act))h.cast(['q','w','e','r'].indexOf(act));
+        else if(act==='recall')this.startRecall();
+        else if(act==='pause'){this.scene.pause();this.scene.launch('PauseScene',{mode:'pause'});}
+        else if(act==='shop'&&this.nearBase(h))this.openShop();
+      };
+      const end=e=>{e.preventDefault();btn.classList.remove('pressed');if(act==='recall')this.cancelRecall();};
+      btn.addEventListener('pointerdown',start);btn.addEventListener('pointerup',end);btn.addEventListener('pointercancel',end);btn.addEventListener('contextmenu',e=>e.preventDefault());
+    });
+    this.events.once('shutdown',()=>{ui.style.display='none';this.touchMove={x:0,y:0};});
   }
   makeArena(){
     const bg=this.add.graphics();bg.fillGradientStyle(0x102b2b,0x102b2b,0x0d2028,0x0d2028,1);bg.fillRect(0,0,W,H);
@@ -399,7 +444,7 @@ class PauseScene extends Phaser.Scene{
     else this.drawPause();
     this.keys=this.input.keyboard.addKeys('W,S,UP,DOWN,ENTER,ESC,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,P,CTRL,Q,E,R');
   }
-  drawPause(){this.add.text(640,190,'PAUSE',{fontSize:'40px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);this.opts=['WEITER','HAUPTMENÜ'];this.labels=this.opts.map((s,i)=>this.add.text(640,320+i*60,s,{fontSize:'22px',fontStyle:'bold',color:'#edf6ff'}).setOrigin(.5));this.refresh();}
+  drawPause(){this.add.text(640,190,'PAUSE',{fontSize:'40px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);this.opts=['WEITER','HAUPTMENÜ'];this.labels=this.opts.map((s,i)=>this.add.text(640,320+i*60,s,{fontSize:'22px',fontStyle:'bold',color:'#edf6ff'}).setOrigin(.5).setInteractive().on('pointerdown',()=>{this.selected=i;this.refresh();if(i===0){this.scene.stop();this.scene.resume('GameScene');}else{this.scene.stop('GameScene');this.scene.stop('UIScene');this.scene.start('MenuScene');}}));this.refresh();}
   drawShop(game){this.add.text(640,80,'BASAR · SHOP',{fontSize:'30px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);this.add.text(640,118,'Pfeile wählen · ENTER kaufen · 1–8 Schnellkauf · ESC schließen',{fontSize:'13px',color:'#b3c7d6'}).setOrigin(.5);this.opts=CONFIG.items.map((it,i)=>(i+1)+'. '+it.name+'  ·  '+it.cost+' Gold  ·  '+it.desc);this.labels=this.opts.map((s,i)=>this.add.text(420,180+i*48,s,{fontSize:'16px',color:'#edf6ff'}));this.refresh();}
   drawLevel(game){this.add.text(640,180,'LEVEL AUFGESTIEGEN',{fontSize:'30px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);this.opts=game.hero.definition.role==='Nahkämpfer'?['Sturmschritt','Erdwall','Kraftschlag','Koloss']:game.hero.definition.role==='Fernkämpfer'?['Funkenschuss','Rücksalto','Doppelsalve','Sternenregen']:['Arkanblitz','Frostkreis','Runenschild','Sternenbruch'];this.labels=this.opts.map((s,i)=>this.add.text(640,290+i*58,(i+1)+'. '+s,{fontSize:'20px',color:'#edf6ff'}).setOrigin(.5));this.add.text(640,560,'Taste 1–4 oder Pfeile + ENTER',{fontSize:'14px',color:'#9eb5c7'}).setOrigin(.5);this.refresh();}
   refresh(){if(this.labels)this.labels.forEach((t,i)=>{t.setColor(i===this.selected?'#b9ff68':'#edf6ff');t.setText((i===this.selected?'▶  ':'')+this.opts[i]);});}
@@ -431,7 +476,7 @@ class EndScene extends Phaser.Scene{
     this.add.text(640,130,win?'SIEG!':'NIEDERLAGE',{fontSize:'54px',fontStyle:'bold',color:win?'#b9ff68':'#ff8290'}).setOrigin(.5);
     const s=this.dataIn.stats;
     this.add.text(640,285,'Kills '+s.kills[0]+' : '+s.kills[1]+'\nTode '+s.deaths[0]+' : '+s.deaths[1]+'\nTurmschaden '+Math.round(s.towerDamage[0])+' : '+Math.round(s.towerDamage[1])+'\nLevel '+s.level+' · Restgold '+s.gold,{fontSize:'20px',color:'#e7f1fa',align:'center',lineSpacing:12}).setOrigin(.5);
-    this.opts=['NOCHMAL SPIELEN','HAUPTMENÜ'];this.selected=0;this.labels=this.opts.map((s,i)=>this.add.text(640,500+i*55,s,{fontSize:'21px',fontStyle:'bold',color:'#edf6ff'}).setOrigin(.5));this.refresh();
+    this.opts=['NOCHMAL SPIELEN','HAUPTMENÜ'];this.selected=0;this.labels=this.opts.map((s,i)=>this.add.text(640,500+i*55,s,{fontSize:'21px',fontStyle:'bold',color:'#edf6ff'}).setOrigin(.5).setInteractive().on('pointerdown',()=>{this.selected=i;if(i===0)this.scene.start('HeroSelectScene');else this.scene.start('MenuScene');}));this.refresh();
     this.keys=this.input.keyboard.addKeys('UP,DOWN,W,S,ENTER,ESC');
   }
   refresh(){this.labels.forEach((t,i)=>{t.setColor(i===this.selected?'#b9ff68':'#edf6ff');t.setText((i===this.selected?'▶  ':'')+this.opts[i]);});}

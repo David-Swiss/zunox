@@ -104,7 +104,9 @@ class Game{
  else{for(const u of this.units())if(u.team!==0&&!u.dead&&dist(p,u)<260)this.damage(u,power,p.team);p.hp=Math.min(p.maxHp,p.hp+180);}}
  castAI(p,i,t){if(p.cooldowns[i]>0)return;p.cooldowns[i]=[8,11,14,38][i];if(t)this.damage(t,p.damage*1.4,p.team);}
  upgrade(i){if(i<0||i>3||this.player.skills[i]>=4)return;this.player.skills[i]++;this.levelChoice=false;this.message="Fähigkeit verbessert: "+CONFIG.keys.skill[i].toUpperCase();}
- buy(i){return this.buyFor(this.player,i);}\n buyAI(p){const order=[4,7,5,0,3,6,2,1];const i=order.find(n=>p.gold>=CONFIG.items[n].cost);if(i!==undefined)this.buyFor(p,i);}\n buyFor(p,i){const item=CONFIG.items[i];if(!item||p.gold<item.cost||p.items.length>=4)return false;p.gold-=item.cost;p.items.push(item);if(item.damage)p.damage+=item.damage;if(item.hp){p.maxHp+=item.hp;p.hp+=item.hp;}if(item.speed)p.speed+=item.speed;if(item.rate)p.rate=Math.max(.34,p.rate*(1-item.rate));return true;}
+ buy(i){return this.buyFor(this.player,i);} 
+ buyAI(p){const order=[4,7,5,0,3,6,2,1];const i=order.find(n=>p.gold>=CONFIG.items[n].cost);if(i!==undefined)this.buyFor(p,i);} 
+ buyFor(p,i){const item=CONFIG.items[i];if(!item||p.gold<item.cost||p.items.length>=4)return false;p.gold-=item.cost;p.items.push(item);if(item.damage)p.damage+=item.damage;if(item.hp){p.maxHp+=item.hp;p.hp+=item.hp;}if(item.speed)p.speed+=item.speed;if(item.rate)p.rate=Math.max(.34,p.rate*(1-item.rate));return true;}
  update(dt){if(this.state!=="play")return;this.elapsed+=dt;this.spawnTimer+=dt;this.monsterTimer-=dt;this.messageTimer=Math.max(0,this.messageTimer-dt);
  if(this.spawnTimer>=CONFIG.world.spawnEvery){this.spawnTimer-=CONFIG.world.spawnEvery;this.spawnWave();if(Math.random()<.65)this.powerups.push({x:rand(800,1100),y:rand(290,470),type:["heal","speed","damage"][Math.floor(Math.random()*3)],life:20});}
  if(this.monsterTimer<=0&&!this.monster){this.monster={kind:"monster",team:2,x:950,y:380,hp:1100,maxHp:1100,r:34,dead:false,damage:40,cd:1.4};this.monsterTimer=120;this.message="Das neutrale Runenbestie ist erschienen!";}

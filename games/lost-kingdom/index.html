@@ -50,11 +50,11 @@ const bark=mat(0x55402e),leafMats=[mat(0x315b3c),mat(0x3d7045),mat(0x527c4a),mat
 function tree(x,z,s=1,variant=0){const g=new THREE.Group();const y=heightAt(x,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.29*s,2.25*s,7),bark);trunk.position.y=1.12*s;trunk.castShadow=true;g.add(trunk);
 for(let j=0;j<3;j++){const radius=(1.08-j*.17)*s, crown=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,1),leafMats[(variant+j)%leafMats.length]);crown.position.set((j-1)*.07*s,(2.2+j*.52)*s,0);crown.scale.set(1,.86,1);crown.castShadow=true;g.add(crown)}
 for(let j=0;j<3;j++){const rootMesh=new THREE.Mesh(new THREE.ConeGeometry(.16*s,.75*s,5),bark);rootMesh.position.set(Math.cos(j*2.1)*.27*s,.16*s,Math.sin(j*2.1)*.27*s);rootMesh.rotation.z=Math.cos(j*2.1)*.8;rootMesh.rotation.x=Math.sin(j*2.1)*.8;g.add(rootMesh)}
-g.position.set(x,y,z);g.rotation.y=(x*z)%6;worldGroup.add(g)}
+g.position.set(x,y,z);g.rotation.y=(x*z)%6;worldGroup.add(g);addSolid(x,z,.52*s)}
 let seed=814;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 for(let i=0;i<105;i++){const a=rand()*Math.PI*2,r=13+rand()*35,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<5&&z<14&&z>-29)continue;tree(x,z,.72+rand()*.72,Math.floor(rand()*4))}
 const rockMats=[mat(0x777e70),mat(0x8a8978),mat(0x646e68)];
-for(let i=0;i<75;i++){const a=rand()*Math.PI*2,r=6+rand()*43,x=Math.cos(a)*r,z=Math.sin(a)*r;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+rand()*.65,1),rockMats[i%3]);rock.position.set(x,heightAt(x,z)+.12,z);rock.scale.set(1,.55+rand()*.5,.8);rock.rotation.set(rand(),rand()*3,rand());rock.castShadow=true;rock.receiveShadow=true;worldGroup.add(rock)}
+for(let i=0;i<75;i++){const a=rand()*Math.PI*2,r=6+rand()*43,x=Math.cos(a)*r,z=Math.sin(a)*r;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+rand()*.65,1),rockMats[i%3]);rock.position.set(x,heightAt(x,z)+.12,z);rock.scale.set(1,.55+rand()*.5,.8);rock.rotation.set(rand(),rand()*3,rand());rock.castShadow=true;rock.receiveShadow=true;worldGroup.add(rock);addSolid(x,z,.62)}
 // Ruined gateway and a small abandoned settlement beyond the path.
 const stone=mat(0x918f7c),darkStone=mat(0x656b61),wood=mat(0x60442d),roof=mat(0x4b4035);
 function block(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -64,7 +64,7 @@ for(let i=0;i<5;i++){const keystone=new THREE.Mesh(new THREE.BoxGeometry(.78,.48
 // broken wall segments
 for(const side of [-1,1])for(let i=0;i<4;i++){const h=1.1+(i%3)*.45;block(worldGroup,1.5,h,.8,stone,side*(4.2+i*1.3),heightAt(side*(4.2+i*1.3),-19)+h/2,-19+(i%2)*.35)}
 function hut(x,z,s=1){const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);worldGroup.add(g);block(g,3*s,2.1*s,2.7*s,wood,0,1.05*s,0);const r=new THREE.Mesh(new THREE.ConeGeometry(2.35*s,1.65*s,4),roof);r.position.y=2.85*s;r.rotation.y=Math.PI/4;r.scale.z=.82;g.add(r);block(g,.72*s,1.25*s,.08,darkStone,0,.63*s,1.38*s);const win= new THREE.Mesh(new THREE.BoxGeometry(.45*s,.5*s,.1),mat(0xe2b76b,.4));win.position.set(1.05*s,1.25*s,1.38*s);g.add(win)}
-hut(-8,-28,1);hut(8,-31,.85);hut(-12,-36,.78);
+hut(-8,-28,1);hut(8,-31,.85);hut(-12,-36,.78);addSolid(-8,-28,2.1);addSolid(8,-31,1.9);addSolid(-12,-36,1.8);addSolid(-2,-18,.72);addSolid(2,-18,.72);for(const side of [-1,1])for(let i=0;i<4;i++)addSolid(side*(4.2+i*1.3),-19+(i%2)*.35,1.0);
 // Small lake, shore stones and reeds to break up the terrain.
 const lake=new THREE.Mesh(new THREE.CircleGeometry(5.4,64),new THREE.MeshPhysicalMaterial({color:0x4f9caa,roughness:.18,metalness:.18,clearcoat:.8,transparent:true,opacity:.88}));lake.rotation.x=-Math.PI/2;lake.position.set(17,heightAt(17,-9)+.04,-9);lake.receiveShadow=true;worldGroup.add(lake);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(5.45,.18,8,64),mat(0xb2ad83));ring.rotation.x=Math.PI/2;ring.position.copy(lake.position);ring.position.y+=.02;worldGroup.add(ring);
@@ -98,7 +98,7 @@ const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.72,1),new THREE.MeshP
 const crystalBase=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.2,.45,8),darkStone);crystalBase.position.y=.25;crystalBase.castShadow=true;crystalGroup.add(crystalBase);
 const rune=new THREE.Mesh(new THREE.TorusGeometry(1.25,.045,8,64),new THREE.MeshBasicMaterial({color:0x8feaff}));rune.rotation.x=Math.PI/2;rune.position.y=.5;crystalGroup.add(rune);
 const glow=new THREE.PointLight(0x5adfff,5,14);glow.position.set(0,2.1,0);crystalGroup.add(glow);
-let collected=false,joy={x:0,y:0},vy=0,camYaw=0,camPitch=.16,drag=null,stickPointer=null,walkTime=0;
+let collected=false,joy={x:0,y:0},vy=0,camYaw=0,camPitch=.16,drag=null,stickPointer=null,walkTime=0;const solids=[];function addSolid(x,z,r){solids.push({x,z,r})}function resolveSolids(x,z){let px=x,pz=z;for(const s of solids){const dx=px-s.x,dz=pz-s.z,d=Math.hypot(dx,dz),min=s.r+.48;if(d<min){const n=d||.001;px=s.x+dx/n*min;pz=s.z+dz/n*min}}return{x:px,z:pz}}
 const keys=Object.create(null),stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
 function setJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,47/(len||1));joy.x=dx*k/47;joy.y=dy*k/47;knob.style.transform='translate('+joy.x*43+'px,'+joy.y*43+'px)'}
 function resetStick(e){if(stickPointer!==null&&(!e||e.pointerId===stickPointer)){stickPointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}}
@@ -113,7 +113,7 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.
 const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
 const ix=THREE.MathUtils.clamp(joy.x+kx,-1,1),iy=THREE.MathUtils.clamp(joy.y+ky,-1,1);
 const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));const move=forward.clone().multiplyScalar(-iy).add(right.multiplyScalar(ix));if(move.length()>1)move.normalize();
-const moving=move.lengthSq()>.015;const oldX=hero.position.x,oldZ=hero.position.z;hero.position.addScaledVector(move,dt*5.4);hero.position.x=THREE.MathUtils.clamp(hero.position.x,-58,58);hero.position.z=THREE.MathUtils.clamp(hero.position.z,-58,58);
+const moving=move.lengthSq()>.015;const next=resolveSolids(hero.position.x+move.x*dt*5.4,hero.position.z+move.z*dt*5.4);hero.position.x=THREE.MathUtils.clamp(next.x,-58,58);hero.position.z=THREE.MathUtils.clamp(next.z,-58,58);
 if(moving){hero.rotation.y=Math.atan2(move.x,move.z);walkTime+=dt*10;legs[0].rotation.x=Math.sin(walkTime)*.58;legs[1].rotation.x=-Math.sin(walkTime)*.58;arms[0].rotation.x=-Math.sin(walkTime)*.38;arms[1].rotation.x=Math.sin(walkTime)*.38;cloak.rotation.z=Math.sin(walkTime*2)*.06}else{for(const g of [...legs,...arms])g.rotation.x=THREE.MathUtils.damp(g.rotation.x,0,9,dt);cloak.rotation.z=THREE.MathUtils.damp(cloak.rotation.z,0,5,dt)}
 const floor=heightAt(hero.position.x,hero.position.z);vy-=18*dt;const localY=hero.position.y-floor;hero.position.y=Math.max(floor,hero.position.y+vy*dt);if(hero.position.y<=floor+.001)vy=0;
 crystal.rotation?.set?.(0,time*.65,0);crystal.position.y=1.8+Math.sin(time*1.6)*.14;rune.rotation.z=time*.35;

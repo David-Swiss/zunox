@@ -238,19 +238,6 @@
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
     {
-      "id": "courtside-3pt",
-      "name": "COURTSIDE: 3PT Rush",
-      "path": "games/courtside-3pt/",
-      "version": "1.2.1",
-      "versionHistory": [
-        "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
-        "1.1.0 – Basketball-Arcade-Spiel mit Streak-/Rekordfortschritt ergänzt.",
-        "1.2.0 – Pause/Resume/Restart, mobile Render-Performance und Persistenz persönlicher Streaks verbessert.",
-        "1.2.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert."
-      ],
-      "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
-    },
-    {
       "id": "crystal-duel",
       "name": "Crystal Duel",
       "path": "games/crystal-duel/",
@@ -276,19 +263,6 @@
         "1.1.0 – Vollständiges Strategiespiel aus acht Entwicklungsphasen integriert; Kampagnenstart, Provinzkarte und Touch-Länderauswahl nachgebessert.",
         "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
         "1.1.2 – Kampagne wird bei Fokusverlust automatisch pausiert und gespeichert."
-      ],
-      "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
-    },
-    {
-      "id": "abyss-diver",
-      "name": "ABYSS DIVER",
-      "path": "games/abyss-diver/",
-      "version": "1.1.2",
-      "versionHistory": [
-        "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
-        "1.1.0 – Complete Edition mit fünf Tiefsee-Zonen, Kreaturen, Bossen, Aufträgen, Hangar, U-Booten, Kodex und Erfolgen integriert; Spielzeit-Tracking ergänzt.",
-        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
-        "1.1.2 – Tauchgang pausiert bei Fokusverlust; Bewegung, Boost und Bohrer werden zurückgesetzt."
       ],
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },

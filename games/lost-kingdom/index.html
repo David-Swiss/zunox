@@ -47,6 +47,7 @@ function mountain(x,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.ConeGeome
 for(let i=0;i<24;i++){const a=i*Math.PI*2/24,r=63+(i%3)*4;mountain(Math.cos(a)*r,-18+Math.sin(a)*r,8+(i%4)*2,13+(i%5)*3,8+(i%3)*2,i%3===0?0x657c79:0x71877b)}
 // Procedural forest: varied trunks, layered crowns, roots and occasional golden leaves.
 const bark=mat(0x55402e),leafMats=[mat(0x315b3c),mat(0x3d7045),mat(0x527c4a),mat(0x6b8050)];
+const solids=[];function addSolid(x,z,r){solids.push({x,z,r})}function resolveSolids(x,z){let px=x,pz=z;for(const s of solids){const dx=px-s.x,dz=pz-s.z,d=Math.hypot(dx,dz),min=s.r+.48;if(d<min){const n=d||.001;px=s.x+dx/n*min;pz=s.z+dz/n*min}}return{x:px,z:pz}}
 function tree(x,z,s=1,variant=0){const g=new THREE.Group();const y=heightAt(x,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.29*s,2.25*s,7),bark);trunk.position.y=1.12*s;trunk.castShadow=true;g.add(trunk);
 for(let j=0;j<3;j++){const radius=(1.08-j*.17)*s, crown=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,1),leafMats[(variant+j)%leafMats.length]);crown.position.set((j-1)*.07*s,(2.2+j*.52)*s,0);crown.scale.set(1,.86,1);crown.castShadow=true;g.add(crown)}
 for(let j=0;j<3;j++){const rootMesh=new THREE.Mesh(new THREE.ConeGeometry(.16*s,.75*s,5),bark);rootMesh.position.set(Math.cos(j*2.1)*.27*s,.16*s,Math.sin(j*2.1)*.27*s);rootMesh.rotation.z=Math.cos(j*2.1)*.8;rootMesh.rotation.x=Math.sin(j*2.1)*.8;g.add(rootMesh)}
@@ -98,7 +99,7 @@ const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.72,1),new THREE.MeshP
 const crystalBase=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.2,.45,8),darkStone);crystalBase.position.y=.25;crystalBase.castShadow=true;crystalGroup.add(crystalBase);
 const rune=new THREE.Mesh(new THREE.TorusGeometry(1.25,.045,8,64),new THREE.MeshBasicMaterial({color:0x8feaff}));rune.rotation.x=Math.PI/2;rune.position.y=.5;crystalGroup.add(rune);
 const glow=new THREE.PointLight(0x5adfff,5,14);glow.position.set(0,2.1,0);crystalGroup.add(glow);
-let collected=false,worldTwo=false,heroHP=100,joy={x:0,y:0},vy=0,camYaw=0,camPitch=.16,drag=null,stickPointer=null,walkTime=0,attackCooldown=0,invuln=0;const solids=[];function addSolid(x,z,r){solids.push({x,z,r})}function resolveSolids(x,z){let px=x,pz=z;for(const s of solids){const dx=px-s.x,dz=pz-s.z,d=Math.hypot(dx,dz),min=s.r+.48;if(d<min){const n=d||.001;px=s.x+dx/n*min;pz=s.z+dz/n*min}}return{x:px,z:pz}}
+let collected=false,worldTwo=false,heroHP=100,joy={x:0,y:0},vy=0,camYaw=0,camPitch=.16,drag=null,stickPointer=null,walkTime=0,attackCooldown=0,invuln=0;
 const keys=Object.create(null),stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
 function setJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,47/(len||1));joy.x=dx*k/47;joy.y=dy*k/47;knob.style.transform='translate('+joy.x*43+'px,'+joy.y*43+'px)'}
 function resetStick(e){if(stickPointer!==null&&(!e||e.pointerId===stickPointer)){stickPointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}}

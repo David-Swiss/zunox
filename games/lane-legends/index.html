@@ -136,8 +136,8 @@ class HeroSelectScene extends Phaser.Scene{
 class Hero extends Phaser.Physics.Arcade.Sprite{
   constructor(scene,x,y,team,definition,difficulty){
     super(scene,x,y,team===0?'hero-blue':'hero-red');scene.add.existing(this);scene.physics.add.existing(this);
-    Object.assign(this,{team,definition,name:definition.name,kind:'hero',r:22,baseHp:definition.hp,maxHp:definition.hp,hp:definition.hp,damage:definition.damage,speed:definition.speed,range:definition.range,attackRate:definition.rate,level:1,xp:0,nextXp:100,gold:500,items:[],skillRanks:[0,0,0,0],cooldowns:[0,0,0,0],attackTimer:0,respawnTimer:0,kills:0,deaths:0,towerDamage:0,focus:false,target:null,recallTimer:null,dashUntil:0,dashCooldown:0,slowUntil:0,buffUntil:0,speedBuffUntil:0,damageBuffUntil:0,shield:0,face:new Phaser.Math.Vector2(team===0?1:-1,0),difficulty});
-    this.body.setCircle(18,14,14);this.setDepth(10);
+    Object.assign(this,{team,definition,name:definition.name,kind:'hero',dead:false,r:22,baseHp:definition.hp,maxHp:definition.hp,hp:definition.hp,damage:definition.damage,speed:definition.speed,range:definition.range,attackRate:definition.rate,level:1,xp:0,nextXp:100,gold:500,items:[],skillRanks:[0,0,0,0],cooldowns:[0,0,0,0],attackTimer:0,respawnTimer:0,kills:0,deaths:0,towerDamage:0,focus:false,target:null,recallTimer:null,dashUntil:0,dashCooldown:0,slowUntil:0,buffUntil:0,speedBuffUntil:0,damageBuffUntil:0,shield:0,face:new Phaser.Math.Vector2(team===0?1:-1,0),difficulty});
+    this.body.setCircle(18,14,14);this.body.setCollideWorldBounds(true);this.setDepth(10);
   }
   takeDamage(amount,source){
     if(this.shield>0){const blocked=Math.min(this.shield,amount);this.shield-=blocked;amount-=blocked;}
@@ -147,7 +147,7 @@ class Hero extends Phaser.Physics.Arcade.Sprite{
   }
   gainXp(value){this.xp+=value;while(this.level<10&&this.xp>=this.nextXp){this.xp-=this.nextXp;this.level++;this.nextXp=Math.round(this.nextXp*1.27);this.maxHp+=65;this.hp=Math.min(this.maxHp,this.hp+90);this.damage+=7;if(this.team===0)this.scene.showLevelChoice();}}
   updateHero(delta){
-    if(this.respawnTimer>0){this.respawnTimer-=delta;if(this.respawnTimer<=0){this.hp=this.maxHp;this.setActive(true).setVisible(true);this.setPosition(this.team===0?150:1750,LANE);this.body.enable=true;}return;}
+    if(this.respawnTimer>0){this.respawnTimer-=delta;if(this.respawnTimer<=0){this.hp=this.maxHp;this.dead=false;this.setActive(true).setVisible(true);this.setPosition(this.team===0?150:1750,LANE);this.body.enable=true;}return;}
     this.cooldowns=this.cooldowns.map(v=>Math.max(0,v-delta));this.attackTimer=Math.max(0,this.attackTimer-delta);this.dashCooldown=Math.max(0,this.dashCooldown-delta);
     if(this.team===0)this.humanMove(delta);else this.scene.ai.update(delta);
     this.autoAttack();
@@ -156,7 +156,7 @@ class Hero extends Phaser.Physics.Arcade.Sprite{
     const k=this.scene.keys;let x=(k.right.isDown?1:0)-(k.left.isDown?1:0),y=(k.down.isDown?1:0)-(k.up.isDown?1:0);
     if(x||y){this.face.set(x,y).normalize();const mult=(this.scene.time.now<this.dashUntil?2.15:1)*(this.scene.time.now<this.speedBuffUntil?1.35:1)*(this.scene.time.now<this.slowUntil?.65:1);this.scene.physics.velocityFromRotation(Math.atan2(y,x),this.speed*mult);this.scene.physics.world.wrap(this,30);}
     else this.setVelocity(0,0);
-    if(Phaser.Input.Keyboard.JustDown(k.next))this.scene.cycleTarget(k.shift.isDown);
+    if(Phaser.Input.Keyboard.JustDown(k.next))this.scene.cycleTarget(k.dash.isDown);
     if(Phaser.Input.Keyboard.JustDown(k.focus)){this.focus=!this.focus;this.scene.toast(this.focus?'Ziel fixiert':'Zielfokus gelöst');}
     if(Phaser.Input.Keyboard.JustDown(k.dash)&&this.dashCooldown<=0){this.dashUntil=this.scene.time.now+260;this.dashCooldown=5500;this.scene.burst(this.x,this.y,0x8ceaff);}
     if(Phaser.Input.Keyboard.JustDown(k.shop)&&this.scene.nearBase(this))this.scene.openShop();
@@ -262,10 +262,10 @@ class GameScene extends Phaser.Scene{
     this.towers=[new Tower(this,470,LANE,0),new Tower(this,760,LANE,0),new Tower(this,1430,LANE,1),new Tower(this,1140,LANE,1)];
     this.nexuses=[new Nexus(this,95,LANE,0),new Nexus(this,1805,LANE,1)];
     this.powerups=this.physics.add.group();this.neutral=null;this.elapsed=0;this.kills=[0,0];this.towerDamage=[0,0];this.levelChoice=false;this.shopOpen=false;this.shopIndex=0;this.recallEvent=null;this.toastText=null;this.lastDamageAt=0;
-    this.keys=this.input.keyboard.addKeys({up:'W',down:'S',left:'A',right:'D',up2:'UP',down2:'DOWN',left2:'LEFT',right2:'RIGHT',next:'TAB',focus:'F',dash:'SHIFT',recall:'H',shop:'B',pause:'ESC',pauseAlt:'P',help:'F1',space:'SPACE',q:'Q',w:'W',e:'E',r:'R',enter:'ENTER',one:'ONE',two:'TWO',three:'THREE',four:'FOUR',five:'FIVE',six:'SIX',seven:'SEVEN',eight:'EIGHT',ctrl:'CTRL'});
+    this.keys=this.input.keyboard.addKeys({up:'W',down:'S',left:'A',right:'D',up2:'UP',down2:'DOWN',left2:'LEFT',right2:'RIGHT',next:'TAB',focus:'F',dash:'SHIFT',recall:'H',h:'H',shop:'B',pause:'ESC',pauseAlt:'P',help:'F1',space:'SPACE',q:'Q',w:'W',e:'E',r:'R',enter:'ENTER',one:'ONE',two:'TWO',three:'THREE',four:'FOUR',five:'FIVE',six:'SIX',seven:'SEVEN',eight:'EIGHT',ctrl:'CTRL'});
     this.keys.up=this.keys.up;this.keys.down=this.keys.down;this.keys.left=this.keys.left;this.keys.right=this.keys.right;
     this.input.keyboard.addCapture([Phaser.Input.Keyboard.KeyCodes.UP,Phaser.Input.Keyboard.KeyCodes.DOWN,Phaser.Input.Keyboard.KeyCodes.LEFT,Phaser.Input.Keyboard.KeyCodes.RIGHT,Phaser.Input.Keyboard.KeyCodes.SPACE,Phaser.Input.Keyboard.KeyCodes.TAB]);
-    this.cameras.main.startFollow(this.hero,true,.09,.09);this.cameras.main.setZoom(1);
+    this.cameras.main.startFollow(this.hero,true,.09,.09);this.cameras.main.setZoom(1);this.targetRing=this.add.circle(0,0,34).setStrokeStyle(3,0xfff2a6).setDepth(40).setVisible(false);
     this.minimap=this.cameras.add(1048,16,214,110).setZoom(.13).setBackgroundColor('#07121c');this.minimap.centerOn(W/2,H/2);this.minimap.setBounds(0,0,W,H);
     this.spawnWave();
     this.time.addEvent({delay:CONFIG.world.spawnEvery,loop:true,callback:()=>this.spawnWave()});
@@ -276,6 +276,7 @@ class GameScene extends Phaser.Scene{
     this.physics.add.overlap(this.projectiles,this.enemy,(p,t)=>this.projectileHit(p,t),(p,t)=>p.active&&t.active&&p.team!==1,this);
     this.physics.add.overlap(this.projectiles,this.towers,(p,t)=>this.projectileHit(p,t),(p,t)=>p.active&&t.active&&p.team!==t.team,this);
     this.physics.add.overlap(this.projectiles,this.nexuses,(p,t)=>this.projectileHit(p,t),(p,t)=>p.active&&t.active&&p.team!==t.team,this);
+    if(this.neutral)this.physics.add.overlap(this.projectiles,this.neutral,(p,t)=>this.projectileHit(p,t),(p,t)=>p.active&&t.active&&p.team!==t.team,this);
     this.physics.add.overlap(this.hero,this.powerups,(h,p)=>this.collectPowerup(h,p));
     this.physics.add.overlap(this.enemy,this.powerups,(h,p)=>this.collectPowerup(h,p));
     this.scene.launch('UIScene');this.scene.bringToTop('UIScene');
@@ -292,7 +293,7 @@ class GameScene extends Phaser.Scene{
     bg.setDepth(-10);
   }
   spawnWave(){for(const team of [0,1]){const x=team===0?245:1655;for(let i=0;i<3;i++){const m=new Minion(this,x+(team===0?-i*23:i*23),LANE+(i-1)*24,team,'melee');this.minions.add(m);}const r=new Minion(this,x+(team===0?-80:80),LANE+45,team,'ranged');this.minions.add(r);}}
-  spawnMonster(){if(this.neutral&&this.neutral.active)return;this.neutral=this.physics.add.sprite(W/2,LANE-15,'monster');this.physics.add.existing(this.neutral);this.neutral.body.setImmovable(true);this.neutral.kind='monster';this.neutral.team=2;this.neutral.hp=this.neutral.maxHp=1250;this.neutral.r=34;this.neutral.dead=false;this.neutral.attackTimer=0;this.toast('Runenbestie in der Mitte erschienen!');}
+  spawnMonster(){if(this.neutral&&this.neutral.active)return;this.neutral=this.physics.add.sprite(W/2,LANE-15,'monster');this.physics.add.existing(this.neutral);this.neutral.body.setImmovable(true);this.neutral.kind='monster';this.neutral.team=2;this.neutral.hp=this.neutral.maxHp=1250;this.neutral.r=34;this.neutral.dead=false;this.neutral.attackTimer=0;this.physics.add.overlap(this.projectiles,this.neutral,(p,t)=>this.projectileHit(p,t),(p,t)=>p.active&&t.active&&p.team!==t.team,this);this.toast('Runenbestie in der Mitte erschienen!');}
   spawnPowerup(){const types=['heal','speed','damage'];const type=Phaser.Utils.Array.GetRandom(types);const p=this.physics.add.sprite(Phaser.Math.Between(800,1100),Phaser.Math.Between(LANE-75,LANE+75),'power-'+type);p.kind='power';p.powerType=type;p.team=2;p.setDepth(3);this.powerups.add(p);}
   targetsFor(team){const all=[this.hero,this.enemy,...this.minions.getChildren(),...this.towers,...this.nexuses];if(this.neutral&&this.neutral.active)all.push(this.neutral);return all.filter(t=>t.active!==false&&!t.dead&&t.team!==team&&t.kind!=='power'&&t.hp!==undefined);}
   inRange(a,b,r){return distance(a,b)<=r;}
@@ -335,6 +336,7 @@ class GameScene extends Phaser.Scene{
   toast(message){this.game.events.emit('hud:toast',message);}
   endGame(winner){this.scene.stop('UIScene');this.scene.start('EndScene',{winner,stats:{kills:this.kills,deaths:[this.hero.deaths,this.enemy.deaths],towerDamage:this.towerDamage,level:this.hero.level,gold:this.hero.gold}});}
   update(time,delta){
+    if(Phaser.Input.Keyboard.JustDown(this.keys.pause)||Phaser.Input.Keyboard.JustDown(this.keys.pauseAlt)){this.scene.pause();this.scene.launch('PauseScene',{mode:'pause'});return;}
     if(this.hero.dead||this.enemy.dead){this.hero.updateHero(delta);this.enemy.updateHero(delta);return;}
     this.elapsed+=delta;
     this.hero.updateHero(delta);this.enemy.updateHero(delta);
@@ -343,7 +345,7 @@ class GameScene extends Phaser.Scene{
     if(this.neutral&&this.neutral.active){this.neutral.attackTimer-=delta;const nearby=[this.hero,this.enemy].filter(h=>!h.dead&&distance(h,this.neutral)<95).sort((a,b)=>distance(a,this.neutral)-distance(b,this.neutral));if(nearby[0]&&this.neutral.attackTimer<=0){this.neutral.attackTimer=1400;nearby[0].takeDamage(38,this.neutral);}}
     if(this.elapsed>=CONFIG.world.limit){this.endGame(this.towerDamage[0]>=this.towerDamage[1]?0:1);return;}
     if(this.hero.target&&this.hero.target.dead)this.hero.target=null;
-    if(this.hero.target&&this.hero.target.kind==='hero')this.hero.target.setTint(0xfff2a6);
+    if(this.hero.target){this.targetRing.setPosition(this.hero.target.x,this.hero.target.y).setVisible(true);}else this.targetRing.setVisible(false);
     this.game.events.emit('hud:update',{hero:this.hero,enemy:this.enemy,elapsed:this.elapsed,kills:this.kills,towers:this.towers,nexuses:this.nexuses});
   }
 }
@@ -369,8 +371,6 @@ class UIScene extends Phaser.Scene{
     this.game.events.on('hud:update',d=>this.refresh(d));
     this.game.events.on('hud:toast',s=>{this.toastText.setText(s);this.tweens.add({targets:this.toastText,alpha:0,delay:1700,duration:500,onComplete:()=>this.toastText.setAlpha(1)});});
     this.input.keyboard.addCapture([Phaser.Input.Keyboard.KeyCodes.SPACE,Phaser.Input.Keyboard.KeyCodes.TAB]);
-    this.input.keyboard.on('keydown-ESC',()=>this.scene.launch('PauseScene',{mode:'pause'}));
-    this.input.keyboard.on('keydown-P',()=>this.scene.launch('PauseScene',{mode:'pause'}));
     this.input.keyboard.on('keydown-F1',()=>this.help.setVisible(!this.help.visible));
     this.scale.on('resize',()=>this.layout());
   }
@@ -412,7 +412,7 @@ class PauseScene extends Phaser.Scene{
       const i=chosen>=0&&chosen<4?chosen:(Phaser.Input.Keyboard.JustDown(this.keys.ENTER)?this.selected:-1);
       if(i>=0)this.scene.get('GameScene').upgradeSkill(i);
     }else{
-      if(Phaser.Input.Keyboard.JustDown(this.keys.ENTER)){if(this.selected===0){this.scene.stop();this.scene.resume('GameScene');}else this.scene.start('MenuScene');}
+      if(Phaser.Input.Keyboard.JustDown(this.keys.ENTER)){if(this.selected===0){this.scene.stop();this.scene.resume('GameScene');}else{this.scene.stop('GameScene');this.scene.stop('UIScene');this.scene.start('MenuScene');}}
       if(Phaser.Input.Keyboard.JustDown(this.keys.ESC)||Phaser.Input.Keyboard.JustDown(this.keys.P)){this.scene.stop();this.scene.resume('GameScene');}
     }
   }

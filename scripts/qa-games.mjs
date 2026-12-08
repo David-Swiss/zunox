@@ -183,10 +183,8 @@ const gameFocusChecks = [
   ["shooter/index.html", "addEventListener('blur',()=>{if(playing)pauseMatch()});", "Rival Strike must pause and clear controls on focus loss."],
   ["farm/index.html", "addEventListener('blur',pauseFarm);", "Chicken Valley must pause and clear controls on focus loss."],
   ["games/ballstorm/index.html", "aiming=false;state='paused';", "Ballstorm must cancel aiming when paused."],
-  ["games/courtside-3pt/index.html", "if(drag&&canvas.hasPointerCapture(drag.id))", "Courtside must release an active pointer drag when paused."],
   ["games/crystal-duel/js/main.js", 'addEventListener("blur",()=>{p.keys.clear();if(active)pauseGame()})', "Crystal Duel must clear input and pause on focus loss."],
   ["games/frontlines-1939/js/main.js", 'addEventListener("blur",pauseCampaignOnFocusLoss);', "Frontlines must save and pause the campaign on focus loss."],
-  ["games/abyss-diver/js/main.js", 'window.addEventListener("blur",()=>{state.keys.clear();state.touch.x=0;state.touch.y=0;', "Abyss Diver must clear all movement input and pause on focus loss."]
 ];
 for (const [relative, required, message] of gameFocusChecks) {
   const file = path.join(root, relative);

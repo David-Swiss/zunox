@@ -44,22 +44,29 @@ export class ArenaBot {
   }
 
   buildModel() {
-    const T = this.T;
-    const armor = this.material("#5b91b8");
-    const trim = this.material("#b6f4ff", "#287c9a");
-    const dark = this.material("#18263a");
-    const face = this.material("#dcecff");
-    const blade = this.material("#9bf5c0", "#35d98b");
-    this.body = this.part(new T.BoxGeometry(.72, .88, .38), armor, 0, 1.02, 0);
-    this.part(new T.BoxGeometry(.84, .16, .43), trim, 0, 1.43, 0);
-    this.part(new T.BoxGeometry(.48, .48, .44), dark, 0, 1.73, 0);
-    this.part(new T.BoxGeometry(.31, .13, .035), face, 0, 1.78, -.235);
-    this.leftArm = this.part(new T.BoxGeometry(.2, .68, .22), armor, -.49, 1.05, 0);
-    this.rightArm = this.part(new T.BoxGeometry(.2, .68, .22), armor, .49, 1.05, 0);
-    this.part(new T.BoxGeometry(.25, .52, .27), dark, -.2, .28, 0);
-    this.part(new T.BoxGeometry(.25, .52, .27), dark, .2, .28, 0);
-    this.weapon = this.part(new T.BoxGeometry(.12, .72, .12), blade, .57, .72, -.18);
-    this.weapon.rotation.z = -.22;
+    const T=this.T;
+    const armor=this.material("#5b91b8"),trim=this.material("#b6f4ff","#287c9a"),dark=this.material("#18263a"),face=this.material("#dcecff"),blade=this.material("#9bf5c0","#35d98b"),gold=this.material("#e6bd69","#70501b");
+    this.part(new T.ConeGeometry(.52,.36,5),dark,0,2.08,0);
+    this.part(new T.BoxGeometry(.55,.5,.48),armor,0,1.76,0);
+    this.part(new T.BoxGeometry(.38,.16,.05),face,0,1.78,-.25);
+    this.part(new T.BoxGeometry(.62,.12,.53),gold,0,1.48,0);
+    this.body=this.part(new T.BoxGeometry(.72,.82,.42),armor,0,1.02,0);
+    this.part(new T.BoxGeometry(.42,.5,.05),dark,0,1.05,-.24);
+    this.part(new T.BoxGeometry(.1,.52,.05),trim,0,1.08,-.28);
+    this.part(new T.BoxGeometry(.88,.18,.5),trim,0,1.38,0);
+    this.leftArm=this.part(new T.BoxGeometry(.23,.62,.26),armor,-.5,1.03,0);
+    this.rightArm=this.part(new T.BoxGeometry(.23,.62,.26),armor,.5,1.03,0);
+    for(const side of [-1,1]){
+      this.part(new T.BoxGeometry(.3,.2,.32),trim,side*.51,1.34,0);
+      this.part(new T.SphereGeometry(.15,10,8),dark,side*.51,.69,-.03);
+      this.part(new T.BoxGeometry(.3,.56,.32),dark,side*.2,.28,0);
+      this.part(new T.BoxGeometry(.32,.12,.34),gold,side*.2,.08,-.02);
+      this.part(new T.BoxGeometry(.08,.35,.035),trim,side*.2,.34,-.18);
+    }
+    this.part(new T.BoxGeometry(.38,.7,.12),dark,0,.98,.25);
+    this.part(new T.BoxGeometry(.12,.82,.13),blade,.59,.74,-.2).rotation.z=-.22;
+    this.part(new T.BoxGeometry(.42,.1,.16),gold,.59,.43,-.2).rotation.z=-.22;
+    this.part(new T.BoxGeometry(.12,.3,.13),dark,.59,.28,-.2).rotation.z=-.22;
   }
 
   update(dt, player) {

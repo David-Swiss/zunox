@@ -18,7 +18,7 @@
 </head>
 <body>
 <div id="world"></div>
-<div id="hud"><div class="top"><div class="panel"><div class="brand">ZUNOX · THE LOST KINGDOM</div><div class="quest" id="quest">Aufgabe: Finde den verlorenen Kristall (0/1)</div></div><div class="panel"><a class="back" href="../../index.html">← Zurück zu ZUNOX</a></div></div><div class="panel hint" id="hint">Bewege Kael mit dem Steuerkreis. Sammle den leuchtenden Kristall.</div></div>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">ZUNOX · THE LOST KINGDOM</div><div class="quest" id="quest">Aufgabe: Finde den verlorenen Kristall (0/1)</div></div><div class="panel"><a class="back" href="../../index.html">← Zurück zu ZUNOX</a></div></div><div class="panel hint" id="hint">Steuerkreis: bewegen · Rechte Bildschirmhälfte ziehen: Kamera · SPRUNG / AKTION</div></div>
 <div id="controls"><div id="stick"><div id="knob"></div></div><div class="actions"><button class="act" id="jump">SPRUNG</button><button class="act primary" id="action">AKTION</button></div></div>
 <div id="toast"></div>
 <script type="module">
@@ -45,10 +45,14 @@ try {
  document.querySelector('#hint').textContent='WebGL konnte nicht gestartet werden.';
  throw error;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.2:1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!matchMedia('(pointer:coarse)').matches;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.25:1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe6f6df,0x40513b,2.0));const sun=new THREE.DirectionalLight(0xfff0cf,2.2);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x547d49));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// Small low-cost meadow details make the ground feel less like a flat test plane.
+const grassGeo=new THREE.ConeGeometry(.075,.42,4),grassMat=mat(0x83a85a),grass=new THREE.InstancedMesh(grassGeo,grassMat,280),dummy=new THREE.Object3D();
+for(let i=0;i<280;i++){const a=i*2.399,r=3+(i%31)*1.05,x=Math.cos(a)*r,z=Math.sin(a)*r;dummy.position.set(x,.18,z);dummy.rotation.set(0,a,((i%5)-2)*.08);const scale=.55+(i%6)*.12;dummy.scale.set(scale,scale,scale);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix)}grass.instanceMatrix.needsUpdate=true;grass.castShadow=false;scene.add(grass);
+const stoneMat=mat(0x788274),stones=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.45,0),stoneMat,32);for(let i=0;i<32;i++){const a=i*2.4,r=7+(i%6)*3;dummy.position.set(Math.cos(a)*r,.2,Math.sin(a)*r);dummy.rotation.set(i*.4,a,i*.2);dummy.scale.set(.6+(i%3)*.25,.45+(i%4)*.16,.7+(i%2)*.2);dummy.updateMatrix();stones.setMatrixAt(i,dummy.matrix)}stones.instanceMatrix.needsUpdate=true;stones.castShadow=true;stones.receiveShadow=true;scene.add(stones);
 function hill(x,z,sx,sy,sz,c){const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),mat(c));o.position.set(x,sy*.38,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;scene.add(o)}
 for(let i=0;i<34;i++){let a=i*2.399,r=18+(i%7)*5;hill(Math.cos(a)*r,-20+Math.sin(a)*r,5+(i%3),5+(i%4),5+(i%2),i%3?0x426d43:0x577c51)}
 function tree(x,z,s=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.34*s,2.3*s,7),mat(0x62432b));trunk.position.y=1.15*s;trunk.castShadow=true;g.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.15-j*.13)*s,1),mat(j===0?0x2f633d:0x3d7947));crown.position.set(0,(2.3+j*.58)*s,0);crown.castShadow=true;g.add(crown)}g.position.set(x,0,z);scene.add(g)}
@@ -86,7 +90,7 @@ for(const g of [leftLeg,rightLeg]){
  part(g,new THREE.BoxGeometry(.33,.07,.5),gold,[0,-.47,.1]);
 }
 const cape=part(bodyRig,new THREE.ConeGeometry(.48,1.05,4,1,true),cloth,[0,1.03,-.29],[Math.PI,0,Math.PI/4]);cape.scale.set(1,.9,.45);
-const swordGroup=new THREE.Group();swordGroup.position.set(.62,.83,.05);swordGroup.rotation.z=-.28;rightArm.add(swordGroup);
+const swordGroup=new THREE.Group();swordGroup.position.set(0,-.82,.1);swordGroup.rotation.z=-.28;rightArm.add(swordGroup);
 part(swordGroup,new THREE.BoxGeometry(.085,.78,.045),steel,[0,.4,.02]);
 part(swordGroup,new THREE.ConeGeometry(.065,.22,4),steel,[0,.88,.02]);
 part(swordGroup,new THREE.BoxGeometry(.34,.07,.09),gold,[0,.05,.02]);

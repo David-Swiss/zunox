@@ -22,10 +22,30 @@
 <div id="controls"><div id="stick"><div id="knob"></div></div><div class="actions"><button class="act" id="jump">SPRUNG</button><button class="act primary" id="action">AKTION</button></div></div>
 <div id="toast"></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const root=document.querySelector('#world'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc6c1);scene.fog=new THREE.Fog(0x9bc6c1,22,90);
+const root=document.querySelector('#world');
+let THREE;
+try {
+ THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (primaryError) {
+ try {
+  THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js?module');
+ } catch (fallbackError) {
+  root.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#09120f;color:#f0f7ed;font:600 15px/1.6 system-ui"><div><h2>3D-Welt konnte nicht geladen werden</h2><p>Die Grafik-Engine ist nicht erreichbar. Prüfe deine Internetverbindung und lade das Spiel erneut.</p><button onclick="location.reload()" style="padding:12px 18px;border:0;border-radius:9px;background:#b9ff68;color:#142015;font-weight:900">Erneut laden</button></div></div>';
+  document.querySelector('#hint').textContent='Ladefehler – bitte Verbindung prüfen.';
+  throw fallbackError;
+ }
+}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc6c1);scene.fog=new THREE.Fog(0x9bc6c1,22,90);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,150);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+let renderer;
+try {
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+} catch (error) {
+ root.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#09120f;color:#f0f7ed;font:600 15px/1.6 system-ui"><div><h2>3D-Grafik wird nicht unterstützt</h2><p>Dieser Browser konnte WebGL nicht starten. Aktualisiere Safari und schliesse andere grafikintensive Tabs.</p><a href="../../index.html" style="color:#b9ff68">Zurück zu ZUNOX</a></div></div>';
+ document.querySelector('#hint').textContent='WebGL konnte nicht gestartet werden.';
+ throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.2:1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!matchMedia('(pointer:coarse)').matches;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe6f6df,0x40513b,2.0));const sun=new THREE.DirectionalLight(0xfff0cf,2.2);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x547d49));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
@@ -37,9 +57,9 @@ for(let i=0;i<45;i++){let a=i*2.4,r=11+(i%5)*3;tree(Math.cos(a)*r,Math.sin(a)*r,
 const stone=mat(0x8c9683),arch=new THREE.Group();for(const x of [-1.7,1.7]){const p=new THREE.Mesh(new THREE.BoxGeometry(.7,4.5,.8),stone);p.position.set(x,2.25,-13);p.castShadow=true;arch.add(p)}const lintel=new THREE.Mesh(new THREE.BoxGeometry(4,0.8,.9),stone);lintel.position.set(0,4.35,-13);arch.add(lintel);scene.add(arch);
 const kael=new THREE.Group();const cloak=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),mat(0x254b36));cloak.position.y=1.15;cloak.castShadow=true;kael.add(cloak);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),mat(0xd2a77d));head.position.y=2.05;head.castShadow=true;kael.add(head);const hood=new THREE.Mesh(new THREE.ConeGeometry(.48,.8,8),mat(0x183b2b));hood.position.set(0,2.35,-.03);hood.castShadow=true;kael.add(hood);const sword=new THREE.Mesh(new THREE.BoxGeometry(.09,.9,.13),mat(0xcbd7d1,.25,.7));sword.position.set(.57,1.35,0);sword.rotation.z=-.35;kael.add(sword);kael.position.set(0,0,4);scene.add(kael);
 const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.8),new THREE.MeshStandardMaterial({color:0x8af6ff,emissive:0x28c9e8,emissiveIntensity:2,metalness:.35,roughness:.15}));crystal.position.set(0,1.35,-9);scene.add(crystal);const glow=new THREE.PointLight(0x59eaff,3,9);glow.position.copy(crystal.position);scene.add(glow);
-let collected=false,joy={x:0,y:0},jumping=false,vy=0,camYaw=0,drag=null;
-const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');function setJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=43,k=Math.min(1,max/(len||1));joy.x=dx*k/max;joy.y=dy*k/max;knob.style.transform='translate('+joy.x*43+'px,'+joy.y*43+'px)'}stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)setJoy(e)});for(const ev of ['pointerup','pointercancel'])stick.addEventListener(ev,()=>{joy={x:0,y:0};knob.style.transform='translate(0,0)'});
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.42)drag={x:e.clientX,y:e.clientY}});renderer.domElement.addEventListener('pointermove',e=>{if(drag){camYaw-=(e.clientX-drag.x)*.006;drag={x:e.clientX,y:e.clientY}}});renderer.domElement.addEventListener('pointerup',()=>drag=null);
+let collected=false,joy={x:0,y:0},jumping=false,vy=0,camYaw=0,drag=null,stickPointer=null;
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');function setJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=43,k=Math.min(1,max/(len||1));joy.x=dx*k/max;joy.y=dy*k/max;knob.style.transform='translate('+joy.x*43+'px,'+joy.y*43+'px)'}function resetStick(e){if(stickPointer!==null&&(!e||e.pointerId===stickPointer)){stickPointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}}stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setJoy(e)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,resetStick);
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.42)drag={x:e.clientX,y:e.clientY,id:e.pointerId}});renderer.domElement.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){camYaw-=(e.clientX-drag.x)*.006;drag={x:e.clientX,y:e.clientY,id:e.pointerId}}});for(const ev of ['pointerup','pointercancel'])renderer.domElement.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null});
 document.querySelector('#jump').addEventListener('pointerdown',()=>{if(kael.position.y<.05)vy=7});
 function say(t){const el=document.querySelector('#toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}
 document.querySelector('#action').addEventListener('click',()=>{if(!collected&&kael.position.distanceTo(crystal.position)<2.5){collected=true;scene.remove(crystal);scene.remove(glow);document.querySelector('#quest').textContent='Aufgabe abgeschlossen: Kristall gefunden! (1/1)';document.querySelector('#hint').textContent='Der Kristall erwacht. Deine Reise hat gerade erst begonnen.';say('Waldkristall erhalten! Ein neues Kapitel wartet …')}else if(!collected)say('Gehe näher an den Kristall heran.');else say('Der Kristall pulsiert in deiner Hand.')});

@@ -13,7 +13,6 @@
 .touch-actions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,54px);gap:7px;pointer-events:auto}
 .touch-btn{width:54px;height:54px;border:1px solid #8ab2c9;border-radius:15px;background:#10283bdd;color:#f4fbff;font-size:14px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
 .touch-btn:active,.touch-btn.pressed{background:#668d3b;border-color:#d5ff9b}.touch-btn.skill{border-color:#b9ff68;color:#d9ffb2}
-@media (pointer:fine){#touch-ui{display:none!important}}
 @media(max-width:700px){.touch-stick{width:116px;height:116px}.touch-knob{width:50px;height:50px}.touch-actions{grid-template-columns:repeat(3,46px);gap:5px}.touch-btn{width:46px;height:46px;font-size:12px}}
 
 </style>
@@ -309,7 +308,7 @@ class GameScene extends Phaser.Scene{
     this.game.canvas.focus();this.touchMove={x:0,y:0};this.createTouchControls();
   }
   createTouchControls(){
-    const ui=document.getElementById('touch-ui');ui.style.display='block';
+    const ui=document.getElementById('touch-ui');const touchCapable=('ontouchstart' in window)||navigator.maxTouchPoints>0;ui.style.display=touchCapable?'block':'none';if(!touchCapable)return;
     const stick=ui.querySelector('.touch-stick'),knob=ui.querySelector('.touch-knob');let pointer=null;
     const setStick=e=>{const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.34,len=Math.hypot(dx,dy)||1,m=Math.min(1,max/len);this.touchMove={x:dx/len*m,y:dy/len*m};knob.style.left=(50+this.touchMove.x*34)+'%';knob.style.top=(50+this.touchMove.y*34)+'%';};
     stick.onpointerdown=e=>{e.preventDefault();pointer=e.pointerId;stick.setPointerCapture(pointer);setStick(e);};

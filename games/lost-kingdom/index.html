@@ -2,132 +2,125 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080d12"><title>ZUNOX: The Lost Kingdom</title>
+<meta name="theme-color" content="#101b20"><title>The Lost Kingdom — ZUNOX</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09120f;color:#f0f7ed;font-family:Inter,system-ui,sans-serif;touch-action:none}
-#world{position:fixed;inset:0}canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none;padding:calc(14px + env(safe-area-inset-top)) 14px 14px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:#07110dcc;border:1px solid #b9ff6845;border-radius:12px;padding:10px 13px;backdrop-filter:blur(8px);box-shadow:0 8px 25px #0005}.brand{font-weight:1000;letter-spacing:1px;color:#b9ff68;font-size:12px}.quest{font-size:12px;margin-top:4px}.back{pointer-events:auto;color:#eaf6e9;text-decoration:none;font-size:12px;font-weight:800}.hint{position:absolute;top:85px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;font-size:12px;white-space:nowrap}
-#controls{position:fixed;inset:auto 0 0;display:flex;justify-content:space-between;align-items:end;padding:18px 20px calc(20px + env(safe-area-inset-bottom));pointer-events:none}
-#stick{width:132px;height:132px;border-radius:50%;background:#d6ffb51c;border:2px solid #caff8a77;position:relative;pointer-events:auto;touch-action:none}
-#knob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:#b9ff68cc;border:2px solid #efffd8;box-shadow:0 0 20px #b9ff6866}
-.actions{display:flex;gap:10px;align-items:end;pointer-events:auto}.act{width:62px;height:62px;border-radius:50%;border:1px solid #d4ff9a88;background:#13251cdd;color:#efffe4;font-weight:900;font-size:11px;touch-action:none}.act.primary{background:#b9ff68;color:#142015;border:0}
-#toast{position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);background:#08120eeF;border:1px solid #b9ff68;border-radius:14px;padding:18px 22px;text-align:center;max-width:85%;display:none;pointer-events:none}
-@media(min-width:850px){#stick{width:145px;height:145px}#knob{left:42px;top:42px}.act{width:70px;height:70px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b20;color:#f5f5e9;font-family:Inter,system-ui,-apple-system,sans-serif;touch-action:none}#world{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;padding:calc(13px + env(safe-area-inset-top)) 14px 14px;pointer-events:none}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:linear-gradient(135deg,#101d1cdd,#111b25d9);border:1px solid #d4d4b344;border-radius:13px;padding:10px 13px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}.brand{font-size:11px;letter-spacing:2px;font-weight:1000;color:#d6c28b}.quest{font-size:12px;margin-top:4px}.back{pointer-events:auto;color:#f5f5e9;text-decoration:none;font-size:12px;font-weight:800}.hint{position:absolute;top:85px;left:50%;transform:translateX(-50%);font-size:11px;text-align:center;white-space:nowrap;max-width:90%;color:#fff0d3}
+#controls{position:fixed;inset:auto 0 0;display:flex;justify-content:space-between;align-items:end;padding:16px 20px calc(18px + env(safe-area-inset-bottom));pointer-events:none}#stick{width:128px;height:128px;border-radius:50%;background:linear-gradient(145deg,#d6e3cb30,#15241f55);border:1px solid #f0e5bf99;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 22px #0004}#knob{position:absolute;width:52px;height:52px;left:37px;top:37px;border-radius:50%;background:linear-gradient(145deg,#e6d7a8,#a38c5c);border:2px solid #fff4d6;box-shadow:0 4px 14px #0008}.actions{display:flex;gap:9px;align-items:end;pointer-events:auto}.act{width:60px;height:60px;border-radius:50%;border:1px solid #e7d6a9aa;background:#17221fe8;color:#fff7e5;font-weight:900;font-size:10px;touch-action:none;box-shadow:0 5px 15px #0007}.act.primary{background:linear-gradient(145deg,#e6d6a5,#aa925e);color:#1b211b;border:1px solid #fff0c4}
+#toast{position:fixed;left:50%;top:47%;transform:translate(-50%,-50%);background:#111d1bea;border:1px solid #e0ca8b;border-radius:14px;padding:17px 22px;text-align:center;max-width:85%;display:none;pointer-events:none;box-shadow:0 12px 40px #0009}.meter{height:3px;background:#ffffff20;border-radius:5px;margin-top:8px;overflow:hidden}.meter i{display:block;width:100%;height:100%;background:#d9c18a}
+@media(min-width:850px){#stick{width:138px;height:138px}#knob{left:42px;top:42px}.act{width:66px;height:66px}}
 </style>
 </head>
 <body>
 <div id="world"></div>
-<div id="hud"><div class="top"><div class="panel"><div class="brand">ZUNOX · THE LOST KINGDOM</div><div class="quest" id="quest">Aufgabe: Finde den verlorenen Kristall (0/1)</div></div><div class="panel"><a class="back" href="../../index.html">← Zurück zu ZUNOX</a></div></div><div class="panel hint" id="hint">Steuerkreis: bewegen · Rechte Bildschirmhälfte ziehen: Kamera · SPRUNG / AKTION</div></div>
-<div id="controls"><div id="stick"><div id="knob"></div></div><div class="actions"><button class="act" id="jump">SPRUNG</button><button class="act primary" id="action">AKTION</button></div></div>
-<div id="toast"></div>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">ZUNOX  /  THE LOST KINGDOM</div><div class="quest" id="quest">Kapitel I · Finde den Waldkristall</div><div class="meter"><i></i></div></div><div class="panel"><a class="back" href="../../index.html">← ZUNOX</a></div></div><div class="panel hint" id="hint">Linker Stick: bewegen · Rechts ziehen: Kamera · Kristall mit AKTION aufnehmen</div></div>
+<div id="controls"><div id="stick"><div id="knob"></div></div><div class="actions"><button class="act" id="jump">SPRUNG</button><button class="act primary" id="action">AKTION</button></div></div><div id="toast"></div>
 <script type="module">
 const root=document.querySelector('#world');
 let THREE;
-try {
- THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-} catch (primaryError) {
- try {
-  THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js?module');
- } catch (fallbackError) {
-  root.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#09120f;color:#f0f7ed;font:600 15px/1.6 system-ui"><div><h2>3D-Welt konnte nicht geladen werden</h2><p>Die Grafik-Engine ist nicht erreichbar. Prüfe deine Internetverbindung und lade das Spiel erneut.</p><button onclick="location.reload()" style="padding:12px 18px;border:0;border-radius:9px;background:#b9ff68;color:#142015;font-weight:900">Erneut laden</button></div></div>';
-  document.querySelector('#hint').textContent='Ladefehler – bitte Verbindung prüfen.';
-  throw fallbackError;
- }
-}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc6c1);scene.fog=new THREE.Fog(0x9bc6c1,22,90);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,150);
+try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}catch(e){try{THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js?module')}catch(e2){root.innerHTML='<div style="color:white;padding:30px;font:16px system-ui">Die 3D-Engine konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.</div>';throw e2}}
+const coarse=matchMedia('(pointer:coarse)').matches;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xa8c4c4);scene.fog=new THREE.FogExp2(0xa8c4c4,.012);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,220);
 let renderer;
-try {
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-} catch (error) {
- root.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#09120f;color:#f0f7ed;font:600 15px/1.6 system-ui"><div><h2>3D-Grafik wird nicht unterstützt</h2><p>Dieser Browser konnte WebGL nicht starten. Aktualisiere Safari und schliesse andere grafikintensive Tabs.</p><a href="../../index.html" style="color:#b9ff68">Zurück zu ZUNOX</a></div></div>';
- document.querySelector('#hint').textContent='WebGL konnte nicht gestartet werden.';
- throw error;
-}
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.25:1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!matchMedia('(pointer:coarse)').matches;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe6f6df,0x40513b,2.0));const sun=new THREE.DirectionalLight(0xfff0cf,2.2);sun.position.set(-12,24,10);sun.castShadow=!matchMedia('(pointer:coarse)').matches;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+try{renderer=new THREE.WebGLRenderer({antialias:!coarse,powerPreference:'high-performance',alpha:false})}catch(e){root.textContent='WebGL konnte nicht gestartet werden. Bitte Safari aktualisieren.';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.35:1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=!coarse;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
 const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x547d49));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-// Small low-cost meadow details make the ground feel less like a flat test plane.
-const grassGeo=new THREE.ConeGeometry(.075,.42,4),grassMat=mat(0x83a85a),grass=new THREE.InstancedMesh(grassGeo,grassMat,280),dummy=new THREE.Object3D();
-for(let i=0;i<280;i++){const a=i*2.399,r=3+(i%31)*1.05,x=Math.cos(a)*r,z=Math.sin(a)*r;dummy.position.set(x,.18,z);dummy.rotation.set(0,a,((i%5)-2)*.08);const scale=.55+(i%6)*.12;dummy.scale.set(scale,scale,scale);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix)}grass.instanceMatrix.needsUpdate=true;grass.castShadow=false;scene.add(grass);
-const stoneMat=mat(0x788274),stones=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.45,0),stoneMat,32);for(let i=0;i<32;i++){const a=i*2.4,r=7+(i%6)*3;dummy.position.set(Math.cos(a)*r,.2,Math.sin(a)*r);dummy.rotation.set(i*.4,a,i*.2);dummy.scale.set(.6+(i%3)*.25,.45+(i%4)*.16,.7+(i%2)*.2);dummy.updateMatrix();stones.setMatrixAt(i,dummy.matrix)}stones.instanceMatrix.needsUpdate=true;stones.castShadow=true;stones.receiveShadow=true;scene.add(stones);
-function hill(x,z,sx,sy,sz,c){const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),mat(c));o.position.set(x,sy*.38,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;scene.add(o)}
-for(let i=0;i<34;i++){let a=i*2.399,r=18+(i%7)*5;hill(Math.cos(a)*r,-20+Math.sin(a)*r,5+(i%3),5+(i%4),5+(i%2),i%3?0x426d43:0x577c51)}
-function tree(x,z,s=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.34*s,2.3*s,7),mat(0x62432b));trunk.position.y=1.15*s;trunk.castShadow=true;g.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.15-j*.13)*s,1),mat(j===0?0x2f633d:0x3d7947));crown.position.set(0,(2.3+j*.58)*s,0);crown.castShadow=true;g.add(crown)}g.position.set(x,0,z);scene.add(g)}
-for(let i=0;i<45;i++){let a=i*2.4,r=11+(i%5)*3;tree(Math.cos(a)*r,Math.sin(a)*r,0.75+(i%4)*.13)}
-// Ancient stone arch
-const stone=mat(0x8c9683),arch=new THREE.Group();for(const x of [-1.7,1.7]){const p=new THREE.Mesh(new THREE.BoxGeometry(.7,4.5,.8),stone);p.position.set(x,2.25,-13);p.castShadow=true;arch.add(p)}const lintel=new THREE.Mesh(new THREE.BoxGeometry(4,0.8,.9),stone);lintel.position.set(0,4.35,-13);arch.add(lintel);scene.add(arch);
-// Kael: modular third-person hero rig with animated limbs and layered adventurer outfit.
-const kael=new THREE.Group(),bodyRig=new THREE.Group();kael.add(bodyRig);
-const leather=mat(0x493526),darkLeather=mat(0x251e19),tunic=mat(0x315d42),tunicLight=mat(0x477b51),skin=mat(0xd5a77f),steel=mat(0xaebfbe,.28,.72),gold=mat(0xc69b45,.42,.55),cloth=mat(0x1d382b);
-function part(parent,geo,material,pos,rot){const o=new THREE.Mesh(geo,material);o.position.set(...pos);if(rot)o.rotation.set(...rot);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-const torso=part(bodyRig,new THREE.CapsuleGeometry(.39,.66,5,10),tunic,[0,1.18,0]);
-part(bodyRig,new THREE.BoxGeometry(.73,.12,.48),leather,[0,.91,0]);
-part(bodyRig,new THREE.BoxGeometry(.78,.13,.5),leather,[0,1.42,0]);
-part(bodyRig,new THREE.BoxGeometry(.78,.12,.5),gold,[0,1.42,.02]);
-part(bodyRig,new THREE.BoxGeometry(.2,.42,.06),darkLeather,[0,1.15,.27]);
-const neck=part(bodyRig,new THREE.CylinderGeometry(.13,.15,.18,8),skin,[0,1.72,0]);
-const headGroup=new THREE.Group();headGroup.position.set(0,1.91,0);bodyRig.add(headGroup);
-part(headGroup,new THREE.SphereGeometry(.27,16,12),skin,[0,.12,.02]);
-part(headGroup,new THREE.SphereGeometry(.275,14,10,0,Math.PI*2,0,Math.PI*.53),cloth,[0,.25,-.025]);
-part(headGroup,new THREE.ConeGeometry(.34,.55,8),tunic,[0,.43,-.02],[.12,0,0]);
-part(headGroup,new THREE.BoxGeometry(.42,.09,.32),gold,[0,.18,.05]);
-part(headGroup,new THREE.BoxGeometry(.08,.07,.025),darkLeather,[-.105,.11,.265]);
-part(headGroup,new THREE.BoxGeometry(.08,.07,.025),darkLeather,[.105,.11,.265]);
-const leftArm=new THREE.Group(),rightArm=new THREE.Group();leftArm.position.set(-.48,1.43,0);rightArm.position.set(.48,1.43,0);bodyRig.add(leftArm,rightArm);
-for(const [g,side] of [[leftArm,-1],[rightArm,1]]){
- part(g,new THREE.SphereGeometry(.2,10,8),leather,[0,-.13,0]);
- part(g,new THREE.CapsuleGeometry(.13,.42,4,7),tunic,[0,-.38,0],[0,0,side*.08]);
- part(g,new THREE.BoxGeometry(.27,.17,.28),leather,[0,-.68,.02]);
- part(g,new THREE.SphereGeometry(.14,10,8),skin,[0,-.79,.03]);
-}
-const leftLeg=new THREE.Group(),rightLeg=new THREE.Group();leftLeg.position.set(-.2,.78,0);rightLeg.position.set(.2,.78,0);bodyRig.add(leftLeg,rightLeg);
-for(const g of [leftLeg,rightLeg]){
- part(g,new THREE.CapsuleGeometry(.16,.42,4,7),darkLeather,[0,-.27,0]);
- part(g,new THREE.BoxGeometry(.32,.18,.48),leather,[0,-.55,.1]);
- part(g,new THREE.BoxGeometry(.33,.07,.5),gold,[0,-.47,.1]);
-}
-const cape=part(bodyRig,new THREE.ConeGeometry(.48,1.05,4,1,true),cloth,[0,1.03,-.29],[Math.PI,0,Math.PI/4]);cape.scale.set(1,.9,.45);
-const swordGroup=new THREE.Group();swordGroup.position.set(0,-.82,.1);swordGroup.rotation.z=-.28;rightArm.add(swordGroup);
-part(swordGroup,new THREE.BoxGeometry(.085,.78,.045),steel,[0,.4,.02]);
-part(swordGroup,new THREE.ConeGeometry(.065,.22,4),steel,[0,.88,.02]);
-part(swordGroup,new THREE.BoxGeometry(.34,.07,.09),gold,[0,.05,.02]);
-part(swordGroup,new THREE.CylinderGeometry(.045,.05,.25,8),leather,[0,-.12,.02]);
-kael.position.set(0,0,4);scene.add(kael);
-const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.8),new THREE.MeshStandardMaterial({color:0x8af6ff,emissive:0x28c9e8,emissiveIntensity:2,metalness:.35,roughness:.15}));crystal.position.set(0,1.35,-9);scene.add(crystal);const glow=new THREE.PointLight(0x59eaff,3,9);glow.position.copy(crystal.position);scene.add(glow);
-let collected=false,joy={x:0,y:0},vy=0,camYaw=0,camPitch=.18,drag=null,stickPointer=null;
+scene.add(new THREE.HemisphereLight(0xe6f0e8,0x53604a,1.7));
+const sun=new THREE.DirectionalLight(0xffe2b0,2.6);sun.position.set(-35,55,22);sun.castShadow=!coarse;sun.shadow.mapSize.set(coarse?512:1536,coarse?512:1536);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;sun.shadow.bias=-.00025;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xb4d8e7,.65);fill.position.set(25,18,-25);scene.add(fill);
+const worldGroup=new THREE.Group();scene.add(worldGroup);
+function heightAt(x,z){return .24*Math.sin(x*.17)*Math.cos(z*.14)+.42*Math.sin((x+z)*.075)+.13*Math.cos(z*.31+x*.09)}
+// Rolling terrain with vertex colours and softly blended elevation.
+const size=150,segments=150,geo=new THREE.PlaneGeometry(size,size,segments,segments);geo.rotateX(-Math.PI/2);
+const pos=geo.attributes.position,colors=[];const low=new THREE.Color(0x496c48),mid=new THREE.Color(0x718653),high=new THREE.Color(0x9b9870);
+for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=heightAt(x,z);pos.setY(i,h);const c=low.clone().lerp(mid,THREE.MathUtils.clamp((h+.3)/1.2,0,1));if(h>.48)c.lerp(high,THREE.MathUtils.clamp((h-.48)*.6,0,.32));colors.push(c.r,c.g,c.b)}
+geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+const terrain=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));terrain.receiveShadow=true;worldGroup.add(terrain);
+// A winding pale stone trail guides the player through the valley.
+const trailPoints=[new THREE.Vector3(0,.04,12),new THREE.Vector3(-2,.04,7),new THREE.Vector3(-3,.04,2),new THREE.Vector3(-1,.04,-3),new THREE.Vector3(3,.04,-8),new THREE.Vector3(5,.04,-14),new THREE.Vector3(2,.04,-21),new THREE.Vector3(-2,.04,-27)];
+const curve=new THREE.CatmullRomCurve3(trailPoints);const trailGeo=new THREE.BufferGeometry();const trailVerts=[],trailIdx=[];const steps=180;
+for(let i=0;i<=steps;i++){const t=i/steps,p=curve.getPoint(t),tan=curve.getTangent(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();const w=1.45+Math.sin(t*19)*.12;for(const s of [-1,1]){const v=p.clone().addScaledVector(side,s*w);v.y=heightAt(v.x,v.z)+.045;trailVerts.push(v.x,v.y,v.z)}if(i<steps){const a=i*2;trailIdx.push(a,a+1,a+2,a+1,a+3,a+2)}}
+trailGeo.setAttribute('position',new THREE.Float32BufferAttribute(trailVerts,3));trailGeo.setIndex(trailIdx);trailGeo.computeVertexNormals();const trail=new THREE.Mesh(trailGeo,mat(0xb2a681,1));trail.receiveShadow=true;worldGroup.add(trail);
+// Distant layered mountains create a readable horizon.
+function mountain(x,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.ConeGeometry(1,1,7,3),mat(color));m.position.set(x,sy*.42,z);m.scale.set(sx,sy,sz);m.rotation.y=x*.07;m.castShadow=true;worldGroup.add(m)}
+for(let i=0;i<24;i++){const a=i*Math.PI*2/24,r=63+(i%3)*4;mountain(Math.cos(a)*r,-18+Math.sin(a)*r,8+(i%4)*2,13+(i%5)*3,8+(i%3)*2,i%3===0?0x657c79:0x71877b)}
+// Procedural forest: varied trunks, layered crowns, roots and occasional golden leaves.
+const bark=mat(0x55402e),leafMats=[mat(0x315b3c),mat(0x3d7045),mat(0x527c4a),mat(0x6b8050)];
+function tree(x,z,s=1,variant=0){const g=new THREE.Group();const y=heightAt(x,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.29*s,2.25*s,7),bark);trunk.position.y=1.12*s;trunk.castShadow=true;g.add(trunk);
+for(let j=0;j<3;j++){const radius=(1.08-j*.17)*s, crown=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,1),leafMats[(variant+j)%leafMats.length]);crown.position.set((j-1)*.07*s,(2.2+j*.52)*s,0);crown.scale.set(1,.86,1);crown.castShadow=true;g.add(crown)}
+for(let j=0;j<3;j++){const rootMesh=new THREE.Mesh(new THREE.ConeGeometry(.16*s,.75*s,5),bark);rootMesh.position.set(Math.cos(j*2.1)*.27*s,.16*s,Math.sin(j*2.1)*.27*s);rootMesh.rotation.z=Math.cos(j*2.1)*.8;rootMesh.rotation.x=Math.sin(j*2.1)*.8;g.add(rootMesh)}
+g.position.set(x,y,z);g.rotation.y=(x*z)%6;worldGroup.add(g)}
+let seed=814;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+for(let i=0;i<105;i++){const a=rand()*Math.PI*2,r=13+rand()*35,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<5&&z<14&&z>-29)continue;tree(x,z,.72+rand()*.72,Math.floor(rand()*4))}
+const rockMats=[mat(0x777e70),mat(0x8a8978),mat(0x646e68)];
+for(let i=0;i<75;i++){const a=rand()*Math.PI*2,r=6+rand()*43,x=Math.cos(a)*r,z=Math.sin(a)*r;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+rand()*.65,1),rockMats[i%3]);rock.position.set(x,heightAt(x,z)+.12,z);rock.scale.set(1,.55+rand()*.5,.8);rock.rotation.set(rand(),rand()*3,rand());rock.castShadow=true;rock.receiveShadow=true;worldGroup.add(rock)}
+// Ruined gateway and a small abandoned settlement beyond the path.
+const stone=mat(0x918f7c),darkStone=mat(0x656b61),wood=mat(0x60442d),roof=mat(0x4b4035);
+function block(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+const gate=new THREE.Group();const gy=heightAt(0,-18);gate.position.set(0,gy,-18);worldGroup.add(gate);
+block(gate,.75,4.4,.9,stone,-2,2.2,0);block(gate,.75,4.4,.9,stone,2,2.2,0);block(gate,5,.8,1,darkStone,0,4.25,0);
+for(let i=0;i<5;i++){const keystone=new THREE.Mesh(new THREE.BoxGeometry(.78,.48,.95),stone);keystone.position.set(-1.6+i*.8,4.82,0);keystone.rotation.z=(i-2)*-.035;gate.add(keystone)}
+// broken wall segments
+for(const side of [-1,1])for(let i=0;i<4;i++){const h=1.1+(i%3)*.45;block(worldGroup,1.5,h,.8,stone,side*(4.2+i*1.3),heightAt(side*(4.2+i*1.3),-19)+h/2,-19+(i%2)*.35)}
+function hut(x,z,s=1){const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);worldGroup.add(g);block(g,3*s,2.1*s,2.7*s,wood,0,1.05*s,0);const r=new THREE.Mesh(new THREE.ConeGeometry(2.35*s,1.65*s,4),roof);r.position.y=2.85*s;r.rotation.y=Math.PI/4;r.scale.z=.82;g.add(r);block(g,.72*s,1.25*s,.08,darkStone,0,.63*s,1.38*s);const win= new THREE.Mesh(new THREE.BoxGeometry(.45*s,.5*s,.1),mat(0xe2b76b,.4));win.position.set(1.05*s,1.25*s,1.38*s);g.add(win)}
+hut(-8,-28,1);hut(8,-31,.85);hut(-12,-36,.78);
+// Small lake, shore stones and reeds to break up the terrain.
+const lake=new THREE.Mesh(new THREE.CircleGeometry(5.4,64),new THREE.MeshPhysicalMaterial({color:0x4f9caa,roughness:.18,metalness:.18,clearcoat:.8,transparent:true,opacity:.88}));lake.rotation.x=-Math.PI/2;lake.position.set(17,heightAt(17,-9)+.04,-9);lake.receiveShadow=true;worldGroup.add(lake);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(5.45,.18,8,64),mat(0xb2ad83));ring.rotation.x=Math.PI/2;ring.position.copy(lake.position);ring.position.y+=.02;worldGroup.add(ring);
+for(let i=0;i<24;i++){const a=i*2.4,x=17+Math.cos(a)*(5.8+rand()),z=-9+Math.sin(a)*(5.8+rand());const reed=new THREE.Mesh(new THREE.ConeGeometry(.055,.8,4),mat(0x8b9a58));reed.position.set(x,heightAt(x,z)+.35,z);reed.rotation.z=(rand()-.5)*.4;worldGroup.add(reed)}
+// Atmospheric floating motes.
+const moteGeo=new THREE.BufferGeometry(),motePositions=[];for(let i=0;i<90;i++)motePositions.push((rand()-.5)*42,1+rand()*7,(rand()-.5)*55);
+moteGeo.setAttribute('position',new THREE.Float32BufferAttribute(motePositions,3));const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0xffe6a8,size:coarse?.075:.1,transparent:true,opacity:.62,depthWrite:false}));worldGroup.add(motes);
+// Hero: layered travel clothes, leather armour, shoulder guards, cloak and a proper sword.
+const hero=new THREE.Group(),rig=new THREE.Group();hero.add(rig);worldGroup.add(hero);
+const skin=mat(0xc98e69),tunic=mat(0x526b49),tunicDark=mat(0x293e32),leather=mat(0x493427),leather2=mat(0x725238),steel=mat(0x9eaaa5,.3,.72),gold=mat(0xc5a15e,.35,.55),cloth=mat(0x263c37);
+function part(p,g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+part(rig,new THREE.CapsuleGeometry(.39,.68,5,12),tunic,0,1.22,0);
+part(rig,new THREE.BoxGeometry(.78,.18,.54),leather,0,.87,0);part(rig,new THREE.BoxGeometry(.82,.16,.55),leather2,0,1.5,0);
+part(rig,new THREE.BoxGeometry(.14,.42,.06),gold,0,1.22,.29);
+part(rig,new THREE.CylinderGeometry(.13,.15,.2,10),skin,0,1.76,0);
+const head=new THREE.Group();head.position.set(0,1.9,0);rig.add(head);part(head,new THREE.SphereGeometry(.27,18,14),skin,0,.12,.02);
+part(head,new THREE.SphereGeometry(.29,16,12,0,Math.PI*2,0,Math.PI*.58),cloth,0,.25,-.02);
+part(head,new THREE.ConeGeometry(.35,.58,7),tunicDark,0,.45,-.04);
+part(head,new THREE.BoxGeometry(.38,.09,.3),gold,0,.18,.12);
+part(head,new THREE.BoxGeometry(.09,.065,.025),mat(0x30231e),-.1,.12,.27);part(head,new THREE.BoxGeometry(.09,.065,.025),mat(0x30231e),.1,.12,.27);
+const arms=[],legs=[];
+for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.48,1.45,0);rig.add(arm);part(arm,new THREE.SphereGeometry(.2,10,8),leather,0,-.12,0);part(arm,new THREE.CapsuleGeometry(.14,.42,4,8),tunic,0,-.39,0);part(arm,new THREE.BoxGeometry(.29,.17,.3),leather2,0,-.68,.02);part(arm,new THREE.SphereGeometry(.13,10,8),skin,0,-.79,.04);const guard=part(arm,new THREE.BoxGeometry(.31,.22,.34),steel,0,-.43,.09);guard.rotation.z=side*.12;arms.push(arm);
+const leg=new THREE.Group();leg.position.set(side*.2,.82,0);rig.add(leg);part(leg,new THREE.CapsuleGeometry(.16,.43,4,8),leather,0,-.27,0);part(leg,new THREE.BoxGeometry(.34,.19,.48),leather2,0,-.56,.1);part(leg,new THREE.BoxGeometry(.35,.07,.49),gold,0,-.47,.1);legs.push(leg)}
+const cloak=part(rig,new THREE.ConeGeometry(.52,1.18,5,1,true),cloth,0,1.03,-.34);cloak.rotation.x=Math.PI;cloak.scale.set(1,.9,.5);
+const sword=new THREE.Group();sword.position.set(.48,.75,.08);sword.rotation.z=-.22;rig.add(sword);part(sword,new THREE.BoxGeometry(.09,.86,.055),steel,0,.44,.02);part(sword,new THREE.ConeGeometry(.07,.24,4),steel,0,.98,.02);part(sword,new THREE.BoxGeometry(.38,.075,.1),gold,0,.04,.02);part(sword,new THREE.CylinderGeometry(.05,.05,.27,8),leather,0,-.12,.02);
+const shoulder=part(rig,new THREE.SphereGeometry(.24,12,10),steel,-.49,1.49,0);shoulder.scale.set(1,.7,1);
+hero.position.set(0,heightAt(0,12),12);
+// Ancient crystal shrine
+const crystalGroup=new THREE.Group();crystalGroup.position.set(0,heightAt(0,-10),-10);worldGroup.add(crystalGroup);
+const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.72,1),new THREE.MeshPhysicalMaterial({color:0x9cecff,emissive:0x198ab4,emissiveIntensity:1.7,metalness:.22,roughness:.12,transparent:true,opacity:.92,clearcoat:1}));crystal.position.y=1.8;crystal.castShadow=true;crystalGroup.add(crystal);
+const crystalBase=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.2,.45,8),darkStone);crystalBase.position.y=.25;crystalBase.castShadow=true;crystalGroup.add(crystalBase);
+const rune=new THREE.Mesh(new THREE.TorusGeometry(1.25,.045,8,64),new THREE.MeshBasicMaterial({color:0x8feaff}));rune.rotation.x=Math.PI/2;rune.position.y=.5;crystalGroup.add(rune);
+const glow=new THREE.PointLight(0x5adfff,5,14);glow.position.set(0,2.1,0);crystalGroup.add(glow);
+let collected=false,joy={x:0,y:0},vy=0,camYaw=0,camPitch=.16,drag=null,stickPointer=null,walkTime=0;
 const keys=Object.create(null),stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
-function setJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=43,k=Math.min(1,max/(len||1));joy.x=dx*k/max;joy.y=dy*k/max;knob.style.transform='translate('+joy.x*43+'px,'+joy.y*43+'px)'}
+function setJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,47/(len||1));joy.x=dx*k/47;joy.y=dy*k/47;knob.style.transform='translate('+joy.x*43+'px,'+joy.y*43+'px)'}
 function resetStick(e){if(stickPointer!==null&&(!e||e.pointerId===stickPointer)){stickPointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}}
-stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setJoy(e)});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setJoy(e)});
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,resetStick);
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key===' '&&kael.position.y<.05)vy=7;if(e.key.toLowerCase()==='e')document.querySelector('#action').click()});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;resetStick()});
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.38){drag={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId)}});
-renderer.domElement.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){camYaw-=(e.clientX-drag.x)*.005;camPitch=THREE.MathUtils.clamp(camPitch+(e.clientY-drag.y)*.003,-.12,.72);drag={x:e.clientX,y:e.clientY,id:e.pointerId}}});
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null});
-document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(kael.position.y<.05)vy=7});
-function say(t){const el=document.querySelector('#toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}
-document.querySelector('#action').addEventListener('click',()=>{if(!collected&&kael.position.distanceTo(crystal.position)<2.5){collected=true;scene.remove(crystal);scene.remove(glow);document.querySelector('#quest').textContent='Aufgabe abgeschlossen: Kristall gefunden! (1/1)';document.querySelector('#hint').textContent='Der Kristall erwacht. Deine Reise hat gerade erst begonnen.';say('Waldkristall erhalten! Ein neues Kapitel wartet …')}else if(!collected)say('Gehe näher an den Kristall heran.');else say('Der Kristall pulsiert in deiner Hand.')});
-const clock=new THREE.Clock();let walkTime=0;
-function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setJoy(e)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,resetStick);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k===' '&&hero.position.y-heightAt(hero.position.x,hero.position.z)<.12)vy=7.2;if(k==='e')document.querySelector('#action').click()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;resetStick()});
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.38){drag={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){camYaw-=(e.clientX-drag.x)*.0045;camPitch=THREE.MathUtils.clamp(camPitch+(e.clientY-drag.y)*.003,-.1,.62);drag={x:e.clientX,y:e.clientY,id:e.pointerId}}});for(const ev of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null});
+document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(hero.position.y-heightAt(hero.position.x,hero.position.z)<.12)vy=7.2});
+function say(t){const el=document.querySelector('#toast');el.textContent=t;el.style.display='block';clearTimeout(say.timer);say.timer=setTimeout(()=>el.style.display='none',2300)}
+document.querySelector('#action').addEventListener('click',()=>{if(!collected&&hero.position.distanceTo(crystalGroup.position)<3.2){collected=true;crystalGroup.remove(crystal);document.querySelector('#quest').textContent='Kapitel I abgeschlossen · Waldkristall gefunden';document.querySelector('.meter i').style.width='100%';document.querySelector('#hint').textContent='Der Kristall ist erwacht. Deine Reise beginnt erst.';say('Waldkristall erhalten! Ein uraltes Licht erwacht.')}else if(!collected)say('Folge dem Steinpfad bis zum Schrein und gehe näher heran.');else say('Der Kristall leuchtet in deiner Hand.')});
+const clock=new THREE.Clock(),target=new THREE.Vector3();
+function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.035),time=clock.elapsedTime;
 const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
 const ix=THREE.MathUtils.clamp(joy.x+kx,-1,1),iy=THREE.MathUtils.clamp(joy.y+ky,-1,1);
-const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));
-const move=forward.clone().multiplyScalar(-iy).add(right.multiplyScalar(ix));if(move.length()>1)move.normalize();
-const moving=move.lengthSq()>.01;kael.position.addScaledVector(move,dt*5.2);kael.position.x=THREE.MathUtils.clamp(kael.position.x,-35,35);kael.position.z=THREE.MathUtils.clamp(kael.position.z,-35,35);
-if(moving){kael.rotation.y=Math.atan2(move.x,move.z);walkTime+=dt*10;leftLeg.rotation.x=Math.sin(walkTime)*.55;rightLeg.rotation.x=-Math.sin(walkTime)*.55;leftArm.rotation.x=-Math.sin(walkTime)*.42;rightArm.rotation.x=Math.sin(walkTime)*.42;cape.rotation.x=Math.PI+Math.sin(walkTime*2)*.05}else{leftLeg.rotation.x=THREE.MathUtils.damp(leftLeg.rotation.x,0,10,dt);rightLeg.rotation.x=THREE.MathUtils.damp(rightLeg.rotation.x,0,10,dt);leftArm.rotation.x=THREE.MathUtils.damp(leftArm.rotation.x,0,10,dt);rightArm.rotation.x=THREE.MathUtils.damp(rightArm.rotation.x,0,10,dt)}
-vy-=18*dt;kael.position.y=Math.max(0,kael.position.y+vy*dt);if(kael.position.y===0)vy=0;
-crystal.rotation.y+=dt*1.1;crystal.position.y=1.35+Math.sin(performance.now()*.002)*.18;
-const target=kael.position.clone().add(new THREE.Vector3(0,1.45,0));
-const distance=matchMedia('(pointer:coarse)').matches?7.4:6.7;
-const height=distance*Math.sin(camPitch),back=distance*Math.cos(camPitch);
-const offset=new THREE.Vector3(Math.sin(camYaw)*back,height,Math.cos(camYaw)*back);
-camera.position.lerp(target.clone().add(offset),1-Math.pow(.0008,dt));camera.lookAt(target.clone().add(new THREE.Vector3(0,.12,0)));
+const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));const move=forward.clone().multiplyScalar(-iy).add(right.multiplyScalar(ix));if(move.length()>1)move.normalize();
+const moving=move.lengthSq()>.015;const oldX=hero.position.x,oldZ=hero.position.z;hero.position.addScaledVector(move,dt*5.4);hero.position.x=THREE.MathUtils.clamp(hero.position.x,-58,58);hero.position.z=THREE.MathUtils.clamp(hero.position.z,-58,58);
+if(moving){hero.rotation.y=Math.atan2(move.x,move.z);walkTime+=dt*10;legs[0].rotation.x=Math.sin(walkTime)*.58;legs[1].rotation.x=-Math.sin(walkTime)*.58;arms[0].rotation.x=-Math.sin(walkTime)*.38;arms[1].rotation.x=Math.sin(walkTime)*.38;cloak.rotation.z=Math.sin(walkTime*2)*.06}else{for(const g of [...legs,...arms])g.rotation.x=THREE.MathUtils.damp(g.rotation.x,0,9,dt);cloak.rotation.z=THREE.MathUtils.damp(cloak.rotation.z,0,5,dt)}
+const floor=heightAt(hero.position.x,hero.position.z);vy-=18*dt;const localY=hero.position.y-floor;hero.position.y=Math.max(floor,hero.position.y+vy*dt);if(hero.position.y<=floor+.001)vy=0;
+crystal.rotation?.set?.(0,time*.65,0);crystal.position.y=1.8+Math.sin(time*1.6)*.14;rune.rotation.z=time*.35;
+const motePos=moteGeo.attributes.position;for(let i=0;i<motePos.count;i++){motePos.setY(i,1.3+((motePos.getY(i)-1.3+dt*.18)%7))}motePos.needsUpdate=true;
+target.set(hero.position.x,hero.position.y+1.42,hero.position.z);
+const distance=coarse?7.8:7.1,back=distance*Math.cos(camPitch),height=distance*Math.sin(camPitch)+2.15;
+const offset=new THREE.Vector3(Math.sin(camYaw)*back,height,Math.cos(camYaw)*back);const desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.0005,dt));camera.lookAt(target.x,target.y-.18,target.z);
 renderer.render(scene,camera)}
 tick();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>

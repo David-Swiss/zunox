@@ -22,5 +22,5 @@ export function pieceSVG(piece) {
   const fill = white ? "#fffdf4" : "#202a38";
   const stroke = white ? "#64756d" : "#0b111b";
   const detail = white ? "#718078" : "#aab7c5";
-  return '<svg class="piece basic-piece '+(white?"white":"black")+'" data-piece-color="'+(white?"white":"black")+'" viewBox="0 0 100 100" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="piece-'+type+'-'+(white?'w':'b')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+(white?'#ffffff':'#536174')+'"/><stop offset="1" stop-color="'+fill+'"/></linearGradient></defs><g fill="url(#piece-'+type+'-'+(white?'w':'b')+')" stroke="'+stroke+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+(SHAPES[type]||"")+'</g><g fill="none" stroke="'+detail+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(DETAILS[type]||"")+'</g></svg>';
+  return '<svg class="piece basic-piece '+(white?"white":"black")+'" data-piece-color="'+(white?"white":"black")+'" viewBox="0 0 100 100" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg"><g fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+(SHAPES[type]||"")'</g><g fill="none" stroke="'+detail+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(DETAILS[type]||"")+'</g></svg>';
 }

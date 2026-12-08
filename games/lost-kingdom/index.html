@@ -55,16 +55,76 @@ function tree(x,z,s=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new 
 for(let i=0;i<45;i++){let a=i*2.4,r=11+(i%5)*3;tree(Math.cos(a)*r,Math.sin(a)*r,0.75+(i%4)*.13)}
 // Ancient stone arch
 const stone=mat(0x8c9683),arch=new THREE.Group();for(const x of [-1.7,1.7]){const p=new THREE.Mesh(new THREE.BoxGeometry(.7,4.5,.8),stone);p.position.set(x,2.25,-13);p.castShadow=true;arch.add(p)}const lintel=new THREE.Mesh(new THREE.BoxGeometry(4,0.8,.9),stone);lintel.position.set(0,4.35,-13);arch.add(lintel);scene.add(arch);
-const kael=new THREE.Group();const cloak=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),mat(0x254b36));cloak.position.y=1.15;cloak.castShadow=true;kael.add(cloak);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),mat(0xd2a77d));head.position.y=2.05;head.castShadow=true;kael.add(head);const hood=new THREE.Mesh(new THREE.ConeGeometry(.48,.8,8),mat(0x183b2b));hood.position.set(0,2.35,-.03);hood.castShadow=true;kael.add(hood);const sword=new THREE.Mesh(new THREE.BoxGeometry(.09,.9,.13),mat(0xcbd7d1,.25,.7));sword.position.set(.57,1.35,0);sword.rotation.z=-.35;kael.add(sword);kael.position.set(0,0,4);scene.add(kael);
+// Kael: modular third-person hero rig with animated limbs and layered adventurer outfit.
+const kael=new THREE.Group(),bodyRig=new THREE.Group();kael.add(bodyRig);
+const leather=mat(0x493526),darkLeather=mat(0x251e19),tunic=mat(0x315d42),tunicLight=mat(0x477b51),skin=mat(0xd5a77f),steel=mat(0xaebfbe,.28,.72),gold=mat(0xc69b45,.42,.55),cloth=mat(0x1d382b);
+function part(parent,geo,material,pos,rot){const o=new THREE.Mesh(geo,material);o.position.set(...pos);if(rot)o.rotation.set(...rot);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+const torso=part(bodyRig,new THREE.CapsuleGeometry(.39,.66,5,10),tunic,[0,1.18,0]);
+part(bodyRig,new THREE.BoxGeometry(.73,.12,.48),leather,[0,.91,0]);
+part(bodyRig,new THREE.BoxGeometry(.78,.13,.5),leather,[0,1.42,0]);
+part(bodyRig,new THREE.BoxGeometry(.78,.12,.5),gold,[0,1.42,.02]);
+part(bodyRig,new THREE.BoxGeometry(.2,.42,.06),darkLeather,[0,1.15,.27]);
+const neck=part(bodyRig,new THREE.CylinderGeometry(.13,.15,.18,8),skin,[0,1.72,0]);
+const headGroup=new THREE.Group();headGroup.position.set(0,1.91,0);bodyRig.add(headGroup);
+part(headGroup,new THREE.SphereGeometry(.27,16,12),skin,[0,.12,.02]);
+part(headGroup,new THREE.SphereGeometry(.275,14,10,0,Math.PI*2,0,Math.PI*.53),cloth,[0,.25,-.025]);
+part(headGroup,new THREE.ConeGeometry(.34,.55,8),tunic,[0,.43,-.02],[.12,0,0]);
+part(headGroup,new THREE.BoxGeometry(.42,.09,.32),gold,[0,.18,.05]);
+part(headGroup,new THREE.BoxGeometry(.08,.07,.025),darkLeather,[-.105,.11,.265]);
+part(headGroup,new THREE.BoxGeometry(.08,.07,.025),darkLeather,[.105,.11,.265]);
+const leftArm=new THREE.Group(),rightArm=new THREE.Group();leftArm.position.set(-.48,1.43,0);rightArm.position.set(.48,1.43,0);bodyRig.add(leftArm,rightArm);
+for(const [g,side] of [[leftArm,-1],[rightArm,1]]){
+ part(g,new THREE.SphereGeometry(.2,10,8),leather,[0,-.13,0]);
+ part(g,new THREE.CapsuleGeometry(.13,.42,4,7),tunic,[0,-.38,0],[0,0,side*.08]);
+ part(g,new THREE.BoxGeometry(.27,.17,.28),leather,[0,-.68,.02]);
+ part(g,new THREE.SphereGeometry(.14,10,8),skin,[0,-.79,.03]);
+}
+const leftLeg=new THREE.Group(),rightLeg=new THREE.Group();leftLeg.position.set(-.2,.78,0);rightLeg.position.set(.2,.78,0);bodyRig.add(leftLeg,rightLeg);
+for(const g of [leftLeg,rightLeg]){
+ part(g,new THREE.CapsuleGeometry(.16,.42,4,7),darkLeather,[0,-.27,0]);
+ part(g,new THREE.BoxGeometry(.32,.18,.48),leather,[0,-.55,.1]);
+ part(g,new THREE.BoxGeometry(.33,.07,.5),gold,[0,-.47,.1]);
+}
+const cape=part(bodyRig,new THREE.ConeGeometry(.48,1.05,4,1,true),cloth,[0,1.03,-.29],[Math.PI,0,Math.PI/4]);cape.scale.set(1,.9,.45);
+const swordGroup=new THREE.Group();swordGroup.position.set(.62,.83,.05);swordGroup.rotation.z=-.28;rightArm.add(swordGroup);
+part(swordGroup,new THREE.BoxGeometry(.085,.78,.045),steel,[0,.4,.02]);
+part(swordGroup,new THREE.ConeGeometry(.065,.22,4),steel,[0,.88,.02]);
+part(swordGroup,new THREE.BoxGeometry(.34,.07,.09),gold,[0,.05,.02]);
+part(swordGroup,new THREE.CylinderGeometry(.045,.05,.25,8),leather,[0,-.12,.02]);
+kael.position.set(0,0,4);scene.add(kael);
 const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.8),new THREE.MeshStandardMaterial({color:0x8af6ff,emissive:0x28c9e8,emissiveIntensity:2,metalness:.35,roughness:.15}));crystal.position.set(0,1.35,-9);scene.add(crystal);const glow=new THREE.PointLight(0x59eaff,3,9);glow.position.copy(crystal.position);scene.add(glow);
-let collected=false,joy={x:0,y:0},jumping=false,vy=0,camYaw=0,drag=null,stickPointer=null;
-const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');function setJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=43,k=Math.min(1,max/(len||1));joy.x=dx*k/max;joy.y=dy*k/max;knob.style.transform='translate('+joy.x*43+'px,'+joy.y*43+'px)'}function resetStick(e){if(stickPointer!==null&&(!e||e.pointerId===stickPointer)){stickPointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}}stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setJoy(e)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,resetStick);
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.42)drag={x:e.clientX,y:e.clientY,id:e.pointerId}});renderer.domElement.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){camYaw-=(e.clientX-drag.x)*.006;drag={x:e.clientX,y:e.clientY,id:e.pointerId}}});for(const ev of ['pointerup','pointercancel'])renderer.domElement.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null});
-document.querySelector('#jump').addEventListener('pointerdown',()=>{if(kael.position.y<.05)vy=7});
+let collected=false,joy={x:0,y:0},vy=0,camYaw=0,camPitch=.18,drag=null,stickPointer=null;
+const keys=Object.create(null),stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
+function setJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=43,k=Math.min(1,max/(len||1));joy.x=dx*k/max;joy.y=dy*k/max;knob.style.transform='translate('+joy.x*43+'px,'+joy.y*43+'px)'}
+function resetStick(e){if(stickPointer!==null&&(!e||e.pointerId===stickPointer)){stickPointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setJoy(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setJoy(e)});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,resetStick);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key===' '&&kael.position.y<.05)vy=7});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;resetStick()});
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.38){drag={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId)}});
+renderer.domElement.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){camYaw-=(e.clientX-drag.x)*.005;camPitch=THREE.MathUtils.clamp(camPitch+(e.clientY-drag.y)*.003,-.12,.72);drag={x:e.clientX,y:e.clientY,id:e.pointerId}}});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null});
+document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(kael.position.y<.05)vy=7});
 function say(t){const el=document.querySelector('#toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}
 document.querySelector('#action').addEventListener('click',()=>{if(!collected&&kael.position.distanceTo(crystal.position)<2.5){collected=true;scene.remove(crystal);scene.remove(glow);document.querySelector('#quest').textContent='Aufgabe abgeschlossen: Kristall gefunden! (1/1)';document.querySelector('#hint').textContent='Der Kristall erwacht. Deine Reise hat gerade erst begonnen.';say('Waldkristall erhalten! Ein neues Kapitel wartet …')}else if(!collected)say('Gehe näher an den Kristall heran.');else say('Der Kristall pulsiert in deiner Hand.')});
-const clock=new THREE.Clock();function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));const move=forward.clone().multiplyScalar(-joy.y).add(right.multiplyScalar(joy.x));if(move.length()>1)move.normalize();kael.position.addScaledVector(move,dt*5);kael.position.x=THREE.MathUtils.clamp(kael.position.x,-35,35);kael.position.z=THREE.MathUtils.clamp(kael.position.z,-35,35);if(move.lengthSq()>.01)kael.rotation.y=Math.atan2(move.x,move.z);vy-=18*dt;kael.position.y=Math.max(0,kael.position.y+vy*dt);if(kael.position.y===0)vy=0;crystal.rotation.y+=dt*1.1;crystal.position.y=1.35+Math.sin(performance.now()*.002)*.18;
-const offset=new THREE.Vector3(0,4.2,8.2).applyAxisAngle(new THREE.Vector3(0,1,0),camYaw);const target=kael.position.clone().add(new THREE.Vector3(0,1,0));camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target);renderer.render(scene,camera)}
+const clock=new THREE.Clock();let walkTime=0;
+function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);
+const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+const ix=THREE.MathUtils.clamp(joy.x+kx,-1,1),iy=THREE.MathUtils.clamp(joy.y+ky,-1,1);
+const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));
+const move=forward.clone().multiplyScalar(-iy).add(right.multiplyScalar(ix));if(move.length()>1)move.normalize();
+const moving=move.lengthSq()>.01;kael.position.addScaledVector(move,dt*5.2);kael.position.x=THREE.MathUtils.clamp(kael.position.x,-35,35);kael.position.z=THREE.MathUtils.clamp(kael.position.z,-35,35);
+if(moving){kael.rotation.y=Math.atan2(move.x,move.z);walkTime+=dt*10;leftLeg.rotation.x=Math.sin(walkTime)*.55;rightLeg.rotation.x=-Math.sin(walkTime)*.55;leftArm.rotation.x=-Math.sin(walkTime)*.42;rightArm.rotation.x=Math.sin(walkTime)*.42;cape.rotation.x=Math.PI+Math.sin(walkTime*2)*.05}else{leftLeg.rotation.x=THREE.MathUtils.damp(leftLeg.rotation.x,0,10,dt);rightLeg.rotation.x=THREE.MathUtils.damp(rightLeg.rotation.x,0,10,dt);leftArm.rotation.x=THREE.MathUtils.damp(leftArm.rotation.x,0,10,dt);rightArm.rotation.x=THREE.MathUtils.damp(rightArm.rotation.x,0,10,dt)}
+vy-=18*dt;kael.position.y=Math.max(0,kael.position.y+vy*dt);if(kael.position.y===0)vy=0;
+crystal.rotation.y+=dt*1.1;crystal.position.y=1.35+Math.sin(performance.now()*.002)*.18;
+const target=kael.position.clone().add(new THREE.Vector3(0,1.45,0));
+const distance=matchMedia('(pointer:coarse)').matches?7.4:6.7;
+const height=distance*Math.sin(camPitch),back=distance*Math.cos(camPitch);
+const offset=new THREE.Vector3(Math.sin(camYaw)*back,height,Math.cos(camYaw)*back);
+camera.position.lerp(target.clone().add(offset),1-Math.pow(.0008,dt));camera.lookAt(target.clone().add(new THREE.Vector3(0,.12,0)));
+renderer.render(scene,camera)}
 tick();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body></html>

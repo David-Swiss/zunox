@@ -1,162 +1,450 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#08111e"><title>Lane Legends — ZUNOX</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08111e">
+<title>Lane Legends — ZUNOX</title>
 <style>
-:root{color-scheme:dark;--bg:#07111d;--panel:#101f30;--line:#294258;--acid:#b9ff68;--cyan:#64d9ff;--red:#ff6e78}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#eaf3ff;font-family:Inter,ui-sans-serif,system-ui,Arial}body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0,#173149 0,#08111e 62%)}#shell{width:min(100vw,1440px);height:min(100vh,900px);display:flex;flex-direction:column;gap:8px;padding:10px}header{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border:1px solid #233c50;border-radius:12px;background:#0b1826}header b{letter-spacing:.16em;color:var(--acid)}header span{font-size:12px;color:#a8bdcf}#stage{position:relative;flex:1;min-height:0;border:1px solid #294258;border-radius:14px;overflow:hidden;background:#101f2a;box-shadow:0 18px 70px #0008}canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}#hint{height:22px;text-align:center;color:#8fa7bb;font-size:11px;letter-spacing:.04em}#touch{position:absolute;inset:0;pointer-events:none;display:none}.touchpad{position:absolute;bottom:18px;width:112px;height:112px;border:1px solid #ffffff44;border-radius:50%;background:#08152288;pointer-events:auto;touch-action:none}.touchpad:after{content:"";position:absolute;width:38px;height:38px;border-radius:50%;background:#b9ff6877;left:36px;top:36px}.touchbuttons{position:absolute;right:16px;bottom:20px;display:grid;grid-template-columns:repeat(2,56px);gap:8px;pointer-events:auto}.touchbuttons button{height:48px;border:1px solid #b9ff6888;border-radius:12px;background:#13283cdd;color:#eaffd7;font-weight:900;touch-action:none}@media(max-width:700px){#shell{padding:4px;gap:4px}header{height:34px}header span{font-size:10px}#hint{font-size:9px}#touch{display:block}.touchpad{width:96px;height:96px}.touchpad:after{left:29px;top:29px}}
-</style></head>
-<body><div id="shell"><header><b>LANE LEGENDS</b><span>AN ORIGINAL ZUNOX MOBA · 1v1</span></header><main id="stage"><canvas id="game" tabindex="0" aria-label="Lane Legends Spielbereich"></canvas><div id="touch"><div class="touchpad" id="stick" aria-label="Bewegen"></div><div class="touchbuttons"><button data-key="q">Q</button><button data-key="w">W</button><button data-key="e">E</button><button data-key="r">R</button><button data-key=" ">ATK</button><button data-key="shift">DASH</button></div></div></main><div id="hint">WASD / Pfeile bewegen · Tab Ziel · F Fokus · QWER Fähigkeiten · B Shop · H Basis · P Pause · F1 Hilfe</div></div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;color:#edf6ff;font-family:Inter,system-ui,Arial}body{display:grid;place-items:center}#game{width:100vw;height:100vh;outline:0}canvas{display:block;touch-action:none}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+</head>
+<body>
+<div id="game" tabindex="0" aria-label="Lane Legends MOBA"></div>
 <script>
 "use strict";
-/* ===================== CONFIG: keys and balance ===================== */
-const CONFIG={
- keys:{up:["w","arrowup"],down:["s","arrowdown"],left:["a","arrowleft"],right:["d","arrowright"],attack:[" "],targetNext:["tab"],targetPrev:["shift+tab"],focus:["f"],dash:["shift"],recall:["h"],shop:["b"],pause:["p","escape"],help:["f1","?"],confirm:["enter"],back:["escape"],skill:["q","w","e","r"]},
- world:{width:1900,height:760,laneY:380,spawnEvery:20,gameLimit:600},
- combat:{playerAttackRange:170,playerAttackRate:.72,projectileSpeed:510,minionAttackRate:1.15,towerRange:285,towerRate:1.35},
- progression:{xpPerMinion:28,xpPerHero:120,xpPerTower:90,maxLevel:10},
- items:[
-  {name:"Klingenfragment",cost:260,desc:"+18 Angriffsschaden",damage:18},
-  {name:"Wanderstiefel",cost:230,desc:"+22 Lauftempo",speed:22},
-  {name:"Wächterherz",cost:300,desc:"+150 Leben",hp:150},
-  {name:"Schnellspann",cost:280,desc:"+22% Angriffstempo",rate:.22},
-  {name:"Sonnenlinse",cost:420,desc:"+32 Schaden, +8% Tempo",damage:32,rate:.08},
-  {name:"Stahlmantel",cost:380,desc:"+260 Leben",hp:260},
-  {name:"Windkern",cost:360,desc:"+42 Lauftempo",speed:42},
-  {name:"Dämmerungszahn",cost:520,desc:"+48 Schaden",damage:48}
- ],
- heroes:[
-  {name:"BRONT",title:"Der Felsbrecher",role:"Nahkämpfer",color:"#e8a35d",hp:1120,damage:78,speed:190,range:115,rate:.82,skills:["Sturmschritt","Erdwall","Kraftschlag","Koloss"]},
-  {name:"NYRA",title:"Die Sternenschützin",role:"Fernkämpfer",color:"#6dc9ff",hp:790,damage:68,speed:218,range:250,rate:.68,skills:["Funkenschuss","Rücksalto","Doppelsalve","Sternenregen"]},
-  {name:"VEYRA",title:"Die Runenweberin",role:"Magierin",color:"#c49aff",hp:850,damage:72,speed:205,range:220,rate:.86,skills:["Arkanblitz","Frostkreis","Runenschild","Sternenbruch"]}
- ],
- difficulties:[{name:"Leicht",ai:0.78,damage:.82},{name:"Normal",ai:1,damage:1},{name:"Schwer",ai:1.2,damage:1.15}]
+
+/* ============================================================
+   LANE LEGENDS — Phaser 3.80.1
+   Eine eigenständige 1v1-Lane-Arena. Alle Grafiken sind generiert.
+   ============================================================ */
+const CONFIG = {
+  keys:{up:['W','UP'],down:['S','DOWN'],left:['A','LEFT'],right:['D','RIGHT'],next:'TAB',focus:'F',dash:'SHIFT',recall:'H',shop:'B',pause:'ESC',pauseAlt:'P',help:'F1',confirm:'ENTER',back:'ESC',skills:['Q','W','E','R'],quick:['ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT']},
+  world:{width:1900,height:900,laneY:450,spawnEvery:20000,limit:600000},
+  combat:{heroRange:175,heroRate:720,projectileSpeed:560,minionRate:1250,towerRange:300,towerRate:1450},
+  progression:{maxLevel:10,xpMinion:28,xpHero:120,xpTower:90},
+  heroes:[
+    {name:'BRONT',title:'Der Felsbrecher',role:'Nahkämpfer',color:0xe7a35b,hp:1180,damage:82,speed:205,range:112,rate:820},
+    {name:'NYRA',title:'Die Sternenschützin',role:'Fernkämpfer',color:0x65caff,hp:830,damage:68,speed:228,range:255,rate:690},
+    {name:'VEYRA',title:'Die Runenweberin',role:'Magierin',color:0xc29aff,hp:900,damage:74,speed:215,range:225,rate:850}
+  ],
+  difficulty:[{name:'Leicht',ai:0.78,damage:0.82},{name:'Normal',ai:1,damage:1},{name:'Schwer',ai:1.2,damage:1.16}],
+  items:[
+    {name:'Klingenfragment',cost:260,desc:'+18 Angriffsschaden',damage:18},
+    {name:'Wanderstiefel',cost:230,desc:'+22 Lauftempo',speed:22},
+    {name:'Wächterherz',cost:300,desc:'+150 Leben',hp:150},
+    {name:'Schnellspann',cost:280,desc:'+22% Angriffstempo',rate:.22},
+    {name:'Sonnenlinse',cost:420,desc:'+32 Schaden',damage:32,rate:.08},
+    {name:'Stahlmantel',cost:380,desc:'+260 Leben',hp:260},
+    {name:'Windkern',cost:360,desc:'+42 Lauftempo',speed:42},
+    {name:'Dämmerungszahn',cost:520,desc:'+48 Schaden',damage:48}
+  ]
 };
-const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),norm=(x,y)=>{const l=Math.hypot(x,y)||1;return{x:x/l,y:y/l}};
-const rand=(a,b)=>a+Math.random()*(b-a);
-class Input{
- constructor(canvas){this.down=new Set();this.pressed=new Set();this.pointer=null;this.touch={x:0,y:0};this.canvas=canvas;
-  window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," ","tab"].includes(k))e.preventDefault();if(!this.down.has(k))this.pressed.add(k);this.down.add(k);});
-  window.addEventListener("keyup",e=>this.down.delete(e.key.toLowerCase()));
-  window.addEventListener("blur",()=>this.down.clear());
-  canvas.addEventListener("pointerdown",e=>{canvas.focus();this.pointer={x:e.offsetX,y:e.offsetY,button:e.button};});
-  canvas.addEventListener("contextmenu",e=>e.preventDefault());
- }
- held(keys){return keys.some(k=>this.down.has(k))}
- hit(keys){return keys.some(k=>this.pressed.has(k))}
- end(){this.pressed.clear();this.pointer=null}
+
+const W=CONFIG.world.width,H=CONFIG.world.height,LANE=CONFIG.world.laneY;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const distance=(a,b)=>Phaser.Math.Distance.Between(a.x,a.y,b.x,b.y);
+const direction=(a,b)=>{const v=new Phaser.Math.Vector2(b.x-a.x,b.y-a.y);return v.normalize();};
+const fmtTime=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+
+/* ---------- Boot: generierte Texturen, keinerlei Bilddateien ---------- */
+class BootScene extends Phaser.Scene{
+  constructor(){super('BootScene')}
+  create(){
+    const make=(key,draw,w=64,h=64)=>{const g=this.make.graphics({x:0,y:0,add:false});draw(g,w,h);g.generateTexture(key,w,h);g.destroy();};
+    make('hero-blue',g=>{g.fillStyle(0x173d58);g.fillCircle(32,36,25);g.fillStyle(0x68d9ff);g.fillCircle(32,29,19);g.fillStyle(0xeafaff);g.fillCircle(25,24,5);g.fillStyle(0x102333);g.fillCircle(39,24,5);g.fillStyle(0xb9ff68);g.fillRect(25,43,14,9);});
+    make('hero-red',g=>{g.fillStyle(0x552638);g.fillCircle(32,36,25);g.fillStyle(0xff7185);g.fillCircle(32,29,19);g.fillStyle(0xffeff1);g.fillCircle(25,24,5);g.fillStyle(0x341624);g.fillCircle(39,24,5);g.fillStyle(0xffc1a0);g.fillRect(25,43,14,9);});
+    make('minion-blue',g=>{g.fillStyle(0x286a91);g.fillRoundedRect(13,15,38,39,10);g.fillStyle(0x8be5ff);g.fillCircle(32,19,12);g.fillStyle(0x102333);g.fillRect(23,27,18,5);});
+    make('minion-red',g=>{g.fillStyle(0x87394c);g.fillRoundedRect(13,15,38,39,10);g.fillStyle(0xff9aa7);g.fillCircle(32,19,12);g.fillStyle(0x321521);g.fillRect(23,27,18,5);});
+    make('ranged-blue',g=>{g.fillStyle(0x245c82);g.fillRoundedRect(15,17,34,36,8);g.fillStyle(0x9deaff);g.fillCircle(32,18,11);g.lineStyle(5,0xb9ff68);g.lineBetween(43,27,55,43);});
+    make('ranged-red',g=>{g.fillStyle(0x793246);g.fillRoundedRect(15,17,34,36,8);g.fillStyle(0xffa2ae);g.fillCircle(32,18,11);g.lineStyle(5,0xffd1a4);g.lineBetween(43,27,55,43);});
+    make('tower-blue',g=>{g.fillStyle(0x245d7c);g.fillPoints([{x:32,y:3},{x:57,y:25},{x:50,y:60},{x:14,y:60},{x:7,y:25}],true);g.lineStyle(5,0x8ce7ff);g.strokePoints([{x:32,y:3},{x:57,y:25},{x:50,y:60},{x:14,y:60},{x:7,y:25}],true);g.fillStyle(0xe9fbff);g.fillCircle(32,30,10);});
+    make('tower-red',g=>{g.fillStyle(0x713247);g.fillPoints([{x:32,y:3},{x:57,y:25},{x:50,y:60},{x:14,y:60},{x:7,y:25}],true);g.lineStyle(5,0xff8796);g.strokePoints([{x:32,y:3},{x:57,y:25},{x:50,y:60},{x:14,y:60},{x:7,y:25}],true);g.fillStyle(0xffe8eb);g.fillCircle(32,30,10);});
+    make('nexus-blue',g=>{g.fillStyle(0x1d638b);g.fillPoints([{x:32,y:2},{x:60,y:24},{x:49,y:61},{x:15,y:61},{x:4,y:24}],true);g.lineStyle(5,0x83e5ff);g.strokePoints([{x:32,y:2},{x:60,y:24},{x:49,y:61},{x:15,y:61},{x:4,y:24}],true);g.fillStyle(0xe7fbff);g.fillCircle(32,30,12);});
+    make('nexus-red',g=>{g.fillStyle(0x702d46);g.fillPoints([{x:32,y:2},{x:60,y:24},{x:49,y:61},{x:15,y:61},{x:4,y:24}],true);g.lineStyle(5,0xff8a9b);g.strokePoints([{x:32,y:2},{x:60,y:24},{x:49,y:61},{x:15,y:61},{x:4,y:24}],true);g.fillStyle(0xffe7eb);g.fillCircle(32,30,12);});
+    make('projectile',g=>{g.fillStyle(0xeafcff);g.fillCircle(12,12,10);g.fillStyle(0x79eaff);g.fillCircle(12,12,6);},24,24);
+    make('power-heal',g=>{g.fillStyle(0x72f39a);g.fillCircle(24,24,21);g.fillStyle(0x123b2a);g.fillRect(20,10,8,28);g.fillRect(10,20,28,8);},48,48);
+    make('power-speed',g=>{g.fillStyle(0x65d9ff);g.fillCircle(24,24,21);g.fillStyle(0x10354b);g.fillTriangle(14,27,28,8,27,23);g.fillTriangle(21,40,35,19,34,34);},48,48);
+    make('power-damage',g=>{g.fillStyle(0xffb75c);g.fillCircle(24,24,21);g.fillStyle(0x4c2910);g.fillTriangle(24,6,34,27,24,23);g.fillTriangle(24,42,14,21,24,25);},48,48);
+    make('monster',g=>{g.fillStyle(0x80603b);g.fillCircle(32,34,28);g.fillStyle(0xe5c17a);g.fillTriangle(9,18,2,1,22,12);g.fillTriangle(55,18,62,1,42,12);g.fillStyle(0xffe3a1);g.fillCircle(22,29,5);g.fillCircle(42,29,5);g.fillStyle(0x291c15);g.fillRect(21,42,22,5);});
+    this.scene.start('MenuScene');
+  }
 }
-class Projectile{
- constructor(x,y,target,damage,team,color,speed=CONFIG.combat.projectileSpeed,aoe=0,slow=0){Object.assign(this,{x,y,target,damage,team,color,speed,aoe,slow,dead:false,r:7});}
- update(dt,g){if(!this.target||this.target.dead){this.dead=true;return}const d=dist(this,this.target),v=this.speed*dt;if(d<=v+this.target.r){g.damage(this.target,this.damage,this.team);if(this.aoe)for(const u of g.units())if(u!==this.target&&u.team!==this.team&&!u.dead&&dist(u,this.target)<this.aoe)g.damage(u,this.damage*.55,this.team);if(this.slow)this.target.slow=Math.max(this.target.slow||0,this.slow);this.dead=true;return}const n=norm(this.target.x-this.x,this.target.y-this.y);this.x+=n.x*v;this.y+=n.y*v;}
- draw(c,cam){c.fillStyle=this.color;c.shadowColor=this.color;c.shadowBlur=14;c.beginPath();c.arc(this.x-cam.x,this.y-cam.y,this.r,0,Math.PI*2);c.fill();c.shadowBlur=0;}
+
+/* ---------- Menü-Scenes: vollständig per Tastatur bedienbar ---------- */
+class MenuScene extends Phaser.Scene{
+  constructor(){super('MenuScene')}
+  create(){
+    this.cameras.main.setBackgroundColor('#081421');
+    this.add.text(640,150,'LANE DOMINION',{fontSize:'54px',fontStyle:'bold',color:'#b9ff68',fontFamily:'Arial'}).setOrigin(.5);
+    this.add.text(640,205,'ZUNOX ORIGINAL · 1v1 LANE ARENA',{fontSize:'15px',color:'#9db6c8',letterSpacing:4}).setOrigin(.5);
+    this.add.text(640,285,'Eine Lane. Zwei Helden. Ein Nexus.',{fontSize:'22px',color:'#edf6ff'}).setOrigin(.5);
+    this.options=['MATCH STARTEN','STEUERUNG','ZURÜCK ZU ZUNOX'];this.selected=0;this.labels=[];
+    this.options.forEach((s,i)=>this.labels.push(this.add.text(640,380+i*58,s,{fontSize:'22px',fontStyle:'bold',color:'#eaf3ff'}).setOrigin(.5)));
+    this.help=this.add.text(640,605,'WASD / Pfeile bewegen · ENTER wählen · ESC zurück',{fontSize:'14px',color:'#8fa9bc'}).setOrigin(.5);
+    this.input.keyboard.addCapture([Phaser.Input.Keyboard.KeyCodes.UP,Phaser.Input.Keyboard.KeyCodes.DOWN,Phaser.Input.Keyboard.KeyCodes.LEFT,Phaser.Input.Keyboard.KeyCodes.RIGHT,Phaser.Input.Keyboard.KeyCodes.SPACE,Phaser.Input.Keyboard.KeyCodes.TAB]);
+    this.keys=this.input.keyboard.addKeys('W,S,UP,DOWN,ENTER,ESC,F1');
+    this.refresh();
+  }
+  refresh(){this.labels.forEach((t,i)=>{t.setColor(i===this.selected?'#b9ff68':'#eaf3ff');t.setText((i===this.selected?'▶  ':'')+this.options[i]);});}
+  update(){
+    if(Phaser.Input.Keyboard.JustDown(this.keys.DOWN)||Phaser.Input.Keyboard.JustDown(this.keys.S)){this.selected=(this.selected+1)%3;this.refresh()}
+    if(Phaser.Input.Keyboard.JustDown(this.keys.UP)||Phaser.Input.Keyboard.JustDown(this.keys.W)){this.selected=(this.selected+2)%3;this.refresh()}
+    if(Phaser.Input.Keyboard.JustDown(this.keys.ENTER)){
+      if(this.selected===0)this.scene.start('HeroSelectScene');
+      if(this.selected===1)this.showHelp();
+      if(this.selected===2)location.href='../../index.html';
+    }
+    if(Phaser.Input.Keyboard.JustDown(this.keys.F1))this.showHelp();
+  }
+  showHelp(){const t=this.add.text(640,500,'WASD/Pfeile: bewegen · TAB: Ziel · F: Fokus · QWER: Skills\nSHIFT: Dash · H halten: Rückkehr · B: Shop · P/ESC: Pause\n1–8: Schnellkauf · F1: Hilfe schließen',{fontSize:'16px',color:'#dceaf5',align:'center',lineSpacing:12,backgroundColor:'#13283a',padding:18}).setOrigin(.5);this.input.keyboard.once('keydown-ENTER',()=>t.destroy());this.input.keyboard.once('keydown-ESC',()=>t.destroy());}
 }
-class Minion{
- constructor(team,type,x,y){Object.assign(this,{team,type,x,y,hp:type==="ranged"?190:270,maxHp:type==="ranged"?190:270,damage:type==="ranged"?26:34,range:type==="ranged"?190:38,rate:type==="ranged"?1.4:1.15,cd:rand(0,.4),speed:type==="ranged"?66:74,r:type==="ranged"?11:13,dead:false,slow:0,kind:"minion",value:24});}
- update(dt,g){if(this.dead)return;this.slow=Math.max(0,this.slow-dt);this.cd-=dt;const enemies=g.units().filter(u=>u.team!==this.team&&!u.dead&&dist(this,u)<this.range+u.r+8).sort((a,b)=>dist(this,a)-dist(this,b));const t=enemies[0];if(t&&this.cd<=0){this.cd=this.rate;if(this.type==="ranged")g.projectiles.push(new Projectile(this.x,this.y,t,this.damage,this.team,this.team===0?"#8be3ff":"#ff9c9c",390));else g.damage(t,this.damage,this.team);return}
- const dir=this.team===0?1:-1;this.x=clamp(this.x+dir*this.speed*(this.slow?0.55:1)*dt,70,1830);this.y=CONFIG.world.laneY+(this.type==="ranged"?30:-25);}
- draw(c,cam){const x=this.x-cam.x,y=this.y-cam.y;c.fillStyle=this.team===0?"#70cfff":"#ff777e";c.strokeStyle="#eaf5ff";c.lineWidth=1.5;c.beginPath();if(this.type==="ranged"){c.fillRect(x-8,y-10,16,20);c.strokeRect(x-8,y-10,16,20);c.fillRect(x-4,y-17,8,7)}else{c.arc(x,y,this.r,0,Math.PI*2);c.fill();c.stroke();c.fillStyle="#142438";c.fillRect(x-5,y-4,10,4)}this.bar(c,x,y-23);}
- bar(c,x,y){c.fillStyle="#271c29";c.fillRect(x-13,y,26,4);c.fillStyle="#77e49a";c.fillRect(x-13,y,26*clamp(this.hp/this.maxHp,0,1),4);}
+
+class HeroSelectScene extends Phaser.Scene{
+  constructor(){super('HeroSelectScene')}
+  create(){
+    this.cameras.main.setBackgroundColor('#081421');this.selected=0;this.diff=1;
+    this.add.text(640,90,'WÄHLE DEINEN HELDEN',{fontSize:'32px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);
+    this.cards=[];
+    CONFIG.heroes.forEach((h,i)=>{
+      const x=270+i*370,card=this.add.rectangle(x,340,300,330,0x11263a).setStrokeStyle(2,0x39566d);
+      const orb=this.add.circle(x,235,43,h.color).setStrokeStyle(4,0xeaf6ff);
+      const name=this.add.text(x,310,h.name,{fontSize:'25px',fontStyle:'bold',color:'#ffffff'}).setOrigin(.5);
+      const role=this.add.text(x,350,h.title+'\n'+h.role,{fontSize:'15px',color:'#b9cbd8',align:'center',lineSpacing:7}).setOrigin(.5);
+      const stats=this.add.text(x,425,'HP '+h.hp+'   DMG '+h.damage+'\nTempo '+h.speed+'   Reichweite '+h.range,{fontSize:'13px',color:'#8faabd',align:'center',lineSpacing:7}).setOrigin(.5);
+      this.cards.push({card,orb,name,role,stats});
+    });
+    this.diffText=this.add.text(640,570,'Schwierigkeit: NORMAL  (↑ / ↓)',{fontSize:'18px',color:'#b9ff68'}).setOrigin(.5);
+    this.add.text(640,640,'← / → Held wählen · ↑ / ↓ Schwierigkeit · ENTER starten · ESC zurück',{fontSize:'13px',color:'#a2b8c9'}).setOrigin(.5);
+    this.keys=this.input.keyboard.addKeys('A,D,LEFT,RIGHT,W,S,UP,DOWN,ENTER,ESC');
+    this.refresh();
+  }
+  refresh(){this.cards.forEach((c,i)=>{c.card.setStrokeStyle(i===this.selected?4:2,i===this.selected?0xb9ff68:0x39566d);c.orb.setScale(i===this.selected?1.12:1)});this.diffText.setText('Schwierigkeit: '+CONFIG.difficulty[this.diff].name+'  (↑ / ↓)');}
+  update(){
+    if(Phaser.Input.Keyboard.JustDown(this.keys.RIGHT)||Phaser.Input.Keyboard.JustDown(this.keys.D))this.selected=(this.selected+1)%3;
+    if(Phaser.Input.Keyboard.JustDown(this.keys.LEFT)||Phaser.Input.Keyboard.JustDown(this.keys.A))this.selected=(this.selected+2)%3;
+    if(Phaser.Input.Keyboard.JustDown(this.keys.DOWN)||Phaser.Input.Keyboard.JustDown(this.keys.S))this.diff=(this.diff+1)%3;
+    if(Phaser.Input.Keyboard.JustDown(this.keys.UP)||Phaser.Input.Keyboard.JustDown(this.keys.W))this.diff=(this.diff+2)%3;
+    if(Phaser.Input.Keyboard.JustDown(this.keys.ENTER))this.scene.start('GameScene',{heroIndex:this.selected,difficulty:this.diff});
+    if(Phaser.Input.Keyboard.JustDown(this.keys.ESC))this.scene.start('MenuScene');
+    this.refresh();
+  }
 }
-class Tower{
- constructor(team,x){Object.assign(this,{team,x,y:CONFIG.world.laneY,hp:1750,maxHp:1750,range:CONFIG.combat.towerRange,rate:CONFIG.combat.towerRate,cd:rand(0,.5),r:30,dead:false,kind:"tower"});}
- update(dt,g){if(this.dead)return;this.cd-=dt;const enemies=g.units().filter(u=>u.team!==this.team&&!u.dead&&dist(this,u)<this.range);const nearestMinion=enemies.filter(u=>u.kind==="minion").sort((a,b)=>dist(this,a)-dist(this,b))[0];enemies.sort((a,b)=>{const av=a.kind==="player"&&a.attackingTower?0:a.kind==="minion"?1:a.kind==="player"&&nearestMinion&&dist(this,a)<dist(this,nearestMinion)?0:2;const bv=b.kind==="player"&&b.attackingTower?0:b.kind==="minion"?1:b.kind==="player"&&nearestMinion&&dist(this,b)<dist(this,nearestMinion)?0:2;return av-bv||dist(this,a)-dist(this,b)});if(enemies.length&&this.cd<=0){this.cd=this.rate;const target=enemies.find(u=>u.kind==="player"&&u.attackingTower)||enemies[0];g.projectiles.push(new Projectile(this.x,this.y,target,92,this.team,this.team===0?"#8ee7ff":"#ff999e",430));}}
- draw(c,cam){const x=this.x-cam.x,y=this.y-cam.y;c.fillStyle=this.team===0?"#245e80":"#7a3345";c.strokeStyle=this.team===0?"#8ce7ff":"#ff9da7";c.lineWidth=4;c.beginPath();c.moveTo(x,y-42);c.lineTo(x+30,y-12);c.lineTo(x+24,y+29);c.lineTo(x-24,y+29);c.lineTo(x-30,y-12);c.closePath();c.fill();c.stroke();c.fillStyle="#e8f5ff";c.beginPath();c.arc(x,y-6,9,0,Math.PI*2);c.fill();c.fillStyle="#1b1722";c.fillRect(x-31,y+38,62,6);c.fillStyle=this.team===0?"#61d7ff":"#ff6676";c.fillRect(x-31,y+38,62*clamp(this.hp/this.maxHp,0,1),6);}
+
+/* ---------- Einheiten ---------- */
+class Hero extends Phaser.Physics.Arcade.Sprite{
+  constructor(scene,x,y,team,definition,difficulty){
+    super(scene,x,y,team===0?'hero-blue':'hero-red');scene.add.existing(this);scene.physics.add.existing(this);
+    Object.assign(this,{team,definition,name:definition.name,kind:'hero',r:22,baseHp:definition.hp,maxHp:definition.hp,hp:definition.hp,damage:definition.damage,speed:definition.speed,range:definition.range,attackRate:definition.rate,level:1,xp:0,nextXp:100,gold:500,items:[],skillRanks:[0,0,0,0],cooldowns:[0,0,0,0],attackTimer:0,respawnTimer:0,kills:0,deaths:0,towerDamage:0,focus:false,target:null,recallTimer:null,dashUntil:0,dashCooldown:0,slowUntil:0,buffUntil:0,speedBuffUntil:0,damageBuffUntil:0,shield:0,face:new Phaser.Math.Vector2(team===0?1:-1,0),difficulty});
+    this.body.setCircle(18,14,14);this.setDepth(10);
+  }
+  takeDamage(amount,source){
+    if(this.shield>0){const blocked=Math.min(this.shield,amount);this.shield-=blocked;amount-=blocked;}
+    this.hp-=amount;this.scene.cancelRecall();
+    this.scene.tweens.add({targets:this,alpha:.35,yoyo:true,repeat:1,duration:70});
+    if(this.hp<=0)this.scene.killHero(this,source);
+  }
+  gainXp(value){this.xp+=value;while(this.level<10&&this.xp>=this.nextXp){this.xp-=this.nextXp;this.level++;this.nextXp=Math.round(this.nextXp*1.27);this.maxHp+=65;this.hp=Math.min(this.maxHp,this.hp+90);this.damage+=7;if(this.team===0)this.scene.showLevelChoice();}}
+  updateHero(delta){
+    if(this.respawnTimer>0){this.respawnTimer-=delta;if(this.respawnTimer<=0){this.hp=this.maxHp;this.setActive(true).setVisible(true);this.setPosition(this.team===0?150:1750,LANE);this.body.enable=true;}return;}
+    this.cooldowns=this.cooldowns.map(v=>Math.max(0,v-delta));this.attackTimer=Math.max(0,this.attackTimer-delta);this.dashCooldown=Math.max(0,this.dashCooldown-delta);
+    if(this.team===0)this.humanMove(delta);else this.scene.ai.update(delta);
+    this.autoAttack();
+  }
+  humanMove(delta){
+    const k=this.scene.keys;let x=(k.right.isDown?1:0)-(k.left.isDown?1:0),y=(k.down.isDown?1:0)-(k.up.isDown?1:0);
+    if(x||y){this.face.set(x,y).normalize();const mult=(this.scene.time.now<this.dashUntil?2.15:1)*(this.scene.time.now<this.speedBuffUntil?1.35:1)*(this.scene.time.now<this.slowUntil?.65:1);this.scene.physics.velocityFromRotation(Math.atan2(y,x),this.speed*mult);this.scene.physics.world.wrap(this,30);}
+    else this.setVelocity(0,0);
+    if(Phaser.Input.Keyboard.JustDown(k.next))this.scene.cycleTarget(k.shift.isDown);
+    if(Phaser.Input.Keyboard.JustDown(k.focus)){this.focus=!this.focus;this.scene.toast(this.focus?'Ziel fixiert':'Zielfokus gelöst');}
+    if(Phaser.Input.Keyboard.JustDown(k.dash)&&this.dashCooldown<=0){this.dashUntil=this.scene.time.now+260;this.dashCooldown=5500;this.scene.burst(this.x,this.y,0x8ceaff);}
+    if(Phaser.Input.Keyboard.JustDown(k.shop)&&this.scene.nearBase(this))this.scene.openShop();
+    if(Phaser.Input.Keyboard.JustDown(k.q))this.cast(0);
+    if(Phaser.Input.Keyboard.JustDown(k.w))this.cast(1);
+    if(Phaser.Input.Keyboard.JustDown(k.e))this.cast(2);
+    if(Phaser.Input.Keyboard.JustDown(k.r))this.cast(3);
+    if(k.space.isDown)this.autoAttack(true);
+    if(k.h.isDown)this.scene.startRecall();else this.scene.cancelRecall();
+  }
+  autoAttack(force=false){
+    let target=this.target&&!this.target.dead&&this.scene.inRange(this,this.target,this.range+this.target.r)?this.target:null;
+    if(!target||!this.focus){const candidates=this.scene.targetsFor(this.team).filter(t=>this.scene.inRange(this,t,this.range+t.r));candidates.sort((a,b)=>{const score=t=>t.kind==='minion'?0:t.kind==='hero'?1:2;return score(a)-score(b)||distance(this,a)-distance(this,b)});target=candidates[0]||null;if(!this.focus)this.target=target;}
+    if(target&&(force||this.attackTimer<=0)){
+      this.attackTimer=this.attackRate*(this.scene.time.now<this.buffUntil?.82:1);
+      target.attackingHero=target.kind==='tower';
+      const amount=this.damage*(this.scene.time.now<this.damageBuffUntil?1.35:1);
+      if(this.definition.role==='Nahkämpfer')this.scene.hitTarget(target,amount,this);
+      else this.scene.fireProjectile(this,target,amount,this.definition.role==='Magierin'?48:0,this.definition.role==='Magierin'?1100:0);
+    }
+  }
+  cast(index){
+    if(this.cooldowns[index]>0)return;
+    const rank=this.skillRanks[index],base=[8,12,15,42][index]*1000;this.cooldowns[index]=base;
+    const target=this.target&&!this.target.dead&&this.scene.inRange(this,this.target,560)?this.target:null;
+    const dir=target?direction(this,target):this.face.clone();
+    const power=this.damage*(1.25+rank*.22);
+    this.scene.burst(this.x,this.y,this.definition.color);
+    if(index===0){
+      if(this.definition.role==='Nahkämpfer'){this.x=clamp(this.x+dir.x*145,80,W-80);this.y=clamp(this.y+dir.y*100,180,H-180);if(target)this.scene.hitTarget(target,power*1.25,this);}
+      else this.scene.fireProjectile(this,target||{x:this.x+dir.x*500,y:this.y+dir.y*500,r:0,kind:'point'},power*1.45,0,0);
+    }else if(index===1){
+      if(this.definition.role==='Nahkämpfer')this.shield+=220+rank*55;
+      else if(this.definition.role==='Magierin')this.scene.areaDamage(this,145,power*.8,2400);
+      else{this.x=clamp(this.x-dir.x*125,80,W-80);this.y=clamp(this.y-dir.y*85,180,H-180);}
+    }else if(index===2){
+      if(this.definition.role==='Magierin'){this.shield+=170;this.scene.areaDamage(this,160,power*.75,3000);}
+      else this.scene.fireProjectile(this,target||{x:this.x+dir.x*500,y:this.y+dir.y*500,r:0,kind:'point'},power*1.8,40,0);
+    }else{
+      this.scene.areaDamage(this,260,power,0);this.hp=Math.min(this.maxHp,this.hp+180);
+    }
+  }
 }
-class Player{
- constructor(team,hero,x,difficulty){this.team=team;this.hero=hero;this.x=x;this.y=CONFIG.world.laneY;this.r=22;this.kind="player";this.name=hero.name;this.color=hero.color;this.hp=hero.hp;this.maxHp=hero.hp;this.baseDamage=hero.damage;this.damage=hero.damage;this.speed=hero.speed;this.range=hero.range;this.rate=hero.rate;this.attackCd=0;this.level=1;this.xp=0;this.nextXp=100;this.gold=500;this.items=[];this.skills=[0,0,0,0];this.cooldowns=[0,0,0,0];this.dead=false;this.respawn=0;this.facing={x:team===0?1:-1,y:0};this.target=null;this.focus=false;this.recall=0;this.dashCd=0;this.dashTime=0;this.slow=0;this.buff=0;this.speedBuff=0;this.damageBuff=0;this.shield=0;this.kills=0;this.deaths=0;this.damageToTowers=0;this.ai=team===1;this.aiTimer=0;this.difficulty=difficulty;this.attackingTower=false;}
- update(dt,g){if(this.dead){this.respawn-=dt;if(this.respawn<=0){this.dead=false;this.hp=this.maxHp;this.x=this.team===0?170:1730;this.y=CONFIG.world.laneY;this.recall=0;}return}
- this.cooldowns=this.cooldowns.map(v=>Math.max(0,v-dt));this.attackCd=Math.max(0,this.attackCd-dt);this.dashCd=Math.max(0,this.dashCd-dt);this.dashTime=Math.max(0,this.dashTime-dt);this.slow=Math.max(0,this.slow-dt);this.buff=Math.max(0,this.buff-dt);this.speedBuff=Math.max(0,this.speedBuff-dt);this.damageBuff=Math.max(0,this.damageBuff-dt);
- if(this.team===0)this.updateHuman(dt,g);else this.updateAI(dt,g);
- this.recall= this.team===0&&g.input.held(["h"])?this.recall+dt:0;
- if(this.recall>=3){this.x=this.team===0?115:1785;this.y=CONFIG.world.laneY;this.hp=this.maxHp;this.recall=0;g.message="Zur Basis teleportiert";} 
- this.autoAttack(dt,g);
- }
- updateHuman(dt,g){let x=(g.input.held(CONFIG.keys.right)?1:0)-(g.input.held(CONFIG.keys.left)?1:0)+g.input.touch.x,y=(g.input.held(CONFIG.keys.down)?1:0)-(g.input.held(CONFIG.keys.up)?1:0)+g.input.touch.y;const n=norm(x,y);if(x||y){this.facing=n;const speed=this.speed*(this.dashTime?2.3:1)*(this.speedBuff?1.35:1)*(this.slow?0.65:1);this.x=clamp(this.x+n.x*speed*dt,70,1830);this.y=clamp(this.y+n.y*speed*dt,220,540);}
- if(g.input.hit(CONFIG.keys.targetNext))g.cycleTarget(false);if(g.input.hit(["tab"])&&g.input.down.has("shift"))g.cycleTarget(true);if(g.input.hit(["shift"])&&!g.input.down.has("tab")&&this.dashCd<=0){this.dashTime=.22;this.dashCd=5.5;}
- if(g.input.hit(["f"]))this.focus=!this.focus;if(g.input.hit(["b"])&&g.nearBase(this))g.shop=true;
- if(g.input.hit(["q"]))g.cast(0);if(g.input.hit(["w"]))g.cast(1);if(g.input.hit(["e"]))g.cast(2);if(g.input.hit(["r"]))g.cast(3);
- if(g.levelChoice&&g.input.hit(["1","2","3","4"]))g.upgrade(Number([...g.input.pressed].find(k=>["1","2","3","4"].includes(k)))-1);
- if(g.input.held([" "]))this.autoAttack(0,g,true);
- }
- updateAI(dt,g){this.aiTimer-=dt;const player=g.player,near=g.units().filter(u=>u.team===0&&!u.dead&&dist(this,u)<this.range+100);let target=near.sort((a,b)=>dist(this,a)-dist(this,b))[0]||null;const retreat=this.hp/this.maxHp<.32;if(this.aiTimer<=0){this.aiTimer=1.1/this.difficulty.ai;if(retreat){this.x=clamp(this.x+100,80,1810);this.hp=Math.min(this.maxHp,this.hp+22);}else if(this.gold>=300&&this.items.length<4&&this.x>1600){g.buyAI(this);}else if(target){if(dist(this,target)>this.range*.82)this.moveToward(target,dt*2,g);else if(Math.random()<.5)g.damage(target,this.damage*this.difficulty.damage,this.team);if(this.cooldowns[0]<=0&&Math.random()<.35)g.castAI(this,0,target);if(this.hp/this.maxHp<.6&&this.cooldowns[1]<=0)g.castAI(this,1,target);if(this.cooldowns[2]<=0&&Math.random()<.16)g.castAI(this,2,target);if(this.cooldowns[3]<=0&&this.hp/this.maxHp<.35)g.castAI(this,3,target);}else{const min=g.minions.filter(m=>m.team===0&&!m.dead).sort((a,b)=>dist(this,a)-dist(this,b))[0];if(min){if(dist(this,min)>this.range*.8)this.moveToward(min,dt*2,g);else if(this.attackCd<=0){g.damage(min,this.damage,this.team);this.attackCd=this.rate;}}else this.x=clamp(this.x-55,90,1780);}}
- }
- moveToward(t,dt,g){const n=norm(t.x-this.x,t.y-this.y);this.facing=n;this.x=clamp(this.x+n.x*this.speed*dt,70,1830);this.y=clamp(this.y+n.y*this.speed*dt,220,540);}
- autoAttack(dt,g,force=false){let t=this.target&&!this.target.dead&&dist(this,this.target)<=this.range+this.target.r?this.target:null;if(!t||!this.focus){const list=g.units().filter(u=>u.team!==this.team&&!u.dead&&dist(this,u)<=this.range+u.r).sort((a,b)=>{const score=u=>u.kind==="minion"?0:u.kind==="player"?1:2;return score(a)-score(b)||dist(this,a)-dist(this,b)});if(list.length){t=list[0];if(!this.focus)this.target=t;}}
- if(t&&(force||this.attackCd<=0)){this.attackCd=this.rate*(this.buff>0?.82:1);if(t.kind==="tower")t.attackingTower=true;if(this.hero.role==="Fernkämpfer"||this.hero.role==="Magierin")g.projectiles.push(new Projectile(this.x,this.y,t,this.damage*((this.buff>0||this.damageBuff>0)?1.35:1),this.team,this.color,520,this.hero.role==="Magierin"?46:0,this.hero.role==="Magierin"?.9:0));else g.damage(t,this.damage*(this.buff>0?1.25:1),this.team);}}
- draw(c,cam){if(this.dead)return;const x=this.x-cam.x,y=this.y-cam.y;c.save();c.translate(x,y);c.fillStyle="#0008";c.beginPath();c.ellipse(0,17,22,8,0,0,Math.PI*2);c.fill();c.fillStyle=this.color;c.strokeStyle=this.team===0?"#d8f5ff":"#ffc0c4";c.lineWidth=3;c.beginPath();c.arc(0,0,this.r,0,Math.PI*2);c.fill();c.stroke();c.fillStyle="#142538";c.beginPath();c.arc(this.facing.x*8,this.facing.y*8,6,0,Math.PI*2);c.fill();c.fillStyle="#eaf5ff";c.beginPath();c.arc(-6,-6,5,0,Math.PI*2);c.fill();c.fillStyle="#101e2b";c.fillRect(-13,-27,26,4);c.fillStyle=this.team===0?"#67d9ff":"#ff6f7b";c.fillRect(-13,-27,26*clamp(this.hp/this.maxHp,0,1),4);c.restore();function gTarget(p){return p.target&&!p.target.dead}}
+
+/* ---------- Minion / Tower / Nexus / Projectile ---------- */
+class Minion extends Phaser.Physics.Arcade.Sprite{
+  constructor(scene,x,y,team,type){super(scene,x,y,team===0?(type==='ranged'?'ranged-blue':'minion-blue'):(type==='ranged'?'ranged-red':'minion-red'));scene.add.existing(this);scene.physics.add.existing(this);Object.assign(this,{team,type,kind:'minion',hp:type==='ranged'?190:270,maxHp:type==='ranged'?190:270,damage:type==='ranged'?25:34,range:type==='ranged'?185:44,rate:type==='ranged'?1450:1150,speed:type==='ranged'?72:82,attackTimer:Phaser.Math.Between(0,500),dead:false,value:24,r:type==='ranged'?12:14,slowUntil:0});this.body.setCircle(13,19,19);this.setDepth(8);}
+  updateUnit(delta){
+    if(this.dead)return;this.attackTimer-=delta;
+    const t=this.scene.targetsFor(this.team).filter(u=>this.scene.inRange(this,u,this.range+u.r)).sort((a,b)=>distance(this,a)-distance(this,b))[0];
+    if(t){this.setVelocity(0,0);if(this.attackTimer<=0){this.attackTimer=this.rate;if(this.type==='ranged')this.scene.fireProjectile(this,t,this.damage,0,0);else this.scene.hitTarget(t,this.damage,this);}return;}
+    const dir=this.team===0?1:-1;this.setVelocityX(dir*this.speed*(this.scene.time.now<this.slowUntil?.55:1));this.setVelocityY(0);
+    this.y=LANE+(this.type==='ranged'?34:-25);
+  }
 }
-class Game{
- constructor(){this.input=new Input(canvas);this.state="menu";this.menu=0;this.heroIndex=0;this.diffIndex=1;this.player=null;this.enemy=null;this.minions=[];this.towers=[];this.projectiles=[];this.powerups=[];this.monster=null;this.elapsed=0;this.spawnTimer=0;this.monsterTimer=120;this.kills=0;this.deaths=0;this.message="";this.messageTimer=0;this.shop=false;this.levelChoice=false;this.help=false;this.camera={x:0,y:0};this.last=0;this.stats={towerDamage:[0,0],kills:[0,0]};this.touch();}
- touch(){const pad=$("stick");let origin=null;pad.addEventListener("pointerdown",e=>{pad.setPointerCapture(e.pointerId);const r=pad.getBoundingClientRect();origin={x:r.left+r.width/2,y:r.top+r.height/2};this.input.touch={x:0,y:0};});pad.addEventListener("pointermove",e=>{if(!origin)return;const dx=e.clientX-origin.x,dy=e.clientY-origin.y,n=norm(dx,dy),m=Math.min(1,Math.hypot(dx,dy)/38);this.input.touch={x:n.x*m,y:n.y*m};});const stop=()=>{origin=null;this.input.touch={x:0,y:0}};pad.addEventListener("pointerup",stop);pad.addEventListener("pointercancel",stop);document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();this.input.down.add(k);};const off=e=>{e.preventDefault();this.input.down.delete(k);this.input.pressed.add(k);};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointercancel",off);});}
- start(){const hero=CONFIG.heroes[this.heroIndex],diff=CONFIG.difficulties[this.diffIndex];this.player=new Player(0,hero,160,diff);const enemyHero=CONFIG.heroes[(this.heroIndex+1+Math.floor(Math.random()*2))%3];this.enemy=new Player(1,enemyHero,1740,diff);this.enemy.difficulty=diff;this.minions=[];this.projectiles=[];this.powerups=[];this.towers=[new Tower(0,450),new Tower(0,730),new Tower(1,1450),new Tower(1,1170)];this.nexus=[{team:0,x:105,y:380,hp:3000,maxHp:3000,dead:false,kind:"nexus",r:42},{team:1,x:1795,y:380,hp:3000,maxHp:3000,dead:false,kind:"nexus",r:42}];this.elapsed=0;this.spawnTimer=0;this.monsterTimer=120;this.stats={towerDamage:[0,0],kills:[0,0]};this.state="play";this.shop=false;this.levelChoice=false;this.spawnWave();this.camera.x=0;canvas.focus();}
- spawnWave(){for(const team of [0,1]){const x=team===0?235:1665,dir=team===0?1:-1;for(let i=0;i<3;i++)this.minions.push(new Minion(team,"melee",x-i*25,380+(i-1)*20));this.minions.push(new Minion(team,"ranged",x-dir*38,414));}}
- units(){return [this.player,this.enemy,...this.minions,...this.towers.filter(t=>!t.dead),...this.nexus.filter(n=>!n.dead),this.monster].filter(Boolean)}
- nearBase(p){return p.team===0?p.x<260:p.x>1640}
- damage(t,amount,team){if(!t||t.dead)return;if(t.shield){const s=Math.min(t.shield,amount);t.shield-=s;amount-=s;}t.hp-=amount;if(t.kind==="tower"||t.kind==="nexus"){this.stats.towerDamage[team]+=amount;if(team===0)this.player.damageToTowers+=amount;}if(t.hp<=0){t.hp=0;t.dead=true;if(t.kind==="player"){t.recall=0;if(team===0||team===1){const killer=team===0?this.player:this.enemy;killer.kills++;killer.gold+=260;killer.xp+=CONFIG.progression.xpPerHero;this.stats.kills[team]++;this.tryLevel(killer);}t.deaths++;t.respawn=8;}else if(t.kind==="minion"){const killer=team===0?this.player:this.enemy;killer.gold+=t.value;killer.xp+=CONFIG.progression.xpPerMinion;this.tryLevel(killer);}else if(t.kind==="tower"){const killer=team===0?this.player:this.enemy;killer.gold+=180;killer.xp+=CONFIG.progression.xpPerTower;this.tryLevel(killer);}else if(t.kind==="monster"){const killer=team===0?this.player:this.enemy;killer.buff=60;killer.gold+=180;this.message="Team-Buff: 60 Sekunden!";}}}
- tryLevel(p){while(p.level<CONFIG.progression.maxLevel&&p.xp>=p.nextXp){p.xp-=p.nextXp;p.level++;p.nextXp=Math.round(p.nextXp*1.27);p.maxHp+=65;p.hp=Math.min(p.maxHp,p.hp+90);p.damage+=7;p.speed+=3;if(p.team===0){this.levelChoice=true;this.message="LEVEL UP! Wähle 1–4 oder Ctrl+QWER";} }}
- cycleTarget(reverse){const arr=this.units().filter(u=>u.team!==0&&!u.dead&&dist(this.player,u)<this.player.range+140).sort((a,b)=>a.x-b.x);if(!arr.length){this.player.target=null;return}let i=arr.indexOf(this.player.target);i=(i+(reverse?-1:1)+arr.length)%arr.length;this.player.target=arr[i];this.player.focus=true;}
- cast(i){if(this.state!=="play"||this.shop||this.levelChoice)return;const p=this.player;if(p.cooldowns[i]>0)return;const target=p.target&&!p.target.dead?p.target:null,dir=target?norm(target.x-p.x,target.y-p.y):p.facing,rank=p.skills[i]+1;p.cooldowns[i]=[7,10,13,35][i]*(1-rank*.08);const power=p.damage*[1.35,1.0,1.8,2.8][i];if(i===0){if(p.hero.role==="Nahkämpfer"){p.x=clamp(p.x+dir.x*150,70,1830);p.y=clamp(p.y+dir.y*100,220,540);for(const u of this.units())if(u.team!==0&&!u.dead&&dist(p,u)<85)this.damage(u,power,p.team);}else this.projectiles.push(new Projectile(p.x,p.y,target||{x:p.x+dir.x*300,y:p.y+dir.y*300,r:0},power,p.team,p.color,700,25));}
- else if(i===1){if(p.hero.role==="Magierin"){for(const u of this.units())if(u.team!==0&&!u.dead&&dist(p,u)<145){this.damage(u,power*.8,p.team);u.slow=2.4;}}else if(p.hero.role==="Nahkämpfer"){p.shield+=230+rank*45;}else{p.x=clamp(p.x-dir.x*115,70,1830);p.y=clamp(p.y-dir.y*80,220,540);}}
- else if(i===2){if(p.hero.role==="Magierin"){p.shield+=180;for(const u of this.units())if(u.team!==0&&!u.dead&&dist(p,u)<160){this.damage(u,power*.7,p.team);u.slow=3;}}else this.projectiles.push(new Projectile(p.x,p.y,target||{x:p.x+dir.x*350,y:p.y+dir.y*350,r:0},power*1.6,p.team,p.color,740,42));}
- else{for(const u of this.units())if(u.team!==0&&!u.dead&&dist(p,u)<260)this.damage(u,power,p.team);p.hp=Math.min(p.maxHp,p.hp+180);}}
- castAI(p,i,t){if(p.cooldowns[i]>0)return;p.cooldowns[i]=[8,11,14,38][i];if(t)this.damage(t,p.damage*1.4,p.team);}
- upgrade(i){if(i<0||i>3||this.player.skills[i]>=4)return;this.player.skills[i]++;this.levelChoice=false;this.message="Fähigkeit verbessert: "+CONFIG.keys.skill[i].toUpperCase();}
- buy(i){return this.buyFor(this.player,i);} 
- buyAI(p){const order=[4,7,5,0,3,6,2,1];const i=order.find(n=>p.gold>=CONFIG.items[n].cost);if(i!==undefined)this.buyFor(p,i);} 
- buyFor(p,i){const item=CONFIG.items[i];if(!item||p.gold<item.cost||p.items.length>=4)return false;p.gold-=item.cost;p.items.push(item);if(item.damage)p.damage+=item.damage;if(item.hp){p.maxHp+=item.hp;p.hp+=item.hp;}if(item.speed)p.speed+=item.speed;if(item.rate)p.rate=Math.max(.34,p.rate*(1-item.rate));return true;}
- update(dt){if(this.state!=="play")return;this.elapsed+=dt;this.spawnTimer+=dt;this.monsterTimer-=dt;this.messageTimer=Math.max(0,this.messageTimer-dt);
- if(this.spawnTimer>=CONFIG.world.spawnEvery){this.spawnTimer-=CONFIG.world.spawnEvery;this.spawnWave();if(Math.random()<.65)this.powerups.push({x:rand(800,1100),y:rand(290,470),type:["heal","speed","damage"][Math.floor(Math.random()*3)],life:20});}
- if(this.monsterTimer<=0&&!this.monster){this.monster={kind:"monster",team:2,x:950,y:380,hp:1100,maxHp:1100,r:34,dead:false,damage:40,cd:1.4};this.monsterTimer=120;this.message="Das neutrale Runenbestie ist erschienen!";}
- if(this.monster&&!this.monster.dead){this.monster.cd-=dt;const target=this.units().filter(u=>(u.team===0||u.team===1)&&!u.dead&&dist(u,this.monster)<this.monster.r+55).sort((a,b)=>dist(a,this.monster)-dist(b,this.monster))[0];if(target&&this.monster.cd<=0){this.monster.cd=1.4;this.damage(target,40,2);}}
- this.player.update(dt,this);this.enemy.update(dt,this);this.minions.forEach(m=>m.update(dt,this));this.towers.forEach(t=>t.update(dt,this));this.projectiles.forEach(p=>p.update(dt,this));this.projectiles=this.projectiles.filter(p=>!p.dead);this.minions=this.minions.filter(m=>!m.dead&&m.x>45&&m.x<1855);
- for(const p of this.powerups){p.life-=dt;if(dist(p,this.player)<34){if(p.type==="heal")this.player.hp=Math.min(this.player.maxHp,this.player.hp+230);if(p.type==="speed")this.player.speedBuff=12;if(p.type==="damage")this.player.damageBuff=12;p.life=0;this.message="Power-up eingesammelt!";}}this.powerups=this.powerups.filter(p=>p.life>0);
- for(const n of this.nexus){if(n.dead){this.state="end";this.winner=n.team===1?"SIEG":"NIEDERLAGE";}}
- if(this.elapsed>=CONFIG.world.gameLimit){this.state="end";this.winner=this.stats.towerDamage[0]>=this.stats.towerDamage[1]?"SIEG":"NIEDERLAGE";this.message="Sudden Death: Türmschaden entscheidet."}
- if(this.player.dead&&this.player.respawn>0)this.message="Du bist ausgeschaltet · Respawn "+Math.ceil(this.player.respawn);
- if(this.player.recall>0)this.message="Rückkehr zur Basis: "+Math.min(3,this.player.recall).toFixed(1)+" / 3.0s";
- this.camera.x=clamp(this.player.x-canvas.width*.48,0,CONFIG.world.width-canvas.width);this.camera.y=clamp(this.player.y-canvas.height*.52,0,CONFIG.world.height-canvas.height);
- }
- menuMove(d){const max=this.state==="menu"?2:this.state==="heroes"?2:2;this.menu=(this.menu+d+max+1)%(max+1);}
- handle(){const i=this.input;
- if(this.state==="menu"){if(i.hit(["arrowdown","s"]))this.menuMove(1);if(i.hit(["arrowup","w"]))this.menuMove(-1);if(i.hit(["enter"," "])){if(this.menu===0)this.state="heroes";else if(this.menu===1)this.help=true;else this.help=true;}if(i.hit(["f1","?"]))this.help=!this.help;}
- else if(this.state==="heroes"){if(i.hit(["arrowright","d"]))this.heroIndex=(this.heroIndex+1)%3;if(i.hit(["arrowleft","a"]))this.heroIndex=(this.heroIndex+2)%3;if(i.hit(["arrowdown","s"]))this.diffIndex=(this.diffIndex+1)%3;if(i.hit(["arrowup","w"]))this.diffIndex=(this.diffIndex+2)%3;if(i.hit(["enter"]))this.start();if(i.hit(["escape"]))this.state="menu";}
- else if(this.state==="play"){if(i.hit(["escape","p"])){if(this.shop||this.help){this.shop=false;this.help=false;}else this.state="pause";}if(i.hit(["f1","?"]))this.help=!this.help;if(this.help&&i.hit(["enter"]))this.help=false;
- if(this.shop){if(i.hit(["arrowdown","s"]))this.shopIndex=(this.shopIndex+1)%8;if(i.hit(["arrowup","w"]))this.shopIndex=(this.shopIndex+7)%8;if(i.hit(["enter"]))this.buy(this.shopIndex);if(i.hit(["escape"]))this.shop=false;for(let n=1;n<=8;n++)if(i.hit([String(n)]))this.buy(n-1);}
- if(this.levelChoice){for(let n=1;n<=4;n++)if(i.hit([String(n)]))this.upgrade(n-1);for(let n=0;n<4;n++)if(i.down.has("control")&&i.hit([CONFIG.keys.skill[n]]))this.upgrade(n);}
- }else if(this.state==="pause"){if(i.hit(["arrowdown","s","arrowup","w"]))this.menu=1-this.menu;if(i.hit(["enter"]))this.menu===0?this.state="play":this.state="menu";if(i.hit(["escape","p"]))this.state="play";}
- else if(this.state==="end"){if(i.hit(["arrowdown","s","arrowup","w"]))this.menu=1-this.menu;if(i.hit(["enter"," "])){if(this.menu===0)this.start();else this.state="menu";}if(i.hit(["escape"]))this.state="menu";}
- }
- draw(){const w=canvas.width,h=canvas.height,c=ctx,cam=this.camera;c.clearRect(0,0,w,h);c.fillStyle="#102536";c.fillRect(0,0,w,h);if(this.state==="menu"){this.drawMenu();return}if(this.state==="heroes"){this.drawHeroes();return}if(this.state==="end"){this.drawWorld();this.drawEnd();return}this.drawWorld();if(this.state==="pause")this.overlay("PAUSE",["WEITER","ZUM HAUPTMENÜ"],this.menu);if(this.shop)this.drawShop();if(this.levelChoice)this.drawLevel();if(this.help)this.drawHelp();}
- drawWorld(){const c=ctx,w=canvas.width,h=canvas.height,cam=this.camera,sy=380-cam.y;c.save();c.translate(0,0);c.fillStyle="#132d2d";c.fillRect(0,0,w,h);for(let x=-((cam.x)%90);x<w;x+=90){c.strokeStyle="#ffffff08";c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}c.fillStyle="#203e3d";c.fillRect(0,sy-82,w,164);c.fillStyle="#31534c";c.fillRect(0,sy-56,w,112);c.strokeStyle="#c2d4a022";c.setLineDash([12,18]);c.beginPath();c.moveTo(0,sy);c.lineTo(w,sy);c.stroke();c.setLineDash([]);
- for(let x=60;x<CONFIG.world.width;x+=145){const px=x-cam.x;if(px<-30||px>w+30)continue;const ty=sy-125+(x%3)*20;c.fillStyle="#234b3a";c.beginPath();c.arc(px,ty,15+(x%4)*2,0,Math.PI*2);c.fill();c.fillStyle="#7c9e65";c.beginPath();c.arc(px-4,ty-5,8+(x%3)*2,0,Math.PI*2);c.fill();}
- this.nexus?.forEach(n=>this.drawNexus(n));this.towers.forEach(t=>t.draw(c,cam));this.minions.forEach(m=>m.draw(c,cam));this.player?.draw(c,cam);this.enemy?.draw(c,cam);if(this.player?.target&&!this.player.target.dead){const t=this.player.target;c.strokeStyle="#e9ff8c";c.lineWidth=3;c.beginPath();c.arc(t.x-cam.x,t.y-cam.y,(t.r||18)+10,0,Math.PI*2);c.stroke();}if(this.monster&&!this.monster.dead){c.fillStyle="#b78d4e";c.strokeStyle="#f4d98a";c.lineWidth=4;c.beginPath();c.arc(this.monster.x-cam.x,this.monster.y-cam.y,34,0,Math.PI*2);c.fill();c.stroke();c.fillStyle="#171d25";c.fillRect(this.monster.x-cam.x-28,this.monster.y-cam.y-47,56,5);c.fillStyle="#ffd46f";c.fillRect(this.monster.x-cam.x-28,this.monster.y-cam.y-47,56*this.monster.hp/this.monster.maxHp,5);}
- this.projectiles.forEach(p=>p.draw(c,cam));for(const p of this.powerups){const x=p.x-cam.x,y=p.y-cam.y;c.fillStyle=p.type==="heal"?"#7aff9a":p.type==="speed"?"#6bdcff":"#ffb75c";c.shadowBlur=15;c.shadowColor=c.fillStyle;c.beginPath();c.arc(x,y,12,0,Math.PI*2);c.fill();c.shadowBlur=0;}
- this.drawHud();c.restore();}
- drawNexus(n){const c=ctx,x=n.x-this.camera.x,y=n.y-this.camera.y;c.fillStyle=n.team===0?"#164a70":"#682d42";c.strokeStyle=n.team===0?"#7de4ff":"#ff8e9c";c.lineWidth=5;c.beginPath();c.moveTo(x,y-48);c.lineTo(x+39,y-14);c.lineTo(x+27,y+37);c.lineTo(x-27,y+37);c.lineTo(x-39,y-14);c.closePath();c.fill();c.stroke();c.fillStyle="#f2fbff";c.beginPath();c.arc(x,y-4,12,0,Math.PI*2);c.fill();c.fillStyle="#160f20";c.fillRect(x-42,y+48,84,7);c.fillStyle=n.team===0?"#67d9ff":"#ff687a";c.fillRect(x-42,y+48,84*n.hp/n.maxHp,7);}
- drawHud(){const c=ctx,w=canvas.width,p=this.player;if(!p)return;c.fillStyle="#071321dd";c.fillRect(12,12,260,78);c.strokeStyle="#5b819a";c.strokeRect(12,12,260,78);c.fillStyle="#eaf4ff";c.font="bold 15px system-ui";c.fillText(p.name+" · LV "+p.level,24,34);c.fillStyle="#281d2a";c.fillRect(24,44,230,13);c.fillStyle="#63e38e";c.fillRect(24,44,230*clamp(p.hp/p.maxHp,0,1),13);c.fillStyle="#fff";c.font="11px system-ui";c.fillText(Math.ceil(p.hp)+" / "+p.maxHp+" HP",28,55);c.fillStyle="#eacb79";c.fillText("◈ "+p.gold+"    K/D "+p.kills+"/"+p.deaths+"    "+Math.floor(this.elapsed/60)+":"+String(Math.floor(this.elapsed%60)).padStart(2,"0"),24,78);
- const skills=["Q","W","E","R"];for(let i=0;i<4;i++){const x=w/2-112+i*58,y=canvas.height-70;c.fillStyle="#0a1928dd";c.fillRect(x,y,48,48);c.strokeStyle=p.cooldowns[i]>0?"#516477":p.color;c.lineWidth=2;c.strokeRect(x,y,48,48);c.fillStyle="#f1f6ff";c.font="bold 18px system-ui";c.fillText(skills[i],x+17,y+22);c.font="10px system-ui";c.fillStyle="#b8cbd8";c.fillText(p.cooldowns[i]>0?p.cooldowns[i].toFixed(1):"READY",x+6,y+39);}
- const mx=w-174,my=16;c.fillStyle="#081523dd";c.fillRect(mx,my,160,76);c.strokeStyle="#5a7890";c.strokeRect(mx,my,160,76);c.fillStyle="#254a40";c.fillRect(mx+8,my+27,144,20);for(const t of this.towers){c.fillStyle=t.team===0?"#64d9ff":"#ff737e";c.fillRect(mx+8+(t.x/1900)*144,my+30,5,14)}c.fillStyle="#72d9ff";c.beginPath();c.arc(mx+8+(p.x/1900)*144,my+37,4,0,7);c.fill();c.fillStyle="#ff7c85";c.beginPath();c.arc(mx+8+(this.enemy.x/1900)*144,my+37,4,0,7);c.fill();c.fillStyle="#d5e4ef";c.font="10px system-ui";c.fillText("MINIMAP",mx+10,my+15);
- c.fillStyle="#d8e7ef";c.font="12px system-ui";c.fillText("XP "+Math.floor(p.xp)+" / "+p.nextXp,w/2-30,24);if(this.messageTimer>0||this.message){c.textAlign="center";c.font="bold 13px system-ui";c.fillStyle="#f4e4a7";c.fillText(this.message,w/2,54);c.textAlign="left";}if(p.recall>0){c.fillStyle="#071321dd";c.fillRect(w/2-100,canvas.height-112,200,25);c.fillStyle="#7ee8ff";c.fillRect(w/2-96,canvas.height-108,192*p.recall/3,17);}}
- drawMenu(){const c=ctx,w=canvas.width,h=canvas.height;this.backdrop();c.textAlign="center";c.fillStyle="#b9ff68";c.font="900 "+Math.max(32,w*.065)+"px system-ui";c.fillText("LANE LEGENDS",w/2,h*.28);c.fillStyle="#d8e9f4";c.font="16px system-ui";c.fillText("Eine Lane. Zwei Teams. Ein Nexus.",w/2,h*.36);this.menuPanel(["SPIEL STARTEN","TASTEN & HILFE","STEUERUNG"],h*.47);c.fillStyle="#9bb2c5";c.font="12px system-ui";c.fillText("Pfeile / WASD · Enter wählen · F1 Hilfe",w/2,h*.88);if(this.help)this.drawHelp();}
- drawHeroes(){const c=ctx,w=canvas.width,h=canvas.height;this.backdrop();c.textAlign="center";c.fillStyle="#b9ff68";c.font="bold 28px system-ui";c.fillText("WÄHLE DEINEN HELDEN",w/2,65);for(let i=0;i<3;i++){const x=w/2-310+i*210,y=h*.32,hero=CONFIG.heroes[i];c.fillStyle=i===this.heroIndex?"#28435a":"#102234";c.fillRect(x,y,185,220);c.strokeStyle=i===this.heroIndex?"#b9ff68":"#38536a";c.lineWidth=3;c.strokeRect(x,y,185,220);c.fillStyle=hero.color;c.beginPath();c.arc(x+92,y+62,33,0,Math.PI*2);c.fill();c.fillStyle="#f0f6fc";c.font="bold 18px system-ui";c.fillText(hero.name,x+92,y+125);c.font="12px system-ui";c.fillStyle="#a9c0d2";c.fillText(hero.role,x+92,y+150);c.fillText("HP "+hero.hp+" · DMG "+hero.damage,x+92,y+172);c.fillText("← / →",x+92,y+198);}c.fillStyle="#b9ff68";c.font="bold 16px system-ui";c.fillText("Schwierigkeit: "+CONFIG.difficulties[this.diffIndex].name+"  (↑ / ↓)",w/2,h*.82);c.fillStyle="#c4d4e2";c.font="13px system-ui";c.fillText("ENTER = MATCH STARTEN · ESC = ZURÜCK",w/2,h*.91);}
- backdrop(){const c=ctx,w=canvas.width,h=canvas.height;const gr=c.createLinearGradient(0,0,w,h);gr.addColorStop(0,"#102c3b");gr.addColorStop(1,"#07111d");c.fillStyle=gr;c.fillRect(0,0,w,h);for(let i=0;i<35;i++){c.fillStyle="#b9ff6810";c.beginPath();c.arc((i*137)%w,(i*83)%h,2+(i%4),0,7);c.fill();}}
- menuPanel(items,y){const c=ctx,w=canvas.width;c.textAlign="center";items.forEach((s,i)=>{const yy=y+i*58;c.fillStyle=this.menu===i?"#b9ff68":"#dce8f2";c.font="bold 19px system-ui";c.fillText((this.menu===i?"▶  ":"")+s,w/2,yy);});}
- overlay(title,items,sel){const c=ctx,w=canvas.width,h=canvas.height;c.fillStyle="#030914c9";c.fillRect(0,0,w,h);c.textAlign="center";c.fillStyle="#b9ff68";c.font="bold 34px system-ui";c.fillText(title,w/2,h*.37);items.forEach((s,i)=>{c.fillStyle=sel===i?"#b9ff68":"#eef5fc";c.font="bold 20px system-ui";c.fillText((sel===i?"▶ ":"")+s,w/2,h*.52+i*48);});}
- drawShop(){const c=ctx,w=canvas.width,h=canvas.height;c.fillStyle="#06111beF";c.fillRect(w/2-245,65,490,h-130);c.strokeStyle="#b9ff68";c.strokeRect(w/2-245,65,490,h-130);c.textAlign="center";c.fillStyle="#b9ff68";c.font="bold 25px system-ui";c.fillText("BASAR · SHOP",w/2,100);c.fillStyle="#d9e7f2";c.font="12px system-ui";c.fillText("Pfeile wählen · Enter kaufen · 1–8 Schnellkauf · ESC schliessen",w/2,123);CONFIG.items.forEach((it,i)=>{const y=165+i*47;c.fillStyle=this.shopIndex===i?"#23445a":"#102335";c.fillRect(w/2-215,y-23,430,39);c.textAlign="left";c.fillStyle="#f1f7fb";c.font="bold 13px system-ui";c.fillText((this.shopIndex===i?"▶ ":"")+String(i+1)+". "+it.name,w/2-200,y);c.textAlign="right";c.fillStyle="#e7c979";c.fillText(it.cost+" ◈",w/2+195,y);c.textAlign="left";c.fillStyle="#9fb6c8";c.font="10px system-ui";c.fillText(it.desc,w/2-180,y+12);});c.textAlign="center";c.fillStyle="#e8d18e";c.fillText("Gold: "+this.player.gold+" · Slots: "+this.player.items.length+"/4",w/2,h-85);}
- drawLevel(){const c=ctx,w=canvas.width,h=canvas.height;c.fillStyle="#07111deE";c.fillRect(w/2-210,h/2-110,420,220);c.strokeStyle="#b9ff68";c.strokeRect(w/2-210,h/2-110,420,220);c.textAlign="center";c.fillStyle="#b9ff68";c.font="bold 24px system-ui";c.fillText("LEVEL AUFGESTIEGEN!",w/2,h/2-65);for(let i=0;i<4;i++){c.fillStyle="#eef6ff";c.font="bold 17px system-ui";c.fillText((i+1)+". "+this.player.hero.skills[i],w/2,h/2-20+i*35);}}
- drawHelp(){const c=ctx,w=canvas.width,h=canvas.height;c.fillStyle="#06111bf2";c.fillRect(w/2-270,h/2-205,540,410);c.strokeStyle="#b9ff68";c.strokeRect(w/2-270,h/2-205,540,410);c.textAlign="center";c.fillStyle="#b9ff68";c.font="bold 24px system-ui";c.fillText("STEUERUNG",w/2,h/2-165);const rows=["WASD / Pfeile  ·  Bewegen","TAB / Shift+TAB  ·  Ziel wechseln","F  ·  Ziel fokussieren","Q / W / E / R  ·  Fähigkeiten","Shift  ·  Sprint / Dash","H halten 3s  ·  Zur Basis zurück","B  ·  Shop in der Basis","1–8  ·  Schnellkauf","P / ESC  ·  Pause","F1 / ?  ·  Hilfe"];c.fillStyle="#e5eff7";c.font="14px system-ui";rows.forEach((s,i)=>c.fillText(s,w/2,h/2-122+i*25));c.fillStyle="#8fa9bc";c.fillText("ENTER oder ESC zum Schliessen",w/2,h/2+177);}
- drawEnd(){const c=ctx,w=canvas.width,h=canvas.height;this.overlay(this.winner,["NOCHMAL SPIELEN","HAUPTMENÜ"],this.menu);c.fillStyle="#e5eef7";c.textAlign="center";c.font="13px system-ui";c.fillText("Kills "+this.player.kills+" · Tode "+this.player.deaths+" · Level "+this.player.level,w/2,h*.7);c.fillText("Turmschaden "+Math.round(this.stats.towerDamage[0])+" : "+Math.round(this.stats.towerDamage[1]),w/2,h*.74);}
- loop(t){const dt=Math.min(.04,(t-this.last)/1000||0);this.last=t;this.handle();this.update(dt);this.draw();this.input.end();requestAnimationFrame(v=>this.loop(v));}
+class Tower extends Phaser.Physics.Arcade.Sprite{
+  constructor(scene,x,y,team){super(scene,x,y,team===0?'tower-blue':'tower-red');scene.add.existing(this);scene.physics.add.existing(this);Object.assign(this,{team,kind:'tower',hp:1850,maxHp:1850,range:CONFIG.combat.towerRange,attackTimer:500,dead:false,r:31});this.body.setImmovable(true);this.body.setAllowGravity(false);this.setDepth(5);}
+  updateUnit(delta){if(this.dead)return;this.attackTimer-=delta;const list=this.scene.targetsFor(this.team).filter(t=>this.scene.inRange(this,t,this.range));list.sort((a,b)=>{const score=t=>t.kind==='hero'&&t.attackingHero?0:t.kind==='minion'?1:2;return score(a)-score(b)||distance(this,a)-distance(this,b)});if(list[0]&&this.attackTimer<=0){this.attackTimer=CONFIG.combat.towerRate;this.scene.fireProjectile(this,list[0],100,0,0,true);}}
 }
-const game=new Game();game.shopIndex=0;
-const resize=()=>{const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.7);canvas.width=Math.max(1,Math.floor(r.width));canvas.height=Math.max(1,Math.floor(r.height));ctx.setTransform(1,0,0,1,0,0);};new ResizeObserver(resize).observe(canvas);resize();
-const rawDraw=game.draw.bind(game);game.draw=()=>{rawDraw();};
-const originalMenuMove=game.menuMove.bind(game);
-game.input.canvas.addEventListener("pointerup",e=>{if(game.state==="play"&&game.player){const rect=canvas.getBoundingClientRect();const px=(e.clientX-rect.left)/rect.width*canvas.width,py=(e.clientY-rect.top)/rect.height*canvas.height;if(e.button===2){const wx=px+game.camera.x,wy=py+game.camera.y,n=norm(wx-game.player.x,wy-game.player.y);game.player.facing=n;game.player.x=clamp(game.player.x+n.x*125,70,1830);game.player.y=clamp(game.player.y+n.y*125,220,540);}else if(e.button===0){const target=game.units().filter(u=>u.team!==0&&!u.dead).sort((a,b)=>Math.hypot(a.x-(px+game.camera.x),a.y-(py+game.camera.y))-Math.hypot(b.x-(px+game.camera.x),b.y-(py+game.camera.y)))[0];if(target){game.player.target=target;game.player.focus=true;game.player.autoAttack(0,game,true);}}}});
-const originalHandle=game.handle.bind(game);game.handle=()=>{originalHandle();if(game.state==="menu"&&game.input.hit(["enter"])&&game.menu===1)game.help=!game.help;if(game.state==="menu"&&game.input.hit(["enter"])&&game.menu===2)game.help=!game.help;if(game.state==="play"&&game.shop&&game.input.hit(["escape","b"]))game.shop=false;if(game.state==="end"&&game.input.hit(["enter"," "])){if(game.menu===0)thisRestart();else game.state="menu";}};
-function thisRestart(){game.start();game.menu=0;}
-requestAnimationFrame(t=>game.loop(t));
-</script></body></html>
+class Nexus extends Phaser.Physics.Arcade.Sprite{
+  constructor(scene,x,y,team){super(scene,x,y,team===0?'nexus-blue':'nexus-red');scene.add.existing(this);scene.physics.add.existing(this);Object.assign(this,{team,kind:'nexus',hp:3600,maxHp:3600,dead:false,r:42});this.body.setImmovable(true);this.body.setAllowGravity(false);this.setDepth(4);}
+}
+class Projectile extends Phaser.Physics.Arcade.Image{
+  constructor(scene,x,y){super(scene,x,y,'projectile');scene.add.existing(this);scene.physics.add.existing(this);this.body.setAllowGravity(false);this.setDepth(20);this.setActive(false).setVisible(false);}
+  launch(source,target,damage,aoe,slow,tower=false){
+    this.source=source;this.target=target;this.damage=damage;this.aoe=aoe;this.slow=slow;this.team=source.team;this.tower=tower;this.setPosition(source.x,source.y);this.setTint(tower?(this.team===0?0x91eaff:0xff8d9d):(source.team===0?0x83eaff:0xffa0aa));this.setActive(true).setVisible(true);this.body.enable=true;
+    if(target.kind==='point'){const v=new Phaser.Math.Vector2(target.x-source.x,target.y-source.y).normalize();this.setVelocity(v.x*CONFIG.combat.projectileSpeed,v.y*CONFIG.combat.projectileSpeed);this.life=this.scene.time.delayedCall(900,()=>this.disable());}
+    else{const v=direction(source,target);this.setVelocity(v.x*(tower?470:CONFIG.combat.projectileSpeed),v.y*(tower?470:CONFIG.combat.projectileSpeed));this.life=this.scene.time.delayedCall(1500,()=>this.disable());}
+  }
+  disable(){if(this.life)this.life.remove();this.setVelocity(0,0);this.body.enable=false;this.setActive(false).setVisible(false);this.target=null;}
+}
+
+/* ---------- Gegner-KI und Shop ---------- */
+class AIController{
+  constructor(scene,hero,difficulty){this.scene=scene;this.hero=hero;this.difficulty=difficulty;this.state='FARMEN';this.think=0;}
+  update(delta){
+    const h=this.hero;this.think-=delta;if(this.think>0)return;this.think=850/this.difficulty.ai;
+    const enemies=this.scene.targetsFor(1).filter(t=>t.kind==='hero'||t.kind==='minion').sort((a,b)=>distance(h,a)-distance(h,b));
+    const target=enemies[0];const retreat=h.hp/h.maxHp<.32;
+    if(retreat){this.state='RÜCKZUG';h.setVelocityX(155);h.setVelocityY(0);h.hp=Math.min(h.maxHp,h.hp+18);return;}
+    if(h.gold>=300&&h.items.length<4&&this.scene.nearBase(h)){this.state='SHOPPEN';this.scene.shop.buyBest(h);return;}
+    if(target&&distance(h,target)<h.range+100){this.state='ANGREIFEN';if(distance(h,target)>h.range*.8){const v=direction(h,target);h.setVelocity(v.x*h.speed,v.y*h.speed);}else{h.setVelocity(0,0);if(h.cooldowns[0]<=0)h.cast(0);}}
+    else{this.state='FARMEN';const minion=this.scene.minions.getChildren().find(m=>m.active&&m.team===0);if(minion){const v=direction(h,minion);h.setVelocity(v.x*h.speed*.7,v.y*h.speed*.7);}else h.setVelocity(-55,0);}
+    h.setVelocityY(clamp(h.y,LANE-95,LANE+95)-h.y);
+  }
+}
+class Shop{
+  constructor(scene){this.scene=scene;this.open=false;this.selected=0;this.panel=[];}
+  buy(hero,index){const item=CONFIG.items[index];if(!item||hero.gold<item.cost||hero.items.length>=4)return false;hero.gold-=item.cost;hero.items.push(item);if(item.damage)hero.damage+=item.damage;if(item.hp){hero.maxHp+=item.hp;hero.hp+=item.hp;}if(item.speed)hero.speed+=item.speed;if(item.rate)hero.attackRate=Math.max(340,hero.attackRate*(1-item.rate));this.scene.toast(item.name+' gekauft');return true;}
+  buyBest(hero){const order=[4,7,5,0,3,6,2,1];const i=order.find(n=>hero.gold>=CONFIG.items[n].cost);if(i!==undefined)this.buy(hero,i);}
+}
+
+/* ---------- Hauptmatch ---------- */
+class GameScene extends Phaser.Scene{
+  constructor(){super('GameScene')}
+  init(data){this.heroIndex=data.heroIndex||0;this.difficulty=CONFIG.difficulty[data.difficulty||1];}
+  create(){
+    this.physics.world.setBounds(0,0,W,H);this.cameras.main.setBounds(0,0,W,H);this.makeArena();
+    this.minions=this.physics.add.group({runChildUpdate:false});this.projectiles=this.physics.add.group({classType:Projectile,maxSize:70,runChildUpdate:false});
+    this.hero=new Hero(this,150,LANE,0,CONFIG.heroes[this.heroIndex],this.difficulty);
+    const enemyDef=CONFIG.heroes[(this.heroIndex+1+Phaser.Math.Between(0,1))%3];this.enemy=new Hero(this,1750,LANE,1,enemyDef,this.difficulty);
+    this.ai=new AIController(this,this.enemy,this.difficulty);this.shop=new Shop(this);
+    this.towers=[new Tower(this,470,LANE,0),new Tower(this,760,LANE,0),new Tower(this,1430,LANE,1),new Tower(this,1140,LANE,1)];
+    this.nexuses=[new Nexus(this,95,LANE,0),new Nexus(this,1805,LANE,1)];
+    this.powerups=this.physics.add.group();this.neutral=null;this.elapsed=0;this.kills=[0,0];this.towerDamage=[0,0];this.levelChoice=false;this.shopOpen=false;this.shopIndex=0;this.recallEvent=null;this.toastText=null;this.lastDamageAt=0;
+    this.keys=this.input.keyboard.addKeys({up:'W',down:'S',left:'A',right:'D',up2:'UP',down2:'DOWN',left2:'LEFT',right2:'RIGHT',next:'TAB',focus:'F',dash:'SHIFT',recall:'H',shop:'B',pause:'ESC',pauseAlt:'P',help:'F1',space:'SPACE',q:'Q',w:'W',e:'E',r:'R',enter:'ENTER',one:'ONE',two:'TWO',three:'THREE',four:'FOUR',five:'FIVE',six:'SIX',seven:'SEVEN',eight:'EIGHT',ctrl:'CTRL'});
+    this.keys.up=this.keys.up;this.keys.down=this.keys.down;this.keys.left=this.keys.left;this.keys.right=this.keys.right;
+    this.input.keyboard.addCapture([Phaser.Input.Keyboard.KeyCodes.UP,Phaser.Input.Keyboard.KeyCodes.DOWN,Phaser.Input.Keyboard.KeyCodes.LEFT,Phaser.Input.Keyboard.KeyCodes.RIGHT,Phaser.Input.Keyboard.KeyCodes.SPACE,Phaser.Input.Keyboard.KeyCodes.TAB]);
+    this.cameras.main.startFollow(this.hero,true,.09,.09);this.cameras.main.setZoom(1);
+    this.minimap=this.cameras.add(1048,16,214,110).setZoom(.13).setBackgroundColor('#07121c');this.minimap.centerOn(W/2,H/2);this.minimap.setBounds(0,0,W,H);
+    this.spawnWave();
+    this.time.addEvent({delay:CONFIG.world.spawnEvery,loop:true,callback:()=>this.spawnWave()});
+    this.time.addEvent({delay:120000,loop:true,callback:()=>this.spawnMonster()});
+    this.time.addEvent({delay:Phaser.Math.Between(28000,42000),loop:true,callback:()=>this.spawnPowerup()});
+    this.physics.add.overlap(this.projectiles,this.minions,this.projectileHit,null,this);
+    this.physics.add.overlap(this.projectiles,this.hero,(p,t)=>this.projectileHit(p,t), (p,t)=>p.active&&t.active&&p.team!==0,this);
+    this.physics.add.overlap(this.projectiles,this.enemy,(p,t)=>this.projectileHit(p,t),(p,t)=>p.active&&t.active&&p.team!==1,this);
+    this.physics.add.overlap(this.projectiles,this.towers,(p,t)=>this.projectileHit(p,t),(p,t)=>p.active&&t.active&&p.team!==t.team,this);
+    this.physics.add.overlap(this.projectiles,this.nexuses,(p,t)=>this.projectileHit(p,t),(p,t)=>p.active&&t.active&&p.team!==t.team,this);
+    this.physics.add.overlap(this.hero,this.powerups,(h,p)=>this.collectPowerup(h,p));
+    this.physics.add.overlap(this.enemy,this.powerups,(h,p)=>this.collectPowerup(h,p));
+    this.scene.launch('UIScene');this.scene.bringToTop('UIScene');
+    this.game.events.emit('hud:init');
+    this.game.canvas.focus();
+  }
+  makeArena(){
+    const bg=this.add.graphics();bg.fillGradientStyle(0x102b2b,0x102b2b,0x0d2028,0x0d2028,1);bg.fillRect(0,0,W,H);
+    for(let x=0;x<W;x+=100){bg.lineStyle(1,0xffffff,0.035);bg.lineBetween(x,0,x,H);}
+    bg.fillStyle(0x254c45,1);bg.fillRoundedRect(0,LANE-100,W,200,30);
+    bg.fillStyle(0x42634e,1);bg.fillRoundedRect(0,LANE-65,W,130,22);
+    bg.lineStyle(3,0xd9e5b5,.2);bg.lineBetween(0,LANE,W,LANE);
+    for(let x=80;x<W;x+=150){bg.fillStyle(0x1e4838,1);bg.fillCircle(x,LANE-165+(x%3)*24,23);bg.fillStyle(0x789c64,1);bg.fillCircle(x-7,LANE-174+(x%3)*24,12);}
+    bg.setDepth(-10);
+  }
+  spawnWave(){for(const team of [0,1]){const x=team===0?245:1655;for(let i=0;i<3;i++){const m=new Minion(this,x+(team===0?-i*23:i*23),LANE+(i-1)*24,team,'melee');this.minions.add(m);}const r=new Minion(this,x+(team===0?-80:80),LANE+45,team,'ranged');this.minions.add(r);}}
+  spawnMonster(){if(this.neutral&&this.neutral.active)return;this.neutral=this.physics.add.sprite(W/2,LANE-15,'monster');this.physics.add.existing(this.neutral);this.neutral.body.setImmovable(true);this.neutral.kind='monster';this.neutral.team=2;this.neutral.hp=this.neutral.maxHp=1250;this.neutral.r=34;this.neutral.dead=false;this.neutral.attackTimer=0;this.toast('Runenbestie in der Mitte erschienen!');}
+  spawnPowerup(){const types=['heal','speed','damage'];const type=Phaser.Utils.Array.GetRandom(types);const p=this.physics.add.sprite(Phaser.Math.Between(800,1100),Phaser.Math.Between(LANE-75,LANE+75),'power-'+type);p.kind='power';p.powerType=type;p.team=2;p.setDepth(3);this.powerups.add(p);}
+  targetsFor(team){const all=[this.hero,this.enemy,...this.minions.getChildren(),...this.towers,...this.nexuses];if(this.neutral&&this.neutral.active)all.push(this.neutral);return all.filter(t=>t.active!==false&&!t.dead&&t.team!==team&&t.kind!=='power'&&t.hp!==undefined);}
+  inRange(a,b,r){return distance(a,b)<=r;}
+  hitTarget(target,amount,source){
+    if(!target||target.dead||target.active===false)return;
+    if(target.kind==='hero')target.takeDamage(amount,source);
+    else{target.hp-=amount;if(target.kind==='tower'||target.kind==='nexus')this.towerDamage[source.team]+=amount;if(target.kind==='tower'&&source===this.hero)this.hero.towerDamage+=amount;
+      if(target.hp<=0){target.hp=0;target.dead=true;if(target.kind==='minion'){target.disableBody(true,true);const killer=source.team===0?this.hero:this.enemy;killer.gold+=target.value||24;killer.gainXp(CONFIG.progression.xpMinion);}
+        if(target.kind==='tower'){target.disableBody(true,true);const killer=source.team===0?this.hero:this.enemy;killer.gold+=180;killer.gainXp(CONFIG.progression.xpTower);}
+        if(target.kind==='nexus'){target.disableBody(true,true);this.endGame(target.team===0?1:0);}
+        if(target.kind==='monster'){target.destroy();const winner=source.team===0?this.hero:this.enemy;winner.buffUntil=this.time.now+60000;winner.gold+=180;this.toast('Runen-Buff: 60 Sekunden!');}
+      }
+    }
+  }
+  fireProjectile(source,target,damage,aoe=0,slow=0,tower=false){
+    const p=this.projectiles.get(source.x,source.y);if(!p)return;p.launch(source,target,damage,aoe,slow,tower);
+  }
+  projectileHit(p,target){
+    if(!p.active||!target.active||target.team===p.team)return;
+    this.hitTarget(target,p.damage,p.source);
+    if(p.aoe)this.areaDamage({x:target.x,y:target.y,team:p.team},p.aoe,p.damage*.55,p.slow);
+    if(p.slow&&target.kind==='minion')target.slowUntil=this.time.now+p.slow;
+    if(p.target&&p.target.kind==='hero'&&p.slow)p.target.slowUntil=this.time.now+p.slow;
+    p.disable();
+  }
+  areaDamage(source,radius,amount,slow){this.targetsFor(source.team).forEach(t=>{if(distance(source,t)<radius){this.hitTarget(t,amount,source);if(slow&&t.kind==='minion')t.slowUntil=this.time.now+slow;}});this.burst(source.x,source.y,0xc49aff);}
+  killHero(hero,source){
+    if(hero.dead)return;hero.dead=true;hero.hp=0;hero.deaths++;hero.respawnTimer=8000;hero.setVelocity(0,0);hero.setActive(false).setVisible(false);hero.body.enable=false;
+    const killer=source&&source.team===0?this.hero:this.enemy;killer.kills++;killer.gold+=260;killer.gainXp(CONFIG.progression.xpHero);this.kills[killer.team]++;this.toast((killer.team===0?'Du':'Gegner')+' hast einen Helden besiegt');
+  }
+  cycleTarget(reverse){const list=this.targetsFor(0).filter(t=>this.inRange(this.hero,t,this.hero.range+170)).sort((a,b)=>a.x-b.x);if(!list.length){this.hero.target=null;return;}let i=list.indexOf(this.hero.target);i=(i+(reverse?-1:1)+list.length)%list.length;this.hero.target=list[i];this.hero.focus=true;}
+  nearBase(hero){return hero.team===0?hero.x<290:hero.x>1610;}
+  startRecall(){if(this.recallEvent||this.nearBase(this.hero))return;this.recallEvent=this.time.delayedCall(3000,()=>{this.hero.setPosition(150,LANE);this.hero.setVelocity(0,0);this.hero.hp=this.hero.maxHp;this.recallEvent=null;this.toast('Zur Basis zurückgekehrt');});}
+  cancelRecall(){if(this.recallEvent){this.recallEvent.remove();this.recallEvent=null;}}
+  openShop(){if(!this.nearBase(this.hero)){this.toast('Shop nur in deiner Basis');return;}this.shopOpen=true;this.shop.selected=0;this.scene.pause();this.scene.launch('PauseScene',{mode:'shop'});}
+  showLevelChoice(){this.levelChoice=true;this.scene.pause();this.scene.launch('PauseScene',{mode:'level'});}
+  upgradeSkill(i){if(i<0||i>3||this.hero.skillRanks[i]>=4)return;this.hero.skillRanks[i]++;this.levelChoice=false;this.scene.resume();this.scene.stop('PauseScene');this.toast('Fähigkeit verbessert');}
+  burst(x,y,color){const particles=this.add.particles(x,y,'projectile',{speed:{min:35,max:180},angle:{min:0,max:360},scale:{start:.8,end:0},alpha:{start:.9,end:0},lifespan:420,quantity:10,tint:color, emitting:false});particles.explode(10);this.time.delayedCall(500,()=>particles.destroy());}
+  collectPowerup(hero,p){if(!p.active)return;if(p.powerType==='heal')hero.hp=Math.min(hero.maxHp,hero.hp+230);if(p.powerType==='speed')hero.speedBuffUntil=this.time.now+12000;if(p.powerType==='damage')hero.damageBuffUntil=this.time.now+12000;p.destroy();this.toast('Power-up eingesammelt');}
+  toast(message){this.game.events.emit('hud:toast',message);}
+  endGame(winner){this.scene.stop('UIScene');this.scene.start('EndScene',{winner,stats:{kills:this.kills,deaths:[this.hero.deaths,this.enemy.deaths],towerDamage:this.towerDamage,level:this.hero.level,gold:this.hero.gold}});}
+  update(time,delta){
+    if(this.hero.dead||this.enemy.dead){this.hero.updateHero(delta);this.enemy.updateHero(delta);return;}
+    this.elapsed+=delta;
+    this.hero.updateHero(delta);this.enemy.updateHero(delta);
+    this.minions.getChildren().forEach(m=>{if(m.active){m.updateUnit(delta);if(m.x<30||m.x>W-30)m.disableBody(true,true);}});
+    this.towers.forEach(t=>t.updateUnit(delta));
+    if(this.neutral&&this.neutral.active){this.neutral.attackTimer-=delta;const nearby=[this.hero,this.enemy].filter(h=>!h.dead&&distance(h,this.neutral)<95).sort((a,b)=>distance(a,this.neutral)-distance(b,this.neutral));if(nearby[0]&&this.neutral.attackTimer<=0){this.neutral.attackTimer=1400;nearby[0].takeDamage(38,this.neutral);}}
+    if(this.elapsed>=CONFIG.world.limit){this.endGame(this.towerDamage[0]>=this.towerDamage[1]?0:1);return;}
+    if(this.hero.target&&this.hero.target.dead)this.hero.target=null;
+    if(this.hero.target&&this.hero.target.kind==='hero')this.hero.target.setTint(0xfff2a6);
+    this.game.events.emit('hud:update',{hero:this.hero,enemy:this.enemy,elapsed:this.elapsed,kills:this.kills,towers:this.towers,nexuses:this.nexuses});
+  }
+}
+
+/* ---------- HUD als parallele Scene inkl. Minimap ---------- */
+class UIScene extends Phaser.Scene{
+  constructor(){super('UIScene')}
+  create(){
+    this.root=this.add.container(0,0).setScrollFactor(0).setDepth(1000);
+    this.add.rectangle(145,62,270,92,0x071522,.92).setScrollFactor(0).setStrokeStyle(1,0x4c7188);
+    this.name=this.add.text(24,25,'HELD · LV 1',{fontSize:'15px',fontStyle:'bold',color:'#eaf5ff'}).setScrollFactor(0);
+    this.hpBg=this.add.rectangle(150,57,230,13,0x311f2b).setScrollFactor(0);
+    this.hpBar=this.add.rectangle(35,57,1,9,0x65e58c).setOrigin(0,.5).setScrollFactor(0);
+    this.stats=this.add.text(24,76,'500 ◈   K/D 0/0',{fontSize:'12px',color:'#f0d68b'}).setScrollFactor(0);
+    this.clock=this.add.text(640,20,'0:00',{fontSize:'20px',fontStyle:'bold',color:'#ffffff'}).setOrigin(.5,0).setScrollFactor(0);
+    this.skills=[];
+    ['Q','W','E','R'].forEach((s,i)=>{const x=525+i*62;const box=this.add.rectangle(x,670,52,48,0x0a1b2b,.95).setStrokeStyle(2,0x5c8298).setScrollFactor(0);const t=this.add.text(x,670,s,{fontSize:'19px',fontStyle:'bold',color:'#effaff'}).setOrigin(.5).setScrollFactor(0);const cd=this.add.text(x,688,'READY',{fontSize:'9px',color:'#b8cbd8'}).setOrigin(.5).setScrollFactor(0);this.skills.push({box,t,cd});});
+    this.toastText=this.add.text(640,90,'',{fontSize:'16px',fontStyle:'bold',color:'#ffe5a1',backgroundColor:'#071522dd',padding:{x:12,y:7}}).setOrigin(.5).setScrollFactor(0);
+    this.help=this.add.text(18,690,'WASD · TAB Ziel · F Fokus · QWER Skills · SHIFT Dash · H Recall · B Shop · P Pause · F1 Hilfe',{fontSize:'11px',color:'#9db4c5'}).setScrollFactor(0);
+    this.miniBg=this.add.rectangle(1150,75,220,112,0x071522,.9).setStrokeStyle(1,0x5c8298).setScrollFactor(0);
+    this.mini=this.add.graphics().setScrollFactor(0);
+    this.events.on('update',()=>{});
+    this.game.events.on('hud:update',d=>this.refresh(d));
+    this.game.events.on('hud:toast',s=>{this.toastText.setText(s);this.tweens.add({targets:this.toastText,alpha:0,delay:1700,duration:500,onComplete:()=>this.toastText.setAlpha(1)});});
+    this.input.keyboard.addCapture([Phaser.Input.Keyboard.KeyCodes.SPACE,Phaser.Input.Keyboard.KeyCodes.TAB]);
+    this.input.keyboard.on('keydown-ESC',()=>this.scene.launch('PauseScene',{mode:'pause'}));
+    this.input.keyboard.on('keydown-P',()=>this.scene.launch('PauseScene',{mode:'pause'}));
+    this.input.keyboard.on('keydown-F1',()=>this.help.setVisible(!this.help.visible));
+    this.scale.on('resize',()=>this.layout());
+  }
+  layout(){/* fixed 1280x720 design surface via Scale.FIT */}
+  refresh(d){
+    const p=d.hero;this.name.setText(p.name+' · LEVEL '+p.level);this.hpBar.width=230*clamp(p.hp/p.maxHp,0,1);this.stats.setText(Math.ceil(p.hp)+' HP   '+p.gold+' ◈   K/D '+p.kills+'/'+p.deaths);this.clock.setText(fmtTime(d.elapsed));
+    this.skills.forEach((s,i)=>{const cd=p.cooldowns[i]/1000;s.cd.setText(cd>0?cd.toFixed(1)+'s':'READY');s.box.setStrokeStyle(2,cd>0?0x526779:0xb9ff68);});
+    this.mini.clear();this.mini.fillStyle(0x244b42,1);this.mini.fillRoundedRect(1045,69,210,12,6);this.mini.fillStyle(0x6bdcff,1);this.mini.fillCircle(1048+210*p.x/1900,75,5);this.mini.fillStyle(0xff7585,1);this.mini.fillCircle(1048+210*d.enemy.x/1900,75,5);
+    d.towers.forEach(t=>{this.mini.fillStyle(t.team===0?0x65d9ff:0xff7483,1);this.mini.fillCircle(1048+210*t.x/1900,75,3);});
+  }
+}
+
+/* ---------- Pause / Shop / Skill-Auswahl ---------- */
+class PauseScene extends Phaser.Scene{
+  constructor(){super('PauseScene')}
+  init(data){this.mode=data.mode||'pause'}
+  create(){
+    this.cameras.main.setBackgroundColor('#06111ddd');
+    const game=this.scene.get('GameScene');this.selected=0;
+    if(this.mode==='shop')this.drawShop(game);
+    else if(this.mode==='level')this.drawLevel(game);
+    else this.drawPause();
+    this.keys=this.input.keyboard.addKeys('W,S,UP,DOWN,ENTER,ESC,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,P');
+  }
+  drawPause(){this.add.text(640,190,'PAUSE',{fontSize:'40px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);this.opts=['WEITER','HAUPTMENÜ'];this.labels=this.opts.map((s,i)=>this.add.text(640,320+i*60,s,{fontSize:'22px',fontStyle:'bold',color:'#edf6ff'}).setOrigin(.5));this.refresh();}
+  drawShop(game){this.add.text(640,80,'BASAR · SHOP',{fontSize:'30px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);this.add.text(640,118,'Pfeile wählen · ENTER kaufen · 1–8 Schnellkauf · ESC schließen',{fontSize:'13px',color:'#b3c7d6'}).setOrigin(.5);this.opts=CONFIG.items.map((it,i)=>(i+1)+'. '+it.name+'  ·  '+it.cost+' Gold  ·  '+it.desc);this.labels=this.opts.map((s,i)=>this.add.text(420,180+i*48,s,{fontSize:'16px',color:'#edf6ff'}));this.refresh();}
+  drawLevel(game){this.add.text(640,180,'LEVEL AUFGESTIEGEN',{fontSize:'30px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);this.opts=game.hero.definition.role==='Nahkämpfer'?['Sturmschritt','Erdwall','Kraftschlag','Koloss']:game.hero.definition.role==='Fernkämpfer'?['Funkenschuss','Rücksalto','Doppelsalve','Sternenregen']:['Arkanblitz','Frostkreis','Runenschild','Sternenbruch'];this.labels=this.opts.map((s,i)=>this.add.text(640,290+i*58,(i+1)+'. '+s,{fontSize:'20px',color:'#edf6ff'}).setOrigin(.5));this.add.text(640,560,'Taste 1–4 oder Pfeile + ENTER',{fontSize:'14px',color:'#9eb5c7'}).setOrigin(.5);this.refresh();}
+  refresh(){if(this.labels)this.labels.forEach((t,i)=>{t.setColor(i===this.selected?'#b9ff68':'#edf6ff');t.setText((i===this.selected?'▶  ':'')+this.opts[i]);});}
+  update(){
+    const down=Phaser.Input.Keyboard.JustDown(this.keys.DOWN)||Phaser.Input.Keyboard.JustDown(this.keys.S),up=Phaser.Input.Keyboard.JustDown(this.keys.UP)||Phaser.Input.Keyboard.JustDown(this.keys.W);
+    if(down)this.selected=(this.selected+1)%this.opts.length;if(up)this.selected=(this.selected+this.opts.length-1)%this.opts.length;this.refresh();
+    const nums=[this.keys.ONE,this.keys.TWO,this.keys.THREE,this.keys.FOUR,this.keys.FIVE,this.keys.SIX,this.keys.SEVEN,this.keys.EIGHT];
+    const chosen=nums.findIndex(k=>Phaser.Input.Keyboard.JustDown(k));
+    if(this.mode==='shop'){
+      if(chosen>=0)this.scene.get('GameScene').shop.buy(this.scene.get('GameScene').hero,chosen);
+      if(Phaser.Input.Keyboard.JustDown(this.keys.ENTER))this.scene.get('GameScene').shop.buy(this.scene.get('GameScene').hero,this.selected);
+      if(Phaser.Input.Keyboard.JustDown(this.keys.ESC)){const g=this.scene.get('GameScene');g.shopOpen=false;this.scene.stop();this.scene.resume('GameScene');}
+    }else if(this.mode==='level'){
+      const i=chosen>=0&&chosen<4?chosen:(Phaser.Input.Keyboard.JustDown(this.keys.ENTER)?this.selected:-1);
+      if(i>=0)this.scene.get('GameScene').upgradeSkill(i);
+    }else{
+      if(Phaser.Input.Keyboard.JustDown(this.keys.ENTER)){if(this.selected===0){this.scene.stop();this.scene.resume('GameScene');}else this.scene.start('MenuScene');}
+      if(Phaser.Input.Keyboard.JustDown(this.keys.ESC)||Phaser.Input.Keyboard.JustDown(this.keys.P)){this.scene.stop();this.scene.resume('GameScene');}
+    }
+  }
+}
+
+/* ---------- Ergebnis ---------- */
+class EndScene extends Phaser.Scene{
+  constructor(){super('EndScene')}
+  init(data){this.dataIn=data}
+  create(){
+    this.cameras.main.setBackgroundColor('#081421');const win=this.dataIn.winner===0;
+    this.add.text(640,130,win?'SIEG!':'NIEDERLAGE',{fontSize:'54px',fontStyle:'bold',color:win?'#b9ff68':'#ff8290'}).setOrigin(.5);
+    const s=this.dataIn.stats;
+    this.add.text(640,285,'Kills '+s.kills[0]+' : '+s.kills[1]+'\nTode '+s.deaths[0]+' : '+s.deaths[1]+'\nTurmschaden '+Math.round(s.towerDamage[0])+' : '+Math.round(s.towerDamage[1])+'\nLevel '+s.level+' · Restgold '+s.gold,{fontSize:'20px',color:'#e7f1fa',align:'center',lineSpacing:12}).setOrigin(.5);
+    this.opts=['NOCHMAL SPIELEN','HAUPTMENÜ'];this.selected=0;this.labels=this.opts.map((s,i)=>this.add.text(640,500+i*55,s,{fontSize:'21px',fontStyle:'bold',color:'#edf6ff'}).setOrigin(.5));this.refresh();
+    this.keys=this.input.keyboard.addKeys('UP,DOWN,W,S,ENTER,ESC');
+  }
+  refresh(){this.labels.forEach((t,i)=>{t.setColor(i===this.selected?'#b9ff68':'#edf6ff');t.setText((i===this.selected?'▶  ':'')+this.opts[i]);});}
+  update(){if(Phaser.Input.Keyboard.JustDown(this.keys.DOWN)||Phaser.Input.Keyboard.JustDown(this.keys.S)||Phaser.Input.Keyboard.JustDown(this.keys.UP)||Phaser.Input.Keyboard.JustDown(this.keys.W))this.selected=1-this.selected;this.refresh();if(Phaser.Input.Keyboard.JustDown(this.keys.ENTER)){if(this.selected===0)this.scene.start('HeroSelectScene');else this.scene.start('MenuScene');}if(Phaser.Input.Keyboard.JustDown(this.keys.ESC))this.scene.start('MenuScene');}
+}
+
+/* ---------- Phaser-Konfiguration ---------- */
+const gameConfig={
+  type:Phaser.AUTO,parent:'game',backgroundColor:'#081421',
+  scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH,width:1280,height:720},
+  physics:{default:'arcade',arcade:{debug:false}},
+  render:{antialias:true,pixelArt:false,roundPixels:true},
+  scene:[BootScene,MenuScene,HeroSelectScene,GameScene,UIScene,PauseScene,EndScene]
+};
+const app=new Phaser.Game(gameConfig);
+window.addEventListener('load',()=>{const c=document.querySelector('canvas');if(c){c.setAttribute('tabindex','0');c.focus();}});
+document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Tab'].includes(e.key))e.preventDefault();},{passive:false});
+</script>
+</body>
+</html>

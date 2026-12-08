@@ -112,19 +112,6 @@
       "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
     },
     {
-      "id": "aetherfall",
-      "name": "AETHERFALL — The Lost Grove",
-      "path": "games/aetherfall-rebuild/",
-      "version": "1.1.2",
-      "versionHistory": [
-        "1.0.1 – Gemeinsame Spielseiten-UI und Zurück-Navigation vereinheitlicht.",
-        "1.1.0 – Pause-/Auto-Pause, Fokusverlust-Sicherheit, mobile Pause-Schaltfläche und Eingabe-/Kamerahinweise verbessert.",
-        "1.1.1 – ZUNOX-QA-Patch: Darstellungs- und Bedienungsfehler geprüft; gemeinsame Versionsanzeige und Fehlerkorrekturen aktualisiert.",
-        "1.1.2 – Fortschritt wird beim Verlassen der Seite zusätzlich sofort gespeichert; Eingaben werden vorher zurückgesetzt."
-      ],
-      "versioningNote": "Versionshistorie rückwirkend aus nachweisbaren Git-Commits rekonstruiert; frühere Versions-Tags waren nicht vorhanden."
-    },
-    {
       "id": "neon-grapple",
       "name": "Neon Grapple",
       "path": "games/neon-swing/",

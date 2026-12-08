@@ -46,7 +46,7 @@ function checkSyntax(file, source, moduleMode) {
   const result = spawnSync(process.execPath, args, { input: source, encoding: "utf8" });
   if (result.status !== 0) {
     const detail = (result.stderr || result.stdout || "unknown syntax error").trim();
-    errors.push(`Syntax error in ${rel(file)}: ${detail.split("\n").slice(-3).join(" ")}`);
+    errors.push(`Syntax error in ${rel(file)}: ${detail.replace(/\s+/g, " ").slice(0, 1800)}`);
   }
 }
 function checkImports(file, source) {

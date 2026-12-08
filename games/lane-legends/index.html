@@ -137,7 +137,7 @@ class Hero extends Phaser.Physics.Arcade.Sprite{
   constructor(scene,x,y,team,definition,difficulty){
     super(scene,x,y,team===0?'hero-blue':'hero-red');scene.add.existing(this);scene.physics.add.existing(this);
     Object.assign(this,{team,definition,name:definition.name,kind:'hero',dead:false,r:22,baseHp:definition.hp,maxHp:definition.hp,hp:definition.hp,damage:definition.damage,speed:definition.speed,range:definition.range,attackRate:definition.rate,level:1,xp:0,nextXp:100,gold:500,items:[],skillRanks:[0,0,0,0],cooldowns:[0,0,0,0],attackTimer:0,respawnTimer:0,kills:0,deaths:0,towerDamage:0,focus:false,target:null,recallTimer:null,dashUntil:0,dashCooldown:0,slowUntil:0,buffUntil:0,speedBuffUntil:0,damageBuffUntil:0,shield:0,face:new Phaser.Math.Vector2(team===0?1:-1,0),difficulty});
-    this.body.setCircle(18,14,14);this.body.setCollideWorldBounds(true);this.setDepth(10);
+    this.body.setCircle(18,14,14);this.body.setCollideWorldBounds(true);this.setTint(definition.color);this.setDepth(10);
   }
   takeDamage(amount,source){
     if(this.shield>0){const blocked=Math.min(this.shield,amount);this.shield-=blocked;amount-=blocked;}
@@ -238,7 +238,7 @@ class AIController{
     const target=enemies[0];const retreat=h.hp/h.maxHp<.32;
     if(retreat){this.state='RÜCKZUG';h.setVelocityX(155);h.setVelocityY(0);h.hp=Math.min(h.maxHp,h.hp+18);return;}
     if(h.gold>=300&&h.items.length<4&&this.scene.nearBase(h)){this.state='SHOPPEN';this.scene.shop.buyBest(h);return;}
-    if(target&&distance(h,target)<h.range+100){this.state='ANGREIFEN';if(distance(h,target)>h.range*.8){const v=direction(h,target);h.setVelocity(v.x*h.speed,v.y*h.speed);}else{h.setVelocity(0,0);if(h.cooldowns[0]<=0)h.cast(0);}}
+    if(target&&distance(h,target)<h.range+100){this.state='ANGREIFEN';if(distance(h,target)>h.range*.8){const v=direction(h,target);h.setVelocity(v.x*h.speed,v.y*h.speed);}else{h.setVelocity(0,0);if(h.cooldowns[0]<=0)h.cast(0);if(h.hp/h.maxHp<.58&&h.cooldowns[1]<=0)h.cast(1);if(h.cooldowns[2]<=0&&Math.random()<.18)h.cast(2);if(h.hp/h.maxHp<.38&&h.cooldowns[3]<=0)h.cast(3);}}
     else{this.state='FARMEN';const minion=this.scene.minions.getChildren().find(m=>m.active&&m.team===0);if(minion){const v=direction(h,minion);h.setVelocity(v.x*h.speed*.7,v.y*h.speed*.7);}else h.setVelocity(-55,0);}
     h.setVelocityY(clamp(h.y,LANE-95,LANE+95)-h.y);
   }
@@ -337,7 +337,6 @@ class GameScene extends Phaser.Scene{
   endGame(winner){this.scene.stop('UIScene');this.scene.start('EndScene',{winner,stats:{kills:this.kills,deaths:[this.hero.deaths,this.enemy.deaths],towerDamage:this.towerDamage,level:this.hero.level,gold:this.hero.gold}});}
   update(time,delta){
     if(Phaser.Input.Keyboard.JustDown(this.keys.pause)||Phaser.Input.Keyboard.JustDown(this.keys.pauseAlt)){this.scene.pause();this.scene.launch('PauseScene',{mode:'pause'});return;}
-    if(this.hero.dead||this.enemy.dead){this.hero.updateHero(delta);this.enemy.updateHero(delta);return;}
     this.elapsed+=delta;
     this.hero.updateHero(delta);this.enemy.updateHero(delta);
     this.minions.getChildren().forEach(m=>{if(m.active){m.updateUnit(delta);if(m.x<30||m.x>W-30)m.disableBody(true,true);}});
@@ -393,7 +392,7 @@ class PauseScene extends Phaser.Scene{
     if(this.mode==='shop')this.drawShop(game);
     else if(this.mode==='level')this.drawLevel(game);
     else this.drawPause();
-    this.keys=this.input.keyboard.addKeys('W,S,UP,DOWN,ENTER,ESC,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,P');
+    this.keys=this.input.keyboard.addKeys('W,S,UP,DOWN,ENTER,ESC,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,P,CTRL,Q,E,R');
   }
   drawPause(){this.add.text(640,190,'PAUSE',{fontSize:'40px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);this.opts=['WEITER','HAUPTMENÜ'];this.labels=this.opts.map((s,i)=>this.add.text(640,320+i*60,s,{fontSize:'22px',fontStyle:'bold',color:'#edf6ff'}).setOrigin(.5));this.refresh();}
   drawShop(game){this.add.text(640,80,'BASAR · SHOP',{fontSize:'30px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);this.add.text(640,118,'Pfeile wählen · ENTER kaufen · 1–8 Schnellkauf · ESC schließen',{fontSize:'13px',color:'#b3c7d6'}).setOrigin(.5);this.opts=CONFIG.items.map((it,i)=>(i+1)+'. '+it.name+'  ·  '+it.cost+' Gold  ·  '+it.desc);this.labels=this.opts.map((s,i)=>this.add.text(420,180+i*48,s,{fontSize:'16px',color:'#edf6ff'}));this.refresh();}
@@ -409,7 +408,7 @@ class PauseScene extends Phaser.Scene{
       if(Phaser.Input.Keyboard.JustDown(this.keys.ENTER))this.scene.get('GameScene').shop.buy(this.scene.get('GameScene').hero,this.selected);
       if(Phaser.Input.Keyboard.JustDown(this.keys.ESC)){const g=this.scene.get('GameScene');g.shopOpen=false;this.scene.stop();this.scene.resume('GameScene');}
     }else if(this.mode==='level'){
-      const i=chosen>=0&&chosen<4?chosen:(Phaser.Input.Keyboard.JustDown(this.keys.ENTER)?this.selected:-1);
+      const skillKeys=[this.keys.Q,this.keys.W,this.keys.E,this.keys.R];const ctrlSkill=this.keys.CTRL.isDown?skillKeys.findIndex(k=>Phaser.Input.Keyboard.JustDown(k)):-1;const i=chosen>=0&&chosen<4?chosen:(ctrlSkill>=0?ctrlSkill:(Phaser.Input.Keyboard.JustDown(this.keys.ENTER)?this.selected:-1));
       if(i>=0)this.scene.get('GameScene').upgradeSkill(i);
     }else{
       if(Phaser.Input.Keyboard.JustDown(this.keys.ENTER)){if(this.selected===0){this.scene.stop();this.scene.resume('GameScene');}else{this.scene.stop('GameScene');this.scene.stop('UIScene');this.scene.start('MenuScene');}}

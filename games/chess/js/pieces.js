@@ -1,14 +1,26 @@
-// Klare, flache SVG-Figuren mit fest eingebetteten Farben.
-const SHAPES={
- p:'<circle cx="50" cy="25" r="14"/><path d="M42 39 C41 47 38 54 34 61 C30 68 28 74 28 80 H72 C72 74 70 68 66 61 C62 54 59 47 58 39 Z"/><path d="M23 84 H77 V90 H23 Z"/>',
- r:'<path d="M20 15 H35 V29 H43 V15 H57 V29 H65 V15 H80 V42 H72 L76 78 H24 L28 42 H20 Z"/>',
- n:'<path d="M22 80 Q27 63 39 54 Q29 45 33 32 Q37 17 57 15 Q54 25 66 33 Q80 43 72 60 L68 73 L81 84 H19 Z"/><circle cx="56" cy="32" r="3" fill="currentColor" stroke="none"/>',
- b:'<path d="M50 13 C39 13 33 22 35 32 C36 39 42 44 46 47 L42 57 C35 62 31 69 30 76 L21 84 H79 L70 76 C69 69 65 62 58 57 L54 47 C60 43 65 38 65 31 C65 21 59 13 50 13 Z"/><path d="M44 20 L56 38" fill="none" stroke="currentColor" stroke-width="3"/>',
- q:'<path d="M20 24 Q13 17 20 12 Q28 9 31 20 L44 35 L50 12 L56 35 L69 20 Q72 9 80 12 Q87 17 80 24 L72 72 L80 84 H20 L28 72 Z"/><path d="M28 48 H72" fill="none" stroke="currentColor" stroke-width="3"/>',
- k:'<path d="M45 8 H55 V20 H68 V29 H55 V40 C64 47 68 60 69 74 L80 84 H20 L31 74 C32 60 36 47 45 40 V29 H32 V20 H45 Z"/>'
+// Eigenständige Staunton-inspirierte SVG-Schachfiguren mit konsistenter Silhouette.
+const SHAPES = {
+  p: '<path d="M31 77 Q35 67 40 59 Q35 53 35 46 Q35 31 50 31 Q65 31 65 46 Q65 53 60 59 Q65 67 69 77 Z"/><circle cx="50" cy="22" r="12"/><path d="M24 80 Q50 74 76 80 L82 88 Q50 94 18 88 Z"/>',
+  r: '<path d="M24 17 H38 V29 H44 V17 H56 V29 H62 V17 H76 V43 L69 48 L73 78 H27 L31 48 L24 43 Z"/><path d="M20 80 Q50 75 80 80 L84 89 Q50 95 16 89 Z"/>',
+  n: '<path d="M25 78 Q27 65 37 57 Q29 49 30 39 Q31 25 47 17 L43 34 Q53 28 61 34 Q72 42 67 55 L78 72 L83 82 H20 Z"/><path d="M37 58 Q50 52 61 57 L70 76 H31 Z"/><path d="M43 17 L47 7 L57 26 L49 32 Z"/>',
+  b: '<path d="M50 13 C38 13 32 23 35 35 C37 43 44 48 46 53 Q35 61 32 77 H68 Q65 61 54 53 C56 48 63 43 65 35 C68 23 62 13 50 13 Z"/><path d="M24 80 Q50 75 76 80 L82 89 Q50 95 18 89 Z"/>',
+  q: '<path d="M25 34 L32 45 L39 34 L50 45 L61 34 L68 45 L75 34 L70 70 Q50 78 30 70 Z"/><path d="M21 80 Q50 75 79 80 L84 89 Q50 95 16 89 Z"/><circle cx="25" cy="26" r="6"/><circle cx="39" cy="24" r="6"/><circle cx="50" cy="18" r="7"/><circle cx="61" cy="24" r="6"/><circle cx="75" cy="26" r="6"/>',
+  k: '<path d="M45 9 H55 V22 H68 V31 H55 V43 Q66 52 68 76 H32 Q34 52 45 43 V31 H32 V22 H45 Z"/><path d="M24 80 Q50 75 76 80 L82 89 Q50 95 18 89 Z"/>'
 };
-export function pieceSVG(piece){
- const white=piece.color==="w",fill=white?"#ffffff":"#111827",stroke=white?"#173326":"#f8fbff",type=piece.type;
- const label={k:"König",q:"Dame",r:"Turm",b:"Läufer",n:"Springer",p:"Bauer"}[type]||"Schachfigur";
- return '<svg class="piece basic-piece '+(white?"white":"black")+'" data-piece-color="'+(white?"white":"black")+'" viewBox="0 0 100 100" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg"><g fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(white?3.5:3)+'" stroke-linejoin="round" stroke-linecap="round">'+(SHAPES[type]||"")+'</g></svg>';
+const DETAILS = {
+  p: '<path d="M39 63 Q50 67 61 63 M34 80 Q50 84 66 80"/>',
+  r: '<path d="M31 45 H69 M36 52 L34 73 M64 52 L66 73 M27 83 H73"/>',
+  n: '<path d="M40 39 Q48 34 57 39 M42 44 L47 46" /><circle cx="53" cy="36" r="2.2" fill="currentColor" stroke="none"/>',
+  b: '<path d="M45 19 L56 39 M50 56 Q50 65 50 73 M36 80 H64"/>',
+  q: '<path d="M31 49 Q50 55 69 49 M34 64 Q50 69 66 64"/>',
+  k: '<path d="M50 4 V20 M42 12 H58 M39 55 Q50 61 61 55 M36 80 H64"/>'
+};
+export function pieceSVG(piece) {
+  const white = piece.color === "w";
+  const type = piece.type;
+  const label = {k:"König",q:"Dame",r:"Turm",b:"Läufer",n:"Springer",p:"Bauer"}[type] || "Schachfigur";
+  const fill = white ? "#fffdf4" : "#202a38";
+  const stroke = white ? "#64756d" : "#0b111b";
+  const detail = white ? "#718078" : "#aab7c5";
+  return '<svg class="piece basic-piece '+(white?"white":"black")+'" data-piece-color="'+(white?"white":"black")+'" viewBox="0 0 100 100" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="piece-'+type+'-'+(white?'w':'b')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+(white?'#ffffff':'#536174')+'"/><stop offset="1" stop-color="'+fill+'"/></linearGradient></defs><g fill="url(#piece-'+type+'-'+(white?'w':'b')+')" stroke="'+stroke+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+(SHAPES[type]||"")+'</g><g fill="none" stroke="'+detail+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(DETAILS[type]||"")+'</g></svg>';
 }

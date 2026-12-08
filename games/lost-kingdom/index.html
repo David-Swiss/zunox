@@ -45,8 +45,8 @@ try {
  document.querySelector('#hint').textContent='WebGL konnte nicht gestartet werden.';
  throw error;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.25:1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe6f6df,0x40513b,2.0));const sun=new THREE.DirectionalLight(0xfff0cf,2.2);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.25:1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!matchMedia('(pointer:coarse)').matches;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe6f6df,0x40513b,2.0));const sun=new THREE.DirectionalLight(0xfff0cf,2.2);sun.position.set(-12,24,10);sun.castShadow=!matchMedia('(pointer:coarse)').matches;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x547d49));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // Small low-cost meadow details make the ground feel less like a flat test plane.
@@ -104,7 +104,7 @@ function resetStick(e){if(stickPointer!==null&&(!e||e.pointerId===stickPointer))
 stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setJoy(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setJoy(e)});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,resetStick);
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key===' '&&kael.position.y<.05)vy=7});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key===' '&&kael.position.y<.05)vy=7;if(e.key.toLowerCase()==='e')document.querySelector('#action').click()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;resetStick()});
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.38){drag={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId)}});

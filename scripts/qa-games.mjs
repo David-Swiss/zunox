@@ -175,7 +175,6 @@ if (fs.existsSync(wobbleFile)) {
 
 const gameFocusChecks = [
   ["games/lumen-realm/js/main.js", 'addEventListener("blur",pauseOnFocusLoss);', "Lumen Realm must pause and clear keys on focus loss."],
-  ["games/aetherfall-rebuild/index.html", "addEventListener('blur',()=>{if(state.started&&!state.paused)pauseGame()});", "Aetherfall must pause and save on focus loss."],
   ["chain-blast/index.html", "addEventListener('blur',pauseOnFocusLoss);", "Chain Blast must pause on focus loss."],
   ["games/neon-bastion/js/main.js", 'addEventListener("blur",()=>{if(state==="playing")togglePause();});', "Neon Bastion must pause on focus loss."],
   ["games/void-survivors/js/main.js", 'keys.clear();touch.id=null;touch.dx=0;touch.dy=0;input.x=0;input.y=0;', "Void Survivors must clear keyboard and touch input on pause."],

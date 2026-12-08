@@ -10,7 +10,23 @@ export class Player {
     this.stamina=100; this.dashTime=0; this.dashCooldown=0;
     this.invulnerableTime=0; this.parryTime=0; this.parryCooldown=0;
     this.dashDirection={x:0,z:-1};
+    this.buildViewModel();
     this.armorPoints=20; this.armorToughness=8; this.crystals=12; this.apples=3; this.pearls=2; this.totems=1; this.absorption=0; this.regenTime=0; this.hurtCooldown=0; this.totemPopped=false; this.usingItem=null; this.knockback={x:0,y:0,z:0}; this.pearlCooldown=0;
+  }
+  buildViewModel(){
+    const T=this.world.T,rig=new T.Group();
+    const sleeve=new T.MeshStandardMaterial({color:"#365c83",roughness:.82});
+    const trim=new T.MeshStandardMaterial({color:"#8bc6d8",metalness:.35,roughness:.4});
+    const glove=new T.MeshStandardMaterial({color:"#172331",roughness:.72});
+    for(const side of [-1,1]){
+      const arm=new T.Mesh(new T.BoxGeometry(.2,.48,.22),sleeve);
+      arm.position.set(side*.34,-.43,-.48);arm.rotation.z=side*-.2;rig.add(arm);
+      const cuff=new T.Mesh(new T.BoxGeometry(.22,.1,.24),trim);
+      cuff.position.set(side*.34,-.25,-.48);rig.add(cuff);
+      const hand=new T.Mesh(new T.SphereGeometry(.105,12,10),glove);
+      hand.position.set(side*.34,-.19,-.62);rig.add(hand);
+    }
+    this.camera.add(rig);this.viewModel=rig;
   }
   look(dx,dy,sensitivity=.002){this.yaw-=dx*sensitivity;this.pitch=clamp(this.pitch-dy*sensitivity,-1.48,1.48)}
   dash(){

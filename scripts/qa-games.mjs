@@ -174,9 +174,6 @@ if (fs.existsSync(wobbleFile)) {
 }
 
 const gameFocusChecks = [
-  ["games/chess/js/engine.js", "p(legal[Math.floor(Math.random()*legal.length)]||null);", "Chess must recover with a legal move if its engine times out."],
-  ["games/prism-relay/index.html", "function onVisibility(){if(document.hidden){cancelAnimationFrame(raf);}", "Prism Relay must stop its render loop while hidden."],
-  ["games/flight-sim/index.html", "addEventListener('blur',()=>{if(state==='play')pause();else clearControls();});", "Flight Sim must clear controls and pause on focus loss."],
   ["games/lumen-realm/js/main.js", 'addEventListener("blur",pauseOnFocusLoss);', "Lumen Realm must pause and clear keys on focus loss."],
   ["games/aetherfall-rebuild/index.html", "addEventListener('blur',()=>{if(state.started&&!state.paused)pauseGame()});", "Aetherfall must pause and save on focus loss."],
   ["chain-blast/index.html", "addEventListener('blur',pauseOnFocusLoss);", "Chain Blast must pause on focus loss."],

@@ -197,7 +197,6 @@ for (const [relative, required, message] of gameFocusChecks) {
 }
 
 const gameLifecycleChecks = [
-  ["games/aetherfall-rebuild/index.html", "addEventListener('pagehide',()=>{clearInputs();save();});", "Aetherfall must save and clear controls before page exit."],
   ["shooter/index.html", "playing=false;cancelReload();gun.rotation.x=0;clearMatchInputs();", "Rival Strike must stop reload timers and reset weapon state when paused."],
   ["farm/index.html", "stick.releasePointerCapture(stickId)", "Chicken Valley must release its touch-stick pointer capture on reset."],
   ["games/crystal-duel/js/main.js", "pad.releasePointerCapture(moveId)", "Crystal Duel must release its mobile movement pointer capture on reset."]

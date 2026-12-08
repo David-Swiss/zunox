@@ -10,7 +10,7 @@ const SHAPES = {
 const DETAILS = {
   p: '<path d="M39 63 Q50 67 61 63 M34 80 Q50 84 66 80"/>',
   r: '<path d="M31 45 H69 M36 52 L34 73 M64 52 L66 73 M27 83 H73"/>',
-  n: '<path d="M40 39 Q48 34 57 39 M42 44 L47 46" /><circle cx="53" cy="36" r="2.2" fill="currentColor" stroke="none"/>',
+  n: '<path d="M40 39 Q48 34 57 39 M42 44 L47 46"/><circle cx="53" cy="36" r="2.2" fill="currentColor" stroke="none"/>',
   b: '<path d="M45 19 L56 39 M50 56 Q50 65 50 73 M36 80 H64"/>',
   q: '<path d="M31 49 Q50 55 69 49 M34 64 Q50 69 66 64"/>',
   k: '<path d="M50 4 V20 M42 12 H58 M39 55 Q50 61 61 55 M36 80 H64"/>'
@@ -22,5 +22,5 @@ export function pieceSVG(piece) {
   const fill = white ? "#fffdf4" : "#202a38";
   const stroke = white ? "#64756d" : "#0b111b";
   const detail = white ? "#718078" : "#aab7c5";
-  return '<svg class="piece basic-piece '+(white?"white":"black")+'" data-piece-color="'+(white?"white":"black")+'" viewBox="0 0 100 100" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg"><g fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+(SHAPES[type]||"")'</g><g fill="none" stroke="'+detail+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(DETAILS[type]||"")+'</g></svg>';
+  return '<svg class="piece basic-piece '+(white?"white":"black")+'" data-piece-color="'+(white?"white":"black")+'" viewBox="0 0 100 100" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg"><g fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+(SHAPES[type]||"")+'</g><g fill="none" stroke="'+detail+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(DETAILS[type]||"")+'</g></svg>';
 }

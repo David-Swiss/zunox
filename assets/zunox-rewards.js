@@ -8,8 +8,8 @@
   const lastPart = parts[parts.length - 1] || "";
   const gameSlug = String(gamesIndex >= 0 ? parts[gamesIndex + 1] : (lastPart === "index.html" ? parts[parts.length - 2] : lastPart) || "");
   const allowedGames = new Set([
-    "chain-blast", "drift-arena", "farm", "abyss-diver",
-    "ballstorm", "courtside-3pt", "crystal-duel",
+    "chain-blast", "drift-arena", "farm",
+    "ballstorm", "crystal-duel",
     "frontlines-1939", "lumen-realm", "neon-bastion", "neon-swing", "void-survivors", "wobble-brawl",
     "neon-orbit", "shooter"
   ]);

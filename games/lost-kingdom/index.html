@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080d12"><title>ZUNOX: The Lost Kingdom</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09120f;color:#f0f7ed;font-family:Inter,system-ui,sans-serif;touch-action:none}
+#world{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(14px + env(safe-area-inset-top)) 14px 14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:#07110dcc;border:1px solid #b9ff6845;border-radius:12px;padding:10px 13px;backdrop-filter:blur(8px);box-shadow:0 8px 25px #0005}.brand{font-weight:1000;letter-spacing:1px;color:#b9ff68;font-size:12px}.quest{font-size:12px;margin-top:4px}.back{pointer-events:auto;color:#eaf6e9;text-decoration:none;font-size:12px;font-weight:800}.hint{position:absolute;top:85px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;font-size:12px;white-space:nowrap}
+#controls{position:fixed;inset:auto 0 0;display:flex;justify-content:space-between;align-items:end;padding:18px 20px calc(20px + env(safe-area-inset-bottom));pointer-events:none}
+#stick{width:132px;height:132px;border-radius:50%;background:#d6ffb51c;border:2px solid #caff8a77;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:#b9ff68cc;border:2px solid #efffd8;box-shadow:0 0 20px #b9ff6866}
+.actions{display:flex;gap:10px;align-items:end;pointer-events:auto}.act{width:62px;height:62px;border-radius:50%;border:1px solid #d4ff9a88;background:#13251cdd;color:#efffe4;font-weight:900;font-size:11px;touch-action:none}.act.primary{background:#b9ff68;color:#142015;border:0}
+#toast{position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);background:#08120eeF;border:1px solid #b9ff68;border-radius:14px;padding:18px 22px;text-align:center;max-width:85%;display:none;pointer-events:none}
+@media(min-width:850px){#stick{width:145px;height:145px}#knob{left:42px;top:42px}.act{width:70px;height:70px}}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">ZUNOX · THE LOST KINGDOM</div><div class="quest" id="quest">Aufgabe: Finde den verlorenen Kristall (0/1)</div></div><div class="panel"><a class="back" href="../../index.html">← Zurück zu ZUNOX</a></div></div><div class="panel hint" id="hint">Bewege Kael mit dem Steuerkreis. Sammle den leuchtenden Kristall.</div></div>
+<div id="controls"><div id="stick"><div id="knob"></div></div><div class="actions"><button class="act" id="jump">SPRUNG</button><button class="act primary" id="action">AKTION</button></div></div>
+<div id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.querySelector('#world'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc6c1);scene.fog=new THREE.Fog(0x9bc6c1,22,90);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,150);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe6f6df,0x40513b,2.0));const sun=new THREE.DirectionalLight(0xfff0cf,2.2);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x547d49));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function hill(x,z,sx,sy,sz,c){const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),mat(c));o.position.set(x,sy*.38,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;scene.add(o)}
+for(let i=0;i<34;i++){let a=i*2.399,r=18+(i%7)*5;hill(Math.cos(a)*r,-20+Math.sin(a)*r,5+(i%3),5+(i%4),5+(i%2),i%3?0x426d43:0x577c51)}
+function tree(x,z,s=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.34*s,2.3*s,7),mat(0x62432b));trunk.position.y=1.15*s;trunk.castShadow=true;g.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.15-j*.13)*s,1),mat(j===0?0x2f633d:0x3d7947));crown.position.set(0,(2.3+j*.58)*s,0);crown.castShadow=true;g.add(crown)}g.position.set(x,0,z);scene.add(g)}
+for(let i=0;i<45;i++){let a=i*2.4,r=11+(i%5)*3;tree(Math.cos(a)*r,Math.sin(a)*r,0.75+(i%4)*.13)}
+// Ancient stone arch
+const stone=mat(0x8c9683),arch=new THREE.Group();for(const x of [-1.7,1.7]){const p=new THREE.Mesh(new THREE.BoxGeometry(.7,4.5,.8),stone);p.position.set(x,2.25,-13);p.castShadow=true;arch.add(p)}const lintel=new THREE.Mesh(new THREE.BoxGeometry(4,0.8,.9),stone);lintel.position.set(0,4.35,-13);arch.add(lintel);scene.add(arch);
+const kael=new THREE.Group();const cloak=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),mat(0x254b36));cloak.position.y=1.15;cloak.castShadow=true;kael.add(cloak);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),mat(0xd2a77d));head.position.y=2.05;head.castShadow=true;kael.add(head);const hood=new THREE.Mesh(new THREE.ConeGeometry(.48,.8,8),mat(0x183b2b));hood.position.set(0,2.35,-.03);hood.castShadow=true;kael.add(hood);const sword=new THREE.Mesh(new THREE.BoxGeometry(.09,.9,.13),mat(0xcbd7d1,.25,.7));sword.position.set(.57,1.35,0);sword.rotation.z=-.35;kael.add(sword);kael.position.set(0,0,4);scene.add(kael);
+const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.8),new THREE.MeshStandardMaterial({color:0x8af6ff,emissive:0x28c9e8,emissiveIntensity:2,metalness:.35,roughness:.15}));crystal.position.set(0,1.35,-9);scene.add(crystal);const glow=new THREE.PointLight(0x59eaff,3,9);glow.position.copy(crystal.position);scene.add(glow);
+let collected=false,joy={x:0,y:0},jumping=false,vy=0,camYaw=0,drag=null;
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');function setJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=43,k=Math.min(1,max/(len||1));joy.x=dx*k/max;joy.y=dy*k/max;knob.style.transform='translate('+joy.x*43+'px,'+joy.y*43+'px)'}stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)setJoy(e)});for(const ev of ['pointerup','pointercancel'])stick.addEventListener(ev,()=>{joy={x:0,y:0};knob.style.transform='translate(0,0)'});
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.42)drag={x:e.clientX,y:e.clientY}});renderer.domElement.addEventListener('pointermove',e=>{if(drag){camYaw-=(e.clientX-drag.x)*.006;drag={x:e.clientX,y:e.clientY}}});renderer.domElement.addEventListener('pointerup',()=>drag=null);
+document.querySelector('#jump').addEventListener('pointerdown',()=>{if(kael.position.y<.05)vy=7});
+function say(t){const el=document.querySelector('#toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}
+document.querySelector('#action').addEventListener('click',()=>{if(!collected&&kael.position.distanceTo(crystal.position)<2.5){collected=true;scene.remove(crystal);scene.remove(glow);document.querySelector('#quest').textContent='Aufgabe abgeschlossen: Kristall gefunden! (1/1)';document.querySelector('#hint').textContent='Der Kristall erwacht. Deine Reise hat gerade erst begonnen.';say('Waldkristall erhalten! Ein neues Kapitel wartet …')}else if(!collected)say('Gehe näher an den Kristall heran.');else say('Der Kristall pulsiert in deiner Hand.')});
+const clock=new THREE.Clock();function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));const move=forward.clone().multiplyScalar(-joy.y).add(right.multiplyScalar(joy.x));if(move.length()>1)move.normalize();kael.position.addScaledVector(move,dt*5);kael.position.x=THREE.MathUtils.clamp(kael.position.x,-35,35);kael.position.z=THREE.MathUtils.clamp(kael.position.z,-35,35);if(move.lengthSq()>.01)kael.rotation.y=Math.atan2(move.x,move.z);vy-=18*dt;kael.position.y=Math.max(0,kael.position.y+vy*dt);if(kael.position.y===0)vy=0;crystal.rotation.y+=dt*1.1;crystal.position.y=1.35+Math.sin(performance.now()*.002)*.18;
+const offset=new THREE.Vector3(0,4.2,8.2).applyAxisAngle(new THREE.Vector3(0,1,0),camYaw);const target=kael.position.clone().add(new THREE.Vector3(0,1,0));camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target);renderer.render(scene,camera)}
+tick();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Schleiche durch ein futuristisches Museum, umgehe Wachen und Kameras und sichere wertvolle Artefakte in Night Shift: Heist.">
+<link rel="canonical" href="https://david-swiss.github.io/zunox/games/night-shift/">
+<meta name="theme-color" content="#090d18">
+<title>Night Shift: Heist – ZUNOX</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2a;--line:#26364d;--mint:#65f0bd;--gold:#ffc86b;--muted:#8da0b8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1c3550 0,#0b1422 48%,#080c15 100%);color:#eef6ff;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.shell{max-width:1120px;margin:auto;padding:18px clamp(12px,3vw,30px) 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.back{color:#b9cbe0;text-decoration:none;border:1px solid var(--line);padding:9px 13px;border-radius:11px;background:#111a2a}.brand{font-weight:1000;letter-spacing:.18em;color:var(--mint);font-size:13px}
+.hero{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:16px}.eyebrow{color:var(--mint);font-size:11px;letter-spacing:.2em;font-weight:900}.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.02;margin:5px 0 7px;letter-spacing:-.04em}.hero p{margin:0;color:#9db0c7;max-width:560px}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#101b2a;border:1px solid var(--line);padding:8px 12px;border-radius:12px;min-width:82px}.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em}.stat b{font-size:17px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:14px;align-items:start}.stage,.side{background:linear-gradient(145deg,#121e30,#0d1523);border:1px solid #2a3b53;border-radius:18px;box-shadow:0 18px 55px #0005}.stage{padding:12px}.canvas-wrap{position:relative;border-radius:12px;overflow:hidden;background:#080e18;line-height:0}canvas{display:block;width:100%;height:auto;touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#07101bd9;padding:20px;text-align:center}.overlay.hidden{display:none}.modal{max-width:430px;background:#111d2d;border:1px solid #39506a;border-radius:18px;padding:24px;box-shadow:0 20px 60px #0009}.modal h2{margin:0 0 8px;font-size:26px}.modal p{color:#a8b9cc;margin:0 0 17px}.primary{border:0;border-radius:11px;padding:12px 20px;background:linear-gradient(120deg,#6bf0be,#b7f5a3);color:#092017;font-weight:1000;cursor:pointer}.secondary{border:1px solid #34465e;background:#172438;color:#dce9f7;border-radius:10px;padding:9px 12px;cursor:pointer}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 3px 2px;color:#91a4ba;font-size:12px}.key{display:inline-grid;place-items:center;min-width:24px;padding:2px 6px;border:1px solid #40536b;border-radius:5px;color:#e6f0fa;font-weight:800}
+.side{padding:16px}.side h3{margin:0 0 8px;font-size:15px}.mission{padding:12px;border-radius:12px;background:#172438;border:1px solid #30445d;margin-bottom:12px}.mission strong{display:block;color:var(--gold);font-size:12px;letter-spacing:.08em}.mission p{margin:5px 0 0;color:#c0cee0;font-size:13px}.legend{display:grid;gap:9px;margin:14px 0;color:#a8b8cb;font-size:12px}.legend span{display:flex;align-items:center;gap:9px}.dot{width:12px;height:12px;border-radius:4px;display:inline-block}.side .secondary{width:100%;margin-top:7px}
+.mobile-pad{display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center;margin-top:12px}.mobile-pad button{border:1px solid #40536b;border-radius:10px;background:#18263a;color:#e8f4ff;font-size:19px;touch-action:none}.mobile-pad button:active{background:#275342}
+.toast{min-height:22px;color:var(--mint);font-size:12px;padding:6px 3px}.progress{height:5px;background:#25364b;border-radius:5px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,#64eebc,#e3d77d);width:0}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side h3{grid-column:1/-1}.mission{margin:0}.legend{margin:0}.side .secondary{margin:0}.mobile-pad{display:grid}.hero{align-items:start;flex-direction:column}.stats{width:100%}.stat{flex:1}}
+@media(max-width:420px){.side{grid-template-columns:1fr}.mobile-pad{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,48px)}}
+</style>
+</head>
+<body><main class="shell">
+<header class="top"><a class="back" href="../../index.html">← Zurück zu ZUNOX</a><div class="brand">Z U N O X</div></header>
+<section class="hero"><div><div class="eyebrow">STEALTH · HEIST PROTOCOL</div><h1>Night Shift: Heist</h1><p>Ein Museum. Ein Artefakt. Kein Alarm. Lies die Patrouillen, nutze dunkle Ecken und verschwinde vor Sonnenaufgang.</p></div>
+<div class="stats"><div class="stat"><small>Mission</small><b id="level">01 / 10</b></div><div class="stat"><small>Artefakte</small><b id="loot">0 / 1</b></div><div class="stat"><small>Bestzeit</small><b id="best">—</b></div></div></section>
+<div class="layout"><section class="stage"><div class="canvas-wrap"><canvas id="game" width="780" height="540" aria-label="Stealth-Spielraster"></canvas><div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">OPERATION MIDNIGHT</div><h2 id="modalTitle">Der letzte Besucher ist weg.</h2><p id="modalText">Sammle das goldene Artefakt und erreiche danach den grünen Ausgang. Wachen sehen dich nur in ihrer Blickrichtung. Verstecke dich in dunklen Feldern.</p><button class="primary" id="start">Mission starten</button></div></div></div>
+<div class="toast" id="toast" aria-live="polite">Bewege dich leise. Jeder Schritt ist ein Zug.</div>
+<div class="mobile-pad" aria-label="Touch-Steuerung"><span></span><button data-dir="up">↑</button><span></span><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div>
+<div class="controls"><span><span class="key">WASD</span> / <span class="key">↑↓←→</span> Bewegen</span><span><span class="key">R</span> Mission neu starten</span><span>Auf Touch: Steuerkreuz</span></div></section>
+<aside class="side"><h3>Auftrag</h3><div class="mission"><strong id="missionName">01 · PRIVATE COLLECTION</strong><p id="missionText">Sichere das Exponat. Bleib ausserhalb der Sichtlinien.</p><div class="progress"><i id="progress"></i></div></div><div><h3>Erkennungszeichen</h3><div class="legend"><span><i class="dot" style="background:#f6c66b"></i> Artefakt</span><span><i class="dot" style="background:#62edb7"></i> Ausgang</span><span><i class="dot" style="background:#f16d76"></i> Wachposten</span><span><i class="dot" style="background:#455d78"></i> Deckung / Wand</span><span><i class="dot" style="background:#243b43"></i> Schatten (sicher)</span></div><button class="secondary" id="restart">↻ Mission zurücksetzen</button><button class="secondary" id="sound">♪ Sound: Aus</button></div></aside></div>
+</main>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+const W=15,H=10,S=52,MAX=10,store='zunox-night-shift-v1';
+let level=1,paused=false,completed=false,player={x:1,y:1},guards=[],walls=new Set(),shadows=new Set(),loot={x:13,y:8},exit={x:13,y:1},got=false,active=false,ended=false,turn=0,best=0,sound=false,audio=null,raf=0;
+try{best=Number(localStorage.getItem(store+'-best'))||0;level=Math.max(1,Math.min(MAX,Number(localStorage.getItem(store+'-level'))||1));}catch{}
+const key=(x,y)=>x+','+y,inside=(x,y)=>x>=0&&y>=0&&x<W&&y<H,wall=(x,y)=>walls.has(key(x,y));
+const missions=['PRIVATE COLLECTION','EAST WING','THE BLUE ROOM','ANCIENT VAULT','NORTH GALLERY','ROYAL ARCHIVE','GLASS HALL','THE WATCHMAKER','MIDNIGHT AUCTION','THE MASTERPIECE'];
+function beep(freq=420,d=.07){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type='sine';g.gain.value=.035;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.stop(audio.currentTime+d);}catch{}}
+function build(){
+ walls=new Set();shadows=new Set();for(let x=0;x<W;x++){walls.add(key(x,0));walls.add(key(x,H-1));}for(let y=0;y<H;y++){walls.add(key(0,y));walls.add(key(W-1,y));}
+ // Gallery partitions leave alternating doorways; all routes remain connected.
+ const layouts=[[[4,1,4,6],[8,3,8,8]],[[3,2,3,7],[7,1,7,6],[11,3,11,8]],[[5,1,5,5],[9,4,9,8]],[[4,2,4,8],[8,1,8,6],[12,3,12,8]]];
+ const pattern=layouts[(level-1)%layouts.length];
+ pattern.forEach(([x,y1,y2,y3],i)=>{for(let y=y1;y<=y2;y++){if(y===y3||y===y3+1)continue;walls.add(key(x,y));}});
+ // Extra display plinths and safe dark alcoves.
+ for(let i=0;i<level+2;i++){let x=2+(i*7+level*3)%10,y=2+(i*3+level*5)%6;if((x===1&&y===1)||(x===13&&y===8)||(x===13&&y===1))continue;if(!wall(x,y))walls.add(key(x,y));}
+ [[2,2],[6,7],[10,2],[12,7],[2,8],[7,3],[10,8]].forEach(([x,y])=>{if(!wall(x,y))shadows.add(key(x,y));});
+ player={x:1,y:1};paused=false;completed=false;loot={x:13,y:8};exit={x:13,y:1};got=false;turn=0;
+ guards=[];for(let i=0;i<Math.min(1+Math.floor((level-1)/2),4);i++){let x=[6,10,3,12][i],y=[2,7,6,4][i];if(wall(x,y)){x=6;y=5;}guards.push({x,y,axis:i%2?'y':'x',dir:1,phase:i});}
+ update();draw();
+}
+function update(){ $('level').textContent=String(level).padStart(2,'0')+' / 10';$('loot').textContent=(got?'1':'0')+' / 1';$('best').textContent=best?best+' Züge':'—';$('missionName').textContent=String(level).padStart(2,'0')+' · '+missions[level-1];$('missionText').textContent=got?'Artefakt gesichert. Erreiche den grünen Ausgang.':'Sichere das Exponat. Beobachte die Patrouillen.';$('progress').style.width=(got?75:Math.min(55,turn*2+8))+'%';}
+function visible(g,x,y){if(shadows.has(key(x,y)))return false;if(g.axis==='x'&&(g.y!==y||Math.sign(x-g.x)!==g.dir))return false;if(g.axis==='y'&&(g.x!==x||Math.sign(y-g.y)!==g.dir))return false;const dist=Math.abs(g.x-x)+Math.abs(g.y-y);if(dist>5)return false;let dx=Math.sign(x-g.x),dy=Math.sign(y-g.y),cx=g.x+dx,cy=g.y+dy;while(cx!==x||cy!==y){if(wall(cx,cy))return false;cx+=dx;cy+=dy;}return true;}
+function caught(){ended=true;active=false;beep(110,.3);show('Entdeckt!','Die Wache hat dich gesehen. Passe deinen Weg an und versuche es erneut.','Noch einmal');}
+function move(dx,dy){if(!active||ended)return;const nx=player.x+dx,ny=player.y+dy;if(!inside(nx,ny)||wall(nx,ny))return;player={x:nx,y:ny};turn++;if(player.x===loot.x&&player.y===loot.y&&!got){got=true;beep(760);$('toast').textContent='Artefakt gesichert. Jetzt zum Ausgang!';}
+ guards.forEach((g,i)=>{const candidates=g.axis==='x'?[[g.x+g.dir,g.y],[g.x-g.dir,g.y]]:[[g.x,g.y+g.dir],[g.x,g.y-g.dir]];let next=candidates[0];if(wall(...next)||next[0]===player.x&&next[1]===player.y){g.dir*=-1;next=candidates[1];}if(!wall(...next)&&!(next[0]===player.x&&next[1]===player.y)){g.x=next[0];g.y=next[1];}if(visible(g,player.x,player.y))caught();});
+ if(guards.some(g=>g.x===player.x&&g.y===player.y))caught();
+ if(player.x===exit.x&&player.y===exit.y){if(!got){$('toast').textContent='Der Ausgang ist noch verriegelt. Zuerst das Artefakt!';beep(180);return;}complete();return;}
+ update();draw();beep(330,.035);
+}
+function complete(){active=false;ended=true;completed=true;paused=false;best=best?Math.min(best,turn):turn;try{localStorage.setItem(store+'-best',best);localStorage.setItem(store+'-level',Math.min(MAX,level+1));}catch{}update();$('toast').textContent='Sauberer Job! '+turn+' Züge.';if(level===MAX)show('Der perfekte Coup','Du hast alle zehn Galerien ausgeraubt, ohne erwischt zu werden. Dein Bestwert: '+best+' Züge.','Erneut spielen');else show('Coup gelungen!','Galerie '+level+' gesichert in '+turn+' Zügen. Die nächste Sicherheitsstufe wartet.','Nächste Mission');beep(820,.18);}
+function show(title,msg,button){$('modalTitle').textContent=title;$('modalText').textContent=msg;$('start').textContent=button;$('overlay').classList.remove('hidden');}
+function begin(){if(ended&&level===MAX){level=1;try{localStorage.setItem(store+'-level','1');}catch{}}build();active=true;ended=false;$('overlay').classList.add('hidden');$('toast').textContent='Schritt für Schritt. Schattenfelder schützen dich.';}
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#0a1220';ctx.fillRect(0,0,canvas.width,canvas.height);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let k=key(x,y),px=x*S,py=y*S;ctx.fillStyle=(x+y)%2?'#111e2d':'#142235';ctx.fillRect(px,py,S-1,S-1);
+ if(wall(x,y)){ctx.fillStyle='#33465b';ctx.fillRect(px+3,py+3,S-7,S-7);ctx.fillStyle='#50677d';ctx.fillRect(px+7,py+7,S-15,4);}
+ if(shadows.has(k)){ctx.fillStyle='#18353b';ctx.fillRect(px+2,py+2,S-5,S-5);ctx.fillStyle='#3c7770';ctx.globalAlpha=.6;ctx.fillRect(px+8,py+8,5,5);ctx.globalAlpha=1;}
+ }
+ // Sight lines, kept behind characters.
+ guards.forEach(g=>{let dx=g.axis==='x'?g.dir:0,dy=g.axis==='y'?g.dir:0;ctx.fillStyle='rgba(242,103,112,.10)';for(let n=1;n<=5;n++){let x=g.x+dx*n,y=g.y+dy*n;if(wall(x,y))break;ctx.fillRect(x*S+3,y*S+3,S-7,S-7);}});
+ // Exit
+ ctx.fillStyle=got?'#53e5a9':'#344b56';ctx.fillRect(exit.x*S+9,exit.y*S+9,S-18,S-18);ctx.strokeStyle=got?'#c1ffe6':'#8299a7';ctx.lineWidth=3;ctx.strokeRect(exit.x*S+14,exit.y*S+14,S-28,S-28);ctx.fillStyle='#e7fff5';ctx.font='bold 16px system-ui';ctx.fillText('E',exit.x*S+20,exit.y*S+32);
+ if(!got){let cx=loot.x*S+26,cy=loot.y*S+26;ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);ctx.shadowColor='#ffc86b';ctx.shadowBlur=18;ctx.fillStyle='#ffd477';ctx.fillRect(-11,-11,22,22);ctx.restore();}
+ guards.forEach(g=>{let x=g.x*S+26,y=g.y*S+26;ctx.fillStyle='#7b2938';ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ff8d91';ctx.beginPath();ctx.arc(x,y-3,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x-5,y-5,3,3);ctx.fillRect(x+3,y-5,3,3);});
+ let px=player.x*S+26,py=player.y*S+26;ctx.shadowColor='#66f0c0';ctx.shadowBlur=18;ctx.fillStyle='#69efc0';ctx.beginPath();ctx.arc(px,py,15,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#0b392e';ctx.beginPath();ctx.arc(px,py-2,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d7fff0';ctx.fillRect(px-7,py+8,14,4);
+ ctx.fillStyle='#9eb4c9';ctx.font='11px system-ui';ctx.fillText('NIGHT SHIFT  /  '+missions[level-1],14,canvas.height-12);
+}
+function restart(){begin();}
+$('start').addEventListener('click',()=>{if(paused){paused=false;active=true;$('overlay').classList.add('hidden');return;}if(completed&&level<MAX){level++;try{localStorage.setItem(store+'-level',level);}catch{}begin();}else if(completed&&level===MAX){level=1;try{localStorage.setItem(store+'-level','1');}catch{}begin();}else begin();});
+$('restart').addEventListener('click',restart);$('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent='♪ Sound: '+(sound?'An':'Aus');if(sound)beep();});
+const dirs={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
+function keydown(e){if(e.key==='r'||e.key==='R'){restart();return;}if(dirs[e.key]){e.preventDefault();move(...dirs[e.key]);}}
+window.addEventListener('keydown',keydown);document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>{const d=b.dataset.dir;move(...({up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]})[d]);}));
+function pauseForHidden(){if(document.hidden&&active){active=false;paused=true;show('Pause','Die Mission steht still. Dein aktueller Raum bleibt erhalten.','Weiter');}}document.addEventListener('visibilitychange',pauseForHidden);window.addEventListener('blur',pauseForHidden);
+window.addEventListener('pagehide',()=>{active=false;if(raf)cancelAnimationFrame(raf);});
+build();show('Der letzte Besucher ist weg.','Sammle das goldene Artefakt und erreiche danach den grünen Ausgang. Wachen sehen dich in ihrer Blickrichtung. Verstecke dich in dunklen Feldern.','Mission starten');
+})();
+</script></body></html>

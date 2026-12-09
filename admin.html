@@ -382,7 +382,7 @@ $("#toggle-admin-panels").addEventListener("click",()=>{
  for(const id of adminCollapsibleIds)setAdminPanelCollapsed(id,!allCollapsed);
  saveAdminCollapseState();syncAdminCollapseButton();
 });
-document.querySelectorAll(".admin-nav a[href^='#']").forEach(link=>link.addEventListener("click",()=>{
+document.querySelectorAll(".admin-nav a[href^='#'], .admin-quick-links a[href^='#']").forEach(link=>link.addEventListener("click",()=>{
  const id=link.getAttribute("href").slice(1);
  if(adminCollapsibleIds.includes(id)&&document.getElementById(id)?.classList.contains("admin-collapsed")){
   setAdminPanelCollapsed(id,false);saveAdminCollapseState();syncAdminCollapseButton();

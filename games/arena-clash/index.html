@@ -246,7 +246,7 @@ const cards=[
 {id:'mortar',name:'Mörserturm',cost:5,glyph:'🎯',hp:310,damage:95,range:185,speed:0,rate:2.1,count:1,desc:'Stationäre Artillerie',rarity:'Selten'}
 ];
 let state='menu',units=[],shots=[],particles=[],towers=[],elixir=5,enemyElixir=5,clock=180,selected=-1,hand=[],cycle=0,spawnBot=3,botThink=2,last=0,shake=0,crowns=[0,0];
-let multiplayerMode=false,playerTeam=0,opponentHand=[],opponentDeck=[],opponentCycle=0,mpClient=null,mpChannel=null,mpRole=null,mpRoom='',mpReady=false,mpSyncTimer=0,mpStarted=false;
+let multiplayerMode=false,playerTeam=0,opponentHand=[],opponentDeck=[],opponentCycle=0,mpClient=null,mpChannel=null,mpRole=null,mpRoom='',mpReady=false,mpSyncTimer=0,mpStarted=false,mpJoinWaitTimer=null;
 let difficulty=1,deck=[0,1,2,3,4],deckMode=false,trainingMode=false,menuFocus=0,infoReturn='menu';
 const DECK_SAVE_KEY='arena-clash-deck-v1';
 try{const saved=JSON.parse(localStorage.getItem(DECK_SAVE_KEY)||'null');if(Array.isArray(saved)){const valid=[...new Set(saved.filter(i=>Number.isInteger(i)&&i>=0&&i<cards.length))];if(valid.length>=4&&valid.length<=5)deck=valid;}}catch(e){}
@@ -492,7 +492,7 @@ async function mpAttach(code,role,saved){
    mpSetStatus('Gegner verbunden. Du kannst das Match starten.');$('mp-start').disabled=false;
    mpSend('joined',{hostName:saved.user?.user_metadata?.username||'Spieler 1'});
  });
- channel.on('broadcast',{event:'joined'},({payload})=>{if(mpRole==='guest'){mpReady=true;mpSetStatus((payload?.hostName||'Host')+' ist bereit. Warte auf den Spielstart …');}});
+ channel.on('broadcast',{event:'joined'},({payload})=>{if(mpRole==='guest'){mpReady=true;if(mpJoinWaitTimer){clearTimeout(mpJoinWaitTimer);mpJoinWaitTimer=null;}mpSetStatus((payload?.hostName||'Host')+' ist bereit. Warte auf den Spielstart …');}});
  channel.on('broadcast',{event:'start'},({payload})=>{
    if(mpRole!=='guest'||mpStarted)return;
    opponentDeck=Array.isArray(payload?.hostDeck)?payload.hostDeck:deck.slice(0,5);
@@ -536,7 +536,7 @@ async function mpCreateRoom(){
  catch(error){mpSetStatus(error.message||'Raum konnte nicht erstellt werden.');$('mp-create').disabled=false;$('mp-join').disabled=false;}
 }
 async function mpJoinRoom(){
- try{const code=$('mp-join-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z0-9]{8}$/.test(code))throw new Error('Bitte einen gültigen 6-stelligen Raumcode eingeben.');$('mp-create').disabled=true;$('mp-join').disabled=true;mpSetStatus('Verbinde mit Raum '+code+' …');const saved=await mpConnect();await mpAttach(code,'guest',saved);mpSend('join',{deck:deck.slice(0,5),name:saved.user?.user_metadata?.username||'Spieler 2'});$('mp-start').hidden=true;mpSetStatus('Raum gefunden? Warte auf die Bestätigung des Hosts …');}
+ try{const code=$('mp-join-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z0-9]{8}$/.test(code))throw new Error('Bitte einen gültigen 6-stelligen Raumcode eingeben.');$('mp-create').disabled=true;$('mp-join').disabled=true;mpSetStatus('Verbinde mit Raum '+code+' …');const saved=await mpConnect();await mpAttach(code,'guest',saved);mpSend('join',{deck:deck.slice(0,5),name:saved.user?.user_metadata?.username||'Spieler 2'});$('mp-start').hidden=true;mpSetStatus('Warte auf die Bestätigung des Hosts …');if(mpJoinWaitTimer)clearTimeout(mpJoinWaitTimer);mpJoinWaitTimer=setTimeout(()=>{if(mpRole==='guest'&&!mpReady&&!mpStarted){mpSetStatus('Kein offener Raum mit diesem Code gefunden. Prüfe den Code.');disconnectMultiplayer();$('mp-create').disabled=false;$('mp-join').disabled=false;}},12000);}
  catch(error){mpSetStatus(error.message||'Beitreten fehlgeschlagen.');$('mp-create').disabled=false;$('mp-join').disabled=false;}
 }
 function mpSendState(){
@@ -551,6 +551,7 @@ function mpStartMatch(){
  mpSetStatus('Online-Duell läuft. Du spielst unten.');mpSendState();
 }
 async function disconnectMultiplayer(){
+ if(mpJoinWaitTimer){clearTimeout(mpJoinWaitTimer);mpJoinWaitTimer=null;}
  if(mpChannel){if(mpRole==='host')mpSend('host-left',{});try{await mpClient.removeChannel(mpChannel);}catch{}}
  mpChannel=null;mpRole=null;mpRoom='';mpReady=false;mpStarted=false;multiplayerMode=false;playerTeam=0;opponentHand=[];opponentDeck=[];opponentCycle=0;
 }

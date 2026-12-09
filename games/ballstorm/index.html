@@ -185,7 +185,7 @@ $('pauseBtn').onclick=togglePause;$('resume').onclick=()=>{state='playing';setSc
 $('restart').onclick=()=>resetRun(dailyMode);$('again').onclick=()=>resetRun(dailyMode);$('toMenu').onclick=$('overMenu').onclick=()=>{state='menu';setScreen('start');$('bestLine').textContent='Beste Welle: '+save.bestWave+' · Highscore: '+save.highscore.toLocaleString('de-CH')+' · Bestes Combo: '+(save.bestCombo||0)+'×';};
 $('mute').onclick=()=>{muted=!muted;if(master)master.gain.value=muted?0:.16;$('mute').textContent=muted?'×♫':'♫';};
 document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();speedMult=speedMult===1?2:speedMult===2?4:1;updateHud();}if(e.key==='p'||e.key==='Escape'){if(state==='playing'||state==='paused')togglePause();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')togglePause();});
+addEventListener('blur',()=>{if(state==='playing')togglePause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')togglePause();});
 load();$('bestLine').textContent='Beste Welle: '+save.bestWave+' · Highscore: '+save.highscore.toLocaleString('de-CH')+' · Bestes Combo: '+(save.bestCombo||0)+'×';
 window.addEventListener('resize',resize);resize();requestAnimationFrame(frame);
 </script>

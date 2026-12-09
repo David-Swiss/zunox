@@ -307,7 +307,7 @@ let audioCtx=null,lastHitSound=0;function playSound(kind){try{const AC=window.Au
 function burst(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-90,90),vy:rand(-90,90),life:rand(.25,.65),max:.65,color,r:rand(2,5)});}
 function nearestTarget(u){let candidates=units.filter(v=>v.team!==u.team&&v.hp>0);let best=null,bd=1e9;candidates.forEach(v=>{let d=Math.hypot(v.x-u.x,v.y-u.y);if(d<bd){best=v;bd=d;}});if(best&&bd<u.range+u.r+best.r+10)return best;
 const enemyT=towers.filter(t=>t.team!==u.team&&t.hp>0);enemyT.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));return enemyT[0]||null;}
-function update(dt){clock-=dt;const doubleElixir=clock<=60;elixir=Math.min(10,elixir+dt*(doubleElixir?1:.50));enemyElixir=Math.min(10,enemyElixir+dt*(doubleElixir?.84:.42));$('elixir-wrap').classList.toggle('double-elixir',doubleElixir);botThink-=dt;if(botThink<=0&&!trainingMode){
+function update(dt){clock-=dt;const doubleElixir=clock<=60;elixir=Math.min(10,elixir+dt*(ownerAdmin?3:(doubleElixir?1:.50)));enemyElixir=Math.min(10,enemyElixir+dt*(doubleElixir?.84:.42));$('elixir-wrap').classList.toggle('double-elixir',doubleElixir);botThink-=dt;if(botThink<=0&&!trainingMode){
  botThink=rand([3.5,2.2,1.5][difficulty],[4.6,3.1,2.2][difficulty]);
  // Die KI beobachtet deine vorrückenden Einheiten und verteidigt gezielt die bedrohte Spur.
  const threats=units.filter(u=>u.team===0&&u.hp>0&&u.y<650);

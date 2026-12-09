@@ -14,6 +14,8 @@
 <meta name="twitter:description" content="Entdecke ZUNOX-Spieler, Clubs und Community-Funktionen.">
 <meta name="theme-color" content="#080d12"><title>ZUNOX Clubs & Player Hub</title>
 <style>
+.skip-link{position:absolute;left:12px;top:-60px;z-index:9999;padding:12px 16px;border-radius:8px;background:var(--acid,#b9ff68);color:#142015;font-weight:900}.skip-link:focus{top:12px;outline:3px solid white;outline-offset:3px}
+
 :root{color-scheme:dark;--bg:#080d12;--panel:#101a20;--panel2:#142329;--line:#263a3d;--text:#eff8f2;--muted:#91a7a1;--lime:#b9ff68;--red:#ff8878;--blue:#71baff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#18352b 0,transparent 40%),var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}
 a{color:var(--lime);text-decoration:none}.wrap{width:min(1280px,calc(100% - 28px));margin:auto}
@@ -47,7 +49,7 @@ body.market-chat-aurora .chat-msg strong{color:#d0b7ff}
 
 </style>
 <link rel="stylesheet" href="assets/zunox-ui.css?v=1"></head>
-<body>
+<body><a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 <div class="wrap">
 <header><div class="brand">ZUNO<b>X</b> <span class="muted">/ PLAYER HUB</span></div><nav class="toplinks"><a href="./">STARTSEITE</a><a href="./#leaderboard">RANGLISTE</a><a href="./#account">ACCOUNT</a><a href="admin.html" id="admin-link" class="hidden">ADMIN</a></nav></header>
 <section class="hero"><div><div class="eyebrow">ZUNOX COMMUNITY NETWORK</div><h1>Dein Team. Deine Community.</h1><p>Finde Spieler, gründe Clubs, organisiere Events und verwalte dein eigenes Team. Club-Rechte gelten nur innerhalb des jeweiligen Clubs.</p></div><div class="row"><button class="primary" id="scroll-create">+ CLUB ERSTELLEN</button><button id="refresh">AKTUALISIEREN ↻</button></div></section>
@@ -63,7 +65,7 @@ body.market-chat-aurora .chat-msg strong{color:#d0b7ff}
 <details class="panel side-fold"><summary>Spieler & Freunde</summary><div class="fold-content"><h2>Spieler & Freunde</h2><form id="friend-form" class="row"><input id="friend-name" placeholder="Spielername" maxlength="18" required><button class="primary" type="submit">Hinzufügen</button></form><div class="msg" id="friend-msg"></div><div id="friends" class="stack" style="margin-top:10px"></div><div id="friend-requests" class="stack" style="margin-top:10px"></div></div></details>
 <details class="panel side-fold"><summary>Dein Profil & Erfolge</summary><div class="fold-content"><h2>Dein Profil</h2><div id="player-profile" class="muted small">Wird geladen …</div><h3 style="margin-top:14px">Spiel-Favoriten</h3><div id="favorites" class="stack"></div><h3 style="margin-top:14px">Erfolge</h3><div id="achievements" class="stack"></div></div></details>
 </aside>
-<main>
+<main id="main-content">
 <section class="panel hidden" id="global-admin"><div class="row between"><div><h2>Globale Club-Administration</h2><p class="muted small">Owner-Konsole · Alle öffentlichen und privaten Clubs, Mitglieder und Chatverläufe.</p></div><button id="global-refresh">Alle Clubs laden ↻</button></div><div id="global-clubs" class="global-club-grid" style="margin-top:12px"></div></section>
 <section class="panel hidden" id="global-detail"><div class="notice">Wähle einen Club aus der globalen Übersicht.</div></section>
 <section class="panel" id="club-view"><div class="notice">Wähle links einen Club aus oder gründe deinen eigenen. Hier erscheinen Club-Beiträge, Chat, Mitglieder, Rollen und Events.</div></section>

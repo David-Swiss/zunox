@@ -288,7 +288,7 @@ class GameScene extends Phaser.Scene{
  }
  updateHud(){
   this.hudTime.setText(formatTime(this.elapsed));this.hudKills.setText('GEFRESSEN '+this.kills);
-  this.hpBar.width=496*clamp(this.hp/this.maxHp,0,1);this.hpBar.fillColor=this.hp/this.maxHp<.3?0xff6f62:0x75db73;
+  this.hpBar.width=496*clamp(this.hp/this.maxHp,0,1);this.hpBar.setFillStyle(this.hp/this.maxHp<.3?0xff6f62:0x75db73);
   this.xpBar.width=496*clamp(this.xp/this.nextXp,0,1);this.hudLevel.setText('LEVEL '+this.level+'  ·  '+Math.round(this.xp)+' / '+this.nextXp);
   this.hudDash.setText(this.dashCd<=0?'LEERTASTE  ·  DASH BEREIT':'DASH  '+this.dashCd.toFixed(1)+' s');
   this.hudSize.setText('GRÖSSE '+this.growth.toFixed(1)+'×');

@@ -19,7 +19,8 @@ const near=(x,y,r=82)=>Math.hypot(px-x,py-y)<=r;
 const persist=()=>{d.progress[d.id]=snapshot(d)};
 const leave=()=>{persist();d.active=false;s.world=s.overworldWorld||new World();s.player.x=d.returnX;s.player.y=d.returnY;s.projectiles=[];s.bombsPlaced=[];s.status="Du verlässt das Gewölbe. Dein Fortschritt wurde behalten."};
 if(near(100,510,76)){leave();return}
-if(d.boss.defeated&&p.x>=1920){leave();return}
+// Der Dungeon-Ausgang ist das sichtbare Portal im Bossraum – nicht die ganze Fläche hinter dem Runentor.
+if(d.boss.defeated&&near(2760,520,104)){leave();return}
 if(near(1920,306,104)){
 if(d.gateOpen){s.status="Das Runentor ist bereits geöffnet.";return}
 const puzzle=def(d.id).puzzle;const solved=puzzle?d.puzzleProgress.length===puzzle.points.length:d.runes.every(Boolean);if(d.hasKey&&solved){
@@ -34,7 +35,7 @@ if(near(2720,300,82)){
 if(!d.boss.defeated){s.status="Der Wächter beschützt den Schatz.";return}
 const dungeon=def(d.id);if(!d.reward){d.reward=true;if(!d.shards.includes(dungeon.shardId))d.shards.push(dungeon.shardId);d.unlockedWorlds=Math.max(d.unlockedWorlds,Math.min(5,d.shards.length+1));s.world?.setUnlockedWorlds?.(d.unlockedWorlds);s.overworldWorld?.setUnlockedWorlds?.(d.unlockedWorlds);d.justCollectedShard=true;persist();s.status=dungeon.shard+" gesammelt! "+(d.shards.length<5?"Welt "+(d.shards.length+1)+" ist jetzt freigeschaltet.":"Alle fünf Lichtsplitter vereint – die Sonne kann zurückkehren!");}else{s.status="Diesen Lichtsplitter hast du bereits gesammelt."}return;
 }
-s.status="Nichts in Reichweite. Stelle dich direkt vor das Objekt und drücke E.";
+s.status=d.boss.defeated?"Der Boss ist besiegt. Gehe zum leuchtenden Ausgang im letzten Raum und drücke E.":"Nichts in Reichweite. Stelle dich direkt vor das Objekt und drücke E.";
 }
 export function updateDungeon(s,dt){const b=s.dungeon.boss,p=s.player;if(b.defeated)return;b.hit=Math.max(0,b.hit-dt);b.attack=Math.max(0,b.attack-dt);const dx=p.x-b.x,dy=p.y-b.y,dist=Math.hypot(dx,dy),d=def(s.dungeon.id);const style=d.boss.style||"root";const chaseRange=style==="star"?430:style==="frost"?340:300;const speed=d.boss.speed*(style==="thorn"&&b.attack<.45?2.2:style==="ember"&&b.attack<.3?2.5:1);if(dist<chaseRange&&dist>44){const nx=b.x+dx/dist*speed*dt,ny=b.y+dy/dist*speed*dt;if(!s.world.solidAt(nx-30,ny-34,60,68)){b.x=nx;b.y=ny}}const reach=style==="star"?150:style==="frost"?88:style==="ember"?68:style==="thorn"?58:54;if(dist<reach&&b.attack<=0&&p.invuln<=0){const damage=d.boss.damage*(style==="ember"?1.35:1);p.hp=Math.max(0,p.hp-damage);p.invuln=style==="frost"?1.15:.95;b.attack=style==="thorn"?2.35:style==="star"?2.8:style==="ember"?1.8:1.5;if(style==="thorn"||style==="ember"){const push=Math.max(1,dist);const nx=p.x+dx/push*(style==="ember"?70:52),ny=p.y+dy/push*(style==="ember"?70:52);if(!s.world.solidAt(nx,ny,p.w,p.h)){p.x=nx;p.y=ny}}s.status=style==="star"?d.boss.name+" entfesselt eine Sternenwelle!":style==="frost"?d.boss.name+" friert dich mit einer Eisnova ein!":style==="thorn"?d.boss.name+" stürmt durch die Dornen!":style==="ember"?d.boss.name+" entfesselt einen Feuerstoss!":d.boss.name+" trifft dich!";if(!p.hp)s.mode="gameover"}}
 export function applyDungeonBossDamage(s,amount){const b=s.dungeon.boss;if(!s.dungeon.active||b.defeated)return false;b.hp=Math.max(0,b.hp-Math.max(0,Number(amount)||0));b.hit=.2;if(!b.hp){b.defeated=true;const d=def(s.dungeon.id);s.dungeon.justDefeated=true;if(d.id==="emberforge")s.dungeon.completed=true;s.dungeon.progress[s.dungeon.id]={hasKey:s.dungeon.hasKey,runes:[...s.dungeon.runes],gateOpen:s.dungeon.gateOpen,boss:{...b},reward:s.dungeon.reward};s.status=d.boss.name+" besiegt! Sammle den Lichtsplitter im Raum rechts oben mit E. Erst dann wird die nächste Welt freigeschaltet.";}return true}

@@ -353,7 +353,7 @@ function update(dt){clock-=dt;const doubleElixir=clock<=60;elixir=Math.min(10,el
       const value=troopValue+(tower?d.damage*.24:0)+(d.id==='roots'||d.id==='frost'?hits.length*13:0);
       return {card:d,value:value/Math.max(1,d.cost)};
     }).filter(x=>x.value>=34).sort((a,b)=>b.value-a.value);
-    if(spellOptions.length&&(!choice||spellOptions[0].value>choice.cost*31)){
+    if(spellOptions.length&&(!choice||spellOptions[0].value>44)){
       choice=spellOptions[0].card;tx=focus.x;ty=focus.y;
     }
     // Auf höheren Stufen reagiert die KI präziser; auf leichter Stufe bleibt sie bewusst weniger konstant.

@@ -241,19 +241,19 @@ for (const [relative, message] of siteChecks) {
 }
 if (portalSource) {
   if (!/rel=["']canonical["']/i.test(portalSource)) errors.push("ZUNOX homepage is missing its canonical URL.");
-  if (!/<meta\\s+name=["']description["']/i.test(portalSource)) errors.push("ZUNOX homepage is missing its meta description.");
+  if (!/<meta\s+name=["']description["']/i.test(portalSource)) errors.push("ZUNOX homepage is missing its meta description.");
   if (!/class=["']skip-link["'][^>]*href=["']#top["']/i.test(portalSource)) errors.push("ZUNOX homepage is missing its keyboard skip link.");
   const sitemap = fs.existsSync(path.join(root, "sitemap.xml")) ? fs.readFileSync(path.join(root, "sitemap.xml"), "utf8") : "";
-  const registry = portalSource.match(/const GAMES=\\[([\\s\\S]*?)\\n\\];/);
+  const registry = portalSource.match(/const GAMES=\[([\s\S]*?)\n\];/);
   if (registry) {
-    const entries = [...registry[1].matchAll(/\\{[^{}]*?title:'([^']+)'[^{}]*?path:'([^']+)'[^{}]*?thumbnail:'([^']+)'[^{}]*?\\}/g)];
+    const entries = [...registry[1].matchAll(/\{[^{}]*?title:'([^']+)'[^{}]*?path:'([^']+)'[^{}]*?thumbnail:'([^']+)'[^{}]*?\}/g)];
     for (const entry of entries) {
       const gamePath = entry[2];
       const gameFile = path.join(root, gamePath, "index.html");
       if (!fs.existsSync(gameFile)) continue;
       const page = fs.readFileSync(gameFile, "utf8");
       if (!/rel=["']canonical["']/i.test(page)) errors.push("Missing canonical URL in game page: " + gamePath);
-      if (!/<meta\\s+name=["']description["']/i.test(page)) errors.push("Missing meta description in game page: " + gamePath);
+      if (!/<meta\s+name=["']description["']/i.test(page)) errors.push("Missing meta description in game page: " + gamePath);
       const canonicalUrl = "https://david-swiss.github.io/zunox/" + gamePath;
       if (sitemap && !sitemap.includes("<loc>" + canonicalUrl + "</loc>")) errors.push("Game page is missing from sitemap: " + gamePath);
     }

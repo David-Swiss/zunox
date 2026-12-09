@@ -632,7 +632,7 @@ async function loadInbox(){const status=document.querySelector('#inbox-status'),
 document.querySelector('#inbox-refresh').addEventListener('click',loadInbox);
 document.querySelector('#inbox-list').addEventListener('click',async e=>{const b=e.target.closest('[data-inbox-read]');if(!b)return;b.disabled=true;try{await inboxRequest('mark-message-read',{messageId:b.dataset.inboxRead});await loadInbox();}catch(err){b.disabled=false;document.querySelector('#inbox-status').textContent='Konnte nicht als gelesen markiert werden: '+err.message;}});
 
-const supporterRankLabels={helper:'Helper',supporter:'Supporter',king:'King',god:'God',zunox_legend:'ZUNOX Legend',owner:'ZUNOX Owner'};
+const supporterRankLabels={helper:'Helper',supporter:'Supporter',king:'King',god:'God',zunox_legend:'ZUNOX Legend'};
 function setSupporterBadge(el,code){if(!el)return;const label=supporterRankLabels[code];el.className='supporter-badge'+(label?' '+code:'');el.textContent=label||'';el.hidden=!label;}
 function syncAccountRankBadge(){const el=document.querySelector('#account-rank-badge');if(!el)return;el.textContent=rankDisplayLabel(currentRankData||{});el.classList.remove('premium');el.classList.toggle('owner',zunoxSession?.user?.id==='882282c8-df8a-4015-b901-f5ac3f3353b1');const supporterCode=currentRankData?.supporterRank??currentRankData?.supporterRankCode??currentRankData?.supporter_rank_code??currentRankData?.supporter_rank;setSupporterBadge(document.querySelector('#account-supporter-badge'),supporterCode);setSupporterBadge(document.querySelector('#profile-supporter-badge'),supporterCode);}
 const rankLabels={unranked:'Noch ohne Rang',rookie:'Rookie',member:'Member',pro:'Pro',elite:'Elite',legend:'Legend'};

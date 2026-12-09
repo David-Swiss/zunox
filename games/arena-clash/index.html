@@ -329,38 +329,54 @@ function nearestTarget(u){
  return towers.find(t=>t.id===(u.team===0?'eK':'pK')&&t.hp>0)||null;
 }
 function update(dt){clock-=dt;const doubleElixir=clock<=60;elixir=Math.min(10,elixir+dt*(multiplayerMode?(doubleElixir?1:.50):(ownerAdmin?.7:(doubleElixir?1:.50))));enemyElixir=Math.min(10,enemyElixir+dt*(multiplayerMode?(doubleElixir?1:.50):(doubleElixir?.84:.42)));$('elixir-wrap').classList.toggle('double-elixir',doubleElixir);botThink-=dt;if(botThink<=0&&!trainingMode&&!multiplayerMode){
- botThink=rand([3.5,2.2,1.5][difficulty],[4.6,3.1,2.2][difficulty]);
- // Die KI beobachtet deine vorrückenden Einheiten und verteidigt gezielt die bedrohte Spur.
- const threats=units.filter(u=>u.team===0&&u.hp>0&&u.y<650);
- const focus=threats.sort((a,b)=>(b.hp+b.damage*2)-(a.hp+a.damage*2))[0];
- const group=focus?threats.filter(u=>Math.hypot(u.x-focus.x,u.y-focus.y)<125):[];
- const affordable=cards.filter(d=>d.cost<=enemyElixir);
- let choice=null,tx=focus?focus.x:270,ty=focus?clamp(focus.y-65,285,430):rand(300,420);
- if(focus){
-   const tank=focus.max>=300;
-   const ranged=focus.range>70;
-   const options=affordable.filter(d=>!d.spell);
-   const preferred=tank?['dragon','spark','shade','rock']:ranged?['runner','guard','beetle','dragon']:['guard','dragon','spark','rock','beetle'];
-   for(const id of preferred){choice=options.find(d=>d.id===id);if(choice)break;}
-   // Flächenzauber nur, wenn mehrere deiner Einheiten dicht zusammenstehen.
-   if(group.length>=3){
-     const spellIds=group.length>=4?['meteor','thunder','roots']:['thunder','roots','frost'];
-     const spell=affordable.find(d=>spellIds.includes(d.id));
-     if(spell){choice=spell;tx=group.reduce((n,u)=>n+u.x,0)/group.length;ty=group.reduce((n,u)=>n+u.y,0)/group.length;}
-   }
-   // Die KI kontert nicht jedes Mal perfekt.
-   if(choice&&!choice.spell&&Math.random()<.22){const alternatives=options.filter(d=>d.id!==choice.id);if(alternatives.length)choice=alternatives[Math.floor(Math.random()*alternatives.length)];}
- }else{
-   const options=affordable.filter(d=>!d.spell);
-   if(options.length)choice=options[Math.floor(Math.random()*options.length)];
+  botThink=rand([3.5,2.2,1.5][difficulty],[4.6,3.1,2.2][difficulty]);
+  // Die KI bewertet Bedrohungen nach Nähe, Lebenspunkten und Angriffskraft.
+  const threats=units.filter(u=>u.team===0&&u.hp>0&&u.y<650);
+  const threatScore=u=>u.damage*1.35+u.max*.075+(650-u.y)*.11+(u.range>70?12:0);
+  const focus=threats.slice().sort((a,b)=>threatScore(b)-threatScore(a))[0];
+  const group=focus?threats.filter(u=>Math.hypot(u.x-focus.x,u.y-focus.y)<112):[];
+  const affordable=cards.filter(d=>d.cost<=enemyElixir);
+  let choice=null,tx=focus?focus.x:270,ty=focus?clamp(focus.y-58,285,435):rand(300,420);
+  if(focus){
+    const tank=focus.max>=300;
+    const ranged=focus.range>70;
+    const swarm=group.length>=3&&group.filter(u=>u.max<180).length>=3;
+    const preferred=tank?['dragon','cannon','spark','shade','axe']:swarm?['dragon','thunder','arrows','beetle','guard']:ranged?['runner','thief','ram','guard','beetle']:['guard','axe','dragon','spark','rock','beetle'];
+    const troopOptions=affordable.filter(d=>!d.spell);
+    for(const id of preferred){choice=troopOptions.find(d=>d.id===id);if(choice)break;}
+    // Zauber werden nach tatsächlich erreichbaren Zielen statt nur nach Gruppengrösse bewertet.
+    const spellOptions=affordable.filter(d=>d.spell).map(d=>{
+      const radius=spellRadius(d);
+      const hits=threats.filter(u=>Math.hypot(u.x-focus.x,u.y-focus.y)<radius);
+      const troopValue=hits.reduce((sum,u)=>sum+Math.min(u.hp,d.damage)*(.7+(u.max>=300?.35:0)),0);
+      const tower=towers.find(t=>t.team===0&&t.hp>0&&Math.hypot(t.x-focus.x,t.y-focus.y)<(d.id==='meteor'?75:55));
+      const value=troopValue+(tower?d.damage*.24:0)+(d.id==='roots'||d.id==='frost'?hits.length*13:0);
+      return {card:d,value:value/Math.max(1,d.cost)};
+    }).filter(x=>x.value>=34).sort((a,b)=>b.value-a.value);
+    if(spellOptions.length&&(!choice||spellOptions[0].value>choice.cost*31)){
+      choice=spellOptions[0].card;tx=focus.x;ty=focus.y;
+    }
+    // Auf höheren Stufen reagiert die KI präziser; auf leichter Stufe bleibt sie bewusst weniger konstant.
+    const mistakeChance=[.34,.20,.10][difficulty];
+    if(choice&&!choice.spell&&Math.random()<mistakeChance){
+      const alternatives=troopOptions.filter(d=>d.id!==choice.id);
+      if(alternatives.length)choice=alternatives[Math.floor(Math.random()*alternatives.length)];
+    }
+  }else{
+    const troopOptions=affordable.filter(d=>!d.spell);
+    if(troopOptions.length){
+      const lowCost=troopOptions.filter(d=>d.cost<=3);
+      const pool=lowCost.length&&Math.random()<.62?lowCost:troopOptions;
+      choice=pool[Math.floor(Math.random()*pool.length)];
+    }
+  }
+  if(choice){
+    enemyElixir-=choice.cost;
+    if(choice.spell)useCard(cards.indexOf(choice),tx,ty,1);
+    else spawn(choice.id,1,clamp(tx+rand(-28,28),80,460),focus?clamp(ty,260,445):rand(300,420));
+  }
  }
- if(choice){
-   enemyElixir-=choice.cost;
-   if(choice.spell){useCard(cards.indexOf(choice),tx,ty,1);}
-   else spawn(choice.id,1,clamp(tx+rand(-28,28),80,460),focus?clamp(ty,260,445):rand(300,420));
- }
-}
-units.forEach(u=>{u.anim+=dt;u.flash=Math.max(0,(u.flash||0)-dt);u.attackT=Math.max(0,(u.attackT||0)-dt);if(u.hp<=0){u.action='death';u.deadT=(u.deadT||.5)-dt;return;}if(u.spawnT>0){u.spawnT=Math.max(0,u.spawnT-dt);u.action='spawn';return;}u.cd-=dt;u.slow=Math.max(0,u.slow-dt);u.freeze=Math.max(0,u.freeze-dt);if(['healer','runic'].includes(u.def)){const nearby=units.filter(v=>v.team===u.team&&v.hp>0&&v.id!==u.id&&v.max-v.hp>=20&&Math.hypot(v.x-u.x,v.y-u.y)<cards.find(c=>c.id===u.def).healRange).sort((a,b)=>(a.hp/a.max)-(b.hp/b.max));if(nearby.length&&u.cd<=0){const amount=u.adminBoost?1500:cards.find(c=>c.id===u.def).heal;if(u.def==='healer'){nearby.forEach(v=>{v.hp=Math.min(v.max,v.hp+amount);burst(v.x,v.y,'#9affbb',5);});}else{const target=nearby[0];target.hp=Math.min(target.max,target.hp+amount);burst(target.x,target.y,'#9affff',12);}u.cd=u.rate;u.attackT=.32;u.action='attack';}}const target=nearestTarget(u);if(!target){u.action='idle';return;}const dx=target.x-u.x,dy=target.y-u.y,dist=Math.hypot(dx,dy),reach=u.range+(target.r||20);u.face=dx>=0?1:-1;if(dist>reach){u.action='walk';if(u.freeze<=0){const sp=u.speed*(u.slow>0?.48:1);let wx=target.x,wy=target.y;const bridgeX=Math.abs(u.x-135)<Math.abs(u.x-405)?135:405;/* Einheiten bleiben ausserhalb des Flusses, bis sie horizontal auf einer Brücke ausgerichtet sind. */if(u.team===0&&(u.y>=452||u.y>508)){if(Math.abs(u.x-bridgeX)>25){wx=bridgeX;wy=520;}else{wx=bridgeX;wy=438;}}else if(u.team===1&&(u.y<=508||u.y<452)){if(Math.abs(u.x-bridgeX)>25){wx=bridgeX;wy=440;}else{wx=bridgeX;wy=522;}}const mdx=wx-u.x,mdy=wy-u.y,md=Math.hypot(mdx,mdy)||1;u.x+=mdx/md*sp*dt;u.y+=mdy/md*sp*dt;}}else {u.action=u.attackT>0?'attack':'idle';if(u.cd<=0){u.cd=u.rate;u.attackT=.32;u.action='attack';if(u.range>55){shots.push({x:u.x,y:u.y,target,damage:u.damage,team:u.team,life:1.5,color:u.def==='spark'?'#ffe66b':u.def==='shade'?'#d9c4ff':'#ff9b72'});}else target.hp-=u.damage;}}}); 
+ units.forEach(u=>{u.anim+=dt;u.flash=Math.max(0,(u.flash||0)-dt);u.attackT=Math.max(0,(u.attackT||0)-dt);if(u.hp<=0){u.action='death';u.deadT=(u.deadT||.5)-dt;return;}if(u.spawnT>0){u.spawnT=Math.max(0,u.spawnT-dt);u.action='spawn';return;}u.cd-=dt;u.slow=Math.max(0,u.slow-dt);u.freeze=Math.max(0,u.freeze-dt);if(['healer','runic'].includes(u.def)){const nearby=units.filter(v=>v.team===u.team&&v.hp>0&&v.id!==u.id&&v.max-v.hp>=20&&Math.hypot(v.x-u.x,v.y-u.y)<cards.find(c=>c.id===u.def).healRange).sort((a,b)=>(a.hp/a.max)-(b.hp/b.max));if(nearby.length&&u.cd<=0){const amount=u.adminBoost?1500:cards.find(c=>c.id===u.def).heal;if(u.def==='healer'){nearby.forEach(v=>{v.hp=Math.min(v.max,v.hp+amount);burst(v.x,v.y,'#9affbb',5);});}else{const target=nearby[0];target.hp=Math.min(target.max,target.hp+amount);burst(target.x,target.y,'#9affff',12);}u.cd=u.rate;u.attackT=.32;u.action='attack';}}const target=nearestTarget(u);if(!target){u.action='idle';return;}const dx=target.x-u.x,dy=target.y-u.y,dist=Math.hypot(dx,dy),reach=u.range+(target.r||20);u.face=dx>=0?1:-1;if(dist>reach){u.action='walk';if(u.freeze<=0){const sp=u.speed*(u.slow>0?.48:1);let wx=target.x,wy=target.y;const bridgeX=Math.abs(u.x-135)<Math.abs(u.x-405)?135:405;/* Einheiten bleiben ausserhalb des Flusses, bis sie horizontal auf einer Brücke ausgerichtet sind. */if(u.team===0&&(u.y>=452||u.y>508)){if(Math.abs(u.x-bridgeX)>25){wx=bridgeX;wy=520;}else{wx=bridgeX;wy=438;}}else if(u.team===1&&(u.y<=508||u.y<452)){if(Math.abs(u.x-bridgeX)>25){wx=bridgeX;wy=440;}else{wx=bridgeX;wy=522;}}const mdx=wx-u.x,mdy=wy-u.y,md=Math.hypot(mdx,mdy)||1;u.x+=mdx/md*sp*dt;u.y+=mdy/md*sp*dt;}}else {u.action=u.attackT>0?'attack':'idle';if(u.cd<=0){u.cd=u.rate;u.attackT=.32;u.action='attack';if(u.range>55){shots.push({x:u.x,y:u.y,target,damage:u.damage,team:u.team,life:1.5,color:u.def==='spark'?'#ffe66b':u.def==='shade'?'#d9c4ff':'#ff9b72'});}else target.hp-=u.damage;}}}); 
 towers.forEach(t=>{if(t.hp<=0)return;t.cd-=dt;if(t.cd>0)return;const target=units.filter(u=>u.team!==t.team&&u.hp>0&&Math.hypot(u.x-t.x,u.y-t.y)<t.range).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];if(target){t.cd=t.rate;shots.push({x:t.x,y:t.y,target,damage:t.damage,team:t.team,life:1.5,color:t.team?'#ffb06e':'#a8e8ff'});}});
 shots.forEach(s=>{if(!s.target||s.target.hp<=0){s.life=0;return;}const dx=s.target.x-s.x,dy=s.target.y-s.y,d=Math.hypot(dx,dy),step=420*dt;if(d<step+10){s.target.hp-=s.damage;s.target.flash=.14;s.target.action='hit';s.life=0;const tNow=performance.now();if(tNow-lastHitSound>105){playSound('hit');lastHitSound=tNow;}burst(s.target.x,s.target.y,s.color,4);}else{s.x+=dx/d*step;s.y+=dy/d*step;s.life-=dt;}});shots=shots.filter(s=>s.life>0);
 units=units.filter(u=>{if(u.hp<=0&&u.deadT<=0){burst(u.x,u.y,u.team?'#ff9c69':'#9bffb2',12);return false;}if(u.hp>0&&u.spawnT>0&&Math.random()<dt*5)particles.push({x:u.x,y:u.y+8,vx:rand(-15,15),vy:rand(-35,-8),life:.35,max:.35,color:'#e7ffd0',r:rand(2,4)});return true;});towers.forEach(t=>{if(t.hp<=0&&!t.dead){t.dead=true;crowns[t.team===0?1:0]++;playSound('crown');burst(t.x,t.y,'#ffdc8c',35);}});

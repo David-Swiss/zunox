@@ -386,7 +386,7 @@ $('timer').textContent=(doubleElixir?'⚡ ':'')+Math.floor(Math.max(0,clock)/60)
 function finish(winner){if(state!=='play')return;playSound(winner===playerTeam?'crown':'hit');state='end';$('result-title').textContent=winner===playerTeam?'SIEG!':'NIEDERLAGE';$('result-text').textContent=multiplayerMode?(winner===playerTeam?'Du hast das Online-Duell gewonnen!':'Dein Gegner hat dieses Duell gewonnen.'):(winner===0?'Stark gespielt! Du hast die gegnerische Arena erobert.':'Der Bot war diesmal stärker. Passe deine Kartenwahl an und versuche es erneut.');$('result').classList.remove('hidden');if(multiplayerMode&&mpRole==='host')mpSend('end',{winner});}
 
 function drawUnit(u){
- const team=u.team,main=team?'#c96b50':'#78bd65',light=team?'#ffd0a5':'#dfffc0',dark=team?'#713b35':'#315b39';
+ const team=u.team,ally=team===playerTeam,main=ally?'#78bd65':'#c96b50',light=ally?'#dfffc0':'#ffd0a5',dark=ally?'#315b39':'#713b35';
  const s=u.r/14,id=u.def,anim=u.anim||0,walking=u.action==='walk',attacking=u.action==='attack',dying=u.action==='death',spawning=u.action==='spawn';
  const stride=walking?Math.sin(anim*13):0,breath=Math.sin(anim*2.5)*.55,fade=dying?clamp((u.deadT||0)/.5,0,1):spawning?1-(u.spawnT||0):1;
  ctx.save();ctx.translate(u.x,u.y+(walking?Math.abs(stride)*1.1:breath));ctx.rotate(dying?(1-fade)*1.25:0);ctx.scale(s*(1+(walking?Math.abs(stride)*.025:0)),s*(1-(walking?Math.abs(stride)*.025:0)));ctx.scale(u.face||1,1);ctx.globalAlpha=fade;
@@ -531,7 +531,7 @@ ctx.fillStyle='#267c91';ctx.fillRect(0,452,W,56);ctx.fillStyle='#55bfd0';for(let
 [135,405].forEach(x=>{ctx.fillStyle='#b78b56';ctx.fillRect(x-39,440,78,80);ctx.fillStyle='#e3bd7e';ctx.fillRect(x-34,440,68,80);for(let y=448;y<520;y+=18){ctx.fillStyle='#8b633e';ctx.fillRect(x-35,y,70,3);}});
 // lane guides
 ctx.setLineDash([7,13]);ctx.strokeStyle='#e6f5c51b';ctx.lineWidth=2;[135,405].forEach(x=>{ctx.beginPath();ctx.moveTo(x,25);ctx.lineTo(x,935);ctx.stroke();});ctx.setLineDash([]);
-towers.forEach(t=>{const alive=t.hp>0;ctx.save();ctx.translate(t.x,t.y);ctx.fillStyle=t.team?'#713b36':'#315c9b';ctx.beginPath();ctx.arc(0,5,t.r+7,0,Math.PI*2);ctx.fill();ctx.fillStyle=alive?(t.team?'#d56b54':'#67a9e8'):'#515b55';ctx.beginPath();ctx.arc(0,0,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle=t.team?'#ffdfba':'#e2f3ff';ctx.fillRect(-5,-t.r-5,10,15);const barY=(t.team===1&&t.kind==='king')?t.r+10:-t.r-17;ctx.fillStyle='#06110d';ctx.fillRect(-t.r-5,barY,t.r*2+10,9);ctx.strokeStyle='#eaffdf';ctx.lineWidth=1.5;ctx.strokeRect(-t.r-5,barY,t.r*2+10,9);ctx.fillStyle=t.hp/t.max<.25?'#ff3434':(t.team?'#ff765e':'#a8ff72');ctx.fillRect(-t.r-3,barY+2,(t.r*2+6)*clamp(t.hp/t.max,0,1),5);ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(t.kind==='king'?'♛':'✦',0,5);ctx.fillStyle=t.team?'#f4b19a':'#c5e5ff';ctx.fillRect(-t.r*.55,-t.r*.25,t.r*1.1,3);ctx.fillStyle='#ffffff40';ctx.fillRect(-t.r*.65,-t.r*.75,t.r*1.3,3);ctx.strokeStyle=t.team?'#ffd1bd':'#d8efff';ctx.lineWidth=1.5;for(let k=-1;k<=1;k++)ctx.fillRect(k*9-3,-t.r-9,6,6);ctx.restore();});
+towers.forEach(t=>{const alive=t.hp>0;ctx.save();ctx.translate(t.x,t.y);ctx.fillStyle=t.team===playerTeam?'#315c9b':'#713b36';ctx.beginPath();ctx.arc(0,5,t.r+7,0,Math.PI*2);ctx.fill();ctx.fillStyle=alive?(t.team===playerTeam?'#67a9e8':'#d56b54'):'#515b55';ctx.beginPath();ctx.arc(0,0,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle=t.team===playerTeam?'#e2f3ff':'#ffdfba';ctx.fillRect(-5,-t.r-5,10,15);const barY=(t.team===1&&t.kind==='king')?t.r+10:-t.r-17;ctx.fillStyle='#06110d';ctx.fillRect(-t.r-5,barY,t.r*2+10,9);ctx.strokeStyle='#eaffdf';ctx.lineWidth=1.5;ctx.strokeRect(-t.r-5,barY,t.r*2+10,9);ctx.fillStyle=t.hp/t.max<.25?'#ff3434':(t.team===playerTeam?'#a8ff72':'#ff765e');ctx.fillRect(-t.r-3,barY+2,(t.r*2+6)*clamp(t.hp/t.max,0,1),5);ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(t.kind==='king'?'♛':'✦',0,5);ctx.fillStyle=t.team===playerTeam?'#c5e5ff':'#f4b19a';ctx.fillRect(-t.r*.55,-t.r*.25,t.r*1.1,3);ctx.fillStyle='#ffffff40';ctx.fillRect(-t.r*.65,-t.r*.75,t.r*1.3,3);ctx.strokeStyle=t.team===playerTeam?'#d8efff':'#ffd1bd';ctx.lineWidth=1.5;for(let k=-1;k<=1;k++)ctx.fillRect(k*9-3,-t.r-9,6,6);ctx.restore();});
 /* Figuren werden von Phaser gerendert. */
 shots.forEach(s=>{ctx.fillStyle=s.color;ctx.shadowBlur=10;ctx.shadowColor=s.color;ctx.beginPath();ctx.arc(s.x,s.y,5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;});
 particles.forEach(p=>{ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
@@ -549,7 +549,7 @@ if(window.Phaser){try{
     const g=this.figures;if(!g)return;g.clear();
     units.forEach(u=>{
      if(u.hp<=0&&u.deadT<=0)return;
-     const x=u.x,y=u.y+Math.sin(time/230+(u.anim||0))*.8,ally=u.team===0,id=u.def;
+     const x=u.x,y=u.y+Math.sin(time/230+(u.anim||0))*.8,ally=u.team===playerTeam,id=u.def;
      const k=Math.max(.8,Math.min(1.8,u.r/14));
      const body=ally?0x6eae65:0xb96850,trim=ally?0xdff4bd:0xffd0a5,edge=ally?0x315b39:0x713b35;
      const X=n=>x+n*k,Y=n=>y+n*k;

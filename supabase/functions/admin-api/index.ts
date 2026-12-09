@@ -407,13 +407,15 @@ Deno.serve(async (req) => {
       const audience = String(body.audience || "players");
       const questType = String(body.questType || "");
       const target = Number(body.target);
-      const rewardCoins = Number(body.rewardCoins || 0);\n      const periodType = String(body.periodType || "daily");
+      const rewardCoins = Number(body.rewardCoins || 0);
+      const periodType = String(body.periodType || "daily");
       const startsAt = body.startsAt ? new Date(body.startsAt) : new Date();
       const endsAt = body.endsAt ? new Date(body.endsAt) : null;
       const validTypes = audience === "players" ? ["play_sessions", "unique_games"] :
         audience === "team" ? ["staff_tickets", "staff_moderation"] : [];
       if (title.length < 3 || title.length > 80 || description.length < 3 || description.length > 240) throw new Error("Titel oder Beschreibung ist ungültig.");
-      if (!validTypes.includes(questType)) throw new Error("Ungültiger Quest-Typ.");\n      if (!["daily", "weekly", "once"].includes(periodType)) throw new Error("Ungültiger Quest-Rhythmus.");
+      if (!validTypes.includes(questType)) throw new Error("Ungültiger Quest-Typ.");
+      if (!["daily", "weekly", "once"].includes(periodType)) throw new Error("Ungültiger Quest-Rhythmus.");
       if (!Number.isInteger(target) || target < 1 || target > 100) throw new Error("Ziel muss zwischen 1 und 100 liegen.");
       if (!Number.isInteger(rewardCoins) || rewardCoins < 0 || rewardCoins > 100000 || (audience === "team" && rewardCoins !== 0)) throw new Error("Ungültige Coin-Belohnung.");
       if (!Number.isFinite(startsAt.getTime()) || (endsAt && (!Number.isFinite(endsAt.getTime()) || endsAt <= startsAt))) throw new Error("Ungültiger Quest-Zeitraum.");

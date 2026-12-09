@@ -185,6 +185,9 @@ const gameFocusChecks = [
   ["games/ballstorm/index.html", "aiming=false;state='paused';", "Ballstorm must cancel aiming when paused."],
   ["games/crystal-duel/js/main.js", 'addEventListener("blur",()=>{p.keys.clear();if(active)pauseGame()})', "Crystal Duel must clear input and pause on focus loss."],
   ["games/frontlines-1939/js/main.js", 'addEventListener("blur",pauseCampaignOnFocusLoss);', "Frontlines must save and pause the campaign on focus loss."],
+  ["games/ballstorm/index.html", "addEventListener('blur',()=>{if(state==='playing')togglePause()});", "Ballstorm must pause and cancel aiming when browser focus is lost."],
+  ["games/lost-kingdom/index.html", "addEventListener('blur',clearLostKingdomInput);", "Lost Kingdom must clear keyboard, joystick and camera input on focus loss."],
+  ["games/big-baba/index.html", "this._pauseOnFocusLoss=()=>this.pauseForTab();", "Big Baba must pause when browser focus is lost."],
 ];
 for (const [relative, required, message] of gameFocusChecks) {
   const file = path.join(root, relative);
@@ -199,7 +202,9 @@ for (const [relative, required, message] of gameFocusChecks) {
 const gameLifecycleChecks = [
   ["shooter/index.html", "playing=false;cancelReload();gun.rotation.x=0;clearMatchInputs();", "Rival Strike must stop reload timers and reset weapon state when paused."],
   ["farm/index.html", "stick.releasePointerCapture(stickId)", "Chicken Valley must release its touch-stick pointer capture on reset."],
-  ["games/crystal-duel/js/main.js", "pad.releasePointerCapture(moveId)", "Crystal Duel must release its mobile movement pointer capture on reset."]
+  ["games/crystal-duel/js/main.js", "pad.releasePointerCapture(moveId)", "Crystal Duel must release its mobile movement pointer capture on reset."],
+  ["games/big-baba/index.html", "document.removeEventListener('visibilitychange',this._pauseOnHidden);", "Big Baba must remove focus listeners when its scene shuts down."],
+  ["games/lost-kingdom/index.html", "document.addEventListener('visibilitychange',()=>{if(document.hidden)clearLostKingdomInput()});", "Lost Kingdom must clear held input when its tab is hidden."]
 ];
 for (const [relative, required, message] of gameLifecycleChecks) {
   const file = path.join(root, relative);

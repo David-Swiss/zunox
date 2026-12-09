@@ -98,6 +98,12 @@ async function questCards(audience: string, userId: string) {
   return cards;
 }
 
+async function staffRoleFor(userId: string) {
+  if (userId === ADMIN_USER_ID) return "owner";
+  const rows = await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(userId) + "&select=role&limit=1");
+  return rows[0]?.role === "mod" ? "mod" : rows[0]?.role === "owner" ? "owner" : "player";
+}
+
 async function requireAdmin(user: any) {
   if (user.id !== ADMIN_USER_ID) throw new Error("Kein Admin-Zugriff.");
 }
@@ -270,10 +276,13 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
     if (action === "rank-info" || action === "rank-heartbeat") {
-      const rank = await adminFetch("/rest/v1/rpc/zunox_rank_heartbeat", {
-        method: "POST", body: JSON.stringify({ p_user_id: user.id }),
-      });
-      return json({ ...rank, unlimitedCoins: user.id === ADMIN_USER_ID });
+      const [rank, staffRole] = await Promise.all([
+        adminFetch("/rest/v1/rpc/zunox_rank_heartbeat", {
+          method: "POST", body: JSON.stringify({ p_user_id: user.id }),
+        }),
+        staffRoleFor(user.id),
+      ]);
+      return json({ ...rank, staffRole, unlimitedCoins: user.id === ADMIN_USER_ID });
     }
     if (action === "game-reward") {
       const gameSlug = String(body.gameSlug || "").toLowerCase();
@@ -289,6 +298,32 @@ Deno.serve(async (req) => {
     }
     if (action === "rank-buy-coins") {
       return json({ error: "Käufliche Ränge wurden bei ZUNOX deaktiviert." }, 410);
+    }
+    if (action === "void-shop-data") {
+      const [walletRows, upgradeRows] = await Promise.all([
+        adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(user.id) + "&select=coins&limit=1"),
+        adminFetch("/rest/v1/zunox_void_upgrades?user_id=eq." + encodeURIComponent(user.id) + "&select=hull_level,regen_level,xp_level,magnet_level&limit=1"),
+      ]);
+      const row = upgradeRows[0] || {};
+      const unlimitedCoins = user.id === ADMIN_USER_ID;
+      const levels = { hull: Number(row.hull_level || 0), regen: Number(row.regen_level || 0), xp: Number(row.xp_level || 0), magnet: Number(row.magnet_level || 0) };
+      const catalog = [
+        { id: "hull", name: "Verstärkte Hülle", description: "+8 Start-Lebenspunkte pro Stufe.", basePrice: 300, maxLevel: 10, level: levels.hull },
+        { id: "regen", name: "Nano-Regeneration", description: "+0,12 Lebenspunkte pro Sekunde.", basePrice: 500, maxLevel: 5, level: levels.regen },
+        { id: "xp", name: "XP-Verstärker", description: "+5 % Erfahrung pro Stufe.", basePrice: 350, maxLevel: 10, level: levels.xp },
+        { id: "magnet", name: "Gravitations-Sammler", description: "+12 % Sammelradius pro Stufe.", basePrice: 250, maxLevel: 8, level: levels.magnet },
+      ].map(item => ({ ...item, price: unlimitedCoins ? 0 : item.basePrice * (item.level + 1) }));
+      return json({ coins: unlimitedCoins ? 9007199254740991 : Number(walletRows[0]?.coins || 0), unlimitedCoins, upgrades: levels, items: catalog, revivePrice: unlimitedCoins ? 0 : 600 });
+    }
+    if (action === "void-shop-buy" || action === "void-revive") {
+      const itemId = action === "void-revive" ? "revive" : String(body.itemId || "");
+      if (!["hull", "regen", "xp", "magnet", "revive"].includes(itemId)) throw new Error("Dieses Upgrade gibt es nicht.");
+      const runId = action === "void-revive" ? String(body.runId || "") : null;
+      if (action === "void-revive" && !/^[0-9a-f-]{36}$/i.test(runId || "")) throw new Error("Ungültige Run-ID.");
+      const purchase = await adminFetch("/rest/v1/rpc/zunox_void_shop_purchase", {
+        method: "POST", body: JSON.stringify({ p_user_id: user.id, p_item_id: itemId, p_run_id: runId }),
+      });
+      return json(purchase);
     }
     if (action === "market-catalog") {
       const [walletRows, items, inventory] = await Promise.all([
@@ -348,14 +383,11 @@ Deno.serve(async (req) => {
     }
 
     if (action === "quest-list") {
+      if (await staffRoleFor(user.id) !== "player") return json({ quests: [] });
       return json({ quests: await questCards("players", user.id) });
     }
     if (action === "team-quest-list") {
-      const roles = user.id === ADMIN_USER_ID ? [{ role: "owner" }] :
-        await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
-      const role = roles[0]?.role || "player";
-      if (role !== "owner" && role !== "mod") throw new Error("Team-Quests sind nur für Mods und Owner.");
-      return json({ quests: await questCards("team", user.id), role });
+      return json({ quests: [] });
     }
     if (action === "quest-claim") {
       const questId = String(body.questId || "");
@@ -363,11 +395,8 @@ Deno.serve(async (req) => {
       const rows = await adminFetch("/rest/v1/zunox_quests?id=eq." + encodeURIComponent(questId) + "&select=*&limit=1");
       const quest = rows[0];
       if (!quest || !quest.active || new Date(quest.starts_at) > new Date() || (quest.ends_at && new Date(quest.ends_at) <= new Date())) throw new Error("Diese Quest ist nicht mehr aktiv.");
-      if (quest.audience === "team") {
-        const roles = user.id === ADMIN_USER_ID ? [{ role: "owner" }] :
-          await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
-        if (!["owner", "mod"].includes(roles[0]?.role)) throw new Error("Kein Team-Zugriff.");
-      }
+      if (quest.audience !== "players") throw new Error("Diese Quest ist nicht verfügbar.");
+      if (await staffRoleFor(user.id) !== "player") throw new Error("Quests sind nur für normale Spieler verfügbar.");
       const period = questPeriod(quest);
       const progress = await questProgress(quest, user.id, period);
       if (progress < Number(quest.target)) throw new Error("Quest noch nicht abgeschlossen (" + progress + "/" + quest.target + ").");
@@ -387,7 +416,7 @@ Deno.serve(async (req) => {
       await requireAdmin(user);
       if (action === "quest-admin-data") {
         const [quests, claims] = await Promise.all([
-          adminFetch("/rest/v1/zunox_quests?select=*&order=created_at.desc&limit=200"),
+          adminFetch("/rest/v1/zunox_quests?audience=eq.players&select=*&order=created_at.desc&limit=200"),
           adminFetch("/rest/v1/zunox_quest_claims?select=quest_id&limit=5000"),
         ]);
         const counts = new Map<string, number>();
@@ -404,20 +433,19 @@ Deno.serve(async (req) => {
       }
       const title = String(body.title || "").trim();
       const description = String(body.description || "").trim();
-      const audience = String(body.audience || "players");
+      const audience = "players";
       const questType = String(body.questType || "");
       const target = Number(body.target);
       const rewardCoins = Number(body.rewardCoins || 0);
       const periodType = String(body.periodType || "daily");
       const startsAt = body.startsAt ? new Date(body.startsAt) : new Date();
       const endsAt = body.endsAt ? new Date(body.endsAt) : null;
-      const validTypes = audience === "players" ? ["play_sessions", "unique_games"] :
-        audience === "team" ? ["staff_tickets", "staff_moderation"] : [];
+      const validTypes = ["play_sessions", "unique_games"];
       if (title.length < 3 || title.length > 80 || description.length < 3 || description.length > 240) throw new Error("Titel oder Beschreibung ist ungültig.");
       if (!validTypes.includes(questType)) throw new Error("Ungültiger Quest-Typ.");
       if (!["daily", "weekly", "once"].includes(periodType)) throw new Error("Ungültiger Quest-Rhythmus.");
       if (!Number.isInteger(target) || target < 1 || target > 100) throw new Error("Ziel muss zwischen 1 und 100 liegen.");
-      if (!Number.isInteger(rewardCoins) || rewardCoins < 0 || rewardCoins > 100000 || (audience === "team" && rewardCoins !== 0)) throw new Error("Ungültige Coin-Belohnung.");
+      if (!Number.isInteger(rewardCoins) || rewardCoins < 0 || rewardCoins > 100000) throw new Error("Ungültige Coin-Belohnung.");
       if (!Number.isFinite(startsAt.getTime()) || (endsAt && (!Number.isFinite(endsAt.getTime()) || endsAt <= startsAt))) throw new Error("Ungültiger Quest-Zeitraum.");
       const payload = { title, description, audience, quest_type: questType, period_type: periodType, target, reward_coins: rewardCoins,
         active: body.active !== false, starts_at: startsAt.toISOString(), ends_at: endsAt?.toISOString() || null,

@@ -106,6 +106,10 @@ class GameScene extends Phaser.Scene{
   this.cameras.main.flash(350,210,255,170);this.events.once('shutdown',()=>{});
   this.input.keyboard.on('keydown-ESC',()=>this.togglePause());this.input.keyboard.on('keydown-P',()=>this.togglePause());
   this.input.keyboard.on('keydown-SPACE',()=>this.dash());
+  this.choiceIndex=0;
+  this.input.keyboard.on('keydown-ONE',()=>this.chooseUpgrade(0));this.input.keyboard.on('keydown-TWO',()=>this.chooseUpgrade(1));this.input.keyboard.on('keydown-THREE',()=>this.chooseUpgrade(2));
+  this.input.keyboard.on('keydown-LEFT',()=>this.moveChoice(-1));this.input.keyboard.on('keydown-RIGHT',()=>this.moveChoice(1));
+  this.input.keyboard.on('keydown-ENTER',()=>{if(this.choosing)this.chooseUpgrade(this.choiceIndex)});
   this.scale.on('pause',()=>this.pauseForTab());this.scale.on('resume',()=>{});
  }
  drawArena(){
@@ -213,6 +217,7 @@ class GameScene extends Phaser.Scene{
   if(this.paused)this.player.body.setVelocity(0,0);
  }
  pauseForTab(){if(!this.paused&&!this.choosing&&!this.finished)this.togglePause()}
+ moveChoice(dir){if(!this.choosing)return;this.choiceIndex=(this.choiceIndex+dir+3)%3;this.choiceCards.forEach((c,i)=>c.card.setStrokeStyle(i===this.choiceIndex?4:2,i===this.choiceIndex?0xd8ff83:0x85c65b));}
  chooseOptions(){
   const pool=CONFIG.UPGRADES.filter(u=>(this.upgrades[u.id]||0)<u.max);
   this.offers=Phaser.Utils.Array.Shuffle(pool).slice(0,3);

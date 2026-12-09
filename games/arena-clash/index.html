@@ -249,7 +249,7 @@ function makeTowers(){towers=[
 {id:'pR',team:0,x:415,y:780,hp:1100,max:1100,r:27,kind:'side',range:185,damage:38,rate:.85,cd:.7},
 {id:'pK',team:0,x:270,y:820,hp:1900,max:1900,r:36,kind:'king',range:205,damage:55,rate:.9,cd:.6}
 ];}
-function shuffleHand(){hand=[];const pool=deck.length===8?deck:cards.map((_,i)=>i);while(hand.length<4){let n=pool[Math.floor(Math.random()*pool.length)];if(!hand.includes(n))hand.push(n);}}
+function shuffleHand(){hand=[];const pool=deck;while(hand.length<4){let n=pool[Math.floor(Math.random()*pool.length)];if(!hand.includes(n))hand.push(n);}}
 function start(training=false){trainingMode=training;state='play';$('menu').classList.add('hidden');$('collection').classList.add('hidden');$('info-screen').classList.add('hidden');$('result').classList.add('hidden');units=[];shots=[];particles=[];elixir=5;enemyElixir=5;clock=180;selected=-1;crowns=[0,0];makeTowers();shuffleHand();renderHand();last=performance.now();requestAnimationFrame(loop);}
 function cardArt(id){
 const art={
@@ -292,7 +292,7 @@ function renderHand(){
 function refreshHandAvailability(){const root=$('hand');Array.from(root.children).forEach(b=>{const d=cards[Number(b.dataset.cardIndex)];if(d)b.disabled=state!=='play'||elixir<d.cost;});}
 function spawn(def,team,x,y){const d=cards.find(a=>a.id===def);for(let i=0;i<(d.count||1);i++)units.push({id:Math.random(),def:d.id,team,x:x+rand(-15,15),y:y+rand(-12,12),hp:d.hp,max:d.hp,damage:d.damage,range:d.range,speed:d.speed,rate:d.rate,cd:rand(0,.4),r:d.hp>300?19:13,slow:0,freeze:0,anim:rand(0,6),action:'spawn',spawnT:1,flash:0,attackT:0,face:team?1:-1,deadT:0});}
 function useCard(pos,x,y,team=0){const idx=team===0?hand[pos]:pos,d=cards[idx];if(!d|| (team===0&&elixir<d.cost))return;if(team===0)elixir-=d.cost;
-if(d.spell){const enemies=team===0?1:0;units.forEach(u=>{if(u.team===enemies&&Math.hypot(u.x-x,u.y-y)<(d.id==='meteor'?90:78)){u.hp-=d.damage;if(d.id==='roots')u.slow=3;if(d.id==='frost')u.freeze=2;}});towers.forEach(t=>{if(t.team===enemies&&Math.hypot(t.x-x,t.y-y)<(d.id==='meteor'?75:55))t.hp-=d.damage*(d.id==='meteor'?.55:.28);});burst(x,y,d.id==='meteor'?'#ff9b54':d.id==='frost'?'#a7edff':'#c4ff82',22);shake=5;}
+if(d.spell){const enemies=team===0?1:0,radius=d.id==='meteor'?90:d.id==='arrows'?105:78;units.forEach(u=>{if(u.team===enemies&&Math.hypot(u.x-x,u.y-y)<radius){u.hp-=d.damage;if(d.id==='roots'||d.id==='ice')u.slow=3;if(d.id==='frost'||d.id==='ice')u.freeze=2;}});towers.forEach(t=>{if(t.team===enemies&&Math.hypot(t.x-x,t.y-y)<(d.id==='meteor'?75:55))t.hp-=d.damage*(d.id==='meteor'?.55:.28);});burst(x,y,d.id==='meteor'?'#ff9b54':(['frost','ice'].includes(d.id)?'#a7edff':d.id==='arrows'?'#e9dfc5':'#c4ff82'),d.id==='arrows'?30:22);shake=5;}
 else spawn(d.id,team,x,y);
 if(team===0){hand[pos]=deck[Math.floor(Math.random()*deck.length)];selected=-1;updateHandSlot(pos);syncHandSelection();$('hint').textContent='Gut platziert! Deine Einheiten rücken vor.';}
 }

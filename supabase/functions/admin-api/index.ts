@@ -42,6 +42,42 @@ async function sendInboxMessage(recipientId: string, title: string, body: string
     body: JSON.stringify({ recipient_user_id: recipientId, sender_user_id: senderId, message_type: type, title, body }),
   });
 }
+
+async function questProgress(quest: any, userId: string) {
+  const from = encodeURIComponent(quest.starts_at);
+  const to = quest.ends_at ? "&created_at=lt." + encodeURIComponent(quest.ends_at) : "";
+  if (quest.audience === "players") {
+    const rows = await adminFetch("/rest/v1/zunox_game_reward_claims?user_id=eq." + encodeURIComponent(userId) +
+      "&created_at=gte." + from + to + "&select=game_slug,created_at&limit=5000");
+    const progress = quest.quest_type === "unique_games"
+      ? new Set(rows.map((x: any) => x.game_slug)).size : rows.length;
+    return Number(progress);
+  }
+  const actionFilter = quest.quest_type === "staff_tickets"
+    ? "ticket-status" : "warning,ban,mute";
+  const rows = await adminFetch("/rest/v1/admin_audit_log?admin_id=eq." + encodeURIComponent(userId) +
+    "&created_at=gte." + from + to + "&action=in.(" + actionFilter + ")&select=id&limit=5000");
+  return rows.length;
+}
+async function questCards(audience: string, userId: string) {
+  const now = encodeURIComponent(new Date().toISOString());
+  const quests = await adminFetch("/rest/v1/zunox_quests?audience=eq." + audience +
+    "&active=eq.true&starts_at=lte." + now + "&or=(ends_at.is.null,ends_at.gt." + now + ")&select=*&order=sort_order.asc,created_at.desc&limit=50");
+  const cards = [];
+  for (const quest of quests) {
+    const [progress, claims] = await Promise.all([
+      questProgress(quest, userId),
+      adminFetch("/rest/v1/zunox_quest_claims?quest_id=eq." + encodeURIComponent(quest.id) +
+        "&user_id=eq." + encodeURIComponent(userId) + "&select=id,claimed_at,awarded_coins&limit=1"),
+    ]);
+    const claimed = !!claims[0];
+    cards.push({ ...quest, progress: Math.min(Number(quest.target) || 0, progress),
+      rawProgress: progress, claimed, claim: claims[0] || null,
+      canClaim: !claimed && progress >= Number(quest.target) });
+  }
+  return cards;
+}
+
 async function requireAdmin(user: any) {
   if (user.id !== ADMIN_USER_ID) throw new Error("Kein Admin-Zugriff.");
 }
@@ -289,6 +325,93 @@ Deno.serve(async (req) => {
         method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ read_at: new Date().toISOString() }),
       });
       return json({ ok: true });
+    }
+
+    if (action === "quest-list") {
+      return json({ quests: await questCards("players", user.id) });
+    }
+    if (action === "team-quest-list") {
+      const roles = user.id === ADMIN_USER_ID ? [{ role: "owner" }] :
+        await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
+      const role = roles[0]?.role || "player";
+      if (role !== "owner" && role !== "mod") throw new Error("Team-Quests sind nur für Mods und Owner.");
+      return json({ quests: await questCards("team", user.id), role });
+    }
+    if (action === "quest-claim") {
+      const questId = String(body.questId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(questId)) throw new Error("Ungültige Quest.");
+      const rows = await adminFetch("/rest/v1/zunox_quests?id=eq." + encodeURIComponent(questId) + "&select=*&limit=1");
+      const quest = rows[0];
+      if (!quest || !quest.active || new Date(quest.starts_at) > new Date() || (quest.ends_at && new Date(quest.ends_at) <= new Date())) throw new Error("Diese Quest ist nicht mehr aktiv.");
+      if (quest.audience === "team") {
+        const roles = user.id === ADMIN_USER_ID ? [{ role: "owner" }] :
+          await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
+        if (!["owner", "mod"].includes(roles[0]?.role)) throw new Error("Kein Team-Zugriff.");
+      }
+      const progress = await questProgress(quest, user.id);
+      if (progress < Number(quest.target)) throw new Error("Quest noch nicht abgeschlossen (" + progress + "/" + quest.target + ").");
+      let awardedCoins = 0;
+      if (quest.audience === "players" && Number(quest.reward_coins) > 0) {
+        const multiplier = Number(await adminFetch("/rest/v1/rpc/zunox_coin_multiplier", {
+          method: "POST", body: JSON.stringify({ p_user_id: user.id }),
+        })) || 1;
+        awardedCoins = Math.round(Number(quest.reward_coins) * multiplier);
+      }
+      const result = await adminFetch("/rest/v1/rpc/zunox_quest_claim_reward", {
+        method: "POST", body: JSON.stringify({ p_quest_id: quest.id, p_user_id: user.id, p_awarded_coins: awardedCoins }),
+      });
+      return json({ ...result, questTitle: quest.title, progress, target: quest.target });
+    }
+    if (action === "quest-admin-data" || action === "quest-admin-save" || action === "quest-admin-delete") {
+      await requireAdmin(user);
+      if (action === "quest-admin-data") {
+        const [quests, claims] = await Promise.all([
+          adminFetch("/rest/v1/zunox_quests?select=*&order=created_at.desc&limit=200"),
+          adminFetch("/rest/v1/zunox_quest_claims?select=quest_id&limit=5000"),
+        ]);
+        const counts = new Map<string, number>();
+        for (const claim of claims) counts.set(claim.quest_id, (counts.get(claim.quest_id) || 0) + 1);
+        return json({ quests: quests.map((q: any) => ({ ...q, claimCount: counts.get(q.id) || 0 })) });
+      }
+      const questId = String(body.questId || "");
+      if (action === "quest-admin-delete") {
+        if (!/^[0-9a-f-]{36}$/i.test(questId)) throw new Error("Ungültige Quest.");
+        await adminFetch("/rest/v1/zunox_quests?id=eq." + encodeURIComponent(questId), {
+          method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ active: false }),
+        });
+        return json({ ok: true, archived: true });
+      }
+      const title = String(body.title || "").trim();
+      const description = String(body.description || "").trim();
+      const audience = String(body.audience || "players");
+      const questType = String(body.questType || "");
+      const target = Number(body.target);
+      const rewardCoins = Number(body.rewardCoins || 0);
+      const startsAt = body.startsAt ? new Date(body.startsAt) : new Date();
+      const endsAt = body.endsAt ? new Date(body.endsAt) : null;
+      const validTypes = audience === "players" ? ["play_sessions", "unique_games"] :
+        audience === "team" ? ["staff_tickets", "staff_moderation"] : [];
+      if (title.length < 3 || title.length > 80 || description.length < 3 || description.length > 240) throw new Error("Titel oder Beschreibung ist ungültig.");
+      if (!validTypes.includes(questType)) throw new Error("Ungültiger Quest-Typ.");
+      if (!Number.isInteger(target) || target < 1 || target > 100) throw new Error("Ziel muss zwischen 1 und 100 liegen.");
+      if (!Number.isInteger(rewardCoins) || rewardCoins < 0 || rewardCoins > 100000 || (audience === "team" && rewardCoins !== 0)) throw new Error("Ungültige Coin-Belohnung.");
+      if (!Number.isFinite(startsAt.getTime()) || (endsAt && (!Number.isFinite(endsAt.getTime()) || endsAt <= startsAt))) throw new Error("Ungültiger Quest-Zeitraum.");
+      const payload = { title, description, audience, quest_type: questType, target, reward_coins: rewardCoins,
+        active: body.active !== false, starts_at: startsAt.toISOString(), ends_at: endsAt?.toISOString() || null,
+        sort_order: Math.max(0, Math.min(999, Number(body.sortOrder) || 0)) };
+      let saved;
+      if (questId) {
+        if (!/^[0-9a-f-]{36}$/i.test(questId)) throw new Error("Ungültige Quest-ID.");
+        saved = await adminFetch("/rest/v1/zunox_quests?id=eq." + encodeURIComponent(questId) + "&select=*", {
+          method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(payload),
+        });
+      } else {
+        saved = await adminFetch("/rest/v1/zunox_quests?select=*", {
+          method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ ...payload, created_by: user.id }),
+        });
+      }
+      if (!Array.isArray(saved) || !saved.length) throw new Error("Quest konnte nicht gespeichert werden.");
+      return json({ ok: true, quest: saved[0] });
     }
     if (action === "team-access") {
       const roles = user.id === ADMIN_USER_ID ? [{ role: "owner" }] :

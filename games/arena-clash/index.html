@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#09151b">
+<title>Arena Clash — ZUNOX</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071218;color:#effff5;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#17352e,#071218 72%)}#shell{width:min(100vw,56.25vh);height:min(100vh,177.78vw);position:relative;overflow:hidden;background:#122b27;box-shadow:0 20px 90px #000b}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}.topline{display:flex;justify-content:space-between;align-items:center;padding:8px 5px;text-shadow:0 2px 5px #000}.brand{font-weight:1000;letter-spacing:1.5px;font-size:13px}.brand span{color:#b9ff68}.timer{font-weight:1000;font-variant-numeric:tabular-nums;background:#071812b8;border:1px solid #baff7045;border-radius:20px;padding:6px 13px}.status{font-size:10px;color:#e1f3df;text-align:right;font-weight:800}.bottom{display:flex;flex-direction:column;gap:8px;padding:0 1px 10px}.elixir-wrap{height:20px;border:1px solid #d5a9ff88;border-radius:20px;background:#170e27d9;overflow:hidden;position:relative}.elixir-fill{height:100%;width:50%;background:linear-gradient(90deg,#8c4bdb,#dc8bff);transition:width .15s}.elixir-label{position:absolute;inset:0;text-align:center;font-size:11px;font-weight:1000;text-shadow:0 1px 3px #000}.hand{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;pointer-events:auto}.card{height:93px;min-width:0;border:2px solid #b4d6bf;border-radius:10px;background:linear-gradient(160deg,#35594b,#172f2b);box-shadow:0 4px 12px #0008;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 3px;position:relative;cursor:pointer;touch-action:manipulation}.card.selected{border-color:#e9ff83;transform:translateY(-7px);box-shadow:0 0 0 2px #c4ff6b66,0 8px 18px #0009}.card:disabled{filter:brightness(.48);cursor:default}.cost{position:absolute;top:-7px;left:-5px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#a35be9;border:2px solid #f0d7ff;font-size:12px;font-weight:1000}.glyph{font-size:31px;line-height:1.1;filter:drop-shadow(0 3px 2px #0008)}.card strong{font-size:10px;line-height:1.1;text-align:center}.card small{font-size:8px;color:#d4e9d8}.hint{text-align:center;font-size:9px;color:#d2e7d8;text-shadow:0 1px 3px #000;min-height:12px}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#04100dc9;backdrop-filter:blur(6px);padding:22px;text-align:center}.panel{width:min(100%,390px);border:1px solid #8bd78c66;border-radius:18px;padding:25px 20px;background:linear-gradient(145deg,#1b3a30,#10221f);box-shadow:0 25px 80px #0009}.panel h1{font-size:34px;letter-spacing:-1.5px;margin:0 0 8px}.panel h1 span{color:#b9ff68}.panel p{font-size:13px;color:#c0d6c8;line-height:1.55}.start{border:0;border-radius:11px;padding:13px 25px;background:#b9ff68;color:#142216;font-size:14px;font-weight:1000;cursor:pointer;margin-top:12px}.sub{font-size:10px!important;color:#91b3a1!important;margin-top:16px}.hidden{display:none!important}@media(max-height:680px){.card{height:75px}.glyph{font-size:25px}.bottom{gap:5px}.panel{padding:18px}.panel h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div id="shell">
+<canvas id="game" width="540" height="960" aria-label="Arena Clash Spielfeld"></canvas>
+<div id="hud">
+ <div class="topline"><div class="brand">ZUNOX <span>ARENA CLASH</span></div><div class="timer" id="timer">03:00</div><div class="status" id="score">DEINE KRONEN 0 · BOT 0</div></div>
+ <div class="bottom"><div class="hint" id="hint">Karte wählen und auf deiner Spielfeldhälfte platzieren.</div><div class="elixir-wrap"><div class="elixir-fill" id="elixir-fill"></div><div class="elixir-label" id="elixir-label">5 / 10 ESSENZ</div></div><div class="hand" id="hand"></div></div>
+</div>
+<div class="overlay" id="intro"><div class="panel"><div class="brand">ZUNOX <span>ORIGINAL GAME</span></div><h1>ARENA <span>CLASH</span></h1><p>Ein taktischer Echtzeit-Kampf! Spiele Einheiten und Zauber, verteidige deine Türme und zerstöre den gegnerischen Kronenturm.</p><p><b>Steuerung:</b> Karte antippen, danach auf deiner Hälfte platzieren. Auf dem iPad einfach mit dem Finger spielen.</p><button class="start" id="start">KAMPF STARTEN</button><p class="sub">12 eigene Karten · Bot-Gegner · 3 Minuten · Für Touch & Maus</p></div></div>
+<div class="overlay hidden" id="result"><div class="panel"><div class="brand">ZUNOX <span>ARENA CLASH</span></div><h1 id="result-title">SIEG!</h1><p id="result-text"></p><button class="start" id="again">NOCHMAL SPIELEN</button><p class="sub"><a href="../../index.html" style="color:#b9ff68">← Zurück zu ZUNOX</a></p></div></div>
+</div>
+<script>
+(()=>{'use strict';
+const c=document.getElementById('game'),ctx=c.getContext('2d'),W=540,H=960;
+const $=id=>document.getElementById(id);
+const cards=[
+{id:'guard',name:'Waldwächter',cost:3,glyph:'🛡️',hp:175,damage:32,range:25,speed:37,rate:.9,count:2,desc:'Nahkampf'},
+{id:'spark',name:'Funkenmagier',cost:4,glyph:'✨',hp:105,damage:58,range:145,speed:27,rate:1.25,count:1,desc:'Fernkampf'},
+{id:'runner',name:'Sturmläufer',cost:3,glyph:'⚡',hp:115,damage:42,range:24,speed:66,rate:.7,count:1,desc:'Schnell'},
+{id:'rock',name:'Felskoloss',cost:5,glyph:'🪨',hp:560,damage:65,range:27,speed:17,rate:1.5,count:1,desc:'Tank · Türme'},
+{id:'shade',name:'Schattenbogner',cost:3,glyph:'🏹',hp:92,damage:38,range:155,speed:24,rate:1.1,count:2,desc:'Fernkampf'},
+{id:'dragon',name:'Glutdrache',cost:5,glyph:'🐉',hp:230,damage:62,range:115,speed:25,rate:1.35,count:1,desc:'Flächenschaden'},
+{id:'healer',name:'Lichtheilerin',cost:4,glyph:'💚',hp:155,damage:18,range:110,speed:22,rate:1.2,count:1,desc:'Unterstützung'},
+{id:'beetle',name:'Eisenkäfer',cost:2,glyph:'🪲',hp:125,damage:28,range:23,speed:32,rate:.8,count:2,desc:'Günstig'},
+{id:'thunder',name:'Donnerschlag',cost:4,glyph:'🌩️',spell:true,damage:145,desc:'Gebietsschaden'},
+{id:'roots',name:'Wurzelkreis',cost:3,glyph:'🌿',spell:true,damage:75,desc:'Verlangsamt'},
+{id:'frost',name:'Frostwelle',cost:3,glyph:'❄️',spell:true,damage:55,desc:'Einfrieren'},
+{id:'meteor',name:'Meteor',cost:5,glyph:'☄️',spell:true,damage:235,desc:'Starker Einschlag'}
+];
+let state='intro',units=[],shots=[],particles=[],towers=[],elixir=5,enemyElixir=5,clock=180,selected=-1,hand=[],cycle=0,spawnBot=3,botThink=2,last=0,shake=0,crowns=[0,0];
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function makeTowers(){towers=[
+{id:'eL',team:1,x:125,y:180,hp:1100,max:1100,r:27,kind:'side',range:185,damage:38,rate:.85,cd:.4},
+{id:'eR',team:1,x:415,y:180,hp:1100,max:1100,r:27,kind:'side',range:185,damage:38,rate:.85,cd:.8},
+{id:'eK',team:1,x:270,y:83,hp:1900,max:1900,r:36,kind:'king',range:205,damage:55,rate:.9,cd:.5},
+{id:'pL',team:0,x:125,y:780,hp:1100,max:1100,r:27,kind:'side',range:185,damage:38,rate:.85,cd:.3},
+{id:'pR',team:0,x:415,y:780,hp:1100,max:1100,r:27,kind:'side',range:185,damage:38,rate:.85,cd:.7},
+{id:'pK',team:0,x:270,y:877,hp:1900,max:1900,r:36,kind:'king',range:205,damage:55,rate:.9,cd:.6}
+];}
+function shuffleHand(){hand=[];while(hand.length<4){let n=Math.floor(Math.random()*cards.length);if(!hand.includes(n))hand.push(n);}}
+function start(){state='play';$('intro').classList.add('hidden');$('result').classList.add('hidden');units=[];shots=[];particles=[];elixir=5;enemyElixir=5;clock=180;selected=-1;crowns=[0,0];makeTowers();shuffleHand();renderHand();last=performance.now();requestAnimationFrame(loop);}
+function renderHand(){const root=$('hand');root.innerHTML='';hand.forEach((idx,pos)=>{const d=cards[idx],b=document.createElement('button');b.className='card'+(selected===pos?' selected':'');b.innerHTML='<span class="cost">'+d.cost+'</span><span class="glyph">'+d.glyph+'</span><strong>'+d.name+'</strong><small>'+d.desc+'</small>';b.disabled=state!=='play'||elixir<d.cost;b.addEventListener('click',()=>{if(elixir<d.cost)return;selected=selected===pos?-1:pos;renderHand();$('hint').textContent=selected<0?'Karte abgewählt.':'Jetzt deine Spielfeldhälfte antippen.';});root.appendChild(b);});}
+function spawn(def,team,x,y){const d=cards.find(a=>a.id===def);for(let i=0;i<(d.count||1);i++)units.push({id:Math.random(),def:d.id,team,x:x+rand(-15,15),y:y+rand(-12,12),hp:d.hp,max:d.hp,damage:d.damage,range:d.range,speed:d.speed,rate:d.rate,cd:rand(0,.4),r:d.hp>300?19:13,slow:0,freeze:0});}
+function useCard(pos,x,y,team=0){const idx=hand[pos],d=cards[idx];if(!d|| (team===0&&elixir<d.cost))return;if(team===0)elixir-=d.cost;
+if(d.spell){const enemies=team===0?1:0;units.forEach(u=>{if(u.team===enemies&&Math.hypot(u.x-x,u.y-y)<(d.id==='meteor'?90:78)){u.hp-=d.damage;if(d.id==='roots')u.slow=3;if(d.id==='frost')u.freeze=2;}});towers.forEach(t=>{if(t.team===enemies&&Math.hypot(t.x-x,t.y-y)<(d.id==='meteor'?75:55))t.hp-=d.damage*(d.id==='meteor'?.55:.28);});burst(x,y,d.id==='meteor'?'#ff9b54':d.id==='frost'?'#a7edff':'#c4ff82',22);shake=5;}
+else spawn(d.id,team,x,y);
+if(team===0){hand.splice(pos,1);hand.push(Math.floor(Math.random()*cards.length));selected=-1;renderHand();$('hint').textContent='Gut platziert! Deine Einheiten rücken vor.';}
+}
+function burst(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-90,90),vy:rand(-90,90),life:rand(.25,.65),max:.65,color,r:rand(2,5)});}
+function nearestTarget(u){let candidates=units.filter(v=>v.team!==u.team&&v.hp>0);let best=null,bd=1e9;candidates.forEach(v=>{let d=Math.hypot(v.x-u.x,v.y-u.y);if(d<bd){best=v;bd=d;}});if(best&&bd<u.range+u.r+best.r+10)return best;
+const enemyT=towers.filter(t=>t.team!==u.team&&t.hp>0);enemyT.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));return enemyT[0]||null;}
+function update(dt){clock-=dt;elixir=Math.min(10,elixir+dt*.42);enemyElixir=Math.min(10,enemyElixir+dt*.42);botThink-=dt;if(botThink<=0){botThink=rand(2.3,4.3);const affordable=cards.filter(d=>!d.spell&&d.cost<=enemyElixir);if(affordable.length){const d=affordable[Math.floor(Math.random()*affordable.length)];enemyElixir-=d.cost;const x=Math.random()<.5?160:380;spawn(d.id,1,x,rand(270,410));}else if(enemyElixir>=4){enemyElixir-=4;useCard(cards.findIndex(d=>d.id==='thunder'),0,rand(550,690),1);}}
+units.forEach(u=>{if(u.hp<=0)return;u.cd-=dt;u.slow=Math.max(0,u.slow-dt);u.freeze=Math.max(0,u.freeze-dt);const target=nearestTarget(u);if(!target)return;const dx=target.x-u.x,dy=target.y-u.y,dist=Math.hypot(dx,dy),reach=u.range+(target.r||20);if(dist>reach){if(u.freeze<=0){const sp=u.speed*(u.slow>0?.48:1);u.x+=dx/(dist||1)*sp*dt;u.y+=dy/(dist||1)*sp*dt;}}else if(u.cd<=0){u.cd=u.rate;if(u.def==='healer'){const friend=units.filter(v=>v.team===u.team&&v.hp<v.max&&v.id!==u.id).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(friend){friend.hp=Math.min(friend.max,friend.hp+45);burst(friend.x,friend.y,'#9affbb',5);}else target.hp-=u.damage;}else if(u.range>55){shots.push({x:u.x,y:u.y,target,damage:u.damage,team:u.team,life:1.5,color:u.def==='spark'?'#ffe66b':u.def==='shade'?'#d9c4ff':'#ff9b72'});}else target.hp-=u.damage;}}); 
+towers.forEach(t=>{if(t.hp<=0)return;t.cd-=dt;if(t.cd>0)return;const target=units.filter(u=>u.team!==t.team&&u.hp>0&&Math.hypot(u.x-t.x,u.y-t.y)<t.range).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];if(target){t.cd=t.rate;shots.push({x:t.x,y:t.y,target,damage:t.damage,team:t.team,life:1.5,color:t.team?'#ffb06e':'#a8e8ff'});}});
+shots.forEach(s=>{if(!s.target||s.target.hp<=0){s.life=0;return;}const dx=s.target.x-s.x,dy=s.target.y-s.y,d=Math.hypot(dx,dy),step=420*dt;if(d<step+10){s.target.hp-=s.damage;s.life=0;burst(s.target.x,s.target.y,s.color,4);}else{s.x+=dx/d*step;s.y+=dy/d*step;s.life-=dt;}});shots=shots.filter(s=>s.life>0);
+units=units.filter(u=>{if(u.hp<=0){burst(u.x,u.y,u.team?'#ff9c69':'#9bffb2',8);return false;}return true;});towers.forEach(t=>{if(t.hp<=0&&!t.dead){t.dead=true;crowns[t.team===0?1:0]++;burst(t.x,t.y,'#ffdc8c',35);}});
+particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;});particles=particles.filter(p=>p.life>0);
+if(towers.find(t=>t.id==='pK').hp<=0)finish(1);else if(towers.find(t=>t.id==='eK').hp<=0)finish(0);else if(clock<=0){const hp=t=>towers.filter(x=>x.team===t).reduce((a,b)=>a+Math.max(0,b.hp),0);finish(hp(0)>=hp(1)?0:1);}
+$('timer').textContent=Math.floor(Math.max(0,clock)/60).toString().padStart(2,'0')+':'+Math.floor(Math.max(0,clock)%60).toString().padStart(2,'0');$('score').textContent='DEINE KRONEN '+crowns[0]+' · BOT '+crowns[1];$('elixir-fill').style.width=(elixir*10)+'%';$('elixir-label').textContent=elixir.toFixed(1)+' / 10 ESSENZ';if(Math.random()<.08)renderHand();}
+function finish(winner){if(state!=='play')return;state='end';$('result-title').textContent=winner===0?'SIEG!':'NIEDERLAGE';$('result-text').textContent=winner===0?'Stark gespielt! Du hast die gegnerische Arena erobert.':'Der Bot war diesmal stärker. Passe deine Kartenwahl an und versuche es erneut.';$('result').classList.remove('hidden');}
+function draw(){ctx.save();if(shake>0){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.86;}
+const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#345b48');g.addColorStop(.48,'#2d6049');g.addColorStop(.52,'#27543f');g.addColorStop(1,'#345b48');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+// turf stripes and edge
+for(let y=0;y<H;y+=42){ctx.fillStyle=y%84===0?'#ffffff08':'#001a1008';ctx.fillRect(0,y,W,21);}
+ctx.strokeStyle='#b9e58b40';ctx.lineWidth=5;ctx.strokeRect(10,10,W-20,H-20);
+// river
+ctx.fillStyle='#267c91';ctx.fillRect(0,452,W,56);ctx.fillStyle='#55bfd0';for(let x=0;x<W;x+=38){ctx.fillRect(x,462+(x%3)*5,20,2);}
+[135,405].forEach(x=>{ctx.fillStyle='#b78b56';ctx.fillRect(x-39,440,78,80);ctx.fillStyle='#e3bd7e';ctx.fillRect(x-34,440,68,80);for(let y=448;y<520;y+=18){ctx.fillStyle='#8b633e';ctx.fillRect(x-35,y,70,3);}});
+// lane guides
+ctx.setLineDash([7,13]);ctx.strokeStyle='#e6f5c51b';ctx.lineWidth=2;[135,405].forEach(x=>{ctx.beginPath();ctx.moveTo(x,25);ctx.lineTo(x,935);ctx.stroke();});ctx.setLineDash([]);
+towers.forEach(t=>{const alive=t.hp>0;ctx.save();ctx.translate(t.x,t.y);ctx.fillStyle=t.team?'#713b36':'#315c9b';ctx.beginPath();ctx.arc(0,5,t.r+7,0,Math.PI*2);ctx.fill();ctx.fillStyle=alive?(t.team?'#d56b54':'#67a9e8'):'#515b55';ctx.beginPath();ctx.arc(0,0,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle=t.team?'#ffdfba':'#e2f3ff';ctx.fillRect(-5,-t.r-5,10,15);ctx.fillStyle='#102019';ctx.fillRect(-t.r,-t.r-15,t.r*2,6);ctx.fillStyle=t.team?'#ff896b':'#9be3ff';ctx.fillRect(-t.r,-t.r-15,t.r*2*clamp(t.hp/t.max,0,1),6);ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(t.kind==='king'?'♛':'✦',0,5);ctx.restore();});
+units.forEach(u=>{ctx.save();ctx.translate(u.x,u.y);ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,u.r*.8,u.r*1.1,u.r*.55,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=u.team?'#d76e52':'#8edc83';ctx.beginPath();ctx.arc(0,0,u.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=u.team?'#ffd0a5':'#e5ffd1';ctx.lineWidth=2;ctx.stroke();const d=cards.find(a=>a.id===u.def);ctx.font=(u.r>16?'21':'17')+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.glyph,0,1);ctx.fillStyle='#07140f';ctx.fillRect(-u.r,-u.r-7,u.r*2,4);ctx.fillStyle='#aaff7c';ctx.fillRect(-u.r,-u.r-7,u.r*2*clamp(u.hp/u.max,0,1),4);ctx.restore();});
+shots.forEach(s=>{ctx.fillStyle=s.color;ctx.shadowBlur=10;ctx.shadowColor=s.color;ctx.beginPath();ctx.arc(s.x,s.y,5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;});
+particles.forEach(p=>{ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
+if(selected>=0){ctx.fillStyle='#c8ff7d12';ctx.fillRect(0,490,W,460);ctx.strokeStyle='#d5ff8a77';ctx.setLineDash([8,8]);ctx.strokeRect(14,505,W-28,438);ctx.setLineDash([]);}
+ctx.restore();}
+function loop(now){if(state!=='play')return;const dt=Math.min(.035,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(loop);}
+function point(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+c.addEventListener('pointerdown',e=>{if(state!=='play'||selected<0)return;e.preventDefault();const p=point(e);if(p.y<490){$('hint').textContent='Platziere Einheiten auf deiner unteren Spielfeldhälfte.';return;}useCard(selected,p.x,clamp(p.y,525,930));});
+$('start').addEventListener('click',start);$('again').addEventListener('click',start);
+draw();
+})();
+</script>
+</body></html>

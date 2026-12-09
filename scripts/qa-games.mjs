@@ -265,6 +265,58 @@ for (const relative of ["admin.html", "mod.html", "tickets.html", "recover.html"
     errors.push("Private page must be marked noindex: " + relative);
   }
 }
+
+const adminFile = path.join(root, "admin.html");
+if (fs.existsSync(adminFile)) {
+  const admin = fs.readFileSync(adminFile, "utf8");
+  const adminChecks = [
+    ['class="admin-nav-more"', "Admin Center must group secondary navigation links."],
+    ['id="toggle-admin-panels"', "Admin Center must provide a global section-collapse control."],
+    ["function initAdminPanels()", "Admin Center must initialize accessible collapsible sections."],
+    ['aria-label="Admin-Bereiche"', "Admin Center navigation must have an accessible label."],
+    ['class="admin-nav-submenu"', "Admin Center secondary navigation submenu is missing."]
+  ];
+  for (const [needle, message] of adminChecks) {
+    if (!admin.includes(needle)) errors.push(message);
+  }
+  const collapsible = ["messages", "rank-data", "staff", "quests", "player-list", "tickets", "audit"];
+  for (const id of collapsible) {
+    if (!new RegExp('<section[^>]*id="' + id + '"').test(admin)) {
+      errors.push("Admin Center is missing collapsible section: " + id);
+    }
+  }
+}
+if (portalSource) {
+  const registry = portalSource.match(/const GAMES=\[([\s\S]*?)\n\];/);
+  const entries = registry ? [...registry[1].matchAll(/\{[^{}]*?title:'([^']+)'[^{}]*?path:'([^']+)'[^{}]*?\}/g)] : [];
+  for (const entry of entries) {
+    const [, title, gamePath] = entry;
+    const gameFile = path.join(root, gamePath, "index.html");
+    if (!fs.existsSync(gameFile)) continue;
+    const page = fs.readFileSync(gameFile, "utf8");
+    if (!/<meta[^>]+name=["']viewport["']/i.test(page)) {
+      errors.push("Game page is missing a mobile viewport declaration: " + title);
+    }
+    if (!/@media\s*\(/i.test(page)) {
+      errors.push("Game page is missing responsive CSS breakpoints: " + title);
+    }
+    if (!/touch-action\s*:/i.test(page)) {
+      errors.push("Game page is missing an explicit touch-action rule: " + title);
+    }
+  }
+}
+const mobilePlanFile = path.join(root, "QA", "IPAD-TESTPLAN.md");
+if (!fs.existsSync(mobilePlanFile)) {
+  errors.push("Manual iPad test plan is missing: QA/IPAD-TESTPLAN.md");
+} else {
+  const plan = fs.readFileSync(mobilePlanFile, "utf8");
+  const registry = portalSource.match(/const GAMES=\[([\s\S]*?)\n\];/);
+  const entries = registry ? [...registry[1].matchAll(/\{[^{}]*?title:'([^']+)'[^{}]*?path:'([^']+)'[^{}]*?\}/g)] : [];
+  for (const entry of entries) {
+    if (!plan.includes(entry[1])) errors.push("iPad test plan is missing game: " + entry[1]);
+  }
+}
+
 console.log("ZUNOX game QA: " + htmlFiles.length + " HTML pages, " + jsFiles.length + " JavaScript files checked.");
 if (errors.length) {
   console.error("Found " + errors.length + " issue(s):");

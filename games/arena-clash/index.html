@@ -7,6 +7,30 @@
 <title>Arena Clash — ZUNOX</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071218;color:#effff5;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#17352e,#071218 72%)}#shell{width:min(100vw,56.25dvh);height:min(100dvh,177.78vw);position:relative;overflow:hidden;background:#122b27;box-shadow:0 20px 90px #000b}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:calc(5px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))}.topline{display:flex;justify-content:space-between;align-items:center;padding:8px 5px;text-shadow:0 2px 5px #000}.brand{font-weight:1000;letter-spacing:1.5px;font-size:13px}.brand span{color:#b9ff68}.timer{font-weight:1000;font-variant-numeric:tabular-nums;background:#071812b8;border:1px solid #baff7045;border-radius:20px;padding:6px 13px}.status{font-size:10px;color:#e1f3df;text-align:right;font-weight:800}.bottom{display:flex;flex-direction:column;gap:8px;padding:0 1px 2px;flex-shrink:0}.elixir-wrap{height:20px;border:1px solid #d5a9ff88;border-radius:20px;background:#170e27d9;overflow:hidden;position:relative}.elixir-fill{height:100%;width:50%;background:linear-gradient(90deg,#8c4bdb,#dc8bff);transition:width .15s}.elixir-label{position:absolute;inset:0;text-align:center;font-size:11px;font-weight:1000;text-shadow:0 1px 3px #000}.hand{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;pointer-events:auto}.card{height:93px;min-width:0;border:2px solid #b4d6bf;border-radius:10px;background:linear-gradient(160deg,#35594b,#172f2b);box-shadow:0 4px 12px #0008;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 3px;position:relative;cursor:pointer;touch-action:manipulation}.card.selected{border-color:#e9ff83;transform:translateY(-7px);box-shadow:0 0 0 2px #c4ff6b66,0 8px 18px #0009}.card:disabled{filter:brightness(.48);cursor:default}.cost{position:absolute;top:-7px;left:-5px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#a35be9;border:2px solid #f0d7ff;font-size:12px;font-weight:1000}.card-art{width:58px;height:43px;display:block;filter:drop-shadow(0 3px 2px #0009);overflow:visible}.card-art svg{width:100%;height:100%;display:block}.card strong{font-size:10px;line-height:1.1;text-align:center}.card small{font-size:8px;color:#d4e9d8}.hint{text-align:center;font-size:9px;color:#d2e7d8;text-shadow:0 1px 3px #000;min-height:12px}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#04100dc9;backdrop-filter:blur(6px);padding:22px;text-align:center}.panel{width:min(100%,390px);border:1px solid #8bd78c66;border-radius:18px;padding:25px 20px;background:linear-gradient(145deg,#1b3a30,#10221f);box-shadow:0 25px 80px #0009}.panel h1{font-size:34px;letter-spacing:-1.5px;margin:0 0 8px}.panel h1 span{color:#b9ff68}.panel p{font-size:13px;color:#c0d6c8;line-height:1.55}.start{border:0;border-radius:11px;padding:13px 25px;background:#b9ff68;color:#142216;font-size:14px;font-weight:1000;cursor:pointer;margin-top:12px}.sub{font-size:10px!important;color:#91b3a1!important;margin-top:16px}.hidden{display:none!important}@media(max-height:680px){.card{height:75px}.bottom{gap:5px}.panel{padding:18px}.panel h1{font-size:28px}}
+
+/* Main menu + collection */
+#menu,#collection,#info-screen{position:absolute;inset:0;z-index:5;overflow:auto;background:radial-gradient(ellipse at 50% 25%,#294f43 0%,#142c28 48%,#081713 100%);padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));}
+#menu:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;background:radial-gradient(ellipse at 18% 18%,#c6eaa022 0 2px,transparent 3px),radial-gradient(ellipse at 78% 32%,#d8f6c522 0 2px,transparent 3px),linear-gradient(180deg,transparent 0 57%,#050f0d 57% 100%);}
+.menu-cloud{position:absolute;width:170px;height:35px;border-radius:50%;background:#c6e8d00b;filter:blur(8px);animation:cloud-drift 18s linear infinite;pointer-events:none}.menu-cloud.one{top:15%;left:-180px}.menu-cloud.two{top:31%;left:-180px;animation-duration:26s;animation-delay:-9s}
+@keyframes cloud-drift{to{transform:translateX(850px)}}
+.menu-wrap{position:relative;z-index:1;max-width:470px;margin:auto;min-height:100%;display:flex;flex-direction:column;gap:13px}
+.menu-brand{text-align:center;padding:8px 0 2px;animation:logo-in .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes logo-in{from{opacity:0;transform:translateY(-24px) scale(.92)}to{opacity:1;transform:none}}
+.menu-brand .eyebrow{font-size:10px;letter-spacing:4px;color:#b5d8bd;font-weight:900}.menu-brand h1{margin:1px 0;font-size:clamp(36px,10vw,54px);font-weight:1000;letter-spacing:-2px;text-shadow:0 5px 0 #10241d,0 0 28px #a8ff6b55}.menu-brand h1 span{color:#bdff75}
+.menu-arena{height:116px;position:relative;overflow:hidden;border-bottom:2px solid #8fbf7866;background:linear-gradient(180deg,#6d9a8333,#132e29 80%);border-radius:15px 15px 5px 5px}
+.menu-arena:before{content:"";position:absolute;left:-5%;right:-5%;bottom:0;height:37px;background:linear-gradient(160deg,#557c4c,#244c38);clip-path:polygon(0 48%,18% 25%,31% 42%,48% 10%,66% 35%,82% 18%,100% 42%,100% 100%,0 100%)}
+.menu-tower{position:absolute;bottom:25px;width:43px;height:67px;background:linear-gradient(90deg,#526d68,#9db6a2 45%,#3e5b53);border:2px solid #b4c9a4;border-radius:7px 7px 2px 2px;box-shadow:0 7px 12px #0007}.menu-tower:before{content:"";position:absolute;left:-5px;right:-5px;top:-11px;height:15px;background:repeating-linear-gradient(90deg,#c2c9a6 0 8px,#526c61 8px 12px);border:1px solid #d7dfb7}.menu-tower.left{left:17%}.menu-tower.right{right:17%;height:57px}.menu-hero{position:absolute;bottom:24px;left:50%;width:43px;height:64px;transform:translateX(-50%);filter:drop-shadow(0 5px 4px #0009);animation:hero-idle 2.4s ease-in-out infinite}.menu-hero:before{content:"";position:absolute;left:9px;top:16px;width:25px;height:34px;border-radius:9px 9px 5px 5px;background:linear-gradient(100deg,#315f47,#9dc77a 55%,#244536);border:2px solid #c3d99b}.menu-hero:after{content:"";position:absolute;left:13px;top:2px;width:19px;height:19px;border-radius:50%;background:linear-gradient(135deg,#f4d5a0,#8b6545);border:2px solid #e7c98b;box-shadow:0 0 0 4px #d5e9c522}
+@keyframes hero-idle{50%{transform:translateX(-50%) translateY(-4px) scale(1.025)}}
+.menu-figures{position:absolute;inset:0;pointer-events:none}.menu-figure{position:absolute;bottom:23px;width:28px;height:45px;border-radius:8px 8px 4px 4px;background:linear-gradient(100deg,#5b5b79,#b7a7d5 50%,#37364e);animation:hero-idle 2s ease-in-out infinite}.menu-figure:before{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#d8b28e;top:-9px;left:7px}.menu-figure.f1{left:34%;animation-delay:-.7s}.menu-figure.f2{right:33%;background:linear-gradient(90deg,#8e4d3d,#d78a55,#663a31);animation-delay:-1.3s}
+.menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.menu-btn{min-height:64px;border:1px solid #8ebf8870;border-radius:13px;background:linear-gradient(145deg,#315a48,#17352d);color:#f2ffe9;font-size:15px;font-weight:950;letter-spacing:.3px;box-shadow:0 5px 0 #0b1d17,0 9px 18px #0005;transition:transform .14s,box-shadow .14s,border-color .14s;touch-action:manipulation}.menu-btn.primary{grid-column:1/-1;background:linear-gradient(135deg,#c6ff7a,#78c75d);color:#132417;font-size:20px;min-height:70px}.menu-btn.active,.menu-btn:focus-visible{outline:none;border-color:#eaff9b;transform:scale(1.035);box-shadow:0 0 0 2px #d6ff8b66,0 0 22px #b9ff6866,0 5px 0 #0b1d17}.menu-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #8ebf884d;border-radius:12px;padding:9px 12px;background:#0a1c18c9;font-size:12px;font-weight:800}.difficulty{display:flex;align-items:center;gap:10px}.difficulty button,.small-btn{border:1px solid #a8d88b88;border-radius:8px;background:#294b3b;color:#eaffd9;padding:7px 12px;font-weight:900;min-width:36px;min-height:36px}.deck-strip{display:flex;gap:5px;justify-content:center}.deck-mini{flex:1;max-width:48px;height:52px;border:1px solid #a8c89b;border-radius:7px;background:linear-gradient(150deg,#456b50,#1b382f);display:grid;place-items:center;overflow:hidden}.deck-mini .card-art{width:38px;height:32px}.deck-caption{text-align:center;color:#b7d0bc;font-size:10px;font-weight:800;letter-spacing:1px}
+#collection{z-index:7;background:linear-gradient(160deg,#142e28,#071512);display:flex;flex-direction:column;gap:12px}
+.collection-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.collection-head h2{font-size:23px;margin:0}.collection-head p{font-size:10px;color:#b5cbbb;margin:3px 0}
+.collection-layout{display:grid;grid-template-columns:1fr;gap:12px;min-height:0}.collection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}.collection-card{min-width:0;min-height:100px;border:2px solid #8da99b;border-radius:10px;background:linear-gradient(145deg,#315444,#172c27);color:#fff;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative}.collection-card.selected{outline:2px solid #e7ff9c;box-shadow:0 0 18px #c5ff7777;transform:translateY(-2px)}.collection-card .card-art{width:66px;height:52px;animation:hero-idle 2.2s ease-in-out infinite}.collection-card b{font-size:10px;text-align:center;line-height:1.1}.rarity-common{border-color:#b9c8bd}.rarity-rare{border-color:#58baff;box-shadow:inset 0 0 0 1px #58baff55}.rarity-epic{border-color:#d28aff;box-shadow:inset 0 0 0 1px #d28aff66}
+.collection-detail{border:1px solid #a5cf8d66;border-radius:14px;background:linear-gradient(145deg,#244638,#11271f);padding:12px;min-height:165px}.detail-art{height:90px;display:grid;place-items:center;background:radial-gradient(ellipse,#b8f17c22,transparent 70%);}.detail-art .card-art{width:120px;height:90px;animation:hero-idle 1.8s ease-in-out infinite}.collection-detail h3{margin:3px 0 6px;font-size:18px}.detail-meta{display:flex;gap:7px;flex-wrap:wrap;font-size:11px;color:#d7e9d5}.detail-meta span{border:1px solid #a9c49b55;border-radius:7px;padding:4px 7px}.collection-detail p{font-size:12px;line-height:1.4;color:#d1e4d4;margin:8px 0}.collection-actions{display:flex;gap:7px;flex-wrap:wrap}
+#info-screen{z-index:8;display:grid;place-items:center;background:#06110edb;backdrop-filter:blur(8px)}#info-screen .panel{max-height:85%;overflow:auto}
+.scene-in{animation:scene-in .32s ease both}@keyframes scene-in{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:none}}
+@media(min-width:700px){.menu-wrap{max-width:560px}.collection-layout{grid-template-columns:1.1fr .9fr}.collection-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -16,7 +40,26 @@
  <div class="topline"><div class="brand">ZUNOX <span>ARENA CLASH</span></div><div class="timer" id="timer">03:00</div><div class="status" id="score">DEINE KRONEN 0 · BOT 0</div></div>
  <div class="bottom"><div class="hint" id="hint">Karte wählen und auf deiner Spielfeldhälfte platzieren.</div><div class="elixir-wrap"><div class="elixir-fill" id="elixir-fill"></div><div class="elixir-label" id="elixir-label">5 / 10 ESSENZ</div></div><div class="hand" id="hand"></div></div>
 </div>
-<div class="overlay" id="intro"><div class="panel"><div class="brand">ZUNOX <span>ORIGINAL GAME</span></div><h1>ARENA <span>CLASH</span></h1><p>Ein taktischer Echtzeit-Kampf! Spiele Einheiten und Zauber, verteidige deine Türme und zerstöre den gegnerischen Kronenturm.</p><p><b>Steuerung:</b> Karte antippen, danach auf deiner Hälfte platzieren. Auf dem iPad einfach mit dem Finger spielen.</p><button class="start" id="start">KAMPF STARTEN</button><p class="sub">12 eigene Karten · Bot-Gegner · 3 Minuten · Für Touch & Maus</p></div></div>
+<div id="menu" class="scene-in">
+ <div class="menu-cloud one"></div><div class="menu-cloud two"></div>
+ <div class="menu-wrap">
+  <header class="menu-brand"><div class="eyebrow">ZUNOX ORIGINAL ARENA GAME</div><h1>ARENA <span>CLASH</span></h1></header>
+  <div class="menu-arena"><div class="menu-tower left"></div><div class="menu-tower right"></div><div class="menu-hero"></div><div class="menu-figures"><div class="menu-figure f1"></div><div class="menu-figure f2"></div></div></div>
+  <div class="menu-actions" id="menu-actions">
+   <button class="menu-btn primary" data-action="fight">⚔ KAMPF</button>
+   <button class="menu-btn" data-action="training">TRAINING</button><button class="menu-btn" data-action="deck">DECK</button>
+   <button class="menu-btn" data-action="collection">KARTENSAMMLUNG</button><button class="menu-btn" data-action="tutorial">TUTORIAL</button>
+   <button class="menu-btn" data-action="settings">EINSTELLUNGEN</button>
+  </div>
+  <div class="menu-controls"><span>SCHWIERIGKEIT</span><div class="difficulty"><button id="difficulty-down" aria-label="Schwierigkeit verringern">‹</button><strong id="difficulty-label">NORMAL</strong><button id="difficulty-up" aria-label="Schwierigkeit erhöhen">›</button></div></div>
+  <div><div class="deck-caption">DEIN AKTUELLES DECK · 8 KARTEN</div><div class="deck-strip" id="menu-deck"></div></div>
+ </div>
+</div>
+<div id="collection" class="hidden">
+ <div class="collection-head"><div><h2 id="collection-title">Kartensammlung</h2><p id="collection-subtitle">Wähle eine Karte für Details.</p></div><button class="small-btn" id="collection-back">ZURÜCK</button></div>
+ <div class="collection-layout"><div class="collection-grid" id="collection-grid"></div><section class="collection-detail" id="collection-detail"><div class="detail-art">Wähle eine Karte</div><h3>Deine Sammlung</h3><p>Tippe eine Karte an, um Werte und Besonderheit zu sehen.</p></section></div>
+</div>
+<div id="info-screen" class="hidden"><div class="panel"><h1 id="info-title">Tutorial</h1><p id="info-text"></p><div class="collection-actions"><button class="start" id="info-close">ZURÜCK</button><button class="start hidden" id="training-start">TRAINING STARTEN</button></div></div></div>
 <div class="overlay hidden" id="result"><div class="panel"><div class="brand">ZUNOX <span>ARENA CLASH</span></div><h1 id="result-title">SIEG!</h1><p id="result-text"></p><button class="start" id="again">NOCHMAL SPIELEN</button><p class="sub"><a href="../../index.html" style="color:#b9ff68">← Zurück zu ZUNOX</a></p></div></div>
 </div>
 <script>
@@ -37,7 +80,8 @@ const cards=[
 {id:'frost',name:'Frostwelle',cost:3,glyph:'❄️',spell:true,damage:55,desc:'Einfrieren'},
 {id:'meteor',name:'Meteor',cost:5,glyph:'☄️',spell:true,damage:235,desc:'Starker Einschlag'}
 ];
-let state='intro',units=[],shots=[],particles=[],towers=[],elixir=5,enemyElixir=5,clock=180,selected=-1,hand=[],cycle=0,spawnBot=3,botThink=2,last=0,shake=0,crowns=[0,0];
+let state='menu',units=[],shots=[],particles=[],towers=[],elixir=5,enemyElixir=5,clock=180,selected=-1,hand=[],cycle=0,spawnBot=3,botThink=2,last=0,shake=0,crowns=[0,0];
+let difficulty=1,deck=[0,1,2,3,4,5,6,7],deckMode=false,trainingMode=false,menuFocus=0,infoReturn='menu';
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function makeTowers(){towers=[
 {id:'eL',team:1,x:125,y:180,hp:1100,max:1100,r:27,kind:'side',range:185,damage:38,rate:.85,cd:.4},
@@ -47,8 +91,8 @@ function makeTowers(){towers=[
 {id:'pR',team:0,x:415,y:780,hp:1100,max:1100,r:27,kind:'side',range:185,damage:38,rate:.85,cd:.7},
 {id:'pK',team:0,x:270,y:820,hp:1900,max:1900,r:36,kind:'king',range:205,damage:55,rate:.9,cd:.6}
 ];}
-function shuffleHand(){hand=[];while(hand.length<4){let n=Math.floor(Math.random()*cards.length);if(!hand.includes(n))hand.push(n);}}
-function start(){state='play';$('intro').classList.add('hidden');$('result').classList.add('hidden');units=[];shots=[];particles=[];elixir=5;enemyElixir=5;clock=180;selected=-1;crowns=[0,0];makeTowers();shuffleHand();renderHand();last=performance.now();requestAnimationFrame(loop);}
+function shuffleHand(){hand=[];const pool=deck.length===8?deck:cards.map((_,i)=>i);while(hand.length<4){let n=pool[Math.floor(Math.random()*pool.length)];if(!hand.includes(n))hand.push(n);}}
+function start(training=false){trainingMode=training;state='play';$('menu').classList.add('hidden');$('collection').classList.add('hidden');$('info-screen').classList.add('hidden');$('result').classList.add('hidden');units=[];shots=[];particles=[];elixir=5;enemyElixir=5;clock=180;selected=-1;crowns=[0,0];makeTowers();shuffleHand();renderHand();last=performance.now();requestAnimationFrame(loop);}
 function cardArt(id){
 const art={
 guard:'<path d="M22 18 40 9 58 18 55 40 40 53 25 40Z" fill="#7fa9bd" stroke="#d8e7dc" stroke-width="3"/><path d="M29 17 32 7 48 7 52 17 48 26 32 26Z" fill="#d5b56e" stroke="#fff0bd" stroke-width="2"/><path d="M31 29 49 29 52 47 40 54 28 47Z" fill="#477b56" stroke="#d9edc5" stroke-width="2"/><path d="m59 13 8 4-18 34-5-3Z" fill="#e8edf0"/>',
@@ -76,8 +120,8 @@ if(team===0){hand.splice(pos,1);hand.push(Math.floor(Math.random()*cards.length)
 function burst(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-90,90),vy:rand(-90,90),life:rand(.25,.65),max:.65,color,r:rand(2,5)});}
 function nearestTarget(u){let candidates=units.filter(v=>v.team!==u.team&&v.hp>0);let best=null,bd=1e9;candidates.forEach(v=>{let d=Math.hypot(v.x-u.x,v.y-u.y);if(d<bd){best=v;bd=d;}});if(best&&bd<u.range+u.r+best.r+10)return best;
 const enemyT=towers.filter(t=>t.team!==u.team&&t.hp>0);enemyT.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));return enemyT[0]||null;}
-function update(dt){clock-=dt;elixir=Math.min(10,elixir+dt*.50);enemyElixir=Math.min(10,enemyElixir+dt*.50);botThink-=dt;if(botThink<=0){
- botThink=rand(1.25,2.15);
+function update(dt){clock-=dt;elixir=Math.min(10,elixir+dt*.50);enemyElixir=Math.min(10,enemyElixir+dt*.50);botThink-=dt;if(botThink<=0&&!trainingMode){
+ botThink=rand([2.2,1.25,0.75][difficulty],[3.0,2.15,1.25][difficulty]);
  // Die KI beobachtet deine vorrückenden Einheiten und verteidigt gezielt die bedrohte Spur.
  const threats=units.filter(u=>u.team===0&&u.hp>0&&u.y<650);
  const focus=threats.sort((a,b)=>(b.hp+b.damage*2)-(a.hp+a.damage*2))[0];
@@ -192,7 +236,41 @@ ctx.restore();}
 function loop(now){if(state!=='play')return;const dt=Math.min(.035,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(loop);}
 function point(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 c.addEventListener('pointerdown',e=>{if(state!=='play'||selected<0)return;e.preventDefault();const p=point(e),chosen=cards[hand[selected]];if(chosen?.spell){useCard(selected,p.x,clamp(p.y,30,930));return;}if(p.y<525){$('hint').textContent='Einheiten kannst du nur auf deiner unteren Spielfeldhälfte platzieren.';return;}useCard(selected,p.x,clamp(p.y,525,930));});
-$('start').addEventListener('click',start);$('again').addEventListener('click',start);
+function rarityClass(d){return d.rarity==='Episch'?'rarity-epic':d.rarity==='Selten'?'rarity-rare':'rarity-common';}
+function rarityOf(d){return d.rarity||(['spark','dragon','meteor'].includes(d.id)?'Episch':['rock','shade','healer','thunder'].includes(d.id)?'Selten':'Gewöhnlich');}
+function renderMenu(){
+ $('difficulty-label').textContent=['LEICHT','NORMAL','SCHWER'][difficulty];
+ $('menu-deck').innerHTML=deck.map(i=>'<div class="deck-mini">'+cardArt(cards[i].id)+'</div>').join('');
+}
+function showCollection(isDeck=false){
+ deckMode=isDeck;$('menu').classList.add('hidden');$('collection').classList.remove('hidden');$('collection').classList.add('scene-in');
+ $('collection-title').textContent=isDeck?'Deck bearbeiten':'Kartensammlung';
+ $('collection-subtitle').textContent=isDeck?'Wähle genau 8 Karten für dein Kampfdeck.':'Wähle eine Karte für Werte und Kartentext.';
+ renderCollection();
+}
+function renderCollection(){
+ const root=$('collection-grid');root.innerHTML='';
+ cards.forEach((d,i)=>{const b=document.createElement('button');b.className='collection-card '+rarityClass({...d,rarity:rarityOf(d)})+(selected===i?' selected':'');b.innerHTML='<span class="card-art">'+cardArt(d.id)+'</span><b>'+d.name+'</b><small>'+d.cost+' ESSENZ</small>';b.addEventListener('click',()=>{selected=i;showCardDetail(i);renderCollection();});root.appendChild(b);});
+}
+function showCardDetail(i){
+ const d=cards[i],root=$('collection-detail');
+ root.innerHTML='<div class="detail-art"><span class="card-art">'+cardArt(d.id)+'</span></div><h3>'+d.name+'</h3><div class="detail-meta"><span>'+d.cost+' Elixier</span><span>'+rarityOf(d)+'</span><span>'+(d.hp?'Leben '+d.hp:'Zauber')+'</span><span>'+(d.damage?'Schaden '+d.damage:'')+'</span></div><p>'+d.desc+'. '+(d.special||'Eine verlässliche Karte für dein Deck.')+'</p>'+(deckMode?'<div class="collection-actions"><button class="start" id="deck-toggle">'+(deck.includes(i)?'AUS DECK ENTFERNEN':'INS DECK NEHMEN')+'</button><span class="detail-meta">'+deck.length+'/8 Karten</span></div>':'');
+ const toggle=$('deck-toggle');if(toggle)toggle.addEventListener('click',()=>{if(deck.includes(i)){if(deck.length<=4){$('collection-subtitle').textContent='Mindestens 4 Karten müssen im Deck bleiben.';return;}deck=deck.filter(x=>x!==i);}else if(deck.length<8)deck.push(i);else{$('collection-subtitle').textContent='Dein Deck ist voll. Entferne zuerst eine Karte.';return;}renderMenu();renderCollection();showCardDetail(i);});
+}
+function showInfo(kind){
+ infoReturn='menu';const content={tutorial:['Tutorial','Wähle unten eine Karte und tippe anschliessend auf deine Spielfeldhälfte, um eine Einheit einzusetzen. Zauber kannst du auf das ganze Spielfeld zielen. Sammle Elixier, verteidige deine Türme und zerstöre den gegnerischen Kronenturm.'],settings:['Einstellungen','Schwierigkeit: '+['Leicht','Normal','Schwer'][difficulty]+'. Die Steuerung funktioniert per Touch, Maus oder Tastatur. Mit Escape kommst du jederzeit zurück ins Menü.'],training:['Training','Im Training kannst du Karten und Platzierungen ausprobieren. Der gegnerische Bot greift nicht an.']};
+ $('info-title').textContent=content[kind][0];$('info-text').textContent=content[kind][1];$('training-start').classList.toggle('hidden',kind!=='training');$('info-screen').classList.remove('hidden');
+}
+function backToMenu(){state='menu';trainingMode=false;$('result').classList.add('hidden');$('collection').classList.add('hidden');$('info-screen').classList.add('hidden');$('menu').classList.remove('hidden');$('menu').classList.add('scene-in');selected=-1;renderMenu();}
+function menuAction(action){if(action==='fight')start(false);else if(action==='training')showInfo('training');else if(action==='deck')showCollection(true);else if(action==='collection')showCollection(false);else if(action==='tutorial'||action==='settings')showInfo(action);}
+$('menu-actions').querySelectorAll('button').forEach((b,i)=>{b.addEventListener('click',()=>{menuFocus=i;menuAction(b.dataset.action);});});
+$('difficulty-down').addEventListener('click',()=>{difficulty=(difficulty+2)%3;renderMenu();});
+$('difficulty-up').addEventListener('click',()=>{difficulty=(difficulty+1)%3;renderMenu();});
+$('collection-back').addEventListener('click',backToMenu);$('info-close').addEventListener('click',()=>{$('info-screen').classList.add('hidden');});
+$('training-start').addEventListener('click',()=>start(true));$('again').addEventListener('click',()=>start(false));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('collection').classList.contains('hidden')||!$('info-screen').classList.contains('hidden'))backToMenu();else if(state==='play')backToMenu();return;}
+ const buttons=Array.from($('menu-actions').querySelectorAll('button'));if(!$('menu').classList.contains('hidden')){if(['ArrowDown','s','S','ArrowRight','d','D'].includes(e.key)){e.preventDefault();menuFocus=(menuFocus+1)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('active',i===menuFocus));}else if(['ArrowUp','w','W','ArrowLeft','a','A'].includes(e.key)){e.preventDefault();menuFocus=(menuFocus+buttons.length-1)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('active',i===menuFocus));}else if(e.key==='Enter'){e.preventDefault();menuAction(buttons[menuFocus].dataset.action);}}});
+renderMenu();$('menu').classList.remove('hidden');$('result').classList.add('hidden');
 draw();
 })();
 </script>

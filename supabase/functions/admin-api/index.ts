@@ -368,7 +368,8 @@ Deno.serve(async (req) => {
           await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
         if (!["owner", "mod"].includes(roles[0]?.role)) throw new Error("Kein Team-Zugriff.");
       }
-      const period = questPeriod(quest);\n      const progress = await questProgress(quest, user.id, period);
+      const period = questPeriod(quest);
+      const progress = await questProgress(quest, user.id, period);
       if (progress < Number(quest.target)) throw new Error("Quest noch nicht abgeschlossen (" + progress + "/" + quest.target + ").");
       let awardedCoins = 0;
       if (quest.audience === "players" && Number(quest.reward_coins) > 0) {

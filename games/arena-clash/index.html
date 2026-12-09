@@ -51,6 +51,46 @@
 .scene-in{animation:scene-in .32s ease both}@keyframes scene-in{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:none}}
 @media(min-width:700px){.menu-wrap{max-width:560px}.collection-layout{grid-template-columns:1.1fr .9fr}.collection-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
+/* Readability and calmer motion pass */
+.menu-hero,.menu-figure,.collection-card .card-art,.detail-art .card-art,.pedestal-art,.menu-cloud{animation:none!important}
+.pedestal-card:after{display:none}
+.menu-brand{animation:none}
+.pedestal-card{animation:none;transition:border-color .15s,box-shadow .15s}
+.pedestal-card:active{transform:none;filter:brightness(1.12)}
+.pedestal-art{height:48px}
+.pedestal-art svg{width:58px;height:46px}
+.pedestal-card strong{font-size:10px;line-height:1.15;color:#fff}
+.pedestal-card small{font-size:9px;color:#efffe3}
+.pedestal-number{font-size:9px;color:#fff}
+.pedestal-heading{font-size:11px;color:#efffe5}
+.pedestal-caption{font-size:10px;color:#d1e8d2}
+.pedestal-card{height:94px;padding:7px 3px 7px}
+.pedestal-base{height:15px}
+#collection{padding:calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));gap:14px}
+.collection-head h2{font-size:25px;color:#f5ffed}
+.collection-head p{font-size:13px;line-height:1.35;color:#d6e8d7}
+.collection-layout{grid-template-columns:1fr;gap:14px}
+.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.collection-card{min-height:128px;padding:8px 6px;gap:4px;border-radius:12px;background:linear-gradient(145deg,#365f4a,#1b382e);box-shadow:0 4px 10px #0005}
+.collection-card.selected{outline:2px solid #e7ff9c;box-shadow:0 0 0 3px #c5ff7744}
+.collection-card .card-art{width:76px;height:67px;flex:1}
+.collection-card b{font-size:13px;line-height:1.2;color:#fff}
+.collection-card small{font-size:11px;line-height:1.2;color:#e3f4df;font-weight:800}
+.collection-detail{padding:14px;min-height:0;background:linear-gradient(145deg,#2a5140,#122a22);border-color:#b7e49a99}
+.detail-art{height:105px;background:radial-gradient(ellipse,#b8f17c30,transparent 70%)}
+.detail-art .card-art{width:132px;height:100px}
+.collection-detail h3{font-size:22px;line-height:1.2;color:#fff;margin:7px 0}
+.detail-meta{gap:8px;font-size:13px;color:#f0ffec}
+.detail-meta span{border-color:#b8d7ad88;background:#071b1455;padding:6px 9px}
+.collection-detail p{font-size:14px;line-height:1.55;color:#e3f1e5;margin:10px 0}
+.collection-actions .start{font-size:13px}
+#collection .small-btn{font-size:12px;min-width:76px}
+.scene-in{animation:none}
+@media(min-width:700px){.collection-layout{grid-template-columns:1.05fr .95fr}.collection-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:370px){.pedestal-card{height:88px}.pedestal-card strong{font-size:9px}.collection-card{min-height:120px}.collection-card b{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
 </style>
 </head>
 <body>

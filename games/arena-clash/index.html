@@ -91,6 +91,68 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 
+
+/* Strong readability pass: larger type, less cramped card layouts */
+html,body{font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#menu,#collection,#info-screen{font-size:16px}
+.menu-wrap{gap:16px}
+.menu-brand .eyebrow{font-size:12px;letter-spacing:2px}
+.menu-actions{gap:11px}
+.menu-btn{font-size:17px;min-height:70px;letter-spacing:0}
+.menu-btn.primary{font-size:22px;min-height:76px}
+.menu-controls{font-size:14px;padding:11px 13px}
+.difficulty button,.small-btn{font-size:15px;min-height:42px}
+.pedestal-wrap{padding:13px 11px 10px}
+.pedestal-heading{font-size:14px;letter-spacing:.5px;margin-bottom:12px}
+.pedestal-heading b{font-size:12px}
+.pedestal{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.pedestal-card{height:72px;display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:1fr 1fr;column-gap:8px;align-items:center;justify-items:start;padding:7px 9px;text-align:left;border-radius:11px}
+.pedestal-card:last-child{grid-column:1/-1;width:calc(50% - 5px);justify-self:center}
+.pedestal-art{grid-column:1;grid-row:1/3;width:60px;height:56px;display:grid;place-items:center}
+.pedestal-art svg{width:58px;height:52px}
+.pedestal-card strong{grid-column:2;grid-row:1;align-self:end;font-size:14px;line-height:1.15;text-align:left;overflow-wrap:anywhere}
+.pedestal-card small{grid-column:2;grid-row:2;align-self:start;font-size:12px;line-height:1.2}
+.pedestal-number{top:4px;left:5px;font-size:10px}
+.pedestal-base{display:none}
+.pedestal-caption{font-size:12px;letter-spacing:.4px;padding-top:10px}
+#collection{padding:calc(18px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));gap:16px}
+.collection-head h2{font-size:28px;line-height:1.15}
+.collection-head p{font-size:15px;line-height:1.4}
+.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.collection-card{min-height:150px;padding:10px 8px;gap:6px}
+.collection-card .card-art{width:84px;height:82px;flex:1}
+.collection-card b{font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.collection-card small{font-size:13px;line-height:1.25}
+.collection-detail{padding:16px;min-height:0}
+.collection-detail h3{font-size:25px;line-height:1.2}
+.detail-meta{font-size:14px;line-height:1.35}
+.detail-meta span{padding:7px 9px}
+.collection-detail p{font-size:16px;line-height:1.55;color:#f1f8f0}
+.collection-actions .start{font-size:15px;padding:13px 17px}
+#info-screen .panel{padding:25px 22px}
+#info-screen .panel h1{font-size:30px;line-height:1.2}
+#info-screen .panel p{font-size:16px;line-height:1.6;color:#f0f7f1}
+#hud{padding-left:10px;padding-right:10px}
+.brand{font-size:14px}
+.status{font-size:11px}
+.hint{font-size:12px;line-height:1.3}
+.elixir-label{font-size:13px}
+.card{height:104px;padding:6px 4px}
+.card strong{font-size:12px;line-height:1.2}
+.card small{font-size:10px}
+.cost{font-size:14px;width:24px;height:24px}
+@media(max-width:370px){
+ .pedestal-card{height:68px;grid-template-columns:54px minmax(0,1fr);padding:6px}
+ .pedestal-art{width:52px}.pedestal-art svg{width:50px}
+ .pedestal-card strong{font-size:13px}.pedestal-card small{font-size:11px}
+ .collection-card{min-height:138px}.collection-card b{font-size:14px}
+ .collection-detail p{font-size:15px}
+}
+@media(min-width:700px){
+ .collection-layout{grid-template-columns:1.05fr .95fr}
+ .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body>

@@ -1,8 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /zunox/admin.html
-Disallow: /zunox/mod.html
-Disallow: /zunox/tickets.html
-Disallow: /zunox/recover.html
 
 Sitemap: https://david-swiss.github.io/zunox/sitemap.xml

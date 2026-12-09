@@ -43,18 +43,36 @@ async function sendInboxMessage(recipientId: string, title: string, body: string
   });
 }
 
-async function questProgress(quest: any, userId: string) {
-  const from = encodeURIComponent(quest.starts_at);
-  const to = quest.ends_at ? "&created_at=lt." + encodeURIComponent(quest.ends_at) : "";
+function questPeriod(quest: any) {
+  const now = new Date();
+  let from = new Date(quest.starts_at);
+  let to: Date | null = quest.ends_at ? new Date(quest.ends_at) : null;
+  let periodKey = "once";
+  if (quest.period_type === "daily") {
+    periodKey = now.toISOString().slice(0, 10);
+    const start = new Date(periodKey + "T00:00:00.000Z");
+    from = start > from ? start : from;
+    const end = new Date(start.getTime() + 86400000);
+    to = !to || end < to ? end : to;
+  } else if (quest.period_type === "weekly") {
+    const day = now.getUTCDay() || 7;
+    const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - day + 1));
+    periodKey = start.toISOString().slice(0, 10);
+    from = start > from ? start : from;
+    const end = new Date(start.getTime() + 7 * 86400000);
+    to = !to || end < to ? end : to;
+  }
+  return { periodKey, from: from.toISOString(), to: to?.toISOString() || null };
+}
+async function questProgress(quest: any, userId: string, period: any) {
+  const from = encodeURIComponent(period.from);
+  const to = period.to ? "&created_at=lt." + encodeURIComponent(period.to) : "";
   if (quest.audience === "players") {
     const rows = await adminFetch("/rest/v1/zunox_game_reward_claims?user_id=eq." + encodeURIComponent(userId) +
       "&created_at=gte." + from + to + "&select=game_slug,created_at&limit=5000");
-    const progress = quest.quest_type === "unique_games"
-      ? new Set(rows.map((x: any) => x.game_slug)).size : rows.length;
-    return Number(progress);
+    return quest.quest_type === "unique_games" ? new Set(rows.map((x: any) => x.game_slug)).size : rows.length;
   }
-  const actionFilter = quest.quest_type === "staff_tickets"
-    ? "ticket-status" : "warning,ban,mute";
+  const actionFilter = quest.quest_type === "staff_tickets" ? "ticket-status" : "warning,ban,mute";
   const rows = await adminFetch("/rest/v1/admin_audit_log?admin_id=eq." + encodeURIComponent(userId) +
     "&created_at=gte." + from + to + "&action=in.(" + actionFilter + ")&select=id&limit=5000");
   return rows.length;
@@ -65,14 +83,16 @@ async function questCards(audience: string, userId: string) {
     "&active=eq.true&starts_at=lte." + now + "&or=(ends_at.is.null,ends_at.gt." + now + ")&select=*&order=sort_order.asc,created_at.desc&limit=50");
   const cards = [];
   for (const quest of quests) {
+    const period = questPeriod(quest);
     const [progress, claims] = await Promise.all([
-      questProgress(quest, userId),
+      questProgress(quest, userId, period),
       adminFetch("/rest/v1/zunox_quest_claims?quest_id=eq." + encodeURIComponent(quest.id) +
-        "&user_id=eq." + encodeURIComponent(userId) + "&select=id,claimed_at,awarded_coins&limit=1"),
+        "&user_id=eq." + encodeURIComponent(userId) + "&period_key=eq." + encodeURIComponent(period.periodKey) +
+        "&select=id,claimed_at,awarded_coins&limit=1"),
     ]);
     const claimed = !!claims[0];
     cards.push({ ...quest, progress: Math.min(Number(quest.target) || 0, progress),
-      rawProgress: progress, claimed, claim: claims[0] || null,
+      rawProgress: progress, periodKey: period.periodKey, claimed, claim: claims[0] || null,
       canClaim: !claimed && progress >= Number(quest.target) });
   }
   return cards;
@@ -348,7 +368,7 @@ Deno.serve(async (req) => {
           await adminFetch("/rest/v1/staff_roles?user_id=eq." + encodeURIComponent(user.id) + "&select=role");
         if (!["owner", "mod"].includes(roles[0]?.role)) throw new Error("Kein Team-Zugriff.");
       }
-      const progress = await questProgress(quest, user.id);
+      const period = questPeriod(quest);\n      const progress = await questProgress(quest, user.id, period);
       if (progress < Number(quest.target)) throw new Error("Quest noch nicht abgeschlossen (" + progress + "/" + quest.target + ").");
       let awardedCoins = 0;
       if (quest.audience === "players" && Number(quest.reward_coins) > 0) {
@@ -358,7 +378,7 @@ Deno.serve(async (req) => {
         awardedCoins = Math.round(Number(quest.reward_coins) * multiplier);
       }
       const result = await adminFetch("/rest/v1/rpc/zunox_quest_claim_reward", {
-        method: "POST", body: JSON.stringify({ p_quest_id: quest.id, p_user_id: user.id, p_awarded_coins: awardedCoins }),
+        method: "POST", body: JSON.stringify({ p_quest_id: quest.id, p_user_id: user.id, p_period_key: period.periodKey, p_awarded_coins: awardedCoins }),
       });
       return json({ ...result, questTitle: quest.title, progress, target: quest.target });
     }
@@ -386,17 +406,17 @@ Deno.serve(async (req) => {
       const audience = String(body.audience || "players");
       const questType = String(body.questType || "");
       const target = Number(body.target);
-      const rewardCoins = Number(body.rewardCoins || 0);
+      const rewardCoins = Number(body.rewardCoins || 0);\n      const periodType = String(body.periodType || "daily");
       const startsAt = body.startsAt ? new Date(body.startsAt) : new Date();
       const endsAt = body.endsAt ? new Date(body.endsAt) : null;
       const validTypes = audience === "players" ? ["play_sessions", "unique_games"] :
         audience === "team" ? ["staff_tickets", "staff_moderation"] : [];
       if (title.length < 3 || title.length > 80 || description.length < 3 || description.length > 240) throw new Error("Titel oder Beschreibung ist ungültig.");
-      if (!validTypes.includes(questType)) throw new Error("Ungültiger Quest-Typ.");
+      if (!validTypes.includes(questType)) throw new Error("Ungültiger Quest-Typ.");\n      if (!["daily", "weekly", "once"].includes(periodType)) throw new Error("Ungültiger Quest-Rhythmus.");
       if (!Number.isInteger(target) || target < 1 || target > 100) throw new Error("Ziel muss zwischen 1 und 100 liegen.");
       if (!Number.isInteger(rewardCoins) || rewardCoins < 0 || rewardCoins > 100000 || (audience === "team" && rewardCoins !== 0)) throw new Error("Ungültige Coin-Belohnung.");
       if (!Number.isFinite(startsAt.getTime()) || (endsAt && (!Number.isFinite(endsAt.getTime()) || endsAt <= startsAt))) throw new Error("Ungültiger Quest-Zeitraum.");
-      const payload = { title, description, audience, quest_type: questType, target, reward_coins: rewardCoins,
+      const payload = { title, description, audience, quest_type: questType, period_type: periodType, target, reward_coins: rewardCoins,
         active: body.active !== false, starts_at: startsAt.toISOString(), ends_at: endsAt?.toISOString() || null,
         sort_order: Math.max(0, Math.min(999, Number(body.sortOrder) || 0)) };
       let saved;

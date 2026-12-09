@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d12">
+<title>Big Baba — ZUNOX</title>
+<style>
+:root{color-scheme:dark;--acid:#b9ff68;--mint:#56e6b2;--ink:#080d12;--panel:#101b20}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);color:#eff8f2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#19352b,#080d12 72%)}
+#shell{position:relative;width:min(100vw,177.78dvh);height:min(100dvh,56.25vw);overflow:hidden;background:#10231d;box-shadow:0 20px 90px #000b;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#back{position:absolute;z-index:10;left:12px;top:calc(10px + env(safe-area-inset-top));padding:8px 11px;border:1px solid #b9ff6844;border-radius:8px;background:#08130fd9;color:#caff91;text-decoration:none;font-size:11px;font-weight:900;letter-spacing:.2px}
+#help{position:absolute;z-index:5;right:14px;top:14px;color:#d8e8d5;font-size:10px;text-align:right;text-shadow:0 2px 5px #000;pointer-events:none}
+@media(max-aspect-ratio:1/1){#shell{width:100vw;height:min(100dvh,56.25vw);height:100dvh}canvas{object-fit:contain}#back{top:calc(8px + env(safe-area-inset-top))}}
+</style>
+</head>
+<body>
+<div id="shell">
+<a id="back" href="../../index.html">← ZURÜCK ZU ZUNOX</a>
+<div id="help">WASD / Pfeile · Leertaste Dash · P Pause</div>
+<div id="game"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script>
+'use strict';
+(()=>{
+const CONFIG={
+ W:960,H:540,WORLD_W:2400,WORLD_H:1800,ROUND:360,
+ PLAYER:{speed:235,hp:100,stomp:105,damage:24,rate:720,magnet:150},
+ SPAWN:{start:1.15,min:.22,cap:150},
+ ENEMIES:{
+  crawler:{hp:24,speed:72,damage:7,r:13,xp:1,color:0x77d66b,score:1},
+  runner:{hp:19,speed:132,damage:9,r:11,xp:2,color:0xffc35c,score:2},
+  brute:{hp:115,speed:42,damage:17,r:23,xp:5,color:0xb27be8,score:5}
+ },
+ UPGRADES:[
+  {id:'radius',name:'Breiter Stampfer',icon:'◉',desc:'+18 % Stampf-Radius',max:5},
+  {id:'damage',name:'Dicke Wucht',icon:'✦',desc:'+25 % Stampf-Schaden',max:5},
+  {id:'tempo',name:'Schnelle Füsse',icon:'➤',desc:'Stampft 12 % schneller',max:5},
+  {id:'magnet',name:'Krümel-Magnet',icon:'✧',desc:'+35 % Sammel-Reichweite',max:5},
+  {id:'speed',name:'Flitzebaba',icon:'»',desc:'+9 % Bewegungstempo',max:5},
+  {id:'heart',name:'Extra Pudding',icon:'♥',desc:'+25 Max-Leben und Heilung',max:5}
+ ],
+ KEYS:{up:['W','ARROWUP'],down:['S','ARROWDOWN'],left:['A','ARROWLEFT'],right:['D','ARROWRIGHT']}
+};
+const SAVE_KEY='zunox-big-baba-v1';
+const safeLoad=()=>{try{return Object.assign({coins:0,best:0},JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'));}catch(e){return {coins:0,best:0};}};
+const safeSave=o=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(o));}catch(e){}};
+let save=safeLoad();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+class BootScene extends Phaser.Scene{
+ constructor(){super('BootScene')}
+ create(){
+  const g=this.make.graphics({x:0,y:0,add:false});
+  // All game art is drawn locally and rasterized at double resolution.
+  g.fillStyle(0x000000,.22);g.fillEllipse(64,103,76,24);
+  g.fillStyle(0x4f9b57);g.fillCircle(64,61,39);g.lineStyle(6,0xd6ff9b,1);g.strokeCircle(64,61,39);
+  g.fillStyle(0xf6ffe9);g.fillCircle(51,55,8);g.fillCircle(77,55,8);g.fillStyle(0x17251b);g.fillCircle(53,57,3);g.fillCircle(79,57,3);
+  g.fillStyle(0x27452e);g.fillEllipse(64,79,23,10);g.generateTexture('baba',128,128);g.destroy();
+  const e=this.make.graphics({x:0,y:0,add:false});
+  e.fillStyle(0xffffff);e.fillCircle(32,32,25);e.lineStyle(5,0x263c2a);e.strokeCircle(32,32,25);e.fillStyle(0x263c2a);e.fillCircle(24,27,4);e.fillCircle(40,27,4);e.generateTexture('crawler',64,64);e.clear();
+  e.fillStyle(0xffffff);e.fillRoundedRect(9,10,46,46,15);e.lineStyle(5,0x7c4c24);e.strokeRoundedRect(9,10,46,46,15);e.fillStyle(0x7c4c24);e.fillCircle(23,28,4);e.fillCircle(42,28,4);e.generateTexture('runner',64,64);e.clear();
+  e.fillStyle(0xffffff);e.fillCircle(32,32,30);e.lineStyle(6,0x4c3374);e.strokeCircle(32,32,30);e.fillStyle(0x4c3374);e.fillCircle(22,27,5);e.fillCircle(42,27,5);e.generateTexture('brute',64,64);e.destroy();
+  const p=this.make.graphics({x:0,y:0,add:false});p.fillStyle(0xbaff69);p.fillCircle(12,12,9);p.lineStyle(3,0xffffff,.8);p.strokeCircle(12,12,9);p.generateTexture('food',24,24);p.destroy();
+  this.scene.start('MenuScene');
+ }
+}
+class MenuScene extends Phaser.Scene{
+ constructor(){super('MenuScene')}
+ create(){
+  this.cameras.main.setBackgroundColor('#0b1915');
+  const bg=this.add.graphics();bg.fillGradientStyle(0x173c2a,0x173c2a,0x091510,0x091510,1);bg.fillRect(0,0,CONFIG.W,CONFIG.H);
+  for(let i=0;i<80;i++){let x=rnd(0,CONFIG.W),y=rnd(0,CONFIG.H);this.add.circle(x,y,rnd(1,3),0x9be77a,.12)}
+  this.add.text(480,92,'ZUNOX ORIGINAL · ROGUELITE',{fontSize:'13px',fontStyle:'bold',color:'#b9ff68',letterSpacing:4}).setOrigin(.5);
+  const title=this.add.text(480,164,'BIG BABA',{fontSize:'76px',fontStyle:'900',color:'#efffe6',stroke:'#25462c',strokeThickness:10}).setOrigin(.5);
+  this.tweens.add({targets:title,scale:1.035,duration:1300,yoyo:true,repeat:-1,ease:'Sine.inOut'});
+  const baba=this.add.image(480,285,'baba').setScale(1.7);
+  this.tweens.add({targets:baba,y:276,scale:1.8,duration:850,yoyo:true,repeat:-1,ease:'Sine.inOut'});
+  this.add.text(480,360,'FRESSEN. WACHSEN. ÜBERLEBEN.',{fontSize:'17px',fontStyle:'bold',color:'#c7ddc6',letterSpacing:2}).setOrigin(.5);
+  this.add.text(480,397,'Bewege Baba. Er stampft automatisch.',{fontSize:'15px',color:'#9db5a2'}).setOrigin(.5);
+  const btn=this.add.rectangle(480,465,250,58,0xb9ff68).setStrokeStyle(2,0xe5ffba).setInteractive({useHandCursor:true});
+  this.add.text(480,465,'RUN STARTEN',{fontSize:'20px',fontStyle:'bold',color:'#132116'}).setOrigin(.5);
+  btn.on('pointerdown',()=>this.scene.start('GameScene'));
+  this.input.keyboard.on('keydown-ENTER',()=>this.scene.start('GameScene'));
+  this.add.text(480,520,'WASD / Pfeile bewegen  ·  Leertaste ausweichen',{fontSize:'11px',color:'#7f9b89'}).setOrigin(.5);
+  this.add.text(480,18,'BESTZEIT  '+formatTime(save.best),{fontSize:'12px',fontStyle:'bold',color:'#d8efc9'}).setOrigin(.5,0);
+ }
+}
+const formatTime=n=>{let m=Math.floor(n/60),s=Math.floor(n%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+class GameScene extends Phaser.Scene{
+ constructor(){super('GameScene')}
+ create(){
+  this.physics.world.setBounds(0,0,CONFIG.WORLD_W,CONFIG.WORLD_H);
+  this.cameras.main.setBounds(0,0,CONFIG.WORLD_W,CONFIG.WORLD_H);
+  this.drawArena();
+  this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,ESC,P,ONE,TWO,THREE,ENTER');
+  this.input.keyboard.addCapture(['UP','DOWN','LEFT','RIGHT','SPACE']);
+  this.player=this.physics.add.image(CONFIG.WORLD_W/2,CONFIG.WORLD_H/2,'baba').setDepth(5).setCircle(24,40,40);
+  this.player.body.setCollideWorldBounds(true);
+  this.cameras.main.startFollow(this.player,true,.08,.08);this.cameras.main.setZoom(1.12);
+  this.enemies=[];this.food=[];this.fx=[];this.damageTexts=[];this.level=1;this.xp=0;this.nextXp=12;this.kills=0;this.elapsed=0;this.spawnClock=0;this.stompClock=0;this.dashCd=0;this.dashTime=0;this.combo=0;this.comboTimer=0;this.lastKill=0;this.upgrades={};this.radius=CONFIG.PLAYER.stomp;this.damage=CONFIG.PLAYER.damage;this.rate=CONFIG.PLAYER.rate;this.magnet=CONFIG.PLAYER.magnet;this.speed=CONFIG.PLAYER.speed;this.maxHp=CONFIG.PLAYER.hp;this.hp=this.maxHp;this.invuln=0;this.growth=1;
+  this.paused=false;this.choosing=false;this.finished=false;this.makeHud();this.makeChoiceOverlay();this.makePauseOverlay();this.makeEndOverlay();
+  this.cameras.main.flash(350,210,255,170);this.events.once('shutdown',()=>{});
+  this.input.keyboard.on('keydown-ESC',()=>this.togglePause());this.input.keyboard.on('keydown-P',()=>this.togglePause());
+  this.input.keyboard.on('keydown-SPACE',()=>this.dash());
+  this.scale.on('pause',()=>this.pauseForTab());this.scale.on('resume',()=>{});
+ }
+ drawArena(){
+  const g=this.add.graphics();g.fillStyle(0x284c32);g.fillRect(0,0,CONFIG.WORLD_W,CONFIG.WORLD_H);
+  for(let i=0;i<1050;i++){let x=rnd(0,CONFIG.WORLD_W),y=rnd(0,CONFIG.WORLD_H),r=rnd(2,8);g.fillStyle(Math.random()<.5?0x497447:0x1c3b2a,rnd(.12,.35));g.fillCircle(x,y,r)}
+  for(let i=0;i<150;i++){let x=rnd(30,CONFIG.WORLD_W-30),y=rnd(30,CONFIG.WORLD_H-30);g.fillStyle(0xa6d66b,.55);g.fillCircle(x,y,2);g.fillStyle(0xf1c5d8,.8);g.fillCircle(x+3,y-3,2)}
+  g.lineStyle(12,0x172f22,.65);g.strokeRect(8,8,CONFIG.WORLD_W-16,CONFIG.WORLD_H-16);
+  for(let i=0;i<32;i++){let x=rnd(60,CONFIG.WORLD_W-60),y=rnd(60,CONFIG.WORLD_H-60);this.add.ellipse(x,y,rnd(30,90),rnd(12,28),0x132a1e,.2).setDepth(0)}
+  this.add.rectangle(CONFIG.WORLD_W/2,CONFIG.WORLD_H/2,CONFIG.WORLD_W,CONFIG.WORLD_H,0xffffff,0).setDepth(0);
+ }
+ makeHud(){
+  const top=this.add.rectangle(480,24,500,42,0x06130e,.78).setScrollFactor(0).setDepth(100);
+  this.hudTime=this.add.text(250,12,'00:00',{fontSize:'19px',fontStyle:'bold',color:'#f4ffe9'}).setScrollFactor(0).setDepth(101);
+  this.hudKills=this.add.text(710,15,'GEFRESSEN 0',{fontSize:'13px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(1,0).setScrollFactor(0).setDepth(101);
+  this.hpBg=this.add.rectangle(480,54,500,13,0x13251b).setScrollFactor(0).setDepth(100);
+  this.hpBar=this.add.rectangle(230,54,496,9,0x75db73).setOrigin(0,.5).setScrollFactor(0).setDepth(101);
+  this.xpBg=this.add.rectangle(480,69,500,7,0x1a2a20).setScrollFactor(0).setDepth(100);
+  this.xpBar=this.add.rectangle(230,69,0,4,0xc5ff68).setOrigin(0,.5).setScrollFactor(0).setDepth(101);
+  this.hudLevel=this.add.text(480,82,'LEVEL 1',{fontSize:'12px',fontStyle:'bold',color:'#e8ffd7'}).setOrigin(.5,0).setScrollFactor(0).setDepth(101);
+  this.hudDash=this.add.text(480,CONFIG.H-22,'SPACE  ·  DASH BEREIT',{fontSize:'12px',fontStyle:'bold',color:'#d9f2d0'}).setOrigin(.5).setScrollFactor(0).setDepth(101);
+  this.hudSize=this.add.text(20,88,'GRÖSSE 1.0×',{fontSize:'11px',fontStyle:'bold',color:'#c6e7b9'}).setScrollFactor(0).setDepth(101);
+ }
+ makeChoiceOverlay(){
+  this.choiceLayer=this.add.container(0,0).setScrollFactor(0).setDepth(300).setVisible(false);
+  const shade=this.add.rectangle(480,270,CONFIG.W,CONFIG.H,0x020805,.84);this.choiceLayer.add(shade);
+  this.choiceLayer.add(this.add.text(480,90,'BABA WÄCHST!',{fontSize:'36px',fontStyle:'bold',color:'#d4ff8c'}).setOrigin(.5));
+  this.choiceLayer.add(this.add.text(480,130,'Wähle eine Verbesserung · Taste 1, 2 oder 3',{fontSize:'15px',color:'#d6e8d0'}).setOrigin(.5));
+  this.choiceCards=[];
+  for(let i=0;i<3;i++){
+   let x=250+i*230;
+   const card=this.add.rectangle(x,300,195,220,0x14271d).setStrokeStyle(2,0x85c65b).setInteractive({useHandCursor:true});
+   const icon=this.add.text(x,235,'✦',{fontSize:'43px',color:'#caff80'}).setOrigin(.5);
+   const name=this.add.text(x,280,'Upgrade',{fontSize:'17px',fontStyle:'bold',color:'#f4ffe9',align:'center',wordWrap:{width:170}}).setOrigin(.5);
+   const desc=this.add.text(x,345,'Beschreibung',{fontSize:'13px',color:'#b8ceb4',align:'center',wordWrap:{width:160}}).setOrigin(.5);
+   const level=this.add.text(x,390,'STUFE 1',{fontSize:'11px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);
+   card.on('pointerdown',()=>this.chooseUpgrade(i));
+   this.choiceLayer.add([card,icon,name,desc,level]);this.choiceCards.push({card,icon,name,desc,level});
+  }
+ }
+ makePauseOverlay(){
+  this.pauseLayer=this.add.container(0,0).setScrollFactor(0).setDepth(350).setVisible(false);
+  this.pauseLayer.add(this.add.rectangle(480,270,CONFIG.W,CONFIG.H,0x020805,.82));
+  this.pauseLayer.add(this.add.text(480,205,'PAUSE',{fontSize:'42px',fontStyle:'bold',color:'#d4ff8c'}).setOrigin(.5));
+  const b=this.add.rectangle(480,300,220,56,0xb9ff68).setInteractive({useHandCursor:true});this.pauseLayer.add(b);
+  this.pauseLayer.add(this.add.text(480,300,'WEITER',{fontSize:'19px',fontStyle:'bold',color:'#142015'}).setOrigin(.5));
+  b.on('pointerdown',()=>this.togglePause());
+  this.pauseLayer.add(this.add.text(480,365,'P oder ESC zum Fortsetzen',{fontSize:'14px',color:'#b9cbb4'}).setOrigin(.5));
+ }
+ makeEndOverlay(){
+  this.endLayer=this.add.container(0,0).setScrollFactor(0).setDepth(400).setVisible(false);
+  this.endLayer.add(this.add.rectangle(480,270,CONFIG.W,CONFIG.H,0x020805,.88));
+  this.endTitle=this.add.text(480,145,'RUNDE BEENDET',{fontSize:'36px',fontStyle:'bold',color:'#d4ff8c'}).setOrigin(.5);
+  this.endText=this.add.text(480,240,'',{fontSize:'18px',color:'#e9f5e4',align:'center',lineSpacing:12}).setOrigin(.5);
+  const b=this.add.rectangle(480,385,260,58,0xb9ff68).setInteractive({useHandCursor:true});this.endLayer.add([this.endTitle,this.endText,b]);
+  this.endLayer.add(this.add.text(480,385,'NOCHMAL SPIELEN',{fontSize:'18px',fontStyle:'bold',color:'#142015'}).setOrigin(.5));
+  b.on('pointerdown',()=>this.scene.restart());
+ }
+ spawnEnemy(){
+  if(this.enemies.length>=CONFIG.SPAWN.cap)return;
+  const a=rnd(0,Math.PI*2),d=470,x=clamp(this.player.x+Math.cos(a)*d,30,CONFIG.WORLD_W-30),y=clamp(this.player.y+Math.sin(a)*d,30,CONFIG.WORLD_H-30);
+  let type='crawler',m=this.elapsed/60;
+  const r=Math.random();if(m>1&&r<.25)type='runner';if(m>2&&r>.72)type='brute';
+  const cfg=CONFIG.ENEMIES[type],scale=1+Math.max(0,m-1)*.12;
+  const e=this.physics.add.image(x,y,type).setDepth(4).setScale(type==='brute'?.9:.72);
+  e.kind=type;e.hp=cfg.hp*scale;e.maxHp=e.hp;e.speed=cfg.speed*(1+Math.max(0,m-1)*.055);e.damage=cfg.damage;e.r=cfg.r;e.xp=cfg.xp;e.hit=0;e.attackCd=0;e.phase=rnd(0,6.28);e.body.setCircle(cfg.r);
+  this.enemies.push(e);
+ }
+ spawnFood(x,y,amount=1){
+  for(let i=0;i<amount;i++){const f=this.physics.add.image(x+rnd(-15,15),y+rnd(-15,15),'food').setDepth(3).setScale(.55);f.value=1;f.vx=rnd(-25,25);f.vy=rnd(-25,25);this.food.push(f)}
+ }
+ hitEnemy(e,damage){
+  if(!e.active)return;e.hp-=damage;e.setTintFill(0xffffff);this.time.delayedCall(65,()=>{if(e.active)e.clearTint()});
+  const a=Phaser.Math.Angle.Between(this.player.x,this.player.y,e.x,e.y);e.body.velocity.x+=Math.cos(a)*105;e.body.velocity.y+=Math.sin(a)*105;
+  this.damageText(e.x,e.y-18,Math.round(damage));
+  for(let i=0;i<4;i++)this.burst(e.x,e.y,0xffefc2);
+  if(e.hp<=0)this.killEnemy(e);
+ }
+ killEnemy(e){
+  this.kills++;this.combo=this.elapsed-this.lastKill<2.2?this.combo+1:1;this.lastKill=this.elapsed;this.comboTimer=2;
+  this.spawnFood(e.x,e.y,e.kind==='brute'?5:e.kind==='runner'?2:1);
+  this.burst(e.x,e.y,CONFIG.ENEMIES[e.kind].color,10);
+  this.tweens.add({targets:e,scale:0,alpha:0,duration:150,onComplete:()=>{e.destroy()}});
+  this.damageText(e.x,e.y-35,this.combo>1?'×'+this.combo:'POP',0xcaff80);
+ }
+ burst(x,y,color,count=5){
+  for(let i=0;i<count;i++){let p=this.add.circle(x,y,rnd(2,5),color,1).setDepth(8);this.physics.add.existing(p);let a=rnd(0,Math.PI*2),v=rnd(35,160);p.body.setVelocity(Math.cos(a)*v,Math.sin(a)*v);this.tweens.add({targets:p,alpha:0,scale:0,duration:rnd(180,420),onComplete:()=>p.destroy()})}
+ }
+ damageText(x,y,text,color=0xffffff){
+  const t=this.add.text(x,y,String(text),{fontSize:'15px',fontStyle:'bold',color:'#'+color.toString(16).padStart(6,'0'),stroke:'#172317',strokeThickness:3}).setOrigin(.5).setDepth(20);
+  this.tweens.add({targets:t,y:y-35,alpha:0,duration:650,onComplete:()=>t.destroy()});
+ }
+ dash(){
+  if(this.finished||this.paused||this.choosing||this.dashCd>0)return;
+  let v=this.getMove();if(!v.x&&!v.y)v={x:1,y:0};this.player.body.setVelocity(v.x*720,v.y*720);this.dashCd=2.6;this.dashTime=.16;this.invuln=.28;
+  this.burst(this.player.x,this.player.y,0xc8ff87,8);this.cameras.main.shake(80,.002);
+ }
+ getMove(){
+  let x=(this.keys.A.isDown||this.keys.LEFT.isDown?-1:0)+(this.keys.D.isDown||this.keys.RIGHT.isDown?1:0);
+  let y=(this.keys.W.isDown||this.keys.UP.isDown?-1:0)+(this.keys.S.isDown||this.keys.DOWN.isDown?1:0);
+  const len=Math.hypot(x,y)||1;return {x:x/len,y:y/len};
+ }
+ togglePause(){
+  if(this.finished||this.choosing)return;
+  this.paused=!this.paused;this.physics.world.isPaused=this.paused;this.pauseLayer.setVisible(this.paused);
+  if(this.paused)this.player.body.setVelocity(0,0);
+ }
+ pauseForTab(){if(!this.paused&&!this.choosing&&!this.finished)this.togglePause()}
+ chooseOptions(){
+  const pool=CONFIG.UPGRADES.filter(u=>(this.upgrades[u.id]||0)<u.max);
+  this.offers=Phaser.Utils.Array.Shuffle(pool).slice(0,3);
+  while(this.offers.length<3)this.offers.push(CONFIG.UPGRADES[this.offers.length%CONFIG.UPGRADES.length]);
+  this.offers.forEach((u,i)=>{const c=this.choiceCards[i];c.icon.setText(u.icon);c.name.setText(u.name);c.desc.setText(u.desc);c.level.setText('STUFE '+((this.upgrades[u.id]||0)+1));});
+  this.choosing=true;this.physics.world.isPaused=true;this.choiceLayer.setVisible(true);this.cameras.main.flash(240,215,255,160);
+ }
+ chooseUpgrade(i){
+  if(!this.choosing)return;const u=this.offers[i];if(!u)return;
+  this.upgrades[u.id]=(this.upgrades[u.id]||0)+1;const lv=this.upgrades[u.id];
+  if(u.id==='radius')this.radius*=1.18;
+  if(u.id==='damage')this.damage*=1.25;
+  if(u.id==='tempo')this.rate*=.88;
+  if(u.id==='magnet')this.magnet*=1.35;
+  if(u.id==='speed')this.speed*=1.09;
+  if(u.id==='heart'){this.maxHp+=25;this.hp=Math.min(this.maxHp,this.hp+35)}
+  this.choosing=false;this.choiceLayer.setVisible(false);this.physics.world.isPaused=false;
+  this.growth*=1.08;this.player.setScale(Math.min(2.5,.58*this.growth));this.player.body.setCircle(24*this.growth,40,40);
+  this.cameras.main.zoomTo(Math.max(.72,1.12/Math.pow(this.growth,.18)),380);
+  this.cameras.main.shake(120,.003);this.burst(this.player.x,this.player.y,0xcaff72,18);
+ }
+ update(t,delta){
+  if(this.finished||this.paused||this.choosing)return;
+  const dt=Math.min(delta/1000,.04);this.elapsed+=dt;this.dashCd=Math.max(0,this.dashCd-dt);this.dashTime=Math.max(0,this.dashTime-dt);this.invuln=Math.max(0,this.invuln-dt);this.comboTimer=Math.max(0,this.comboTimer-dt);
+  const v=this.getMove();if(this.dashTime<=0)this.player.body.setVelocity(v.x*this.speed,v.y*this.speed);
+  this.player.rotation=Phaser.Math.Angle.RotateTo(this.player.rotation,Math.atan2(v.y,v.x)+Math.PI/2,.08);
+  this.player.setScale(.58*this.growth*(v.x||v.y?1.02:1));
+  this.spawnClock+=dt;const minute=this.elapsed/60,interval=Math.max(CONFIG.SPAWN.min,CONFIG.SPAWN.start-minute*.14);
+  while(this.spawnClock>=interval){this.spawnClock-=interval;this.spawnEnemy();if(this.elapsed>150&&this.enemies.length<CONFIG.SPAWN.cap-2)this.spawnEnemy()}
+  this.stompClock+=dt*1000;
+  if(this.stompClock>=this.rate){this.stompClock=0;this.stomp()}
+  this.updateEnemies(dt);this.updateFood(dt);
+  if(this.elapsed>=CONFIG.ROUND)this.finish(true);
+  if(this.hp<=0)this.finish(false);
+  this.updateHud();
+ }
+ stomp(){
+  const nearby=this.enemies.filter(e=>e.active&&Phaser.Math.Distance.Between(this.player.x,this.player.y,e.x,e.y)<this.radius+e.r);
+  if(!nearby.length)return;
+  this.cameras.main.shake(90,.0022);this.burst(this.player.x,this.player.y,0xd9f7b8,10);
+  const ring=this.add.circle(this.player.x,this.player.y,20,0xffffff,0).setStrokeStyle(5,0xcaff83,.9).setDepth(6);
+  this.tweens.add({targets:ring,scale:5,alpha:0,duration:280,onComplete:()=>ring.destroy()});
+  nearby.forEach(e=>this.hitEnemy(e,this.damage));
+ }
+ updateEnemies(dt){
+  const p=this.player;
+  for(let i=this.enemies.length-1;i>=0;i--){
+   const e=this.enemies[i];if(!e.active){this.enemies.splice(i,1);continue}
+   const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;
+   // Small deterministic separation prevents one perfectly stacked blob.
+   let sx=0,sy=0;for(let j=0;j<this.enemies.length;j++){if(i===j)continue;const o=this.enemies[j],ox=e.x-o.x,oy=e.y-o.y,dd=ox*ox+oy*oy;if(dd>1&&dd<1250){sx+=ox/dd*520;sy+=oy/dd*520}}
+   const wobble=Math.sin(this.elapsed*2+e.phase)*.16;
+   const nx=dx/d+sx+wobble,ny=dy/d+sy-wobble;
+   if(d>e.r+30)e.body.setVelocity(nx*e.speed,ny*e.speed);else{
+    e.body.setVelocity(0,0);e.attackCd-=dt;
+    if(e.attackCd<=0&&this.invuln<=0){e.attackCd=.8;this.hp-=e.damage;this.invuln=.32;this.player.setTintFill(0xffffff);this.time.delayedCall(100,()=>this.player.clearTint());this.cameras.main.shake(120,.006);this.damageText(p.x,p.y-35,'-'+e.damage,0xff927e)}
+   }
+  }
+ }
+ updateFood(dt){
+  for(let i=this.food.length-1;i>=0;i--){
+   const f=this.food[i];if(!f.active){this.food.splice(i,1);continue}
+   const dx=this.player.x-f.x,dy=this.player.y-f.y,d=Math.hypot(dx,dy)||1;
+   if(d<this.magnet){f.body.setVelocity(dx/d*(230+(this.magnet-d)*1.2),dy/d*(230+(this.magnet-d)*1.2))}
+   else{f.body.setVelocity(f.vx,f.vy);f.vx*=.97;f.vy*=.97}
+   if(d<30){this.xp+=f.value;this.burst(f.x,f.y,0xcaff7c,3);f.destroy();this.food.splice(i,1);if(this.xp>=this.nextXp){this.xp-=this.nextXp;this.nextXp=Math.round(this.nextXp*1.28+3);this.level++;this.chooseOptions()}}
+  }
+ }
+ updateHud(){
+  this.hudTime.setText(formatTime(this.elapsed));this.hudKills.setText('GEFRESSEN '+this.kills);
+  this.hpBar.width=496*clamp(this.hp/this.maxHp,0,1);this.hpBar.fillColor=this.hp/this.maxHp<.3?0xff6f62:0x75db73;
+  this.xpBar.width=496*clamp(this.xp/this.nextXp,0,1);this.hudLevel.setText('LEVEL '+this.level+'  ·  '+Math.round(this.xp)+' / '+this.nextXp);
+  this.hudDash.setText(this.dashCd<=0?'LEERTASTE  ·  DASH BEREIT':'DASH  '+this.dashCd.toFixed(1)+' s');
+  this.hudSize.setText('GRÖSSE '+this.growth.toFixed(1)+'×');
+ }
+ finish(survived){
+  if(this.finished)return;this.finished=true;this.physics.world.isPaused=true;
+  const reward=Math.floor(this.kills*.35+this.level*2+(survived?40:0));save.coins=(save.coins||0)+reward;save.best=Math.max(save.best||0,this.elapsed);safeSave(save);
+  this.endTitle.setText(survived?'BABA HAT ÜBERLEBT!':'BABA IST MÜDE …');
+  this.endText.setText('Zeit: '+formatTime(this.elapsed)+'\\nGegner gefressen: '+this.kills+'\\nGrösse: '+this.growth.toFixed(1)+'×   ·   Level '+this.level+'\\nMünzen verdient: '+reward+'\\nBestzeit: '+formatTime(save.best));
+  this.endLayer.setVisible(true);this.cameras.main.flash(500,200,255,160);
+  this.input.keyboard.once('keydown-ENTER',()=>this.scene.restart());
+ }
+}
+const config={type:Phaser.AUTO,parent:'game',backgroundColor:'#284c32',width:CONFIG.W,height:CONFIG.H,physics:{default:'arcade',arcade:{debug:false}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:true,pixelArt:false,roundPixels:true},fps:{target:60,forceSetTimeOut:false},scene:[BootScene,MenuScene,GameScene]};
+const game=new Phaser.Game(config);
+document.getElementById('shell').addEventListener('pointerdown',()=>{const c=document.querySelector('canvas');if(c)c.focus()});
+})();
+</script>
+</body>
+</html>

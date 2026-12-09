@@ -383,7 +383,8 @@ Deno.serve(async (req) => {
     }
 
     if (action === "quest-list") {
-      if (await staffRoleFor(user.id) !== "player") return json({ quests: [] });
+      const role = await staffRoleFor(user.id);
+      if (role !== "player") return json({ quests: [], staff: true, staffRole: role });
       return json({ quests: await questCards("players", user.id) });
     }
     if (action === "team-quest-list") {

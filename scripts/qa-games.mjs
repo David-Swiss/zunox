@@ -266,6 +266,39 @@ for (const relative of ["admin.html", "mod.html", "tickets.html", "recover.html"
   }
 }
 
+
+const publicIndexFile = path.join(root, "index.html");
+if (fs.existsSync(publicIndexFile)) {
+  const homepage = fs.readFileSync(publicIndexFile, "utf8");
+  const rankStart = homepage.indexOf('<section class="page" data-zunox-page="ranks"');
+  const rankEnd = homepage.indexOf('<section class="page" data-zunox-page="market"', rankStart);
+  const publicRanks = rankStart >= 0 && rankEnd > rankStart ? homepage.slice(rankStart, rankEnd) : "";
+  if (!publicRanks) errors.push("Public rank section could not be isolated for staff-reward visibility check.");
+  if (/TEAM BONUS|Multiplikatoren für das Team|Coin-Multiplikator ×500|STAFF/i.test(publicRanks)) {
+    errors.push("Moderator/Owner coin rewards must not be visible in the public rank section.");
+  }
+}
+const modFile = path.join(root, "mod.html");
+if (fs.existsSync(modFile)) {
+  const mod = fs.readFileSync(modFile, "utf8");
+  const modChecks = [
+    ['aria-label="Mod-Center-Bereiche"', "Mod Center navigation must have an accessible label."],
+    ['id="toggle-mod-panels"', "Mod Center must provide a global section-collapse control."],
+    ["function initModPanels()", "Mod Center must initialize collapsible work areas."],
+    ['id="ticket-summary"', "Mod Center must show a ticket summary."],
+    ['id="chat-summary"', "Mod Center must show a team-chat summary."],
+    ["Promise.allSettled([loadStats(),loadTickets(),loadChat()])", "Mod Center must tolerate an individual data-panel failure."],
+    ["Admin-Funktionen bleiben gesperrt.", "Mod Center must explicitly retain the admin permission boundary."]
+  ];
+  for (const [needle, message] of modChecks) {
+    if (!mod.includes(needle)) errors.push(message);
+  }
+  for (const id of ["players", "tickets", "team-chat"]) {
+    if (!new RegExp('<section[^>]*id="' + id + '"').test(mod)) {
+      errors.push("Mod Center is missing work area: " + id);
+    }
+  }
+}
 const adminFile = path.join(root, "admin.html");
 if (fs.existsSync(adminFile)) {
   const admin = fs.readFileSync(adminFile, "utf8");

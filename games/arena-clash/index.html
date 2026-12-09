@@ -115,7 +115,7 @@ function spawn(def,team,x,y){const d=cards.find(a=>a.id===def);for(let i=0;i<(d.
 function useCard(pos,x,y,team=0){const idx=team===0?hand[pos]:pos,d=cards[idx];if(!d|| (team===0&&elixir<d.cost))return;if(team===0)elixir-=d.cost;
 if(d.spell){const enemies=team===0?1:0;units.forEach(u=>{if(u.team===enemies&&Math.hypot(u.x-x,u.y-y)<(d.id==='meteor'?90:78)){u.hp-=d.damage;if(d.id==='roots')u.slow=3;if(d.id==='frost')u.freeze=2;}});towers.forEach(t=>{if(t.team===enemies&&Math.hypot(t.x-x,t.y-y)<(d.id==='meteor'?75:55))t.hp-=d.damage*(d.id==='meteor'?.55:.28);});burst(x,y,d.id==='meteor'?'#ff9b54':d.id==='frost'?'#a7edff':'#c4ff82',22);shake=5;}
 else spawn(d.id,team,x,y);
-if(team===0){hand.splice(pos,1);hand.push(Math.floor(Math.random()*cards.length));selected=-1;renderHand();$('hint').textContent='Gut platziert! Deine Einheiten rücken vor.';}
+if(team===0){hand.splice(pos,1);hand.push(deck[Math.floor(Math.random()*deck.length)]);selected=-1;renderHand();$('hint').textContent='Gut platziert! Deine Einheiten rücken vor.';}
 }
 function burst(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-90,90),vy:rand(-90,90),life:rand(.25,.65),max:.65,color,r:rand(2,5)});}
 function nearestTarget(u){let candidates=units.filter(v=>v.team!==u.team&&v.hp>0);let best=null,bd=1e9;candidates.forEach(v=>{let d=Math.hypot(v.x-u.x,v.y-u.y);if(d<bd){best=v;bd=d;}});if(best&&bd<u.range+u.r+best.r+10)return best;
@@ -268,7 +268,7 @@ function menuAction(action){if(action==='fight')start(false);else if(action==='t
 $('menu-actions').querySelectorAll('button').forEach((b,i)=>{b.addEventListener('click',()=>{menuFocus=i;menuAction(b.dataset.action);});});
 $('difficulty-down').addEventListener('click',()=>{difficulty=(difficulty+2)%3;renderMenu();});
 $('difficulty-up').addEventListener('click',()=>{difficulty=(difficulty+1)%3;renderMenu();});
-$('collection-back').addEventListener('click',backToMenu);$('info-close').addEventListener('click',()=>{$('info-screen').classList.add('hidden');});
+$('collection-back').addEventListener('click',()=>{if(deckMode&&deck.length!==8){$('collection-subtitle').textContent='Dein Deck braucht genau 8 Karten. Aktuell: '+deck.length+'/8.';return;}backToMenu();});$('info-close').addEventListener('click',()=>{$('info-screen').classList.add('hidden');});
 $('training-start').addEventListener('click',()=>start(true));$('again').addEventListener('click',()=>start(false));
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('collection').classList.contains('hidden')||!$('info-screen').classList.contains('hidden'))backToMenu();else if(state==='play')backToMenu();return;}
  const buttons=Array.from($('menu-actions').querySelectorAll('button'));if(!$('menu').classList.contains('hidden')){if(['ArrowDown','s','S','ArrowRight','d','D'].includes(e.key)){e.preventDefault();menuFocus=(menuFocus+1)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('active',i===menuFocus));}else if(['ArrowUp','w','W','ArrowLeft','a','A'].includes(e.key)){e.preventDefault();menuFocus=(menuFocus+buttons.length-1)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('active',i===menuFocus));}else if(e.key==='Enter'){e.preventDefault();menuAction(buttons[menuFocus].dataset.action);}}});

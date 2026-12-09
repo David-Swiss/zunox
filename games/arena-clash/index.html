@@ -115,6 +115,10 @@ html,body{font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optim
 .pedestal-number{top:4px;left:5px;font-size:10px}
 .pedestal-base{display:none}
 .pedestal-caption{font-size:12px;letter-spacing:.4px;padding-top:10px}
+.pedestal-edit{display:block;width:100%;margin:12px 0 2px;min-height:50px;border:2px solid #caff8c;border-radius:11px;background:#c4ff79;color:#102416;font-size:15px;font-weight:1000;letter-spacing:.1px;box-shadow:0 4px 0 #355d35;touch-action:manipulation}
+.pedestal-edit:active{transform:translateY(2px);box-shadow:0 2px 0 #355d35}
+.collection-card .deck-status{display:block;font-size:12px;line-height:1.2;font-weight:1000;color:#eaff9b;padding:3px 0 0}
+.collection-card:not(.in-deck) .deck-status{color:#ffffff;background:#183b2b;border-radius:6px;padding:4px 7px}
 #collection{padding:calc(18px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));gap:16px}
 .collection-head h2{font-size:28px;line-height:1.15}
 .collection-head p{font-size:15px;line-height:1.4}
@@ -174,7 +178,7 @@ html,body{font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optim
    <button class="menu-btn" data-action="settings">EINSTELLUNGEN</button>
   </div>
   <div class="menu-controls"><span>SCHWIERIGKEIT</span><div class="difficulty"><button id="difficulty-down" aria-label="Schwierigkeit verringern">‹</button><strong id="difficulty-label">NORMAL</strong><button id="difficulty-up" aria-label="Schwierigkeit erhöhen">›</button></div></div>
-  <section class="pedestal-wrap"><div class="pedestal-heading"><span>DEIN KARTENPEDESTAL</span><b>5 KARTEN</b></div><div class="pedestal" id="menu-deck" aria-label="Deine fünf ausgestellten Karten"></div><div class="pedestal-base"></div><div class="pedestal-caption">TIPPE EINE KARTE FÜR DETAILS</div></section>
+  <section class="pedestal-wrap"><div class="pedestal-heading"><span>DEIN KARTENPEDESTAL</span><b>5 KARTEN</b></div><div class="pedestal" id="menu-deck" aria-label="Deine fünf ausgestellten Karten"></div><div class="pedestal-base"></div><div class="pedestal-caption">DEINE AKTUELLEN DECK-KARTEN</div><button class="pedestal-edit" id="pedestal-edit">＋ KARTEN HINZUFÜGEN / DECK BEARBEITEN</button></section>
  </div>
 </div>
 <div id="collection" class="hidden">
@@ -366,7 +370,7 @@ function renderMenu(){
  $('difficulty-label').textContent=['LEICHT','NORMAL','SCHWER'][difficulty];
  const showcase=deck.slice(0,5);
  $('menu-deck').innerHTML=showcase.map((i,pos)=>'<button class="pedestal-card rarity-'+(rarityOf(cards[i])==='Episch'?'epic':rarityOf(cards[i])==='Selten'?'rare':'common')+'" data-pedestal-card="'+i+'" style="--card-order:'+pos+'" aria-label="'+cards[i].name+' anzeigen"><span class="pedestal-number">'+(pos+1)+'</span><span class="pedestal-art">'+cardArt(cards[i].id)+'</span><strong>'+cards[i].name+'</strong><small>'+cards[i].cost+' ESSENZ</small></button>').join('');
- $('menu-deck').querySelectorAll('[data-pedestal-card]').forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.pedestalCard);showCollection(false);showCardDetail(selected);renderCollection();}));
+ $('menu-deck').querySelectorAll('[data-pedestal-card]').forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.pedestalCard);showCollection(true);showCardDetail(selected);renderCollection();}));
 }
 function showCollection(isDeck=false){
  deckMode=isDeck;$('menu').classList.add('hidden');$('collection').classList.remove('hidden');$('collection').classList.add('scene-in');
@@ -376,7 +380,7 @@ function showCollection(isDeck=false){
 }
 function renderCollection(){
  const root=$('collection-grid');root.innerHTML='';
- cards.forEach((d,i)=>{const b=document.createElement('button');b.className='collection-card '+rarityClass({...d,rarity:rarityOf(d)})+(selected===i?' selected':'');b.innerHTML='<span class="card-art">'+cardArt(d.id)+'</span><b>'+d.name+'</b><small>'+d.cost+' ESSENZ</small>';b.addEventListener('click',()=>{selected=i;showCardDetail(i);renderCollection();});root.appendChild(b);});
+ cards.forEach((d,i)=>{const b=document.createElement('button');b.className='collection-card '+rarityClass({...d,rarity:rarityOf(d)})+(selected===i?' selected':'');b.className+=' '+(deck.includes(i)?'in-deck':'');b.innerHTML='<span class="card-art">'+cardArt(d.id)+'</span><b>'+d.name+'</b><small>'+d.cost+' ESSENZ</small><span class="deck-status">'+(deck.includes(i)?'✓ IM DECK':'＋ HINZUFÜGEN')+'</span>';b.addEventListener('click',()=>{selected=i;showCardDetail(i);renderCollection();});root.appendChild(b);});
 }
 function showCardDetail(i){
  const d=cards[i],root=$('collection-detail');
@@ -390,6 +394,7 @@ function showInfo(kind){
 function backToMenu(){state='menu';trainingMode=false;$('result').classList.add('hidden');$('collection').classList.add('hidden');$('info-screen').classList.add('hidden');$('menu').classList.remove('hidden');$('menu').classList.add('scene-in');selected=-1;renderMenu();}
 function menuAction(action){if(action==='fight')start(false);else if(action==='training')showInfo('training');else if(action==='deck')showCollection(true);else if(action==='collection')showCollection(false);else if(action==='tutorial'||action==='settings')showInfo(action);}
 $('menu-actions').querySelectorAll('button').forEach((b,i)=>{b.addEventListener('click',()=>{menuFocus=i;menuAction(b.dataset.action);});});
+$('pedestal-edit').addEventListener('click',()=>showCollection(true));
 $('difficulty-down').addEventListener('click',()=>{difficulty=(difficulty+2)%3;renderMenu();});
 $('difficulty-up').addEventListener('click',()=>{difficulty=(difficulty+1)%3;renderMenu();});
 $('collection-back').addEventListener('click',()=>{if(deckMode&&deck.length!==8){$('collection-subtitle').textContent='Dein Deck braucht genau 8 Karten. Aktuell: '+deck.length+'/8.';return;}backToMenu();});$('info-close').addEventListener('click',()=>{$('info-screen').classList.add('hidden');});

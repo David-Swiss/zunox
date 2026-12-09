@@ -302,7 +302,7 @@ $("#staff-roles").addEventListener("click",async e=>{
  }catch(err){out.textContent=err.message;}finally{b.disabled=false;b.textContent="Speichern";}
 });
 $("#players").addEventListener("click",async e=>{const detail=e.target.closest("button[data-player-detail]");if(detail){await openPlayerDetail(detail.dataset.playerDetail);return;}const b=e.target.closest("button[data-action]");if(!b)return;const id=b.dataset.id,act=b.dataset.action;if(act==="ban"||act==="mute"){openModeration(id,act);return;}b.disabled=true;try{await api("remove-restriction",{userId:id,type:act==="unban"?"ban":"mute",reason:"Durch Admin aufgehoben"});msg("Einschränkung wurde aufgehoben.");await load();}catch(err){msg(err.message);b.disabled=false;}});
-$("#toggle-report-archive").onclick=()=>{showReportArchive=!showReportArchive;$("#report-filter").value="all";renderReports()};$("#report-search").oninput=renderReports;$("#report-filter").onchange=renderReports;$("#player-filter").onchange=renderPlayers;$("#report-search").oninput=renderReports;$("#report-filter").onchange=renderReports;$("#player-filter").onchange=renderPlayers;
+$("#toggle-report-archive").onclick=()=>{showReportArchive=!showReportArchive;$("#report-filter").value="all";renderReports()};$("#report-search").oninput=renderReports;$("#report-filter").onchange=renderReports;$("#player-filter").onchange=renderPlayers;
 $("#reports").addEventListener("click",async e=>{const b=e.target instanceof Element?e.target.closest('button[data-action]'):null;if(!b)return;const out=$("#report-message"),original=b.textContent,id=b.dataset.id;b.disabled=true;b.textContent="Speichere …";out.textContent="Speichere Ticket #"+id+" …";try{let status="done";if(b.dataset.action!=="complete-report"){const select=[...$("#reports").querySelectorAll("select[data-report]")].find(x=>x.dataset.report===id);if(!select)throw Error("Status-Auswahl für dieses Ticket nicht gefunden.");status=select.value;}const result=await api("report-status",{reportId:id,status});if(!result.ok||String(result.status)!==status)throw Error("Der Server hat die Statusänderung nicht bestätigt.");const refreshed=await api("admin-data");data=refreshed;render();out.textContent=status==="done"||status==="closed"?"Ticket #"+id+" wurde gespeichert und ins Archiv verschoben.":"Ticket #"+id+" wurde aktualisiert.";}catch(err){out.textContent="Fehler beim Speichern: "+err.message;b.disabled=false;b.textContent=original;}});
 
 let adminQuests=[];
@@ -319,7 +319,8 @@ $("#quest-table").addEventListener("click",async e=>{const edit=e.target.closest
 
 const cfg=document.createElement("script");cfg.src="assets/supabase-config.js";cfg.onload=load;cfg.onerror=()=>msg("Supabase-Konfiguration fehlt.");document.head.append(cfg);
 </script>
-<script src="assets/zunox-version.js" defer>
+<script src="assets/zunox-version.js" defer></script>
+<script>
 function exportCSV(filename,headers,rows){const quote=v=>{let value=String(v??"");if(/^[=+\-@\t\r]/.test(value))value="\u0027"+value;return '"' + value.replace(/"/g,'""') + '"' ;};const csv="\uFEFF"+[headers,...rows].map(row=>row.map(quote).join(";")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $("#audit-search").addEventListener("input",renderHistory);$("#audit-filter").addEventListener("change",renderHistory);
 $("#export-audit").addEventListener("click",()=>exportCSV("zunox-admin-protokoll.csv",["Aktion","Spieler-ID","Spieler","Grund","Ablauf","Zeit"],(data.audit||[]).map(r=>[r.action,r.target_user_id,data.users.find(u=>u.id===r.target_user_id)?.username||"",r.reason,r.expires_at,r.created_at])));

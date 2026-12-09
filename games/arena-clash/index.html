@@ -450,7 +450,7 @@ towers.forEach(t=>{const alive=t.hp>0;ctx.save();ctx.translate(t.x,t.y);ctx.fill
 /* Figuren werden von Phaser gerendert. */
 shots.forEach(s=>{ctx.fillStyle=s.color;ctx.shadowBlur=10;ctx.shadowColor=s.color;ctx.beginPath();ctx.arc(s.x,s.y,5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;});
 particles.forEach(p=>{ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
-if(selected>=0){ctx.fillStyle='#c8ff7d12';ctx.fillRect(0,490,W,460);ctx.strokeStyle='#d5ff8a77';ctx.setLineDash([8,8]);ctx.strokeRect(14,505,W-28,438);ctx.setLineDash([]);if(aimPoint){const card=cards[hand[selected]];ctx.beginPath();ctx.arc(aimPoint.x,aimPoint.y,Math.max(32,card?.range||80),0,Math.PI*2);ctx.fillStyle='#d5ff8a0c';ctx.fill();ctx.strokeStyle='#e8ffad99';ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(aimPoint.x,aimPoint.y,5,0,Math.PI*2);ctx.fillStyle='#f4ffd5';ctx.fill();}}
+if(selected>=0){const zoneY=playerTeam===0?490:10,zoneTop=playerTeam===0?505:20,zoneH=playerTeam===0?460:440,zoneBorderH=playerTeam===0?438:420;ctx.fillStyle='#c8ff7d12';ctx.fillRect(0,zoneY,W,zoneH);ctx.strokeStyle='#d5ff8a77';ctx.setLineDash([8,8]);ctx.strokeRect(14,zoneTop,W-28,zoneBorderH);ctx.setLineDash([]);if(aimPoint){const card=cards[hand[selected]];ctx.beginPath();ctx.arc(aimPoint.x,aimPoint.y,Math.max(32,card?.range||80),0,Math.PI*2);ctx.fillStyle='#d5ff8a0c';ctx.fill();ctx.strokeStyle='#e8ffad99';ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(aimPoint.x,aimPoint.y,5,0,Math.PI*2);ctx.fillStyle='#f4ffd5';ctx.fill();}}
 ctx.restore();}
 
 /* Phaser 3 Character Renderer: transparent, high-DPI ready overlay. */
@@ -541,7 +541,7 @@ async function mpJoinRoom(){
 }
 function mpSendState(){
  if(!mpChannel||mpRole!=='host'||!multiplayerMode||state!=='play')return;
- mpSend('state',{units,towers,shots,particles,crowns,clock,hostHand:hand,guestHand:opponentHand,hostElixir:elixir,guestElixir:enemyElixir});
+ mpSend('state',{units,towers,shots,crowns,clock,hostHand:hand,guestHand:opponentHand,hostElixir:elixir,guestElixir:enemyElixir});
 }
 function mpStartMatch(){
  if(mpRole!=='host'||!mpReady||mpStarted)return;

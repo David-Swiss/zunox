@@ -204,7 +204,7 @@ html,body{font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optim
   <section class="pedestal-wrap"><div class="pedestal-heading"><span>DEIN KARTENPEDESTAL</span><b>5 KARTEN</b></div><div class="pedestal" id="menu-deck" aria-label="Deine fünf ausgestellten Karten"></div><div class="pedestal-base"></div><div class="pedestal-caption">DEINE AKTUELLEN DECK-KARTEN</div><button class="pedestal-edit" id="pedestal-edit">＋ KARTEN HINZUFÜGEN / DECK BEARBEITEN</button></section>
  </div>
 </div>
-<div id="multiplayer-panel" class="hidden"><div class="mp-box"><h2>ONLINE-ARENA</h2><p>Spiele ein echtes 1-gegen-1 gegen eine andere Person. Erstelle einen Raum und teile den Code oder tritt einem Raum bei.</p><div id="mp-room-code" class="mp-code" hidden>------</div><input id="mp-join-code" class="mp-input" maxlength="6" placeholder="RAUMCODE" autocomplete="off" aria-label="Raumcode"><div class="mp-actions"><button id="mp-create" class="primary">RAUM ERSTELLEN</button><button id="mp-join">BEITRETEN</button><button id="mp-start" class="primary" disabled>SPIEL STARTEN</button><button id="mp-close">ZURÜCK</button></div><div id="mp-status" class="mp-status">Du musst mit deinem ZUNOX-Account angemeldet sein.</div></div></div>
+<div id="multiplayer-panel" class="hidden"><div class="mp-box"><h2>ONLINE-ARENA</h2><p>Spiele ein echtes 1-gegen-1 gegen eine andere Person. Erstelle einen Raum und teile den Code oder tritt einem Raum bei.</p><div id="mp-room-code" class="mp-code" hidden>------</div><input id="mp-join-code" class="mp-input" maxlength="8" placeholder="RAUMCODE" autocomplete="off" aria-label="Raumcode"><div class="mp-actions"><button id="mp-create" class="primary">RAUM ERSTELLEN</button><button id="mp-join">BEITRETEN</button><button id="mp-start" class="primary" disabled>SPIEL STARTEN</button><button id="mp-close">ZURÜCK</button></div><div id="mp-status" class="mp-status">Du musst mit deinem ZUNOX-Account angemeldet sein.</div></div></div>
 <div id="collection" class="hidden">
  <div class="collection-head"><div><h2 id="collection-title">Kartensammlung</h2><p id="collection-subtitle">Wähle eine Karte für Details.</p></div><button class="small-btn" id="collection-back">ZURÜCK</button></div>
  <div class="collection-layout"><div class="collection-grid" id="collection-grid"></div><section class="collection-detail" id="collection-detail"><div class="detail-art">Wähle eine Karte</div><h3>Deine Sammlung</h3><p>Tippe eine Karte an, um Werte und Besonderheit zu sehen.</p></section></div>
@@ -477,7 +477,7 @@ async function mpConnect(){
  return saved;
 }
 function mpSend(event,payload={}){if(!mpChannel)return;mpChannel.send({type:'broadcast',event,payload}).catch(error=>console.warn('Arena-Übertragung:',error));}
-function mpRoomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
+function mpRoomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<8;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
 function openMultiplayerPanel(){mpShow();$('mp-room-code').hidden=true;$('mp-join-code').value='';$('mp-start').disabled=true;$('mp-start').hidden=false;$('mp-create').disabled=false;$('mp-join').disabled=false;mpSetStatus('Erstelle einen Raum oder gib einen Code ein.');}
 async function mpAttach(code,role,saved){
  if(mpChannel)await mpClient.removeChannel(mpChannel);
@@ -536,7 +536,7 @@ async function mpCreateRoom(){
  catch(error){mpSetStatus(error.message||'Raum konnte nicht erstellt werden.');$('mp-create').disabled=false;$('mp-join').disabled=false;}
 }
 async function mpJoinRoom(){
- try{const code=$('mp-join-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z0-9]{6}$/.test(code))throw new Error('Bitte einen gültigen 6-stelligen Raumcode eingeben.');$('mp-create').disabled=true;$('mp-join').disabled=true;mpSetStatus('Verbinde mit Raum '+code+' …');const saved=await mpConnect();await mpAttach(code,'guest',saved);mpSend('join',{deck:deck.slice(0,5),name:saved.user?.user_metadata?.username||'Spieler 2'});$('mp-start').hidden=true;mpSetStatus('Raum gefunden? Warte auf die Bestätigung des Hosts …');}
+ try{const code=$('mp-join-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z0-9]{8}$/.test(code))throw new Error('Bitte einen gültigen 6-stelligen Raumcode eingeben.');$('mp-create').disabled=true;$('mp-join').disabled=true;mpSetStatus('Verbinde mit Raum '+code+' …');const saved=await mpConnect();await mpAttach(code,'guest',saved);mpSend('join',{deck:deck.slice(0,5),name:saved.user?.user_metadata?.username||'Spieler 2'});$('mp-start').hidden=true;mpSetStatus('Raum gefunden? Warte auf die Bestätigung des Hosts …');}
  catch(error){mpSetStatus(error.message||'Beitreten fehlgeschlagen.');$('mp-create').disabled=false;$('mp-join').disabled=false;}
 }
 function mpSendState(){
@@ -599,7 +599,7 @@ $('pedestal-edit').addEventListener('click',()=>showCollection(true));
 $('difficulty-down').addEventListener('click',()=>{difficulty=(difficulty+2)%3;renderMenu();});
 $('difficulty-up').addEventListener('click',()=>{difficulty=(difficulty+1)%3;renderMenu();});
 $('collection-back').addEventListener('click',()=>{if(deckMode&&deck.length<4){$('collection-subtitle').textContent='Du brauchst mindestens 4 Karten. Aktuell: '+deck.length+'/5.';return;}backToMenu();});$('info-close').addEventListener('click',()=>{$('info-screen').classList.add('hidden');});
-$('training-start').addEventListener('click',()=>start(true));$('again').addEventListener('click',()=>start(false));
+$('training-start').addEventListener('click',()=>start(true));$('again').addEventListener('click',()=>{if(multiplayerMode)backToMenu();else start(false);});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('collection').classList.contains('hidden')||!$('info-screen').classList.contains('hidden'))backToMenu();else if(state==='play')backToMenu();return;}
  const buttons=Array.from($('menu-actions').querySelectorAll('button'));if(!$('menu').classList.contains('hidden')){if(['ArrowDown','s','S','ArrowRight','d','D'].includes(e.key)){e.preventDefault();menuFocus=(menuFocus+1)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('active',i===menuFocus));}else if(['ArrowUp','w','W','ArrowLeft','a','A'].includes(e.key)){e.preventDefault();menuFocus=(menuFocus+buttons.length-1)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('active',i===menuFocus));}else if(e.key==='Enter'){e.preventDefault();menuAction(buttons[menuFocus].dataset.action);}}});
 renderMenu();$('menu').classList.remove('hidden');$('result').classList.add('hidden');

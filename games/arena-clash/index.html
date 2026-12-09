@@ -211,7 +211,7 @@ html,body{font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optim
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 <script>
 (()=>{'use strict';
-let ownerAdmin=false;async function verifyOwnerAdmin(){try{const raw=localStorage.getItem('zunox-auth-session');if(!raw)return;const session=JSON.parse(raw);const sb=window.ZUNOX_SUPABASE||{};if(!session?.access_token||!sb.url||!sb.anonKey)return;const response=await fetch(sb.url.replace(/\\/$/,'')+'/functions/v1/admin-api',{method:'POST',headers:{apikey:sb.anonKey,'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'team-access'})});if(!response.ok)return;const access=await response.json();ownerAdmin=access.role==='owner';}catch(error){console.warn('Admin-Bonus konnte nicht geprüft werden:',error.message);}}verifyOwnerAdmin();
+let ownerAdmin=false;async function verifyOwnerAdmin(){try{const raw=localStorage.getItem('zunox-auth-session');if(!raw)return;const session=JSON.parse(raw);const sb=window.ZUNOX_SUPABASE||{};if(!session?.access_token||!sb.url||!sb.anonKey)return;const response=await fetch(sb.url.replace(/\/+$/,'')+'/functions/v1/admin-api',{method:'POST',headers:{apikey:sb.anonKey,'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'team-access'})});if(!response.ok)return;const access=await response.json();ownerAdmin=access.role==='owner';}catch(error){console.warn('Admin-Bonus konnte nicht geprüft werden:',error.message);}}verifyOwnerAdmin();
 const c=document.getElementById('game'),ctx=c.getContext('2d'),W=540,H=960;
 const $=id=>document.getElementById(id);
 const cards=[

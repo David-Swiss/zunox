@@ -39,8 +39,31 @@ thead{position:sticky;top:0;background:#142329}
 .modal-card input,.modal-card select{width:100%}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
 @media(max-width:760px){.admin-nav{position:static}.admin-nav span{width:100%;margin-left:0}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{margin:12px 0}.code{font-size:34px;letter-spacing:6px}table{min-width:580px}.top{position:static}}
 @media(max-width:420px){.stats-grid{gap:7px}.stat-card{padding:11px}.stat-card strong{font-size:21px}}
+/* Admin Center navigation and compact section controls */
+.admin-nav{overflow:visible;flex-wrap:wrap}
+.admin-nav>a{white-space:nowrap}
+.admin-nav-more{position:relative;flex:0 0 auto}
+.admin-nav-more>summary{list-style:none;cursor:pointer;padding:7px 10px;border-radius:8px;background:#ffffff09;color:var(--text);font-size:11px;font-weight:800;white-space:nowrap}
+.admin-nav-more>summary::-webkit-details-marker{display:none}
+.admin-nav-more[open]>summary{background:#b9ff6820;color:var(--acid)}
+.admin-nav-submenu{position:absolute;top:calc(100% + 7px);left:0;z-index:30;min-width:175px;padding:7px;border:1px solid var(--line);border-radius:10px;background:#101a20;box-shadow:0 14px 35px #0009}
+.admin-nav-submenu a{display:block;margin:2px 0}
+.admin-nav-toggle,.admin-collapse-toggle{border:1px solid #527044;background:#18251c;color:var(--acid);font-size:11px;min-height:34px;padding:6px 10px}
+.admin-nav-toggle{white-space:nowrap}
+.admin-collapse-toggle{display:block;margin:0 0 12px auto}
+.panel.admin-collapsible{scroll-margin-top:120px}
+.panel.admin-collapsed>:not(:first-child):not(.admin-collapse-toggle){display:none!important}
+@media(max-width:760px){
+ .admin-nav{position:sticky;top:0;z-index:25;flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;scrollbar-width:thin;gap:6px;padding:8px;background:#0c151af5}
+ .admin-nav>a,.admin-nav-more>summary,.admin-nav-toggle{flex:0 0 auto}
+ .admin-nav span{width:auto;margin-left:auto;flex:0 0 auto;white-space:nowrap}
+ .admin-nav-submenu{position:fixed;top:auto;left:12px;right:12px;min-width:0}
+ .admin-collapse-toggle{min-height:38px}
+}
+@media(max-width:420px){.admin-nav{margin:8px -2px}.admin-nav-toggle{font-size:10px;padding:6px 8px}}
+
 #player-detail-panel{border-color:#6a9851}#player-detail-panel h3{font-size:15px;margin:12px 0 8px}#player-detail-panel .item{margin:0}#player-detail-panel .grid{align-items:start}@media(max-width:760px){#player-detail-panel .grid{grid-template-columns:1fr}}</style><link rel="stylesheet" href="assets/zunox-ui.css?v=1"></head><body><a class="skip-link" href="#dashboard">Zum Inhalt springen</a><div id="admin-access-guard" role="alert"><div class="admin-guard-card"><div class="brand">ZUNO<span style="color:var(--acid)">X</span></div><h1 id="admin-guard-title">Admin-Zugriff wird geprüft …</h1><p id="admin-guard-message">Das Admin Center bleibt gesperrt, bis deine Owner-Berechtigung bestätigt wurde.</p><a href="./">Zur ZUNOX-Startseite</a><a href="mod.html">Zum Mod-Panel</a></div></div><div class="wrap"><header class="top"><div><div class="brand">ZUNO<span>X</span> / ADMIN</div><div class="muted">Moderation · Spieler · Reports · Sicherheit</div></div><div class="row"><a href="clubs.html" class="muted">Clubs verwalten ↗</a><a href="./" class="muted">← Zur Website</a></div></header>
-<section class="stats-grid" id="dashboard" data-dashboard-stats="global-playtime-v1" aria-label="Moderationsübersicht"><div class="stat-card"><small>SPIELER</small><strong id="stat-players">—</strong></div><div class="stat-card"><small>OFFENE REPORTS</small><strong id="stat-reports">—</strong></div><div class="stat-card"><small>AKTIVE BANS</small><strong id="stat-bans">—</strong></div><div class="stat-card"><small>AKTIVE MUTES</small><strong id="stat-mutes">—</strong></div><div class="stat-card"><small>NEUE ACCOUNTS · 7 TAGE</small><strong id="stat-new-users">—</strong></div><div class="stat-card"><small>TEAM-MITGLIEDER</small><strong id="stat-team">—</strong></div><div class="stat-card"><small>OFFENE TICKETS</small><strong id="stat-open-tickets">—</strong></div><div class="stat-card"><small>AKTIVITÄT · 30 TAGE</small><strong id="stat-audit-month">—</strong></div><div class="stat-card"><small>GESAMTE SPIELZEIT</small><strong id="stat-total-playtime">—</strong></div><div class="stat-card"><small>DURCHSCHNITT PRO SPIELER</small><strong id="stat-average-playtime">—</strong></div><div class="stat-card"><small>AKTIV · LETZTE 5 MIN.</small><strong id="stat-active-players">—</strong></div><div class="stat-card"><small>COINS IM UMLAUF</small><strong id="stat-coins-circulation">—</strong></div></section><nav class="admin-nav" aria-label="Admin-Bereiche"><a href="#dashboard">Übersicht</a><a href="#messages">Nachrichten</a><a href="#rank-data">Rangdaten</a><a href="#staff">Team</a><a href="#quests">Quests</a><a href="#player-list">Spieler</a><a href="#tickets">Tickets</a><a href="mod.html">Mod-Panel ↗</a><a href="#audit">Protokoll</a><span id="refresh-time" class="muted">Noch nicht aktualisiert</span></nav><section class="panel" id="admin-status"><div class="row" style="justify-content:space-between"><div><h1>Admin Center</h1><p class="muted">Zentrale Verwaltung von Spielern, Wirtschaft, Team und Moderation.</p></div><div class="row"><button id="start-player-test" type="button">Als normaler Spieler testen</button><button id="reload" class="primary">Daten aktualisieren</button></div></div><div class="msg" id="message" role="status" aria-live="polite"></div></section>
+<section class="stats-grid" id="dashboard" data-dashboard-stats="global-playtime-v1" aria-label="Moderationsübersicht"><div class="stat-card"><small>SPIELER</small><strong id="stat-players">—</strong></div><div class="stat-card"><small>OFFENE REPORTS</small><strong id="stat-reports">—</strong></div><div class="stat-card"><small>AKTIVE BANS</small><strong id="stat-bans">—</strong></div><div class="stat-card"><small>AKTIVE MUTES</small><strong id="stat-mutes">—</strong></div><div class="stat-card"><small>NEUE ACCOUNTS · 7 TAGE</small><strong id="stat-new-users">—</strong></div><div class="stat-card"><small>TEAM-MITGLIEDER</small><strong id="stat-team">—</strong></div><div class="stat-card"><small>OFFENE TICKETS</small><strong id="stat-open-tickets">—</strong></div><div class="stat-card"><small>AKTIVITÄT · 30 TAGE</small><strong id="stat-audit-month">—</strong></div><div class="stat-card"><small>GESAMTE SPIELZEIT</small><strong id="stat-total-playtime">—</strong></div><div class="stat-card"><small>DURCHSCHNITT PRO SPIELER</small><strong id="stat-average-playtime">—</strong></div><div class="stat-card"><small>AKTIV · LETZTE 5 MIN.</small><strong id="stat-active-players">—</strong></div><div class="stat-card"><small>COINS IM UMLAUF</small><strong id="stat-coins-circulation">—</strong></div></section><nav class="admin-nav" aria-label="Admin-Bereiche"><a href="#dashboard">Übersicht</a><a href="#player-list">Spieler</a><a href="#staff">Team</a><a href="#tickets">Support</a><a href="#audit">Protokoll</a><details class="admin-nav-more"><summary>Weitere Bereiche</summary><div class="admin-nav-submenu"><a href="#messages">Nachrichten</a><a href="#rank-data">Rangdaten</a><a href="#quests">Quest Studio</a><a href="mod.html">Mod-Panel ↗</a></div></details><button type="button" id="toggle-admin-panels" class="admin-nav-toggle">Alle einklappen</button><span id="refresh-time" class="muted">Noch nicht aktualisiert</span></nav><section class="panel" id="admin-status"><div class="row" style="justify-content:space-between"><div><h1>Admin Center</h1><p class="muted">Zentrale Verwaltung von Spielern, Wirtschaft, Team und Moderation.</p></div><div class="row"><button id="start-player-test" type="button">Als normaler Spieler testen</button><button id="reload" class="primary">Daten aktualisieren</button></div></div><div class="msg" id="message" role="status" aria-live="polite"></div></section>
 <section class="panel" id="messages"><h2>Nachricht ins Spieler-Postfach senden</h2><p class="muted">Sende eine private Nachricht an einen einzelnen Spieler oder eine Ankündigung an alle registrierten Spieler.</p><div class="stack"><label for="message-target">Empfänger</label><select id="message-target"><option value="all">Alle Spieler (Ankündigung)</option><option value="one">Einzelnen Spieler auswählen</option></select><div id="single-recipient-wrap" class="stack hidden"><label for="message-recipient">Spieler</label><select id="message-recipient"><option value="">Spieler auswählen …</option></select></div><label for="announcement-title">Titel</label><input id="announcement-title" type="text" maxlength="100" placeholder="z. B. Willkommen bei ZUNOX"><label for="announcement-body">Deine eigene Nachricht</label><textarea id="announcement-body" rows="5" maxlength="3000" placeholder="Hier kannst du deinen eigenen Nachrichtentext frei eingeben …"></textarea><div class="muted">Der Text wird genau so an den ausgewählten Spieler oder an alle Spieler gesendet.</div><div class="row"><button id="send-announcement" class="primary" type="button">An alle Spieler senden</button><span class="msg" id="announcement-message"></span></div></div></section>
 <section class="panel" id="rank-data"><div class="row" style="justify-content:space-between"><h2>Spieler-Rangdaten</h2><button type="button" id="export-players">Spielerliste exportieren</button></div><p class="muted">Übersicht über kostenlose Spielerränge, Coins und aktive Spielzeit. Supporter-Ränge sind rein kosmetisch und werden ausschliesslich vom Owner vergeben.</p><div class="scroll"><table><thead><tr><th>Spieler</th><th>Spielerrang</th><th>Supporter-Rang</th><th>Coins</th><th>Spielzeit</th><th>Letzter Login</th></tr></thead><tbody id="rank-players"><tr><td colspan="6" class="muted">Daten werden geladen …</td></tr></tbody></table></div></section><section class="panel" id="staff"><h2>ZUNOX-Team verwalten</h2><p class="muted">Vergib Owner-, Mod- und Dev-Ränge. Nur Owner können Team-Ränge ändern. Spieler ohne Team-Rang bleiben normale Spieler.</p><div id="staff-status" class="msg" role="status"></div><div class="scroll"><table><thead><tr><th>Spieler</th><th>Aktueller Rang</th><th>Neuer Rang</th><th>Aktion</th></tr></thead><tbody id="staff-roles"><tr><td colspan="4" class="muted">Daten werden geladen …</td></tr></tbody></table></div></section>
 <section class="panel" id="quests">
@@ -320,6 +343,49 @@ $("#quest-reload").addEventListener("click",async()=>{try{await loadQuestAdmin()
 $("#quest-form").addEventListener("submit",async e=>{e.preventDefault();const b=$("#quest-save");b.disabled=true;try{const body={questId:$("#quest-id").value||null,title:$("#quest-title").value.trim(),description:$("#quest-description").value.trim(),audience:$("#quest-audience").value,questType:$("#quest-type").value,target:Number($("#quest-target").value),rewardCoins:Number($("#quest-reward").value),periodType:$("#quest-period").value,startsAt:new Date($("#quest-starts").value).toISOString(),endsAt:$("#quest-ends").value?new Date($("#quest-ends").value).toISOString():null};const result=await api("quest-admin-save",body);if(!result.ok)throw Error("Quest wurde nicht bestätigt.");await loadQuestAdmin();resetQuestForm();$("#quest-status").textContent="Quest gespeichert.";}catch(err){$("#quest-status").textContent=err.message}finally{b.disabled=false}});
 $("#quest-table").addEventListener("click",async e=>{const edit=e.target.closest("[data-quest-edit]"),archive=e.target.closest("[data-quest-archive]");if(edit){const q=adminQuests.find(x=>x.id===edit.dataset.questEdit);if(!q)return;$("#quest-id").value=q.id;$("#quest-title").value=q.title;$("#quest-description").value=q.description;$("#quest-audience").value=q.audience;syncQuestAudience();$("#quest-type").value=q.quest_type;$("#quest-target").value=q.target;$("#quest-reward").value=q.reward_coins;$("#quest-period").value=q.period_type;$("#quest-starts").value=questLocalDate(q.starts_at);$("#quest-ends").value=questLocalDate(q.ends_at);$("#quest-save").textContent="Änderungen speichern";$("#quest-status").textContent="Quest wird bearbeitet.";$("#quest-form").scrollIntoView({behavior:"smooth",block:"center"});return;}if(archive){if(!confirm("Quest archivieren? Bereits abgeholte Belohnungen bleiben gespeichert."))return;archive.disabled=true;try{await api("quest-admin-delete",{questId:archive.dataset.questArchive});await loadQuestAdmin();$("#quest-status").textContent="Quest archiviert."}catch(err){$("#quest-status").textContent=err.message}finally{archive.disabled=false}}});
 
+// Admin sections can be collapsed independently; preferences stay on this device.
+const adminCollapsibleIds=["messages","rank-data","staff","quests","player-list","tickets","audit"];
+function saveAdminCollapseState(){
+ try{localStorage.setItem("zunox-admin-collapsed-panels",JSON.stringify(adminCollapsibleIds.filter(id=>document.getElementById(id)?.classList.contains("admin-collapsed"))));}catch{}
+}
+function syncAdminCollapseButton(){
+ const button=$("#toggle-admin-panels");if(!button)return;
+ const collapsed=adminCollapsibleIds.filter(id=>document.getElementById(id)?.classList.contains("admin-collapsed")).length;
+ button.textContent=collapsed===adminCollapsibleIds.length?"Alle öffnen":"Alle einklappen";
+ button.setAttribute("aria-pressed",String(collapsed===adminCollapsibleIds.length));
+}
+function setAdminPanelCollapsed(id,collapsed){
+ const panel=document.getElementById(id);if(!panel)return;
+ panel.classList.toggle("admin-collapsed",collapsed);
+ const button=panel.querySelector(":scope > .admin-collapse-toggle");
+ if(button){button.textContent=collapsed?"Bereich öffnen":"Bereich einklappen";button.setAttribute("aria-expanded",String(!collapsed));}
+}
+function initAdminPanels(){
+ let saved=[];try{saved=JSON.parse(localStorage.getItem("zunox-admin-collapsed-panels")||"[]");}catch{}
+ for(const id of adminCollapsibleIds){
+  const panel=document.getElementById(id);if(!panel)continue;
+  panel.classList.add("admin-collapsible");
+  const button=document.createElement("button");button.type="button";button.className="admin-collapse-toggle";
+  button.textContent="Bereich einklappen";button.setAttribute("aria-expanded","true");
+  button.addEventListener("click",()=>{setAdminPanelCollapsed(id,!panel.classList.contains("admin-collapsed"));saveAdminCollapseState();syncAdminCollapseButton();});
+  panel.insertBefore(button,panel.children[1]||null);
+  setAdminPanelCollapsed(id,saved.includes(id));
+ }
+ syncAdminCollapseButton();
+}
+$("#toggle-admin-panels").addEventListener("click",()=>{
+ const allCollapsed=adminCollapsibleIds.every(id=>document.getElementById(id)?.classList.contains("admin-collapsed"));
+ for(const id of adminCollapsibleIds)setAdminPanelCollapsed(id,!allCollapsed);
+ saveAdminCollapseState();syncAdminCollapseButton();
+});
+document.querySelectorAll(".admin-nav a[href^='#']").forEach(link=>link.addEventListener("click",()=>{
+ const id=link.getAttribute("href").slice(1);
+ if(adminCollapsibleIds.includes(id)&&document.getElementById(id)?.classList.contains("admin-collapsed")){
+  setAdminPanelCollapsed(id,false);saveAdminCollapseState();syncAdminCollapseButton();
+ }
+ document.querySelector(".admin-nav-more")?.removeAttribute("open");
+}));
+initAdminPanels();
 const cfg=document.createElement("script");cfg.src="assets/supabase-config.js";cfg.onload=load;cfg.onerror=()=>msg("Supabase-Konfiguration fehlt.");document.head.append(cfg);
 </script>
 <script src="assets/zunox-version.js" defer></script>

@@ -157,6 +157,25 @@ html,body{font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optim
  .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+
+/* Deck editor: clear, compact card grid */
+#collection.deck-edit{gap:12px}
+#collection.deck-edit .collection-head{align-items:center;padding:10px 12px;border:1px solid #a8d58a66;border-radius:13px;background:#0b211acc}
+#collection.deck-edit .collection-head h2{font-size:23px;letter-spacing:.4px}
+#collection.deck-edit .collection-head p{font-size:13px;font-weight:800;color:#dcf4d5}
+#collection.deck-edit .collection-layout{display:block;min-height:0}
+#collection.deck-edit .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#collection.deck-edit .collection-card{min-height:138px;padding:9px 7px 10px;gap:5px;border:1px solid #9ab69f;background:linear-gradient(155deg,#294a3c,#142a22);box-shadow:0 3px 0 #071711,0 6px 12px #0004}
+#collection.deck-edit .collection-card .card-art{height:70px;width:76px;flex:none}
+#collection.deck-edit .collection-card b{font-size:14px;line-height:1.15}
+#collection.deck-edit .collection-card small{font-size:12px;color:#d5e8d7}
+#collection.deck-edit .collection-card .deck-status{font-size:11px;letter-spacing:.3px;border-radius:7px;padding:5px 8px;background:#183a2b;color:#e9f4e7}
+#collection.deck-edit .collection-card.in-deck{border:2px solid #c5ff79;background:linear-gradient(155deg,#355d3d,#1b3828);box-shadow:0 0 0 1px #c5ff7944,0 4px 12px #0005}
+#collection.deck-edit .collection-card.in-deck .deck-status{background:#c5ff79;color:#142416}
+#collection.deck-edit .collection-card:not(.in-deck) .deck-status{border:1px dashed #a7c49c;color:#e8f4e4}
+#collection.deck-edit .collection-card.selected{transform:none;outline:none}
+@media(max-width:370px){#collection.deck-edit .collection-card{min-height:126px}#collection.deck-edit .collection-card .card-art{height:60px}}
+
 </style>
 </head>
 <body>
@@ -207,7 +226,7 @@ const cards=[
 {id:'meteor',name:'Meteor',cost:5,glyph:'☄️',spell:true,damage:235,desc:'Starker Einschlag'}
 ];
 let state='menu',units=[],shots=[],particles=[],towers=[],elixir=5,enemyElixir=5,clock=180,selected=-1,hand=[],cycle=0,spawnBot=3,botThink=2,last=0,shake=0,crowns=[0,0];
-let difficulty=1,deck=[0,1,2,3,4,5,6,7],deckMode=false,trainingMode=false,menuFocus=0,infoReturn='menu';
+let difficulty=1,deck=[0,1,2,3,4],deckMode=false,trainingMode=false,menuFocus=0,infoReturn='menu';
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function makeTowers(){towers=[
 {id:'eL',team:1,x:125,y:180,hp:1100,max:1100,r:27,kind:'side',range:185,damage:38,rate:.85,cd:.4},
@@ -373,19 +392,23 @@ function renderMenu(){
  $('menu-deck').querySelectorAll('[data-pedestal-card]').forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.pedestalCard);showCollection(true);showCardDetail(selected);renderCollection();}));
 }
 function showCollection(isDeck=false){
- deckMode=isDeck;$('menu').classList.add('hidden');$('collection').classList.remove('hidden');$('collection').classList.add('scene-in');
- $('collection-title').textContent=isDeck?'Deck bearbeiten':'Kartensammlung';
- $('collection-subtitle').textContent=isDeck?'Wähle genau 8 Karten für dein Kampfdeck.':'Wähle eine Karte für Werte und Kartentext.';
+ deckMode=isDeck;$('menu').classList.add('hidden');$('collection').classList.remove('hidden');$('collection').classList.toggle('deck-edit',isDeck);$('collection').classList.add('scene-in');
+ $('collection-title').textContent=isDeck?'DEIN KAMPFDECK':'KARTENSAMMLUNG';
+ $('collection-subtitle').textContent=isDeck?'Deck: '+deck.length+'/5 · Tippe auf eine Karte zum Hinzufügen oder Entfernen.':'Tippe auf eine Karte, um ihre Werte anzusehen.';
  renderCollection();
 }
 function renderCollection(){
  const root=$('collection-grid');root.innerHTML='';
- cards.forEach((d,i)=>{const b=document.createElement('button');b.className='collection-card '+rarityClass({...d,rarity:rarityOf(d)})+(selected===i?' selected':'');b.className+=' '+(deck.includes(i)?'in-deck':'');b.innerHTML='<span class="card-art">'+cardArt(d.id)+'</span><b>'+d.name+'</b><small>'+d.cost+' ESSENZ</small><span class="deck-status">'+(deck.includes(i)?'✓ IM DECK':'＋ HINZUFÜGEN')+'</span>';b.addEventListener('click',()=>{selected=i;showCardDetail(i);renderCollection();});root.appendChild(b);});
+ cards.forEach((d,i)=>{const inDeck=deck.includes(i),b=document.createElement('button');b.className='collection-card '+rarityClass({...d,rarity:rarityOf(d)})+(selected===i?' selected':'')+(inDeck?' in-deck':'');
+ b.innerHTML='<span class="card-art">'+cardArt(d.id)+'</span><b>'+d.name+'</b><small>'+d.cost+' ESSENZ</small><span class="deck-status">'+(inDeck?'✓ IM DECK':(deckMode?'＋ INS DECK':'KARTE ANSEHEN'))+'</span>';
+ b.addEventListener('click',()=>{selected=i;if(deckMode){if(inDeck){if(deck.length<=4){$('collection-subtitle').textContent='Mindestens 4 Karten müssen im Deck bleiben.';return;}deck=deck.filter(x=>x!==i);}else if(deck.length<5){deck.push(i);}else{$('collection-subtitle').textContent='Deck voll · Entferne zuerst eine Karte.';return;}renderMenu();$('collection-subtitle').textContent='Deck: '+deck.length+'/5 · Tippe auf eine Karte zum Hinzufügen oder Entfernen.';renderCollection();}else{showCardDetail(i);renderCollection();}});
+ root.appendChild(b);});
+ if(deckMode)$('collection-detail').classList.add('hidden');else $('collection-detail').classList.remove('hidden');
 }
 function showCardDetail(i){
  const d=cards[i],root=$('collection-detail');
- root.innerHTML='<div class="detail-art"><span class="card-art">'+cardArt(d.id)+'</span></div><h3>'+d.name+'</h3><div class="detail-meta"><span>'+d.cost+' Elixier</span><span>'+rarityOf(d)+'</span><span>'+(d.hp?'Leben '+d.hp:'Zauber')+'</span><span>'+(d.damage?'Schaden '+d.damage:'')+'</span></div><p>'+d.desc+'. '+(d.special||'Eine verlässliche Karte für dein Deck.')+'</p>'+(deckMode?'<div class="collection-actions"><button class="start" id="deck-toggle">'+(deck.includes(i)?'AUS DECK ENTFERNEN':'INS DECK NEHMEN')+'</button><span class="detail-meta">'+deck.length+'/8 Karten</span></div>':'');
- const toggle=$('deck-toggle');if(toggle)toggle.addEventListener('click',()=>{if(deck.includes(i)){if(deck.length<=4){$('collection-subtitle').textContent='Mindestens 4 Karten müssen im Deck bleiben.';return;}deck=deck.filter(x=>x!==i);}else if(deck.length<8)deck.push(i);else{$('collection-subtitle').textContent='Dein Deck ist voll. Entferne zuerst eine Karte.';return;}renderMenu();renderCollection();showCardDetail(i);});
+ root.innerHTML='<div class="detail-art"><span class="card-art">'+cardArt(d.id)+'</span></div><h3>'+d.name+'</h3><div class="detail-meta"><span>'+d.cost+' Elixier</span><span>'+rarityOf(d)+'</span><span>'+(d.hp?'Leben '+d.hp:'Zauber')+'</span><span>'+(d.damage?'Schaden '+d.damage:'')+'</span></div><p>'+d.desc+'. '+(d.special||'Eine verlässliche Karte für dein Deck.')+'</p>'+(deckMode?'<div class="collection-actions"><button class="start" id="deck-toggle">'+(deck.includes(i)?'AUS DECK ENTFERNEN':'INS DECK NEHMEN')+'</button><span class="detail-meta">'+deck.length+'/5 Karten</span></div>':'');
+ const toggle=$('deck-toggle');if(toggle)toggle.addEventListener('click',()=>{if(deck.includes(i)){if(deck.length<=4){$('collection-subtitle').textContent='Mindestens 4 Karten müssen im Deck bleiben.';return;}deck=deck.filter(x=>x!==i);}else if(deck.length<5)deck.push(i);else{$('collection-subtitle').textContent='Deck voll · maximal 5 Karten.';return;}renderMenu();$('collection-subtitle').textContent='Deck: '+deck.length+'/5 · Tippe auf eine Karte zum Hinzufügen oder Entfernen.';renderCollection();showCardDetail(i);});
 }
 function showInfo(kind){
  infoReturn='menu';const content={tutorial:['Tutorial','Wähle unten eine Karte und tippe anschliessend auf deine Spielfeldhälfte, um eine Einheit einzusetzen. Zauber kannst du auf das ganze Spielfeld zielen. Sammle Elixier, verteidige deine Türme und zerstöre den gegnerischen Kronenturm.'],settings:['Einstellungen','Schwierigkeit: '+['Leicht','Normal','Schwer'][difficulty]+'. Die Steuerung funktioniert per Touch, Maus oder Tastatur. Mit Escape kommst du jederzeit zurück ins Menü.'],training:['Training','Im Training kannst du Karten und Platzierungen ausprobieren. Der gegnerische Bot greift nicht an.']};
@@ -397,7 +420,7 @@ $('menu-actions').querySelectorAll('button').forEach((b,i)=>{b.addEventListener(
 $('pedestal-edit').addEventListener('click',()=>showCollection(true));
 $('difficulty-down').addEventListener('click',()=>{difficulty=(difficulty+2)%3;renderMenu();});
 $('difficulty-up').addEventListener('click',()=>{difficulty=(difficulty+1)%3;renderMenu();});
-$('collection-back').addEventListener('click',()=>{if(deckMode&&deck.length!==8){$('collection-subtitle').textContent='Dein Deck braucht genau 8 Karten. Aktuell: '+deck.length+'/8.';return;}backToMenu();});$('info-close').addEventListener('click',()=>{$('info-screen').classList.add('hidden');});
+$('collection-back').addEventListener('click',()=>{if(deckMode&&deck.length<4){$('collection-subtitle').textContent='Du brauchst mindestens 4 Karten. Aktuell: '+deck.length+'/5.';return;}backToMenu();});$('info-close').addEventListener('click',()=>{$('info-screen').classList.add('hidden');});
 $('training-start').addEventListener('click',()=>start(true));$('again').addEventListener('click',()=>start(false));
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('collection').classList.contains('hidden')||!$('info-screen').classList.contains('hidden'))backToMenu();else if(state==='play')backToMenu();return;}
  const buttons=Array.from($('menu-actions').querySelectorAll('button'));if(!$('menu').classList.contains('hidden')){if(['ArrowDown','s','S','ArrowRight','d','D'].includes(e.key)){e.preventDefault();menuFocus=(menuFocus+1)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('active',i===menuFocus));}else if(['ArrowUp','w','W','ArrowLeft','a','A'].includes(e.key)){e.preventDefault();menuFocus=(menuFocus+buttons.length-1)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('active',i===menuFocus));}else if(e.key==='Enter'){e.preventDefault();menuAction(buttons[menuFocus].dataset.action);}}});

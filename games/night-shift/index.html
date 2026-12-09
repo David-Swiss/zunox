@@ -35,7 +35,7 @@
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
 const W=15,H=10,S=52,MAX=10,store='zunox-night-shift-v1';
-let level=1,player={x:1,y:1},guards=[],walls=new Set(),shadows=new Set(),loot={x:13,y:8},exit={x:13,y:1},got=false,active=false,ended=false,turn=0,best=0,sound=false,audio=null,raf=0;
+let level=1,paused=false,completed=false,player={x:1,y:1},guards=[],walls=new Set(),shadows=new Set(),loot={x:13,y:8},exit={x:13,y:1},got=false,active=false,ended=false,turn=0,best=0,sound=false,audio=null,raf=0;
 try{best=Number(localStorage.getItem(store+'-best'))||0;level=Math.max(1,Math.min(MAX,Number(localStorage.getItem(store+'-level'))||1));}catch{}
 const key=(x,y)=>x+','+y,inside=(x,y)=>x>=0&&y>=0&&x<W&&y<H,wall=(x,y)=>walls.has(key(x,y));
 const missions=['PRIVATE COLLECTION','EAST WING','THE BLUE ROOM','ANCIENT VAULT','NORTH GALLERY','ROYAL ARCHIVE','GLASS HALL','THE WATCHMAKER','MIDNIGHT AUCTION','THE MASTERPIECE'];
@@ -49,12 +49,12 @@ function build(){
  // Extra display plinths and safe dark alcoves.
  for(let i=0;i<level+2;i++){let x=2+(i*7+level*3)%10,y=2+(i*3+level*5)%6;if((x===1&&y===1)||(x===13&&y===8)||(x===13&&y===1))continue;if(!wall(x,y))walls.add(key(x,y));}
  [[2,2],[6,7],[10,2],[12,7],[2,8],[7,3],[10,8]].forEach(([x,y])=>{if(!wall(x,y))shadows.add(key(x,y));});
- player={x:1,y:1};loot={x:13,y:8};exit={x:13,y:1};got=false;turn=0;
+ player={x:1,y:1};paused=false;completed=false;loot={x:13,y:8};exit={x:13,y:1};got=false;turn=0;
  guards=[];for(let i=0;i<Math.min(1+Math.floor((level-1)/2),4);i++){let x=[6,10,3,12][i],y=[2,7,6,4][i];if(wall(x,y)){x=6;y=5;}guards.push({x,y,axis:i%2?'y':'x',dir:1,phase:i});}
  update();draw();
 }
 function update(){ $('level').textContent=String(level).padStart(2,'0')+' / 10';$('loot').textContent=(got?'1':'0')+' / 1';$('best').textContent=best?best+' Züge':'—';$('missionName').textContent=String(level).padStart(2,'0')+' · '+missions[level-1];$('missionText').textContent=got?'Artefakt gesichert. Erreiche den grünen Ausgang.':'Sichere das Exponat. Beobachte die Patrouillen.';$('progress').style.width=(got?75:Math.min(55,turn*2+8))+'%';}
-function visible(g,x,y){if(shadows.has(key(x,y)))return false;if(g.x!==x&&g.y!==y)return false;const dist=Math.abs(g.x-x)+Math.abs(g.y-y);if(dist>5)return false;let dx=Math.sign(x-g.x),dy=Math.sign(y-g.y),cx=g.x+dx,cy=g.y+dy;while(cx!==x||cy!==y){if(wall(cx,cy))return false;cx+=dx;cy+=dy;}return true;}
+function visible(g,x,y){if(shadows.has(key(x,y)))return false;if(g.axis==='x'&&(g.y!==y||Math.sign(x-g.x)!==g.dir))return false;if(g.axis==='y'&&(g.x!==x||Math.sign(y-g.y)!==g.dir))return false;const dist=Math.abs(g.x-x)+Math.abs(g.y-y);if(dist>5)return false;let dx=Math.sign(x-g.x),dy=Math.sign(y-g.y),cx=g.x+dx,cy=g.y+dy;while(cx!==x||cy!==y){if(wall(cx,cy))return false;cx+=dx;cy+=dy;}return true;}
 function caught(){ended=true;active=false;beep(110,.3);show('Entdeckt!','Die Wache hat dich gesehen. Passe deinen Weg an und versuche es erneut.','Noch einmal');}
 function move(dx,dy){if(!active||ended)return;const nx=player.x+dx,ny=player.y+dy;if(!inside(nx,ny)||wall(nx,ny))return;player={x:nx,y:ny};turn++;if(player.x===loot.x&&player.y===loot.y&&!got){got=true;beep(760);$('toast').textContent='Artefakt gesichert. Jetzt zum Ausgang!';}
  guards.forEach((g,i)=>{const candidates=g.axis==='x'?[[g.x+g.dir,g.y],[g.x-g.dir,g.y]]:[[g.x,g.y+g.dir],[g.x,g.y-g.dir]];let next=candidates[0];if(wall(...next)||next[0]===player.x&&next[1]===player.y){g.dir*=-1;next=candidates[1];}if(!wall(...next)&&!(next[0]===player.x&&next[1]===player.y)){g.x=next[0];g.y=next[1];}if(visible(g,player.x,player.y))caught();});
@@ -62,7 +62,7 @@ function move(dx,dy){if(!active||ended)return;const nx=player.x+dx,ny=player.y+d
  if(player.x===exit.x&&player.y===exit.y){if(!got){$('toast').textContent='Der Ausgang ist noch verriegelt. Zuerst das Artefakt!';beep(180);return;}complete();return;}
  update();draw();beep(330,.035);
 }
-function complete(){active=false;ended=true;best=best?Math.min(best,turn):turn;try{localStorage.setItem(store+'-best',best);localStorage.setItem(store+'-level',Math.min(MAX,level+1));}catch{}update();$('toast').textContent='Sauberer Job! '+turn+' Züge.';if(level===MAX)show('Der perfekte Coup','Du hast alle zehn Galerien ausgeraubt, ohne erwischt zu werden. Dein Bestwert: '+best+' Züge.','Erneut spielen');else show('Coup gelungen!','Galerie '+level+' gesichert in '+turn+' Zügen. Die nächste Sicherheitsstufe wartet.','Nächste Mission');beep(820,.18);}
+function complete(){active=false;ended=true;completed=true;paused=false;best=best?Math.min(best,turn):turn;try{localStorage.setItem(store+'-best',best);localStorage.setItem(store+'-level',Math.min(MAX,level+1));}catch{}update();$('toast').textContent='Sauberer Job! '+turn+' Züge.';if(level===MAX)show('Der perfekte Coup','Du hast alle zehn Galerien ausgeraubt, ohne erwischt zu werden. Dein Bestwert: '+best+' Züge.','Erneut spielen');else show('Coup gelungen!','Galerie '+level+' gesichert in '+turn+' Zügen. Die nächste Sicherheitsstufe wartet.','Nächste Mission');beep(820,.18);}
 function show(title,msg,button){$('modalTitle').textContent=title;$('modalText').textContent=msg;$('start').textContent=button;$('overlay').classList.remove('hidden');}
 function begin(){if(ended&&level===MAX){level=1;try{localStorage.setItem(store+'-level','1');}catch{}}build();active=true;ended=false;$('overlay').classList.add('hidden');$('toast').textContent='Schritt für Schritt. Schattenfelder schützen dich.';}
 function draw(){
@@ -81,12 +81,12 @@ function draw(){
  ctx.fillStyle='#9eb4c9';ctx.font='11px system-ui';ctx.fillText('NIGHT SHIFT  /  '+missions[level-1],14,canvas.height-12);
 }
 function restart(){begin();}
-$('start').addEventListener('click',()=>{if(ended&&got&&level<MAX){level++;try{localStorage.setItem(store+'-level',level);}catch{}begin();}else if(ended&&!got){begin();}else begin();});
+$('start').addEventListener('click',()=>{if(paused){paused=false;active=true;$('overlay').classList.add('hidden');return;}if(completed&&level<MAX){level++;try{localStorage.setItem(store+'-level',level);}catch{}begin();}else if(completed&&level===MAX){level=1;try{localStorage.setItem(store+'-level','1');}catch{}begin();}else begin();});
 $('restart').addEventListener('click',restart);$('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent='♪ Sound: '+(sound?'An':'Aus');if(sound)beep();});
 const dirs={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
 function keydown(e){if(e.key==='r'||e.key==='R'){restart();return;}if(dirs[e.key]){e.preventDefault();move(...dirs[e.key]);}}
 window.addEventListener('keydown',keydown);document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>{const d=b.dataset.dir;move(...({up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]})[d]);}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){active=false;show('Pause','Die Mission wurde pausiert, damit keine Wache unbemerkt weiterläuft.','Weiter');}});
+function pauseForHidden(){if(document.hidden&&active){active=false;paused=true;show('Pause','Die Mission steht still. Dein aktueller Raum bleibt erhalten.','Weiter');}}document.addEventListener('visibilitychange',pauseForHidden);window.addEventListener('blur',pauseForHidden);
 window.addEventListener('pagehide',()=>{active=false;if(raf)cancelAnimationFrame(raf);});
 build();show('Der letzte Besucher ist weg.','Sammle das goldene Artefakt und erreiche danach den grünen Ausgang. Wachen sehen dich in ihrer Blickrichtung. Verstecke dich in dunklen Feldern.','Mission starten');
 })();

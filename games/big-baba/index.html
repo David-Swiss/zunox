@@ -103,7 +103,13 @@ class GameScene extends Phaser.Scene{
   this.cameras.main.startFollow(this.player,true,.08,.08);this.cameras.main.setZoom(1.12);
   this.enemies=[];this.food=[];this.fx=[];this.damageTexts=[];this.level=1;this.xp=0;this.nextXp=12;this.kills=0;this.elapsed=0;this.spawnClock=0;this.stompClock=0;this.dashCd=0;this.dashTime=0;this.combo=0;this.comboTimer=0;this.lastKill=0;this.upgrades={};this.radius=CONFIG.PLAYER.stomp;this.damage=CONFIG.PLAYER.damage;this.rate=CONFIG.PLAYER.rate;this.magnet=CONFIG.PLAYER.magnet;this.speed=CONFIG.PLAYER.speed;this.maxHp=CONFIG.PLAYER.hp;this.hp=this.maxHp;this.invuln=0;this.growth=1;
   this.paused=false;this.choosing=false;this.finished=false;this.makeHud();this.makeChoiceOverlay();this.makePauseOverlay();this.makeEndOverlay();
-  this.cameras.main.flash(350,210,255,170);this.events.once('shutdown',()=>{});
+  this.cameras.main.flash(350,210,255,170);
+   // Browser-/Tabwechsel darf den Run nicht unbemerkt weiterlaufen lassen.
+   this._pauseOnFocusLoss=()=>this.pauseForTab();
+   this._pauseOnHidden=()=>{if(document.hidden)this.pauseForTab()};
+   window.addEventListener('blur',this._pauseOnFocusLoss);
+   document.addEventListener('visibilitychange',this._pauseOnHidden);
+   this.events.once('shutdown',()=>{window.removeEventListener('blur',this._pauseOnFocusLoss);document.removeEventListener('visibilitychange',this._pauseOnHidden);});
   this.input.keyboard.on('keydown-ESC',()=>this.togglePause());this.input.keyboard.on('keydown-P',()=>this.togglePause());
   this.input.keyboard.on('keydown-SPACE',()=>this.dash());
   this.choiceIndex=0;
@@ -216,7 +222,7 @@ class GameScene extends Phaser.Scene{
   this.paused=!this.paused;this.physics.world.isPaused=this.paused;this.pauseLayer.setVisible(this.paused);
   if(this.paused)this.player.body.setVelocity(0,0);
  }
- pauseForTab(){if(!this.paused&&!this.choosing&&!this.finished)this.togglePause()}
+ pauseForTab(){if(!this.paused&&!this.choosing&&!this.finished){if(this.keys)Object.values(this.keys).forEach(key=>{if(key&&typeof key.reset==='function')key.reset()});this.togglePause()}}
  moveChoice(dir){if(!this.choosing)return;this.choiceIndex=(this.choiceIndex+dir+3)%3;this.choiceCards.forEach((c,i)=>c.card.setStrokeStyle(i===this.choiceIndex?4:2,i===this.choiceIndex?0xd8ff83:0x85c65b));}
  chooseOptions(){
   const pool=CONFIG.UPGRADES.filter(u=>(this.upgrades[u.id]||0)<u.max);

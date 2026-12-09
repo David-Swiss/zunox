@@ -229,6 +229,42 @@ if (fs.existsSync(adminApiFile)) {
   }
 }
 
+const portalRoot = path.join(root, "index.html");
+const portalSource = fs.existsSync(portalRoot) ? fs.readFileSync(portalRoot, "utf8") : "";
+const siteChecks = [
+  ["robots.txt", "ZUNOX robots.txt is missing."],
+  ["sitemap.xml", "ZUNOX sitemap.xml is missing."],
+  ["404.html", "ZUNOX branded 404 page is missing."]
+];
+for (const [relative, message] of siteChecks) {
+  if (!fs.existsSync(path.join(root, relative))) errors.push(message);
+}
+if (portalSource) {
+  if (!/rel=["']canonical["']/i.test(portalSource)) errors.push("ZUNOX homepage is missing its canonical URL.");
+  if (!/<meta\\s+name=["']description["']/i.test(portalSource)) errors.push("ZUNOX homepage is missing its meta description.");
+  if (!/class=["']skip-link["'][^>]*href=["']#top["']/i.test(portalSource)) errors.push("ZUNOX homepage is missing its keyboard skip link.");
+  const sitemap = fs.existsSync(path.join(root, "sitemap.xml")) ? fs.readFileSync(path.join(root, "sitemap.xml"), "utf8") : "";
+  const registry = portalSource.match(/const GAMES=\\[([\\s\\S]*?)\\n\\];/);
+  if (registry) {
+    const entries = [...registry[1].matchAll(/\\{[^{}]*?title:'([^']+)'[^{}]*?path:'([^']+)'[^{}]*?thumbnail:'([^']+)'[^{}]*?\\}/g)];
+    for (const entry of entries) {
+      const gamePath = entry[2];
+      const gameFile = path.join(root, gamePath, "index.html");
+      if (!fs.existsSync(gameFile)) continue;
+      const page = fs.readFileSync(gameFile, "utf8");
+      if (!/rel=["']canonical["']/i.test(page)) errors.push("Missing canonical URL in game page: " + gamePath);
+      if (!/<meta\\s+name=["']description["']/i.test(page)) errors.push("Missing meta description in game page: " + gamePath);
+      const canonicalUrl = "https://david-swiss.github.io/zunox/" + gamePath;
+      if (sitemap && !sitemap.includes("<loc>" + canonicalUrl + "</loc>")) errors.push("Game page is missing from sitemap: " + gamePath);
+    }
+  }
+}
+for (const relative of ["admin.html", "mod.html", "tickets.html", "recover.html"]) {
+  const file = path.join(root, relative);
+  if (fs.existsSync(file) && !/name=["']robots["'][^>]*noindex/i.test(fs.readFileSync(file, "utf8"))) {
+    errors.push("Private page must be marked noindex: " + relative);
+  }
+}
 console.log("ZUNOX game QA: " + htmlFiles.length + " HTML pages, " + jsFiles.length + " JavaScript files checked.");
 if (errors.length) {
   console.error("Found " + errors.length + " issue(s):");

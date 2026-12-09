@@ -167,7 +167,7 @@ function drawUnit(u){
  // Soft ground shadow, plus a spawn ring that fades during the one-second deployment.
  ctx.fillStyle='#07140f70';ctx.beginPath();ctx.ellipse(0,13,15,5,0,0,Math.PI*2);ctx.fill();
  if(spawning){ctx.strokeStyle='#e6ffb8';ctx.globalAlpha=.7*(u.spawnT||0);ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(0,12,10+(1-u.spawnT)*12,3+(1-u.spawnT)*3,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=fade;}
- if(u.r>17&&walking&&Math.random()<.16){/* heavy-unit dust is emitted by the shared particle system */}
+ if(u.r>17&&walking&&Math.random()<dt*7)particles.push({x:u.x+rand(-7,7),y:u.y+12,vx:rand(-18,18),vy:rand(-24,-5),life:.38,max:.38,color:'#d8c6a0',r:rand(2,4)});
  ctx.lineCap='round';ctx.lineJoin='round';
  const poly=(pts,color,stroke=dark)=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.7;ctx.stroke();}};
  const line=(pts,color,w=2.5)=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();};
@@ -240,6 +240,7 @@ c.addEventListener('pointerdown',e=>{if(state!=='play'||selected<0)return;e.prev
 function rarityClass(d){return d.rarity==='Episch'?'rarity-epic':d.rarity==='Selten'?'rarity-rare':'rarity-common';}
 function rarityOf(d){return d.rarity||(['spark','dragon','meteor'].includes(d.id)?'Episch':['rock','shade','healer','thunder'].includes(d.id)?'Selten':'Gewöhnlich');}
 function renderMenu(){
+ $('menu-actions').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===menuFocus));
  $('difficulty-label').textContent=['LEICHT','NORMAL','SCHWER'][difficulty];
  $('menu-deck').innerHTML=deck.map(i=>'<div class="deck-mini">'+cardArt(cards[i].id)+'</div>').join('');
 }

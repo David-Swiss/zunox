@@ -240,6 +240,9 @@ const cards=[
 ];
 let state='menu',units=[],shots=[],particles=[],towers=[],elixir=5,enemyElixir=5,clock=180,selected=-1,hand=[],cycle=0,spawnBot=3,botThink=2,last=0,shake=0,crowns=[0,0];
 let difficulty=1,deck=[0,1,2,3,4],deckMode=false,trainingMode=false,menuFocus=0,infoReturn='menu';
+const DECK_SAVE_KEY='arena-clash-deck-v1';
+try{const saved=JSON.parse(localStorage.getItem(DECK_SAVE_KEY)||'null');if(Array.isArray(saved)){const valid=[...new Set(saved.filter(i=>Number.isInteger(i)&&i>=0&&i<cards.length))];if(valid.length>=4&&valid.length<=5)deck=valid;}}catch(e){}
+function saveDeck(){try{localStorage.setItem(DECK_SAVE_KEY,JSON.stringify(deck));}catch(e){}}
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function makeTowers(){towers=[
 {id:'eL',team:1,x:125,y:180,hp:1100,max:1100,r:27,kind:'side',range:185,damage:38,rate:.85,cd:.4},
@@ -249,7 +252,8 @@ function makeTowers(){towers=[
 {id:'pR',team:0,x:415,y:780,hp:1100,max:1100,r:27,kind:'side',range:185,damage:38,rate:.85,cd:.7},
 {id:'pK',team:0,x:270,y:820,hp:1900,max:1900,r:36,kind:'king',range:205,damage:55,rate:.9,cd:.6}
 ];}
-function shuffleHand(){hand=[];const pool=deck;while(hand.length<4){let n=pool[Math.floor(Math.random()*pool.length)];if(!hand.includes(n))hand.push(n);}}
+function shuffleHand(){hand=deck.slice(0,4);cycle=4%deck.length;}
+function nextDeckCard(){const next=deck[cycle%deck.length];cycle=(cycle+1)%deck.length;return next;}
 function start(training=false){trainingMode=training;state='play';$('menu').classList.add('hidden');$('collection').classList.add('hidden');$('info-screen').classList.add('hidden');$('result').classList.add('hidden');units=[];shots=[];particles=[];elixir=5;enemyElixir=5;clock=180;selected=-1;crowns=[0,0];makeTowers();shuffleHand();renderHand();last=performance.now();requestAnimationFrame(loop);}
 function cardArt(id){
 const art={
@@ -294,7 +298,7 @@ function spawn(def,team,x,y){const d=cards.find(a=>a.id===def);for(let i=0;i<(d.
 function useCard(pos,x,y,team=0){const idx=team===0?hand[pos]:pos,d=cards[idx];if(!d|| (team===0&&elixir<d.cost))return;if(team===0)elixir-=d.cost;
 if(d.spell){const enemies=team===0?1:0,radius=d.id==='meteor'?90:d.id==='arrows'?105:78;units.forEach(u=>{if(u.team===enemies&&Math.hypot(u.x-x,u.y-y)<radius){u.hp-=d.damage;if(d.id==='roots'||d.id==='ice')u.slow=3;if(d.id==='frost'||d.id==='ice')u.freeze=2;}});towers.forEach(t=>{if(t.team===enemies&&Math.hypot(t.x-x,t.y-y)<(d.id==='meteor'?75:55))t.hp-=d.damage*(d.id==='meteor'?.55:.28);});burst(x,y,d.id==='meteor'?'#ff9b54':(['frost','ice'].includes(d.id)?'#a7edff':d.id==='arrows'?'#e9dfc5':'#c4ff82'),d.id==='arrows'?30:22);shake=5;}
 else spawn(d.id,team,x,y);
-if(team===0){hand[pos]=deck[Math.floor(Math.random()*deck.length)];selected=-1;updateHandSlot(pos);syncHandSelection();$('hint').textContent='Gut platziert! Deine Einheiten rücken vor.';}
+if(team===0){hand[pos]=nextDeckCard();selected=-1;updateHandSlot(pos);syncHandSelection();$('hint').textContent='Gut platziert! Deine Einheiten rücken vor.';}
 }
 function burst(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-90,90),vy:rand(-90,90),life:rand(.25,.65),max:.65,color,r:rand(2,5)});}
 function nearestTarget(u){let candidates=units.filter(v=>v.team!==u.team&&v.hp>0);let best=null,bd=1e9;candidates.forEach(v=>{let d=Math.hypot(v.x-u.x,v.y-u.y);if(d<bd){best=v;bd=d;}});if(best&&bd<u.range+u.r+best.r+10)return best;
@@ -445,7 +449,7 @@ function renderCollection(){
  const root=$('collection-grid');root.innerHTML='';
  cards.forEach((d,i)=>{const inDeck=deck.includes(i),b=document.createElement('button');b.className='collection-card '+rarityClass({...d,rarity:rarityOf(d)})+(selected===i?' selected':'')+(inDeck?' in-deck':'');
  b.innerHTML='<span class="card-art">'+cardArt(d.id)+'</span><b>'+d.name+'</b><small>'+d.cost+' ESSENZ</small><span class="deck-status">'+(inDeck?'✓ IM DECK':(deckMode?'＋ INS DECK':'KARTE ANSEHEN'))+'</span>';
- b.addEventListener('click',()=>{selected=i;if(deckMode){if(inDeck){if(deck.length<=4){$('collection-subtitle').textContent='Mindestens 4 Karten müssen im Deck bleiben.';return;}deck=deck.filter(x=>x!==i);}else if(deck.length<5){deck.push(i);}else{$('collection-subtitle').textContent='Deck voll · Entferne zuerst eine Karte.';return;}renderMenu();$('collection-subtitle').textContent='Deck: '+deck.length+'/5 · Tippe auf eine Karte zum Hinzufügen oder Entfernen.';renderCollection();}else{showCardDetail(i);renderCollection();}});
+ b.addEventListener('click',()=>{selected=i;if(deckMode){if(inDeck){if(deck.length<=4){$('collection-subtitle').textContent='Mindestens 4 Karten müssen im Deck bleiben.';return;}deck=deck.filter(x=>x!==i);saveDeck();}else if(deck.length<5){deck.push(i);saveDeck();}else{$('collection-subtitle').textContent='Deck voll · Entferne zuerst eine Karte.';return;}renderMenu();$('collection-subtitle').textContent='Deck: '+deck.length+'/5 · Tippe auf eine Karte zum Hinzufügen oder Entfernen.';renderCollection();}else{showCardDetail(i);renderCollection();}});
  root.appendChild(b);});
  if(deckMode)$('collection-detail').classList.add('hidden');else $('collection-detail').classList.remove('hidden');
 }

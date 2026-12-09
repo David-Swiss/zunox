@@ -204,7 +204,7 @@ html,body{font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optim
   <section class="pedestal-wrap"><div class="pedestal-heading"><span>DEIN KARTENPEDESTAL</span><b>5 KARTEN</b></div><div class="pedestal" id="menu-deck" aria-label="Deine fünf ausgestellten Karten"></div><div class="pedestal-base"></div><div class="pedestal-caption">DEINE AKTUELLEN DECK-KARTEN</div><button class="pedestal-edit" id="pedestal-edit">＋ KARTEN HINZUFÜGEN / DECK BEARBEITEN</button></section>
  </div>
 </div>
-<div id="multiplayer-panel" class="hidden"><div class="mp-box"><h2>ONLINE-ARENA</h2><p>Spiele ein echtes 1-gegen-1 gegen eine andere Person. Erstelle einen Raum und teile den Code oder tritt einem Raum bei.</p><div id="mp-room-code" class="mp-code" hidden>------</div><input id="mp-join-code" class="mp-input" maxlength="8" placeholder="RAUMCODE" autocomplete="off" aria-label="Raumcode"><div class="mp-actions"><button id="mp-create" class="primary">RAUM ERSTELLEN</button><button id="mp-join">BEITRETEN</button><button id="mp-start" class="primary" disabled>SPIEL STARTEN</button><button id="mp-close">ZURÜCK</button></div><div id="mp-status" class="mp-status">Du musst mit deinem ZUNOX-Account angemeldet sein.</div></div></div>
+<div id="multiplayer-panel" class="hidden"><div class="mp-box"><h2>ONLINE-ARENA</h2><p>Spiele ein echtes 1-gegen-1 gegen eine andere Person. Erstelle einen Raum und teile den Code oder tritt einem Raum bei.</p><div id="mp-room-code" class="mp-code" hidden>------</div><input id="mp-join-code" class="mp-input" maxlength="1" inputmode="numeric" pattern="[0-9]" placeholder="1" autocomplete="off" aria-label="Raumcode"><div class="mp-actions"><button id="mp-create" class="primary">RAUM ERSTELLEN</button><button id="mp-join">BEITRETEN</button><button id="mp-start" class="primary" disabled>SPIEL STARTEN</button><button id="mp-close">ZURÜCK</button></div><div id="mp-status" class="mp-status">Du musst mit deinem ZUNOX-Account angemeldet sein.</div></div></div>
 <div id="collection" class="hidden">
  <div class="collection-head"><div><h2 id="collection-title">Kartensammlung</h2><p id="collection-subtitle">Wähle eine Karte für Details.</p></div><button class="small-btn" id="collection-back">ZURÜCK</button></div>
  <div class="collection-layout"><div class="collection-grid" id="collection-grid"></div><section class="collection-detail" id="collection-detail"><div class="detail-art">Wähle eine Karte</div><h3>Deine Sammlung</h3><p>Tippe eine Karte an, um Werte und Besonderheit zu sehen.</p></section></div>
@@ -477,7 +477,7 @@ async function mpConnect(){
  return saved;
 }
 function mpSend(event,payload={}){if(!mpChannel)return;mpChannel.send({type:'broadcast',event,payload}).catch(error=>console.warn('Arena-Übertragung:',error));}
-function mpRoomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<8;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
+function mpRoomCode(){return String(1+Math.floor(Math.random()*9));}
 function openMultiplayerPanel(){mpShow();$('mp-room-code').hidden=true;$('mp-join-code').value='';$('mp-start').disabled=true;$('mp-start').hidden=false;$('mp-create').disabled=false;$('mp-join').disabled=false;mpSetStatus('Erstelle einen Raum oder gib einen Code ein.');}
 async function mpAttach(code,role,saved){
  if(mpChannel)await mpClient.removeChannel(mpChannel);
@@ -536,7 +536,7 @@ async function mpCreateRoom(){
  catch(error){mpSetStatus(error.message||'Raum konnte nicht erstellt werden.');$('mp-create').disabled=false;$('mp-join').disabled=false;}
 }
 async function mpJoinRoom(){
- try{const code=$('mp-join-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z0-9]{8}$/.test(code))throw new Error('Bitte einen gültigen 6-stelligen Raumcode eingeben.');$('mp-create').disabled=true;$('mp-join').disabled=true;mpSetStatus('Verbinde mit Raum '+code+' …');const saved=await mpConnect();await mpAttach(code,'guest',saved);mpSend('join',{deck:deck.slice(0,5),name:saved.user?.user_metadata?.username||'Spieler 2'});$('mp-start').hidden=true;mpSetStatus('Warte auf die Bestätigung des Hosts …');if(mpJoinWaitTimer)clearTimeout(mpJoinWaitTimer);mpJoinWaitTimer=setTimeout(()=>{if(mpRole==='guest'&&!mpReady&&!mpStarted){mpSetStatus('Kein offener Raum mit diesem Code gefunden. Prüfe den Code.');disconnectMultiplayer();$('mp-create').disabled=false;$('mp-join').disabled=false;}},12000);}
+ try{const code=$('mp-join-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[1-9]$/.test(code))throw new Error('Bitte eine Zahl von 1 bis 9 eingeben.');$('mp-create').disabled=true;$('mp-join').disabled=true;mpSetStatus('Verbinde mit Raum '+code+' …');const saved=await mpConnect();await mpAttach(code,'guest',saved);mpSend('join',{deck:deck.slice(0,5),name:saved.user?.user_metadata?.username||'Spieler 2'});$('mp-start').hidden=true;mpSetStatus('Warte auf die Bestätigung des Hosts …');if(mpJoinWaitTimer)clearTimeout(mpJoinWaitTimer);mpJoinWaitTimer=setTimeout(()=>{if(mpRole==='guest'&&!mpReady&&!mpStarted){mpSetStatus('Kein offener Raum mit diesem Code gefunden. Prüfe den Code.');disconnectMultiplayer();$('mp-create').disabled=false;$('mp-join').disabled=false;}},12000);}
  catch(error){mpSetStatus(error.message||'Beitreten fehlgeschlagen.');$('mp-create').disabled=false;$('mp-join').disabled=false;}
 }
 function mpSendState(){
@@ -559,7 +559,7 @@ $('mp-create').addEventListener('click',mpCreateRoom);
 $('mp-join').addEventListener('click',mpJoinRoom);
 $('mp-start').addEventListener('click',mpStartMatch);
 $('mp-close').addEventListener('click',()=>{disconnectMultiplayer();$('multiplayer-panel').classList.add('hidden');$('menu').classList.remove('hidden');$('mp-create').disabled=false;$('mp-join').disabled=false;});
-$('mp-join-code').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
+$('mp-join-code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,1);});
 
 function rarityClass(d){return d.rarity==='Episch'?'rarity-epic':d.rarity==='Selten'?'rarity-rare':'rarity-common';}
 function rarityOf(d){return d.rarity||(['spark','dragon','meteor','thief','golem','knight','ram'].includes(d.id)?'Episch':['rock','shade','healer','thunder','axe','runic','cannon','ice','mortar'].includes(d.id)?'Selten':'Gewöhnlich');}

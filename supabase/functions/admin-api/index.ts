@@ -326,9 +326,11 @@ Deno.serve(async (req) => {
       return json(purchase);
     }
     if (action === "prize-machine-data") {
-      const [walletRows, claims] = await Promise.all([
+      const [walletRows, claims, dailyClaims, bonusRows] = await Promise.all([
         adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(user.id) + "&select=coins&limit=1"),
         adminFetch("/rest/v1/zunox_prize_machine_claims?user_id=eq." + encodeURIComponent(user.id) + "&select=claim_day,claimed_at,item_sku,rarity&order=claimed_at.desc&limit=1"),
+        adminFetch("/rest/v1/zunox_prize_machine_claims?user_id=eq." + encodeURIComponent(user.id) + "&spin_number=eq.0&select=claim_day&order=claimed_at.desc&limit=1"),
+        adminFetch("/rest/v1/zunox_prize_machine_bonus_spins?user_id=eq." + encodeURIComponent(user.id) + "&select=remaining_spins&limit=1"),
       ]);
       const lastClaim = claims[0] || null;
       let lastItem = null;
@@ -336,7 +338,7 @@ Deno.serve(async (req) => {
         const items = await adminFetch("/rest/v1/zunox_market_items?sku=eq." + encodeURIComponent(lastClaim.item_sku) + "&select=name,category,rarity,exclusive_label&limit=1");
         lastItem = items[0] || null;
       }
-      return json({ coins: Number(walletRows[0]?.coins || 0), lastClaim: lastClaim ? { ...lastClaim, ...(lastItem || {}) } : null });
+      return json({ coins: Number(walletRows[0]?.coins || 0), lastClaim: lastClaim ? { ...lastClaim, ...(lastItem || {}) } : null, dailyUsed: !!dailyClaims[0] && dailyClaims[0].claim_day === new Date().toISOString().slice(0,10), bonusSpins: Number(bonusRows[0]?.remaining_spins || 0) });
     }
     if (action === "prize-machine-play") {
       const result = await adminFetch("/rest/v1/rpc/zunox_prize_machine_spin", {
@@ -908,6 +910,31 @@ Deno.serve(async (req) => {
         method: "POST", body: JSON.stringify({ p_user_id: userId, p_rank_code: null }),
       });
       return json({ ok: true, rankCode: null });
+    }
+    if (action === "prize-machine-admin-grant") {
+      await requireAdmin(user);
+      const userId = String(body.userId || "");
+      const amount = Number(body.amount);
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ADMIN_USER_ID) throw new Error("Bitte einen gültigen Spieler auswählen.");
+      if (!Number.isInteger(amount) || amount < 1 || amount > 100) throw new Error("Die Anzahl muss zwischen 1 und 100 liegen.");
+      const profiles = await adminFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(userId) + "&select=id,username&limit=1");
+      if (!profiles.length) throw new Error("Spieler wurde nicht gefunden.");
+      const rows = await adminFetch("/rest/v1/zunox_prize_machine_bonus_spins?user_id=eq." + encodeURIComponent(userId) + "&select=remaining_spins&limit=1");
+      const next = Number(rows[0]?.remaining_spins || 0) + amount;
+      if (rows.length) {
+        await adminFetch("/rest/v1/zunox_prize_machine_bonus_spins?user_id=eq." + encodeURIComponent(userId), {
+          method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ remaining_spins: next, updated_at: new Date().toISOString() }),
+        });
+      } else {
+        await adminFetch("/rest/v1/zunox_prize_machine_bonus_spins", {
+          method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ user_id: userId, remaining_spins: next }),
+        });
+      }
+      await adminFetch("/rest/v1/admin_audit_log", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ admin_id: user.id, target_user_id: userId, action: "prize-machine-spins", reason: amount + " Bonus-Spins vergeben" }),
+      });
+      return json({ ok: true, recipient: profiles[0].username || "Spieler", granted: amount, total: next });
     }
     if (action === "send-player-message") {
       const title = String(body.title || "").trim();

@@ -4,53 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d12">
-<title>Closed 1.0 — Training Lab | ZUNOX</title>
+<title>Closed 1.0 — Admin-Zugang | ZUNOX</title>
 <style>
-:root{color-scheme:dark;--bg:#080d12;--panel:#101a20;--line:#263a3d;--text:#eff8f2;--muted:#91a7a1;--acid:#b9ff68;--mint:#56e6b2}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b382b 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,sans-serif}.wrap{width:min(850px,calc(100% - 28px));margin:28px auto 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}.brand{font-weight:950;letter-spacing:-1px;font-size:23px}.brand b{color:var(--acid)}a{color:var(--acid);text-decoration:none}.pill{font-size:11px;color:var(--acid);border:1px solid #b9ff6855;border-radius:99px;padding:5px 10px}.hero,.panel{background:#101a20eF;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:15px}.eyebrow{color:var(--acid);font-size:10px;letter-spacing:2px;font-weight:900}.hero h1{font-size:clamp(30px,7vw,48px);line-height:1.05;letter-spacing:-2px;margin:9px 0}.muted{color:var(--muted)}.notice{border-left:3px solid var(--acid);padding:9px 12px;background:#b9ff680c;color:#c5d5cd;font-size:13px;margin-top:15px}label{display:block;font-weight:800;font-size:13px;margin:0 0 8px}textarea,input{width:100%;border:1px solid #30464a;border-radius:10px;background:#091318;color:var(--text);padding:12px;font:14px/1.5 system-ui;outline:none}textarea{min-height:190px;resize:vertical}textarea:focus,input:focus{border-color:var(--mint)}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}button{border:1px solid #52665e;border-radius:9px;background:#17251f;color:var(--text);padding:11px 15px;font-weight:850;cursor:pointer}button.primary{background:var(--acid);border-color:var(--acid);color:#142015}button:disabled{opacity:.45;cursor:not-allowed}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#0a1418;border:1px solid var(--line);border-radius:10px;padding:12px}.stat strong{display:block;font-size:22px;color:var(--acid)}.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}.output{white-space:pre-wrap;min-height:80px;background:#091318;border:1px solid var(--line);border-radius:10px;padding:14px;color:#e2f2e8;overflow-wrap:anywhere}.status{font-size:13px;color:var(--mint);min-height:22px;margin-top:10px}.small{font-size:12px}.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:150px}@media(max-width:520px){.hero,.panel{padding:17px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
+:root{color-scheme:dark;--bg:#080d12;--panel:#101a20;--line:#263a3d;--text:#eff8f2;--muted:#91a7a1;--acid:#b9ff68}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% -20%,#1b382b 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,sans-serif}
+main{width:min(440px,100%);padding:26px;border:1px solid var(--line);border-radius:17px;background:#101a20}
+.brand{font-size:23px;font-weight:1000;letter-spacing:-1px}.brand b{color:var(--acid)}
+.kicker{margin-top:25px;color:var(--acid);font-size:10px;font-weight:900;letter-spacing:2px}
+h1{font-size:30px;letter-spacing:-1px;margin:6px 0}
+p{color:var(--muted);font-size:13px}
+label{display:block;margin:15px 0 6px;font-size:12px;font-weight:850}
+input{width:100%;padding:12px;border:1px solid #30464a;border-radius:9px;background:#091318;color:var(--text);font:inherit}
+button{width:100%;margin-top:16px;padding:12px;border:1px solid var(--acid);border-radius:9px;background:var(--acid);color:#142015;font-weight:950;cursor:pointer}
+button.secondary{border-color:var(--line);background:#17251f;color:var(--text)}
+button:disabled{opacity:.55;cursor:wait}
+#status{min-height:38px;margin-top:14px;color:var(--acid);font-size:13px;overflow-wrap:anywhere}
+a{display:inline-block;margin-top:16px;color:var(--muted);font-size:12px;text-decoration:none}
+.lock{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid #b9ff6855;border-radius:99px;color:var(--acid);font-size:10px;font-weight:900}
 </style>
+<script src="../assets/supabase-config.js"></script>
 </head>
-<body><main class="wrap">
-<header class="top"><a class="brand" href="../">ZUNO<b>X</b></a><span class="pill">CLOSED 1.0 · LAB</span></header>
-<section class="hero"><div class="eyebrow">EXPERIMENTAL LANGUAGE MODEL</div><h1>Closed 1.0<br><span style="color:var(--acid)">Training Lab</span></h1><p class="muted">Ein erster, vollständig lokaler Lernversuch direkt in deinem Browser. Deutsch und Englisch.</p><div class="notice"><b>Transparenz:</b> Dies ist Stufe 0: ein kleines Zeichenfolgen-/N-Gramm-Sprachmodell, noch kein Transformer und noch kein leistungsfähiger Chatbot. Es lernt Muster aus dem Text, den du hier einfügst.</div></section>
-<section class="panel"><label for="corpus">Trainingsdaten</label><textarea id="corpus" spellcheck="true">Hallo! Ich bin Closed 1.0. Ich lerne Deutsch und Englisch aus Beispielen.
-Wie geht es dir? Mir geht es gut. Ich kann einfache Sätze auf Deutsch lernen.
-Guten Morgen. Heute lernen wir etwas Neues. Sprache besteht aus Wörtern und Zeichen.
-Hello! I am Closed 1.0. I learn German and English from examples.
-How are you? I am doing well. I can learn simple sentences in English.
-Good morning. Today we learn something new. Language is made of words and characters.
-A good assistant listens carefully, asks clear questions, and explains things simply.
-Ein guter Assistent hört aufmerksam zu, stellt klare Fragen und erklärt Dinge verständlich.</textarea><div class="actions"><button class="primary" id="train">Modell trainieren</button><button id="reset">Beispiele zurücksetzen</button></div><div class="status" id="status" aria-live="polite">Bereit. Füge bei Bedarf eigene, rechtmässig verwendbare Beispielsätze hinzu.</div></section>
-<section class="panel"><div class="eyebrow">TRAINING STATUS</div><div class="stats" style="margin-top:12px"><div class="stat"><strong id="samples">0</strong><span>Zeichen gelernt</span></div><div class="stat"><strong id="contexts">0</strong><span>Muster</span></div><div class="stat"><strong id="vocab">0</strong><span>Zeichenarten</span></div></div></section>
-<section class="panel"><label for="prompt">Starttext für die Generierung</label><input id="prompt" value="Hallo" maxlength="120"><div class="row" style="margin-top:12px"><div><label for="length">Antwortlänge</label><input id="length" type="range" min="40" max="300" value="120"></div><div style="flex:0 0 90px"><strong id="lengthValue">120</strong><span class="muted small"> Zeichen</span></div></div><div class="actions"><button class="primary" id="generate" disabled>Text generieren</button></div><div class="output" id="output" style="margin-top:12px">Trainiere das Modell zuerst.</div></section>
-<p class="muted small">Die Trainingsdaten und das gelernte Modell bleiben in diesem Browser auf diesem Gerät (localStorage). Es wird kein KI-Dienst kontaktiert. Bei privatem Browsermodus oder gelöschten Websitedaten kann der lokale Stand verloren gehen.</p>
+<body>
+<main>
+  <div class="brand">ZUNO<b>X</b></div>
+  <div class="kicker">GESCHÜTZTER BEREICH</div>
+  <h1>Closed 1.0</h1>
+  <p>Der Trainingsbereich ist ausschliesslich für den Admin-Account freigegeben. Melde dich mit deinem ZUNOX-Konto an.</p>
+  <div class="lock">ADMIN ONLY · ANMELDUNG ERFORDERLICH</div>
+  <form id="login">
+    <label for="username">Benutzername</label>
+    <input id="username" name="username" autocomplete="username" required maxlength="80">
+    <label for="password">Passwort</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button id="submit" type="submit">Anmelden und Zugriff prüfen</button>
+  </form>
+  <div id="status" role="status" aria-live="polite"></div>
+  <button id="logout" class="secondary" type="button" hidden>Abmelden</button>
+  <a href="../">← Zurück zu ZUNOX</a>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-const starter=$('corpus').value;
-let model=null;
-function train(text){
- const n=3, table=new Map(), chars=new Set();
- for(let i=0;i<text.length;i++) chars.add(text[i]);
- for(let i=0;i<text.length-n;i++){
-  const ctx=text.slice(i,i+n), next=text[i+n];
-  if(!table.has(ctx)) table.set(ctx,new Map());
-  const counts=table.get(ctx); counts.set(next,(counts.get(next)||0)+1);
- }
- return {table,n,chars:chars.size,trainedChars:text.length};
+const sb=window.ZUNOX_SUPABASE||{};
+const statusEl=document.getElementById("status");
+const form=document.getElementById("login");
+const submit=document.getElementById("submit");
+const logout=document.getElementById("logout");
+function setStatus(message){statusEl.textContent=message;}
+function getSession(){try{return JSON.parse(localStorage.getItem("zunox-auth-session")||"null");}catch{return null;}}
+function showLogin(message=""){form.hidden=false;logout.hidden=true;setStatus(message);}
+async function openProtected(session){
+  if(!session?.access_token){showLogin("Bitte melde dich zuerst an.");return;}
+  form.hidden=true;logout.hidden=true;setStatus("Sitzung wird geprüft …");
+  try{
+    const response=await fetch(sb.url.replace(/\/$/,"")+"/functions/v1/closed-training",{
+      method:"GET",
+      headers:{apikey:sb.anonKey,Authorization:"Bearer "+session.access_token}
+    });
+    if(response.status===401){
+      localStorage.removeItem("zunox-auth-session");
+      showLogin("Deine Sitzung ist abgelaufen. Bitte erneut anmelden.");
+      return;
+    }
+    if(response.status===403){
+      form.hidden=true;logout.hidden=false;
+      setStatus("ZUGRIFF VERWEIGERT — Nur der Admin-Account darf Closed 1.0 öffnen.");
+      return;
+    }
+    if(!response.ok)throw new Error("Zugriff konnte nicht geprüft werden ("+response.status+").");
+    const html=await response.text();
+    document.open();document.write(html);document.close();
+  }catch(error){
+    form.hidden=false;logout.hidden=false;
+    setStatus(error.message||"Verbindung fehlgeschlagen. Bitte erneut versuchen.");
+  }
 }
-function save(){
- try{localStorage.setItem('closed10_corpus',$('corpus').value);localStorage.setItem('closed10_model',JSON.stringify({n:model.n,trainedChars:model.trainedChars,chars:model.chars,table:[...model.table].map(([k,v])=>[k,[...v]])}));}catch(e){$('status').textContent='Speichern nicht möglich: Der Browser-Speicher ist eventuell voll oder blockiert.';}
-}
-function load(){
- try{const c=localStorage.getItem('closed10_corpus');if(c)$('corpus').value=c;
- const raw=localStorage.getItem('closed10_model');if(raw){const x=JSON.parse(raw);model={...x,table:new Map(x.table.map(([k,v])=>[k,new Map(v)]))};showStats();$('generate').disabled=false;$('status').textContent='Dein lokal gespeicherter Trainingsstand wurde geladen.';}}
- catch(e){model=null;}
-}
-function showStats(){if(!model)return;$('samples').textContent=model.trainedChars.toLocaleString('de-CH');$('contexts').textContent=model.table.size.toLocaleString('de-CH');$('vocab').textContent=model.chars;}
-$('train').addEventListener('click',()=>{const text=$('corpus').value.trim();if(text.length<80){$('status').textContent='Bitte füge mindestens 80 Zeichen Trainingsmaterial ein.';return;}model=train(text);showStats();save();$('generate').disabled=false;$('status').textContent='Training abgeschlossen: Closed 1.0 hat Zeichenfolgen-Muster aus deinem Text gezählt und lokal gespeichert.';});
-$('generate').addEventListener('click',()=>{if(!model)return;let out=$('prompt').value;const limit=Number($('length').value);let ctx=out.slice(-model.n);for(let i=0;i<limit;i++){const counts=model.table.get(ctx);if(!counts)break;let total=0;for(const v of counts.values())total+=v;let r=Math.random()*total,next='';for(const [ch,count] of counts){r-=count;if(r<0){next=ch;break;}}if(!next)break;out+=next;ctx=(ctx+next).slice(-model.n);} $('output').textContent=out;});
-$('reset').addEventListener('click',()=>{$('corpus').value=starter;model=null;localStorage.removeItem('closed10_model');localStorage.removeItem('closed10_corpus');$('samples').textContent='0';$('contexts').textContent='0';$('vocab').textContent='0';$('generate').disabled=true;$('output').textContent='Trainiere das Modell zuerst.';$('status').textContent='Beispieldaten wiederhergestellt.';});
-$('length').addEventListener('input',()=>{$('lengthValue').textContent=$('length').value;});
-load();
-</script></body></html>
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!sb.url||!sb.anonKey){setStatus("ZUNOX Login ist momentan nicht konfiguriert.");return;}
+  const username=document.getElementById("username").value.trim();
+  const password=document.getElementById("password").value;
+  submit.disabled=true;setStatus("Anmeldung läuft …");
+  try{
+    const response=await fetch(sb.url.replace(/\/$/,"")+"/functions/v1/admin-api",{
+      method:"POST",
+      headers:{apikey:sb.anonKey,"Content-Type":"application/json"},
+      body:JSON.stringify({action:"username-login",username,password})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.access_token)throw new Error(data.error||"Benutzername oder Passwort falsch.");
+    localStorage.setItem("zunox-auth-session",JSON.stringify(data));
+    await openProtected(data);
+  }catch(error){showLogin(error.message||"Anmeldung fehlgeschlagen.");}
+  finally{submit.disabled=false;}
+});
+logout.addEventListener("click",()=>{
+  localStorage.removeItem("zunox-auth-session");
+  form.reset();showLogin("Du wurdest auf diesem Gerät abgemeldet.");
+});
+const saved=getSession();
+if(saved?.access_token)openProtected(saved);
+else showLogin();
+</script>
+</body>
+</html>

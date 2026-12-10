@@ -331,7 +331,7 @@ Deno.serve(async (req) => {
         adminFetch("/rest/v1/zunox_prize_machine_claims?user_id=eq." + encodeURIComponent(user.id) + "&spin_number=eq.0&claim_day=eq." + new Date().toISOString().slice(0,10) + "&select=claim_day&limit=1"),
         adminFetch("/rest/v1/zunox_prize_machine_bonus_spins?user_id=eq." + encodeURIComponent(user.id) + "&select=remaining_spins&limit=1"),
       ]);
-      const skus = [...new Set(claims.map((x: any) => x.item_sku).filter(Boolean))];
+      const skus: string[] = [...new Set<string>(claims.map((x: any) => String(x.item_sku)).filter((x: string) => !!x))];
       const items = skus.length ? await adminFetch("/rest/v1/zunox_market_items?sku=in.(" + skus.map((x: string) => encodeURIComponent(x)).join(",") + ")&select=sku,name,category,rarity,exclusive_label") : [];
       const bySku = new Map(items.map((x: any) => [x.sku, x]));
       const history = claims.map((x: any) => ({ ...x, ...(bySku.get(x.item_sku) || {}) }));

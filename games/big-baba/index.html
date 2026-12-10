@@ -24,6 +24,20 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 #back{position:absolute;z-index:10;left:12px;top:calc(10px + env(safe-area-inset-top));padding:8px 11px;border:1px solid #b9ff6844;border-radius:8px;background:#08130fd9;color:#caff91;text-decoration:none;font-size:11px;font-weight:900;letter-spacing:.2px}
 #help{position:absolute;z-index:5;right:14px;top:14px;color:#d8e8d5;font-size:10px;text-align:right;text-shadow:0 2px 5px #000;pointer-events:none}
 @media(max-aspect-ratio:1/1){#shell{width:100vw;height:min(100dvh,56.25vw);height:100dvh}canvas{object-fit:contain}#back{top:calc(8px + env(safe-area-inset-top))}}
+
+#upgrade-overlay{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:clamp(12px,3vw,30px);background:#020805ed;color:#efffe6;touch-action:manipulation}
+#upgrade-overlay[hidden]{display:none!important}
+.upgrade-panel{width:min(760px,100%);text-align:center}
+.upgrade-panel h2{margin:0 0 8px;color:#d4ff8c;font-size:clamp(25px,5vw,36px);letter-spacing:.5px}
+.upgrade-panel>p{margin:0 0 20px;color:#d6e8d0;font-size:clamp(12px,2vw,15px)}
+.upgrade-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2vw,16px)}
+.upgrade-card{min-height:190px;padding:18px 12px;border:2px solid #85c65b;border-radius:14px;background:#14271d;color:#f4ffe9;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.upgrade-card:focus-visible,.upgrade-card.selected{outline:3px solid #d8ff83;outline-offset:3px;border-color:#d8ff83}
+.upgrade-card .upgrade-icon{font-size:35px;color:#caff80;line-height:1}
+.upgrade-card strong{font-size:clamp(13px,2vw,17px)}
+.upgrade-card .upgrade-desc{font-size:clamp(11px,1.7vw,13px);color:#b8ceb4;line-height:1.35}
+.upgrade-card small{font-size:10px;font-weight:900;color:#b9ff68}
+@media(max-width:560px){.upgrade-panel{width:100%}.upgrade-cards{grid-template-columns:1fr;gap:8px}.upgrade-card{min-height:0;min-height:92px;padding:10px 12px;display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;justify-items:start}.upgrade-card .upgrade-icon{grid-row:1/3;font-size:28px}.upgrade-card strong{align-self:end}.upgrade-card .upgrade-desc{align-self:start}.upgrade-card small{grid-column:2}}
 </style>
 </head>
 <body>
@@ -31,6 +45,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 <a id="back" href="../../index.html">← ZURÜCK ZU ZUNOX</a>
 <div id="help">WASD / Pfeile · Leertaste Dash · P Pause</div>
 <div id="game"></div>
+<div id="upgrade-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="upgrade-title"><div class="upgrade-panel"><h2 id="upgrade-title">BABA WÄCHST!</h2><p>Wähle eine Verbesserung</p><div class="upgrade-cards" id="upgrade-cards"></div></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 <script>
@@ -149,20 +164,21 @@ class GameScene extends Phaser.Scene{
   this.hudSize=this.add.text(20,88,'GRÖSSE 1.0×',{fontSize:'11px',fontStyle:'bold',color:'#c6e7b9'}).setScrollFactor(0).setDepth(101);
  }
  makeChoiceOverlay(){
-  this.choiceLayer=this.add.container(0,0).setScrollFactor(0).setDepth(300).setVisible(false);
-  const shade=this.add.rectangle(480,270,CONFIG.W,CONFIG.H,0x020805,.84);this.choiceLayer.add(shade);
-  this.choiceLayer.add(this.add.text(480,90,'BABA WÄCHST!',{fontSize:'36px',fontStyle:'bold',color:'#d4ff8c'}).setOrigin(.5));
-  this.choiceLayer.add(this.add.text(480,130,'Wähle eine Verbesserung · Taste 1, 2 oder 3',{fontSize:'15px',color:'#d6e8d0'}).setOrigin(.5));
+  this.choiceOverlayEl=document.getElementById('upgrade-overlay');
+  this.choiceCards=[...document.querySelectorAll('#upgrade-cards .upgrade-card')];
+  const host=document.getElementById('upgrade-cards');
+  host.replaceChildren();
   this.choiceCards=[];
   for(let i=0;i<3;i++){
-   let x=250+i*230;
-   const card=this.add.rectangle(x,300,195,220,0x14271d).setStrokeStyle(2,0x85c65b).setInteractive({useHandCursor:true});
-   const icon=this.add.text(x,235,'✦',{fontSize:'43px',color:'#caff80'}).setOrigin(.5);
-   const name=this.add.text(x,280,'Upgrade',{fontSize:'17px',fontStyle:'bold',color:'#f4ffe9',align:'center',wordWrap:{width:170}}).setOrigin(.5);
-   const desc=this.add.text(x,345,'Beschreibung',{fontSize:'13px',color:'#b8ceb4',align:'center',wordWrap:{width:160}}).setOrigin(.5);
-   const level=this.add.text(x,390,'STUFE 1',{fontSize:'11px',fontStyle:'bold',color:'#b9ff68'}).setOrigin(.5);
-   card.on('pointerdown',()=>this.chooseUpgrade(i));
-   this.choiceLayer.add([card,icon,name,desc,level]);this.choiceCards.push({card,icon,name,desc,level});
+   const card=document.createElement('button');
+   card.type='button';card.className='upgrade-card';card.setAttribute('aria-label','Upgrade '+(i+1));
+   const icon=document.createElement('span');icon.className='upgrade-icon';icon.textContent='✦';
+   const name=document.createElement('strong');name.textContent='Upgrade';
+   const desc=document.createElement('span');desc.className='upgrade-desc';desc.textContent='Beschreibung';
+   const level=document.createElement('small');level.textContent='STUFE 1';
+   card.append(icon,name,desc,level);
+   card.addEventListener('click',()=>this.chooseUpgrade(i));
+   host.append(card);this.choiceCards.push({card,icon,name,desc,level});
   }
  }
  makePauseOverlay(){
@@ -233,13 +249,15 @@ class GameScene extends Phaser.Scene{
   if(this.paused)this.player.body.setVelocity(0,0);
  }
  pauseForTab(){if(!this.paused&&!this.choosing&&!this.finished){if(this.keys)Object.values(this.keys).forEach(key=>{if(key&&typeof key.reset==='function')key.reset()});this.togglePause()}}
- moveChoice(dir){if(!this.choosing)return;this.choiceIndex=(this.choiceIndex+dir+3)%3;this.choiceCards.forEach((c,i)=>c.card.setStrokeStyle(i===this.choiceIndex?4:2,i===this.choiceIndex?0xd8ff83:0x85c65b));}
+ moveChoice(dir){if(!this.choosing)return;this.choiceIndex=(this.choiceIndex+dir+3)%3;this.choiceCards.forEach((c,i)=>{c.card.classList.toggle('selected',i===this.choiceIndex);if(i===this.choiceIndex)c.card.focus({preventScroll:true});});}
  chooseOptions(){
   const pool=CONFIG.UPGRADES.filter(u=>(this.upgrades[u.id]||0)<u.max);
   this.offers=Phaser.Utils.Array.Shuffle(pool).slice(0,3);
   while(this.offers.length<3)this.offers.push(CONFIG.UPGRADES[this.offers.length%CONFIG.UPGRADES.length]);
-  this.offers.forEach((u,i)=>{const c=this.choiceCards[i];c.icon.setText(u.icon);c.name.setText(u.name);c.desc.setText(u.desc);c.level.setText('STUFE '+((this.upgrades[u.id]||0)+1));});
-  this.choosing=true;this.physics.world.isPaused=true;this.choiceLayer.setVisible(true);this.cameras.main.flash(240,215,255,160);
+  this.offers.forEach((u,i)=>{const c=this.choiceCards[i];c.icon.textContent=u.icon;c.name.textContent=u.name;c.desc.textContent=u.desc;c.level.textContent='STUFE '+((this.upgrades[u.id]||0)+1);c.card.classList.toggle('selected',i===0);});
+  this.choiceIndex=0;this.choosing=true;this.physics.world.pause();this.choiceOverlayEl.hidden=false;
+  requestAnimationFrame(()=>{if(this.choosing&&this.choiceCards[0])this.choiceCards[0].card.focus({preventScroll:true});});
+  this.cameras.main.flash(240,215,255,160);
  }
  chooseUpgrade(i){
   if(!this.choosing)return;const u=this.offers[i];if(!u)return;
@@ -250,7 +268,7 @@ class GameScene extends Phaser.Scene{
   if(u.id==='magnet')this.magnet*=1.35;
   if(u.id==='speed')this.speed*=1.09;
   if(u.id==='heart'){this.maxHp+=25;this.hp=Math.min(this.maxHp,this.hp+35)}
-  this.choosing=false;this.choiceLayer.setVisible(false);this.physics.world.isPaused=false;
+  this.choosing=false;this.choiceOverlayEl.hidden=true;this.physics.world.resume();
   this.growth*=1.08;this.player.setScale(Math.min(2.5,.58*this.growth));this.player.body.setCircle(24*this.growth,40,40);
   this.cameras.main.zoomTo(Math.max(.72,1.12/Math.pow(this.growth,.18)),380);
   this.cameras.main.shake(120,.003);this.burst(this.player.x,this.player.y,0xcaff72,18);

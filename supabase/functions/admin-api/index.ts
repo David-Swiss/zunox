@@ -325,6 +325,25 @@ Deno.serve(async (req) => {
       });
       return json(purchase);
     }
+    if (action === "prize-machine-data") {
+      const [walletRows, claims] = await Promise.all([
+        adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(user.id) + "&select=coins&limit=1"),
+        adminFetch("/rest/v1/zunox_prize_machine_claims?user_id=eq." + encodeURIComponent(user.id) + "&select=claim_day,claimed_at,item_sku,rarity&order=claimed_at.desc&limit=1"),
+      ]);
+      const lastClaim = claims[0] || null;
+      let lastItem = null;
+      if (lastClaim?.item_sku) {
+        const items = await adminFetch("/rest/v1/zunox_market_items?sku=eq." + encodeURIComponent(lastClaim.item_sku) + "&select=name,category,rarity&limit=1");
+        lastItem = items[0] || null;
+      }
+      return json({ coins: Number(walletRows[0]?.coins || 0), lastClaim: lastClaim ? { ...lastClaim, ...(lastItem || {}) } : null });
+    }
+    if (action === "prize-machine-play") {
+      const result = await adminFetch("/rest/v1/rpc/zunox_prize_machine_spin", {
+        method: "POST", body: JSON.stringify({ p_user_id: user.id }),
+      });
+      return json(result);
+    }
     if (action === "market-catalog") {
       const [walletRows, items, inventory] = await Promise.all([
         adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(user.id) + "&select=coins"),

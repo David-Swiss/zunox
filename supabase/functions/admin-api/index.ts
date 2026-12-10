@@ -333,7 +333,7 @@ Deno.serve(async (req) => {
       const lastClaim = claims[0] || null;
       let lastItem = null;
       if (lastClaim?.item_sku) {
-        const items = await adminFetch("/rest/v1/zunox_market_items?sku=eq." + encodeURIComponent(lastClaim.item_sku) + "&select=name,category,rarity&limit=1");
+        const items = await adminFetch("/rest/v1/zunox_market_items?sku=eq." + encodeURIComponent(lastClaim.item_sku) + "&select=name,category,rarity,exclusive_label&limit=1");
         lastItem = items[0] || null;
       }
       return json({ coins: Number(walletRows[0]?.coins || 0), lastClaim: lastClaim ? { ...lastClaim, ...(lastItem || {}) } : null });
@@ -347,7 +347,7 @@ Deno.serve(async (req) => {
     if (action === "market-catalog") {
       const [walletRows, items, inventory] = await Promise.all([
         adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(user.id) + "&select=coins"),
-        adminFetch("/rest/v1/zunox_market_items?active=eq.true&select=sku,name,description,category,rarity,price,style_value&order=sort_order.asc"),
+        adminFetch("/rest/v1/zunox_market_items?active=eq.true&select=sku,name,description,category,rarity,price,style_value,exclusive_label,available_until&order=sort_order.asc"),
         adminFetch("/rest/v1/zunox_market_inventory?user_id=eq." + encodeURIComponent(user.id) + "&select=item_sku,category,equipped,purchased_at&order=purchased_at.desc"),
       ]);
       const unlimitedCoins = user.id === ADMIN_USER_ID;
@@ -358,11 +358,12 @@ Deno.serve(async (req) => {
       if (!/^[a-z0-9-]{2,64}$/.test(sku)) throw new Error("Ungültiges Item.");
       if (user.id === ADMIN_USER_ID) {
         const [items, owned] = await Promise.all([
-          adminFetch("/rest/v1/zunox_market_items?sku=eq." + encodeURIComponent(sku) + "&active=eq.true&select=sku,name,category,price"),
+          adminFetch("/rest/v1/zunox_market_items?sku=eq." + encodeURIComponent(sku) + "&active=eq.true&select=sku,name,category,price,available_until"),
           adminFetch("/rest/v1/zunox_market_inventory?user_id=eq." + encodeURIComponent(user.id) + "&item_sku=eq." + encodeURIComponent(sku) + "&select=item_sku"),
         ]);
         const item = items[0];
         if (!item) throw new Error("Dieses Item ist nicht verfügbar.");
+        if (item.available_until && new Date(item.available_until).getTime() <= Date.now()) throw new Error("Dieses Limited-Edition-Item ist nicht mehr verfügbar.");
         if (owned.length) throw new Error("Du besitzt dieses Item bereits.");
         await adminFetch("/rest/v1/zunox_market_inventory", {
           method: "POST", headers: { Prefer: "return=minimal" },

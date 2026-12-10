@@ -350,6 +350,48 @@ if (!fs.existsSync(mobilePlanFile)) {
   }
 }
 
+
+const gameCatalogMigrationPath = "supabase/migrations/20261210085257_zunox_game_reward_caps_and_catalog.sql";
+const gameCatalogMigration = fs.existsSync(path.join(root, gameCatalogMigrationPath))
+  ? fs.readFileSync(path.join(root, gameCatalogMigrationPath), "utf8")
+  : "";
+const rewardsScriptPath = path.join(root, "assets", "zunox-rewards.js");
+const rewardsScript = fs.existsSync(rewardsScriptPath) ? fs.readFileSync(rewardsScriptPath, "utf8") : "";
+const gameRegistryForRewards = portalSource.match(/const GAMES=\[([\s\S]*?)\n\];/);
+const registeredGames = gameRegistryForRewards
+  ? [...gameRegistryForRewards[1].matchAll(/\{[^{}]*?title:'([^']+)'[^{}]*?path:'([^']+)'[^{}]*?\}/g)]
+  : [];
+const expectedGameSlugs = registeredGames.map(entry => {
+  const normalized = entry[2].replace(/\/+$/, "");
+  return normalized.startsWith("games/") ? normalized.slice("games/".length) : normalized;
+}).sort();
+for (const entry of registeredGames) {
+  const gamePath = entry[2];
+  const gameFile = path.join(root, gamePath, "index.html");
+  if (!fs.existsSync(gameFile)) continue;
+  const page = fs.readFileSync(gameFile, "utf8");
+  const accessPath = gamePath.startsWith("games/") ? "../../assets/zunox-access.js" : "../assets/zunox-access.js";
+  if (!page.includes('src="' + accessPath + '"') && !page.includes("src='" + accessPath + "'")) {
+    errors.push("Game is missing the shared ZUNOX access/coin layer: " + entry[1]);
+  }
+}
+const rewardsAllowlist = rewardsScript.match(/const allowedGames = new Set\(\[([\s\S]*?)\]\);/);
+const rewardsSlugs = rewardsAllowlist ? [...rewardsAllowlist[1].matchAll(/["']([a-z0-9-]+)["']/g)].map(x => x[1]).sort() : [];
+if (!rewardsAllowlist || JSON.stringify(rewardsSlugs) !== JSON.stringify(expectedGameSlugs)) {
+  errors.push("Shared coin reward allowlist must match all current portal games exactly.");
+}
+const migrationAllowlist = gameCatalogMigration.match(/v_allowed constant text\[\] := array\[([\s\S]*?)\];/);
+const migrationSlugs = migrationAllowlist ? [...migrationAllowlist[1].matchAll(/'([a-z0-9-]+)'/g)].map(x => x[1]).sort() : [];
+if (!migrationAllowlist || JSON.stringify(migrationSlugs) !== JSON.stringify(expectedGameSlugs)) {
+  errors.push("Database coin reward allowlist must match all current portal games exactly.");
+}
+if (!gameCatalogMigration.includes("sum(coin_delta)") ||
+    !/coins_awarded\s*\)\s*values\s*\([^;]*v_reward/is.test(gameCatalogMigration) ||
+    !gameCatalogMigration.includes("rank_transactions_game_reward_user_created_idx") ||
+    !gameCatalogMigration.includes("to service_role")) {
+  errors.push("Game reward migration must cap actual payouts, record the credited amount and retain service-role-only execution.");
+}
+
 console.log("ZUNOX game QA: " + htmlFiles.length + " HTML pages, " + jsFiles.length + " JavaScript files checked.");
 if (errors.length) {
   console.error("Found " + errors.length + " issue(s):");

@@ -409,6 +409,20 @@ if (!portalSource.includes("item.size?' · '+fishingSafe(item.size)") ||
   errors.push("Fishing UI must display the random fish size/value variation.");
 }
 
+const fishingBoosterFixPath = "supabase/migrations/20261210145000_fishing_random_booster_durations_and_expiry_cleanup.sql";
+const fishingBoosterFix = fs.existsSync(path.join(root, fishingBoosterFixPath))
+  ? fs.readFileSync(path.join(root, fishingBoosterFixPath), "utf8")
+  : "";
+if (!fishingBoosterFix.includes("floor(v_roll * 30)::integer + 1") ||
+    !fishingBoosterFix.includes("greatest(1, least(30") ||
+    !fishingBoosterFix.includes("active_boost_expires_at <= v_now") ||
+    !fishingBoosterFix.includes("extensions.gen_random_bytes(4)")) {
+  errors.push("Fishing boosters must receive a secure random 1–30 minute duration, validate activation duration, and clear expired boosts.");
+}
+if (!portalSource.includes("zufällig zwischen 1 und 30 Minuten")) {
+  errors.push("Fishing UI must explain the random 1–30 minute booster duration.");
+}
+
 console.log("ZUNOX game QA: " + htmlFiles.length + " HTML pages, " + jsFiles.length + " JavaScript files checked.");
 if (errors.length) {
   console.error("Found " + errors.length + " issue(s):");

@@ -90,6 +90,7 @@ thead{position:sticky;top:0;background:#142329}
 <section class="panel hidden" id="player-detail-panel">
 <div class="row" style="justify-content:space-between"><div><h2 id="player-detail-title">Spielerdaten</h2><div class="muted" id="player-detail-meta"></div></div><button id="player-detail-close" type="button">Schliessen ✕</button></div>
 <div id="player-detail-status" class="msg" role="status"></div>
+<div class="item" style="margin:12px 0"><h3>Prize Machine · Bonus-Spins</h3><div class="row" style="align-items:end"><div class="stack" style="max-width:180px"><label for="detail-prize-spins">Anzahl vergeben</label><input id="detail-prize-spins" type="number" min="1" max="100" step="1" value="1"></div><button type="button" class="primary" id="detail-prize-spins-grant">Bonus-Spins vergeben</button></div><div class="muted" id="detail-prize-spins-status" role="status">Zusätzliche Spins sind kostenlos und werden separat vom täglichen Gratis-Spin gespeichert.</div></div>
 <form id="player-edit-form" class="grid" style="margin-top:12px">
 <input type="hidden" id="detail-user-id">
 <div class="stack"><label for="detail-username">Benutzername</label><input id="detail-username" type="text" minlength="3" maxlength="18" required pattern="[A-Za-z0-9_-]+"></div>
@@ -267,6 +268,7 @@ async function openPlayerDetail(userId){
   out.textContent="Spielerprofil inklusive Aktivität, Social-Daten, Spielständen und Inventaren geladen.";
  }catch(e){out.textContent="Fehler: "+e.message;}
 }
+$("#detail-prize-spins-grant").addEventListener("click",async()=>{const userId=$("#detail-user-id").value,amount=Number($("#detail-prize-spins").value),out=$("#detail-prize-spins-status"),b=$("#detail-prize-spins-grant");if(!Number.isInteger(amount)||amount<1||amount>100){out.textContent="Bitte eine Anzahl zwischen 1 und 100 eingeben.";return;}b.disabled=true;try{const result=await api("prize-machine-admin-grant",{userId,amount});out.textContent=result.granted+" Bonus-Spin(s) an "+result.recipient+" vergeben. Neuer Bestand: "+result.total+".";$("#detail-prize-spins").value="1";}catch(e){out.textContent="Fehler: "+e.message;}finally{b.disabled=false;}});
 $("#player-detail-close").onclick=()=>{$("#player-detail-panel").classList.add("hidden");selectedPlayerDetail=null;};
 $("#detail-staff-note-save").addEventListener("click",async()=>{const userId=$("#detail-user-id").value,note=$("#detail-staff-note").value.trim(),out=$("#detail-staff-note-status"),b=$("#detail-staff-note-save");if(note.length<3){out.textContent="Bitte mindestens 3 Zeichen eingeben.";return}b.disabled=true;try{await api("mod-note-add",{userId,note});$("#detail-staff-note").value="";out.textContent="Private Notiz gespeichert.";await openPlayerDetail(userId)}catch(e){out.textContent=e.message}finally{b.disabled=false}});
 

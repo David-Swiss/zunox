@@ -326,17 +326,25 @@ Deno.serve(async (req) => {
       return json(purchase);
     }
     if (action === "prize-machine-data") {
-      const [walletRows, claims] = await Promise.all([
+      const today = new Date().toISOString().slice(0, 10);
+      const [walletRows, claims, todayClaims] = await Promise.all([
         adminFetch("/rest/v1/player_rank_economy?user_id=eq." + encodeURIComponent(user.id) + "&select=coins&limit=1"),
         adminFetch("/rest/v1/zunox_prize_machine_claims?user_id=eq." + encodeURIComponent(user.id) + "&select=claim_day,claimed_at,item_sku,rarity&order=claimed_at.desc&limit=1"),
+        adminFetch("/rest/v1/zunox_prize_machine_claims?user_id=eq." + encodeURIComponent(user.id) + "&claim_day=eq." + today + "&select=spin_number&order=spin_number.asc&limit=3"),
       ]);
       const lastClaim = claims[0] || null;
+      const spinsUsed = todayClaims.length;
       let lastItem = null;
       if (lastClaim?.item_sku) {
         const items = await adminFetch("/rest/v1/zunox_market_items?sku=eq." + encodeURIComponent(lastClaim.item_sku) + "&select=name,category,rarity,exclusive_label&limit=1");
         lastItem = items[0] || null;
       }
-      return json({ coins: Number(walletRows[0]?.coins || 0), lastClaim: lastClaim ? { ...lastClaim, ...(lastItem || {}) } : null });
+      return json({
+        coins: Number(walletRows[0]?.coins || 0),
+        spinsUsed,
+        spinsRemaining: Math.max(0, 3 - spinsUsed),
+        lastClaim: lastClaim ? { ...lastClaim, ...(lastItem || {}) } : null
+      });
     }
     if (action === "prize-machine-play") {
       const result = await adminFetch("/rest/v1/rpc/zunox_prize_machine_spin", {

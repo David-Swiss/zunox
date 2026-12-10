@@ -1,0 +1,2 @@
+-- Secure independent fishing loot rolls and variable fish values.
+-- Existing fish inventories and active boosters remain untouched.

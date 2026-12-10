@@ -443,79 +443,6 @@ body:not(.zunox-entered) > footer { display:none!important; }
 .zga-send:disabled{opacity:.45;cursor:not-allowed}
 .zga-output{min-height:86px;margin-top:12px;padding:14px;border:1px solid #30483e;border-radius:10px;background:#091318;color:#e8f4eb;white-space:pre-wrap;text-align:left;font-size:13px;overflow-wrap:anywhere}
 
-/* Closed chat interface */
-#zunox-ai-screen{position:fixed;inset:0;z-index:8000;display:flex;min-height:100svh;padding:0;background:#212121;color:#ececec;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-#zunox-ai-screen[hidden]{display:none!important}
-.closed-sidebar{width:260px;flex:0 0 260px;display:flex;flex-direction:column;padding:14px 12px;background:#171717;border-right:1px solid #ffffff0c;min-height:0}
-.closed-side-head{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 5px 12px}
-.closed-brand{display:flex;align-items:center;gap:10px;color:#f3f3f3;text-decoration:none;font-size:16px;font-weight:850;letter-spacing:.5px}
-.closed-brand-mark,.closed-avatar,.closed-welcome-mark{display:grid;place-items:center;border:1px solid #b9ff6870;background:#b9ff6815;color:#caff8c;font-weight:900}
-.closed-brand-mark{width:27px;height:27px;border-radius:9px}
-.closed-new-chat{display:flex;align-items:center;gap:11px;width:100%;margin:10px 0 24px;padding:11px 12px;border:1px solid #ffffff20;border-radius:10px;background:transparent;color:#f1f1f1;text-align:left;font-size:13px;font-weight:650;cursor:pointer}
-.closed-new-chat:hover,.closed-icon-btn:hover{background:#ffffff12}
-.closed-new-chat span{font-size:19px;line-height:14px}
-.closed-history-label{padding:0 10px 9px;color:#858585;font-size:11px;font-weight:700}
-.closed-history{display:flex;flex-direction:column;gap:3px;overflow:auto}
-.closed-history-item{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#d1d1d1;text-align:left;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.closed-history-item:hover,.closed-history-item.active{background:#ffffff12;color:#fff}
-.closed-history-item span{overflow:hidden;text-overflow:ellipsis}
-.closed-side-spacer{flex:1}
-.closed-side-model{display:flex;align-items:center;gap:10px;padding:12px 7px 5px;border-top:1px solid #ffffff16;color:#eee}
-.closed-avatar{width:30px;height:30px;border-radius:50%;font-size:13px}
-.closed-side-model b,.closed-side-model small{display:block}
-.closed-side-model b{font-size:12px}
-.closed-side-model small{margin-top:3px;color:#929292;font-size:10px}
-.closed-main{position:relative;display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;height:100svh;background:#212121}
-.closed-topbar{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:13px;padding:0 22px;border-bottom:1px solid #ffffff0a;background:#212121}
-.closed-model-select{font-size:15px;font-weight:700;color:#f5f5f5}
-.closed-model-select span{margin-left:5px;color:#888}
-.closed-top-actions{display:flex;align-items:center;gap:7px;margin-left:auto;color:#929292;font-size:10px}
-.closed-online-dot{width:7px;height:7px;border-radius:50%;background:#d5a84c}
-.closed-icon-btn{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:#ddd;font-size:17px;cursor:pointer}
-.closed-mobile-close{display:none}
-.closed-conversation{flex:1;min-height:0;overflow-y:auto;scroll-behavior:smooth}
-.closed-welcome{width:min(720px,calc(100% - 36px));margin:clamp(65px,15vh,155px) auto 35px;text-align:center}
-.closed-welcome-mark{width:52px;height:52px;margin:0 auto 23px;border-radius:17px;font-size:24px;box-shadow:0 0 35px #b9ff6812}
-.closed-welcome h1{margin:0;color:#f4f4f4;font-size:clamp(25px,4vw,34px);font-weight:650;letter-spacing:-1.2px}
-.closed-welcome>p{margin:12px 0 30px;color:#999;font-size:13px}
-.closed-suggestions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:left}
-.closed-suggestions button{display:flex;align-items:flex-start;gap:10px;min-height:76px;padding:13px;border:1px solid #ffffff1b;border-radius:12px;background:#292929;color:#e8e8e8;text-align:left;cursor:pointer}
-.closed-suggestions button:hover{background:#303030;border-color:#b9ff6860}
-.closed-suggestions button>b{color:#b9ff68;font-size:17px}
-.closed-suggestions strong,.closed-suggestions small{display:block}
-.closed-suggestions strong{font-size:11px;font-weight:700}
-.closed-suggestions small{margin-top:5px;color:#929292;font-size:10px;line-height:1.4}
-.closed-messages{width:min(760px,calc(100% - 36px));margin:0 auto;padding:12px 0 30px}
-.closed-message{display:flex;gap:14px;margin:0 0 26px;align-items:flex-start}
-.closed-message.user{justify-content:flex-end}
-.closed-message-content{max-width:min(78%,620px);padding:12px 16px;border-radius:18px;background:#303030;color:#eee;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.closed-message.assistant{gap:12px}
-.closed-message.assistant .closed-message-content{max-width:100%;padding:3px 0;background:transparent}
-.closed-message-avatar{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border:1px solid #b9ff6860;border-radius:9px;background:#b9ff6810;color:#caff8c;font-size:12px;font-weight:900}
-.closed-composer-wrap{width:min(790px,calc(100% - 34px));margin:0 auto;padding:10px 0 13px;background:linear-gradient(180deg,#21212100,#212121 18%)}
-.closed-model-stats{min-height:16px;margin:0 8px 7px;color:#777;text-align:center;font-size:9px}
-.closed-composer{display:flex;align-items:flex-end;gap:10px;padding:10px 11px 10px 17px;border:1px solid #ffffff20;border-radius:24px;background:#303030;box-shadow:0 8px 30px #0002}
-.closed-composer:focus-within{border-color:#ffffff38}
-.closed-composer textarea{flex:1;min-height:26px;max-height:160px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:#f2f2f2;font:inherit;font-size:14px;line-height:1.5}
-.closed-composer textarea::placeholder{color:#969696}
-.closed-send{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:50%;background:#b9ff68;color:#15200d;font-size:22px;font-weight:800;line-height:1;cursor:pointer}
-.closed-send:disabled{background:#555;color:#999;cursor:not-allowed}
-.closed-disclaimer{margin:8px 0 0;color:#777;text-align:center;font-size:9px}
-.closed-mobile-scrim{display:none}
-@media(max-width:700px){
- .closed-sidebar{position:fixed;z-index:3;inset:0 auto 0 0;width:min(285px,85vw);transform:translateX(-105%);transition:transform .22s ease;box-shadow:20px 0 50px #0005}
- #zunox-ai-screen.sidebar-open .closed-sidebar{transform:translateX(0)}
- #zunox-ai-screen.sidebar-open .closed-mobile-scrim{position:fixed;z-index:2;inset:0;display:block;background:#0008}
- .closed-mobile-close{display:block}
- .closed-topbar{height:52px;flex-basis:52px;padding:0 12px}
- .closed-top-actions{font-size:9px}
- .closed-welcome{margin:clamp(45px,10vh,95px) auto 25px}
- .closed-suggestions{grid-template-columns:1fr}
- .closed-suggestions button{min-height:58px}
- .closed-message-content{max-width:88%;font-size:13px}
- .closed-composer-wrap{width:calc(100% - 20px);padding-bottom:max(12px,env(safe-area-inset-bottom))}
-}
-@media(prefers-reduced-motion:reduce){.closed-sidebar{transition:none}.closed-conversation{scroll-behavior:auto}}
 #zunox-switcher{position:fixed;z-index:900;left:12px;top:12px;padding:8px 11px;border:1px solid #40584b;border-radius:8px;background:#0b1512ed;color:#cde2d1;font-size:10px;font-weight:900;cursor:pointer;backdrop-filter:blur(8px)}
 #zunox-switcher:hover,.zga-back:hover{border-color:#b9ff68;color:#b9ff68}
 @media(max-width:640px){.zg-choices{grid-template-columns:1fr}.zg-choice{min-height:245px;padding:17px}.zg-art{height:95px}.zg-art svg{width:86px;height:86px}.zg-subtitle{margin-bottom:22px}#zunox-switcher{top:8px;left:8px}}
@@ -531,12 +458,6 @@ body:not(.zunox-entered) > footer { display:none!important; }
     <h1 class="zg-title" id="zg-title">Was möchtest du heute machen?</h1>
     <p class="zg-subtitle">Wähle deinen Bereich und tauche direkt in die Welt von ZUNOX ein.</p>
     <div class="zg-choices">
-      <button class="zg-choice" id="zg-open-ai" type="button" aria-label="AI-Bereich öffnen">
-        <span class="zg-art" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="37" stroke="#b9ff68" stroke-opacity=".55"/><circle cx="60" cy="60" r="25" stroke="#56e6b2" stroke-width="2"/><circle cx="60" cy="60" r="9" fill="#b9ff68"/><path d="M60 8v20M60 92v20M8 60h20M92 60h20M23 23l14 14M83 83l14 14M97 23 83 37M37 83 23 97" stroke="#b9ff68" stroke-width="2" stroke-linecap="round"/><circle cx="60" cy="35" r="4" fill="#56e6b2"/><circle cx="85" cy="60" r="4" fill="#b9ff68"/><circle cx="60" cy="85" r="4" fill="#56e6b2"/><circle cx="35" cy="60" r="4" fill="#b9ff68"/></svg></span>
-        <span class="zg-choice-label">AI</span>
-        <p>Teste Closed – das selbst trainierte Sprachmodell von ZUNOX. Es läuft direkt in deinem Browser.</p>
-        <span class="zg-cta">AI-BEREICH ÖFFNEN <span>↗</span></span>
-      </button>
       <button class="zg-choice games" id="zg-open-games" type="button" aria-label="Games-Bereich öffnen">
         <span class="zg-art" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><path d="M31 43h58c10 0 17 8 19 19l5 24c2 11-10 18-19 11L78 83H42L26 97C17 104 5 97 7 86l5-24c2-11 9-19 19-19Z" stroke="#56e6b2" stroke-width="3" stroke-linejoin="round"/><path d="M35 57v22M24 68h22" stroke="#b9ff68" stroke-width="5" stroke-linecap="round"/><circle cx="83" cy="63" r="5" fill="#b9ff68"/><circle cx="96" cy="76" r="5" fill="#56e6b2"/></svg></span>
         <span class="zg-choice-label">Games</span>
@@ -547,48 +468,7 @@ body:not(.zunox-entered) > footer { display:none!important; }
     <p class="zg-foot">ZUNOX · ONE PLATFORM. TWO WORLDS.</p>
   </div>
 </div>
-<section id="zunox-ai-screen" hidden aria-label="Closed Chat">
-  <aside class="closed-sidebar" id="closed-sidebar">
-    <div class="closed-side-head">
-      <a class="closed-brand" href="#" id="closed-home"><span class="closed-brand-mark">Z</span><span>ZUNOX</span></a>
-      <button class="closed-icon-btn closed-mobile-close" id="closed-sidebar-close" type="button" aria-label="Menü schließen">×</button>
-    </div>
-    <button class="closed-new-chat" id="closed-new-chat" type="button"><span>＋</span> Neuer Chat</button>
-    <div class="closed-history-label">Deine Chats</div>
-    <div class="closed-history" id="closed-history"></div>
-    <div class="closed-side-spacer"></div>
-    <div class="closed-side-model"><span class="closed-avatar">C</span><span><b>Closed</b><small>Experimentelles ZUNOX-Modell</small></span></div>
-  </aside>
-  <div class="closed-main">
-    <header class="closed-topbar">
-      <button class="closed-icon-btn closed-menu-btn" id="closed-menu" type="button" aria-label="Menü öffnen">☰</button>
-      <div class="closed-model-select">Closed <span>⌄</span></div>
-      <div class="closed-top-actions"><span class="closed-online-dot"></span><span id="zga-model-status">Modell wird geladen</span></div>
-    </header>
-    <main class="closed-conversation" id="closed-conversation">
-      <div class="closed-welcome" id="closed-welcome">
-        <div class="closed-welcome-mark">C</div>
-        <h1>Womit kann ich dir helfen?</h1>
-        <p>Chatte mit Closed, dem selbst trainierten Sprachmodell von ZUNOX.</p>
-        <div class="closed-suggestions">
-          <button type="button" data-prompt="Erzähle mir eine kurze Geschichte."><b>✎</b><span><strong>Eine Geschichte</strong><small>Erfinde eine kurze Geschichte</small></span></button>
-          <button type="button" data-prompt="Erkläre mir ein interessantes Thema."><b>⌕</b><span><strong>Etwas lernen</strong><small>Erkläre ein interessantes Thema</small></span></button>
-          <button type="button" data-prompt="Stelle mir eine interessante Frage."><b>◇</b><span><strong>Ideen sammeln</strong><small>Beginne ein Gespräch</small></span></button>
-        </div>
-      </div>
-      <div class="closed-messages" id="closed-messages" aria-live="polite"></div>
-    </main>
-    <footer class="closed-composer-wrap">
-      <div class="closed-model-stats" id="zga-model-stats">Warte auf das veröffentlichte Modell …</div>
-      <form class="closed-composer" id="closed-composer">
-        <textarea id="zga-prompt" rows="1" maxlength="1200" placeholder="Schreibe eine Nachricht an Closed …" aria-label="Nachricht an Closed"></textarea>
-        <button class="closed-send" id="zga-send" type="submit" disabled aria-label="Nachricht senden">↑</button>
-      </form>
-      <p class="closed-disclaimer">Closed kann Fehler machen. Überprüfe wichtige Informationen.</p>
-    </footer>
-  </div>
-  <div class="closed-mobile-scrim" id="closed-mobile-scrim"></div>
-</section>
+
 <a class="skip-link" href="#top">Zum Inhalt springen</a>
 <header class="wrap topbar"><a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#14251e" stroke="#b9ff68" stroke-width="2"/><path d="M12 14h24L15 34h21" fill="none" stroke="#d8ff9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 14h5v5" fill="none" stroke="#56e6b2" stroke-width="2.5" stroke-linecap="round"/></svg><span>ZUNO<b>X</b></span></a><nav class="toplinks" aria-label="Hauptnavigation" id="main-navigation"><a href="#home" data-page="home">START</a><a href="#leaderboard" data-page="leaderboard">RANGLISTE</a><a href="#about" data-page="about">ÜBER UNS</a><a href="#account" data-page="account">ACCOUNT</a><a href="#fishing" data-page="fishing">ANGELN</a><a href="clubs.html" id="clubs-nav">CLUBS</a><a href="#ranks" data-page="ranks">ZUNOX+ &amp; RÄNGE</a><a href="#market" data-page="market">MARKET</a><a href="prize-machine.html" id="prize-machine-nav">PRIZE MACHINE</a><a href="#inbox" data-page="inbox" id="inbox-nav">POSTFACH <span id="inbox-badge" class="inbox-badge" hidden>0</span></a><a href="#feedback" data-page="feedback">TICKETS</a><a href="tickets.html" id="team-nav" hidden>TEAM</a><a href="mod.html" id="mod-nav" hidden>MOD-PANEL</a><a href="admin.html" id="admin-nav" hidden>ADMIN</a></nav><div class="top-right"><select class="language-select" id="language" aria-label="Language"><option value="de">DE</option></select><span class="status"><i></i> ALL SYSTEMS ONLINE</span><button class="auth-button" id="auth-open" type="button">LOGIN / SIGN UP</button><div class="profile-chip"><span class="avatar">Z</span><span><strong>GUEST PLAYER</strong><small>LOCAL PROFILE · LVL 1</small><span id="profile-supporter-badge" class="supporter-badge" hidden></span></span></div></div></header>
 <main class="wrap" id="top">
@@ -1148,115 +1028,27 @@ refreshAccount().then(loadPlayerQuests).catch(()=>loadPlayerQuests());
 
 <script id="zunox-gateway-controller">
 (() => {
- const gateway=document.getElementById('zunox-gateway'),aiScreen=document.getElementById('zunox-ai-screen');
- const aiButton=document.getElementById('zg-open-ai'),gamesButton=document.getElementById('zg-open-games');
- if(!gateway||!aiScreen||!aiButton||!gamesButton)return;
- const PUBLIC_MODEL_URL='https://rwiujtykfjcbzxmiucds.supabase.co/storage/v1/object/public/closed-models/latest-model.json';
- const modelStatus=document.getElementById('zga-model-status'),modelStats=document.getElementById('zga-model-stats');
- const sendButton=document.getElementById('zga-send'),promptBox=document.getElementById('zga-prompt');
- const messagesBox=document.getElementById('closed-messages'),welcome=document.getElementById('closed-welcome');
- const conversationBox=document.getElementById('closed-conversation'),composer=document.getElementById('closed-composer');
- let publicModel=null,conversations=[],activeId=null;
- const D=12,H=24,CHAT_KEY='zunox_closed_chats_v1';
- const tokenize=value=>String(value).normalize('NFC').toLocaleLowerCase('de').match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?|[…]|[.,!?;:—–()„“"']/gu)||[];
- function restorePublicModel(raw){
-  const m=raw&&raw.model;
-  if(!raw||raw.format!=='ClosedPublicModel'||!m||!Array.isArray(m.vocab)||m.V!==m.vocab.length||m.V<1||m.V>6000)throw new Error('Das veröffentlichte Modell hat ein ungültiges Format.');
-  const arrays={E:m.E,W1:m.W1,b1:m.b1,W2:m.W2,b2:m.b2},sizes={E:m.V*D,W1:2*D*H,b1:H,W2:H*m.V,b2:m.V};
-  for(const [key,size] of Object.entries(sizes))if(!Array.isArray(arrays[key])||arrays[key].length!==size||!arrays[key].every(Number.isFinite))throw new Error('Ungültige Modellgewichte: '+key);
-  const model={...m,E:Float32Array.from(m.E),W1:Float32Array.from(m.W1),b1:Float32Array.from(m.b1),W2:Float32Array.from(m.W2),b2:Float32Array.from(m.b2)};
-  model.map=new Map(model.vocab.map((word,index)=>[word,index]));return {model,stats:raw.stats||{},publishedAt:raw.publishedAt};
- }
- async function loadPublicModel(){
-  modelStatus.textContent='Modell wird geladen';modelStatus.previousElementSibling?.classList.remove('ready');
-  try{
-   const response=await fetch(PUBLIC_MODEL_URL+'?t='+Date.now(),{cache:'no-store'});
-   if(!response.ok)throw new Error(response.status===404?'Noch kein Modell veröffentlicht. Öffne den Admin-Bereich und veröffentliche Closed.':'Modellserver antwortet mit HTTP '+response.status+'.');
-   publicModel=restorePublicModel(await response.json());modelStatus.textContent='Modell bereit';modelStatus.previousElementSibling?.classList.add('ready');
-   const s=publicModel.stats;modelStats.textContent=Number(s.examples||0).toLocaleString('de-CH')+' Trainingsbeispiele · '+Number(s.vocabularySize||publicModel.model.V).toLocaleString('de-CH')+' Wörter im Vokabular';
-   sendButton.disabled=false;
-  }catch(error){modelStatus.textContent='Modell nicht verfügbar';modelStats.textContent=error.message||'Das Modell konnte nicht geladen werden.';sendButton.disabled=true;}
- }
- function forwardPublic(m,a,b){
-  const hidden=new Float32Array(H);
-  for(let j=0;j<H;j++){let z=m.b1[j];for(let k=0;k<D;k++){z+=m.E[a*D+k]*m.W1[k*H+j];z+=m.E[b*D+k]*m.W1[(D+k)*H+j];}hidden[j]=Math.tanh(z);}
-  const logits=new Float32Array(m.V);let max=-Infinity;
-  for(let v=0;v<m.V;v++){let z=m.b2[v];for(let j=0;j<H;j++)z+=hidden[j]*m.W2[j*m.V+v];logits[v]=z;if(z>max)max=z;}
-  let sum=0;for(let v=0;v<m.V;v++){logits[v]=Math.exp(Math.max(-30,logits[v]-max));sum+=logits[v];}
-  for(let v=0;v<m.V;v++)logits[v]/=sum;return logits;
- }
- function generatePublic(prompt,count=48){
-  const m=publicModel.model,tokens=tokenize(prompt);let a=1,b=1;
-  for(const token of tokens.slice(-2)){a=b;b=m.map.has(token)?m.map.get(token):0;}
-  const generated=[],recent=[],recentPairs=[];let made=0;
-  for(let n=0;n<count;n++){
-   const probs=forwardPublic(m,a,b),candidates=[];
-   for(let i=2;i<probs.length;i++){let p=Math.pow(Math.max(1e-12,probs[i]),.78);if(recent.includes(i))p/=1.28;if(recentPairs.includes(b+':'+i))p*=.18;candidates.push([i,p]);}
-   candidates.sort((x,y)=>y[1]-x[1]);candidates.length=Math.min(18,candidates.length);if(!candidates.length)break;
-   let total=0;for(const item of candidates)total+=item[1];let random=Math.random()*total,chosen=candidates[0][0];
-   for(const [id,p] of candidates){random-=p;if(random<=0){chosen=id;break;}}
-   if(chosen===2)break;
-   generated.push(m.vocab[chosen]);recent.push(chosen);if(recent.length>10)recent.shift();
-   recentPairs.push(b+':'+chosen);if(recentPairs.length>12)recentPairs.shift();a=b;b=chosen;made++;
-   if(made>=7&&/[.!?]/.test(m.vocab[chosen]))break;
+ const gateway=document.getElementById('zunox-gateway');
+ const gamesButton=document.getElementById('zg-open-games');
+ if(!gateway||!gamesButton)return;
+ function showGames(){
+  gateway.hidden=true;
+  document.body.classList.add('zunox-entered');
+  if(!document.getElementById('zunox-switcher')){
+   const switcher=document.createElement('button');
+   switcher.id='zunox-switcher';switcher.type='button';
+   switcher.textContent='← BEREICHE';
+   switcher.setAttribute('aria-label','Zur ZUNOX-Bereichsauswahl');
+   switcher.addEventListener('click',()=>{
+    document.body.classList.remove('zunox-entered');
+    gateway.hidden=false;
+    document.getElementById('zunox-switcher')?.remove();
+    window.scrollTo({top:0,behavior:'instant'});
+   });
+   document.body.appendChild(switcher);
   }
-  let result='';for(const token of generated){if(/[.,!?;:…]/.test(token))result=result.replace(/\s+$/,'')+token+' ';else result+=token+' ';}
-  result=result.trim();return result?result[0].toLocaleUpperCase('de')+result.slice(1):'Ich kann darauf noch keine passende Antwort bilden.';
+  window.scrollTo({top:0,behavior:'instant'});
  }
- function saveChats(){try{localStorage.setItem(CHAT_KEY,JSON.stringify(conversations.slice(-30)));}catch(e){}}
- function escapeText(value){return String(value);}
- function renderHistory(){
-  const box=document.getElementById('closed-history');box.replaceChildren();
-  conversations.slice().reverse().forEach(chat=>{
-   const button=document.createElement('button');button.type='button';button.className='closed-history-item'+(chat.id===activeId?' active':'');
-   const span=document.createElement('span');span.textContent=chat.title||'Neuer Chat';button.appendChild(span);
-   button.addEventListener('click',()=>{activeId=chat.id;renderChat();document.getElementById('zunox-ai-screen').classList.remove('sidebar-open');});box.appendChild(button);
-  });
- }
- function appendMessage(role,text){
-  const row=document.createElement('div');row.className='closed-message '+role;
-  if(role==='assistant'){const avatar=document.createElement('div');avatar.className='closed-message-avatar';avatar.textContent='C';row.appendChild(avatar);}
-  const body=document.createElement('div');body.className='closed-message-content';body.textContent=escapeText(text);row.appendChild(body);messagesBox.appendChild(row);
- }
- function renderChat(){
-  const chat=conversations.find(x=>x.id===activeId);messagesBox.replaceChildren();
-  welcome.hidden=!!(chat&&chat.messages.length);
-  if(chat)chat.messages.forEach(m=>appendMessage(m.role,m.text));
-  renderHistory();conversationBox.scrollTop=conversationBox.scrollHeight;
- }
- function newChat(){
-  activeId=String(Date.now())+'-'+Math.random().toString(36).slice(2,7);
-  conversations.push({id:activeId,title:'Neuer Chat',messages:[]});saveChats();renderChat();
-  promptBox.value='';promptBox.focus();aiScreen.classList.remove('sidebar-open');
- }
- function sendMessage(text){
-  const prompt=text.trim();if(!prompt||!publicModel||sendButton.disabled)return;
-  let chat=conversations.find(x=>x.id===activeId);if(!chat){newChat();chat=conversations.find(x=>x.id===activeId);}
-  chat.messages.push({role:'user',text:prompt});if(chat.messages.length===1)chat.title=prompt.slice(0,34)+(prompt.length>34?'…':'');
-  promptBox.value='';promptBox.style.height='auto';welcome.hidden=true;renderChat();sendButton.disabled=true;
-  const waiting=document.createElement('div');waiting.className='closed-message assistant';waiting.id='closed-thinking';
-  const avatar=document.createElement('div');avatar.className='closed-message-avatar';avatar.textContent='C';
-  const body=document.createElement('div');body.className='closed-message-content';body.textContent='Closed denkt nach …';waiting.append(avatar,body);messagesBox.appendChild(waiting);
-  conversationBox.scrollTop=conversationBox.scrollHeight;
-  setTimeout(()=>{
-   let answer;try{answer=generatePublic(prompt);}catch(e){answer='Die Antwort konnte nicht generiert werden: '+e.message;}
-   waiting.remove();chat.messages.push({role:'assistant',text:answer});saveChats();renderChat();sendButton.disabled=false;promptBox.focus();
-  },30);
- }
- try{const saved=JSON.parse(localStorage.getItem(CHAT_KEY)||'[]');if(Array.isArray(saved))conversations=saved.filter(x=>x&&typeof x.id==='string'&&Array.isArray(x.messages)).slice(-30);}catch(e){}
- document.getElementById('closed-new-chat').addEventListener('click',newChat);
- document.getElementById('closed-home').addEventListener('click',e=>{e.preventDefault();showGateway();});
- document.getElementById('closed-menu').addEventListener('click',()=>aiScreen.classList.add('sidebar-open'));
- document.getElementById('closed-sidebar-close').addEventListener('click',()=>aiScreen.classList.remove('sidebar-open'));
- document.getElementById('closed-mobile-scrim').addEventListener('click',()=>aiScreen.classList.remove('sidebar-open'));
- composer.addEventListener('submit',e=>{e.preventDefault();sendMessage(promptBox.value);});
- promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,160)+'px';});
- promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();composer.requestSubmit();}});
- document.querySelectorAll('.closed-suggestions [data-prompt]').forEach(button=>button.addEventListener('click',()=>{promptBox.value=button.dataset.prompt;composer.requestSubmit();}));
- renderChat();
- function showGateway(){document.body.classList.remove('zunox-entered');gateway.hidden=false;aiScreen.hidden=true;document.getElementById('zunox-switcher')?.remove();window.scrollTo({top:0,behavior:'instant'});}
- function showAI(){gateway.hidden=true;aiScreen.hidden=false;document.body.classList.remove('zunox-entered');loadPublicModel();window.scrollTo({top:0,behavior:'instant'});}
- function showGames(){gateway.hidden=true;aiScreen.hidden=true;document.body.classList.add('zunox-entered');if(!document.getElementById('zunox-switcher')){const switcher=document.createElement('button');switcher.id='zunox-switcher';switcher.type='button';switcher.textContent='← BEREICHE';switcher.setAttribute('aria-label','Zur ZUNOX-Bereichsauswahl');switcher.addEventListener('click',showGateway);document.body.appendChild(switcher);}window.scrollTo({top:0,behavior:'instant'});}
- aiButton.addEventListener('click',showAI);gamesButton.addEventListener('click',showGames);
+ gamesButton.addEventListener('click',showGames);
 })();
 </script></body></html>

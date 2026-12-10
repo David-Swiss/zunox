@@ -2,16 +2,16 @@
 <!-- Global staff dashboard statistics deployed -->
 <!-- ZUNOX release: account, ranks, moderation and UI consistency updates -->
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Entdecke kostenlose Browsergames auf ZUNOX. Spiele direkt im Browser, sammle Coins und finde dein nächstes Lieblingsspiel.">
+<meta name="description" content="ZUNOX vereint kostenlose Browsergames und experimentelle künstliche Intelligenz auf einer Plattform.">
 <link rel="canonical" href="https://david-swiss.github.io/zunox/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ZUNOX — Kostenlose Browsergames · ZUNOX">
-<meta property="og:description" content="Entdecke kostenlose Browsergames auf ZUNOX. Spiele direkt im Browser, sammle Coins und finde dein nächstes Lieblingsspiel.">
+<meta property="og:title" content="ZUNOX — AI & Games">
+<meta property="og:description" content="Entdecke ZUNOX AI und kostenlose Browsergames.">
 <meta property="og:url" content="https://david-swiss.github.io/zunox/">
 <meta property="og:image" content="https://david-swiss.github.io/zunox/assets/apple-touch-icon.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="ZUNOX — Kostenlose Browsergames · ZUNOX">
-<meta name="twitter:description" content="Entdecke kostenlose Browsergames auf ZUNOX. Spiele direkt im Browser, sammle Coins und finde dein nächstes Lieblingsspiel."><meta name="theme-color" content="#080d12"><link rel="icon" type="image/svg+xml" href="assets/zunox-icon.svg"><title>ZUNOX — Play beyond ordinary</title>
+<meta name="twitter:title" content="ZUNOX — AI & Games">
+<meta name="twitter:description" content="Entdecke ZUNOX AI und kostenlose Browsergames."><meta name="theme-color" content="#080d12"><link rel="icon" type="image/svg+xml" href="assets/zunox-icon.svg"><title>ZUNOX — AI & Games</title>
 <style>
 .skip-link{position:absolute;left:12px;top:-60px;z-index:9999;padding:12px 16px;border-radius:8px;background:var(--acid,#b9ff68);color:#142015;font-weight:900}.skip-link:focus{top:12px;outline:3px solid white;outline-offset:3px}
 
@@ -396,7 +396,90 @@ body.market-chat-aurora .inbox-message{background:linear-gradient(120deg,#1b1b38
 .topbar>.toplinks{flex-wrap:wrap!important;overflow-x:visible!important;overflow-y:visible!important;white-space:normal!important;row-gap:7px!important;align-content:center}
 .topbar>.toplinks a{flex:0 0 auto;white-space:nowrap}
 </style>
-<link rel="stylesheet" href="assets/zunox-ui.css?v=1"><style>.ticket-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}.ticket-tab{border:1px solid var(--line);border-radius:9px;padding:10px 15px;background:#0c151a;color:var(--muted);font-weight:850}.ticket-tab.active{border-color:var(--acid);background:#b9ff6814;color:var(--acid)}.ticket-view[hidden]{display:none!important}</style></head><body><a class="skip-link" href="#top">Zum Inhalt springen</a>
+<link rel="stylesheet" href="assets/zunox-ui.css?v=1"><style>.ticket-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}.ticket-tab{border:1px solid var(--line);border-radius:9px;padding:10px 15px;background:#0c151a;color:var(--muted);font-weight:850}.ticket-tab.active{border-color:var(--acid);background:#b9ff6814;color:var(--acid)}.ticket-view[hidden]{display:none!important}</style>
+<style id="zunox-gateway-styles">
+body:not(.zunox-entered) > header,
+body:not(.zunox-entered) > main,
+body:not(.zunox-entered) > footer { display:none!important; }
+#zunox-gateway{min-height:100svh;display:grid;place-items:center;padding:34px 18px;background:radial-gradient(ellipse at 50% 0%,#173327 0,transparent 46%),#080d12;color:#eff8f2}
+#zunox-gateway[hidden],#zunox-ai-screen[hidden]{display:none!important}
+.zg-shell{width:min(980px,100%);margin:auto}
+.zg-brand{display:flex;align-items:center;justify-content:center;gap:11px;font-size:clamp(28px,5vw,42px);font-weight:1000;letter-spacing:-2px}
+.zg-brand-mark{width:44px;height:44px;filter:drop-shadow(0 0 14px #b9ff6855)}
+.zg-brand b{color:#b9ff68}
+.zg-eyebrow{text-align:center;margin:25px 0 8px;color:#b9ff68;font-size:10px;font-weight:950;letter-spacing:2.4px}
+.zg-title{text-align:center;margin:0;font-size:clamp(30px,5.8vw,54px);line-height:1.04;letter-spacing:-2px}
+.zg-subtitle{text-align:center;max-width:560px;margin:13px auto 32px;color:#9fb5ac;font-size:14px}
+.zg-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.zg-choice{position:relative;display:flex;flex-direction:column;min-height:290px;padding:22px;text-align:left;border:1px solid #29423b;border-radius:18px;background:linear-gradient(145deg,#12231d,#101a20 70%);color:#eff8f2;cursor:pointer;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.zg-choice:hover{transform:translateY(-5px);border-color:#b9ff68;box-shadow:0 18px 55px #0005,0 0 28px #b9ff6810}
+.zg-choice.games{background:linear-gradient(145deg,#12232b,#101a20 70%);border-color:#29434a}
+.zg-choice.games:hover{border-color:#56e6b2;box-shadow:0 18px 55px #0005,0 0 28px #56e6b210}
+.zg-art{height:120px;display:grid;place-items:center;margin-bottom:14px;border-radius:12px;background:radial-gradient(circle,#b9ff6820,transparent 68%)}
+.zg-choice.games .zg-art{background:radial-gradient(circle,#56e6b220,transparent 68%)}
+.zg-art svg{width:104px;height:104px}
+.zg-choice-label{font-size:25px;font-weight:950;letter-spacing:-.7px}
+.zg-choice p{margin:6px 0 18px;color:#9fb5ac;font-size:12px;line-height:1.6}
+.zg-cta{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:13px;border-top:1px solid #ffffff16;color:#b9ff68;font-size:10px;font-weight:950;letter-spacing:1px}
+.zg-choice.games .zg-cta{color:#56e6b2}
+.zg-foot{text-align:center;margin:24px 0 0;color:#62776e;font-size:10px;letter-spacing:.5px}
+#zunox-ai-screen{min-height:100svh;padding:28px 18px;background:radial-gradient(ellipse at 50% 0%,#173327 0,transparent 46%),#080d12;color:#eff8f2}
+.zga-shell{width:min(900px,100%);margin:auto}
+.zga-back{border:1px solid #30483e;border-radius:9px;padding:9px 12px;background:#101a20;color:#cfe1d5;font-size:11px;font-weight:850;cursor:pointer}
+.zga-panel{margin:38px auto 0;padding:clamp(22px,5vw,42px);border:1px solid #385044;border-radius:18px;background:linear-gradient(135deg,#14251e,#101a20 72%);text-align:center}
+.zga-mark{width:72px;height:72px;margin:0 auto 18px;display:grid;place-items:center;border:1px solid #b9ff68;border-radius:20px;background:#b9ff6812;color:#b9ff68;box-shadow:0 0 35px #b9ff6818}
+.zga-mark svg{width:42px;height:42px}
+.zga-kicker{color:#b9ff68;font-size:10px;font-weight:950;letter-spacing:2px}
+.zga-panel h1{margin:10px 0;font-size:clamp(30px,5vw,48px);letter-spacing:-1.8px}
+.zga-panel>p{max-width:610px;margin:0 auto;color:#a9bdb3;font-size:13px;line-height:1.7}
+.zga-status{display:inline-flex;align-items:center;gap:8px;margin:22px auto 0;padding:9px 12px;border:1px solid #5a623e;border-radius:999px;background:#b9ff6810;color:#d6f4b7;font-size:10px;font-weight:900}
+.zga-status i{width:7px;height:7px;border-radius:50%;background:#ffd078;box-shadow:0 0 10px #ffd078}
+.zga-note{margin:18px auto 0!important;color:#788f84!important;font-size:10px!important}
+#zunox-switcher{position:fixed;z-index:900;left:12px;top:12px;padding:8px 11px;border:1px solid #40584b;border-radius:8px;background:#0b1512ed;color:#cde2d1;font-size:10px;font-weight:900;cursor:pointer;backdrop-filter:blur(8px)}
+#zunox-switcher:hover,.zga-back:hover{border-color:#b9ff68;color:#b9ff68}
+@media(max-width:640px){.zg-choices{grid-template-columns:1fr}.zg-choice{min-height:245px;padding:17px}.zg-art{height:95px}.zg-art svg{width:86px;height:86px}.zg-subtitle{margin-bottom:22px}#zunox-switcher{top:8px;left:8px}}
+@media(prefers-reduced-motion:reduce){.zg-choice{transition:none}}
+</style></head><body>
+<div id="zunox-gateway" aria-labelledby="zg-title">
+  <div class="zg-shell">
+    <div class="zg-brand">
+      <svg class="zg-brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#14251e" stroke="#b9ff68" stroke-width="2"/><path d="M12 14h24L15 34h21" fill="none" stroke="#d8ff9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 14h5v5" fill="none" stroke="#56e6b2" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>ZUNO<b>X</b></span>
+    </div>
+    <div class="zg-eyebrow">PLAY · CREATE · EXPLORE</div>
+    <h1 class="zg-title" id="zg-title">Was möchtest du heute machen?</h1>
+    <p class="zg-subtitle">Wähle deinen Bereich und tauche direkt in die Welt von ZUNOX ein.</p>
+    <div class="zg-choices">
+      <button class="zg-choice" id="zg-open-ai" type="button" aria-label="AI-Bereich öffnen">
+        <span class="zg-art" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="37" stroke="#b9ff68" stroke-opacity=".55"/><circle cx="60" cy="60" r="25" stroke="#56e6b2" stroke-width="2"/><circle cx="60" cy="60" r="9" fill="#b9ff68"/><path d="M60 8v20M60 92v20M8 60h20M92 60h20M23 23l14 14M83 83l14 14M97 23 83 37M37 83 23 97" stroke="#b9ff68" stroke-width="2" stroke-linecap="round"/><circle cx="60" cy="35" r="4" fill="#56e6b2"/><circle cx="85" cy="60" r="4" fill="#b9ff68"/><circle cx="60" cy="85" r="4" fill="#56e6b2"/><circle cx="35" cy="60" r="4" fill="#b9ff68"/></svg></span>
+        <span class="zg-choice-label">AI</span>
+        <p>Entdecke Model 02 – das experimentelle, zweisprachige KI-Projekt von ZUNOX.</p>
+        <span class="zg-cta">AI-BEREICH ÖFFNEN <span>↗</span></span>
+      </button>
+      <button class="zg-choice games" id="zg-open-games" type="button" aria-label="Games-Bereich öffnen">
+        <span class="zg-art" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><path d="M31 43h58c10 0 17 8 19 19l5 24c2 11-10 18-19 11L78 83H42L26 97C17 104 5 97 7 86l5-24c2-11 9-19 19-19Z" stroke="#56e6b2" stroke-width="3" stroke-linejoin="round"/><path d="M35 57v22M24 68h22" stroke="#b9ff68" stroke-width="5" stroke-linecap="round"/><circle cx="83" cy="63" r="5" fill="#b9ff68"/><circle cx="96" cy="76" r="5" fill="#56e6b2"/></svg></span>
+        <span class="zg-choice-label">Games</span>
+        <p>Öffne das bekannte ZUNOX-Spieleportal mit deinen Browsergames, Quests und Ranglisten.</p>
+        <span class="zg-cta">GAMES ENTDECKEN <span>↗</span></span>
+      </button>
+    </div>
+    <p class="zg-foot">ZUNOX · ONE PLATFORM. TWO WORLDS.</p>
+  </div>
+</div>
+<section id="zunox-ai-screen" hidden aria-labelledby="zga-title">
+  <div class="zga-shell">
+    <button class="zga-back" id="zg-ai-back" type="button">← Zurück zur Auswahl</button>
+    <div class="zga-panel">
+      <div class="zga-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="5" fill="currentColor"/><path d="M24 2v8M24 38v8M2 24h8M38 24h8M8.5 8.5l5.7 5.7M33.8 33.8l5.7 5.7M39.5 8.5l-5.7 5.7M14.2 33.8l-5.7 5.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <div class="zga-kicker">ZUNOX / ARTIFICIAL INTELLIGENCE</div>
+      <h1 id="zga-title">Model 02</h1>
+      <p>Ein experimentelles Sprachmodell in Entwicklung. Das Ziel ist eine zweisprachige KI, die Deutsch und Englisch versteht und später direkt im Browser auf dem Gerät der Nutzer läuft.</p>
+      <div class="zga-status"><i></i> IN ENTWICKLUNG</div>
+      <p class="zga-note">Das Modell ist noch nicht trainiert und kann hier noch keine Antworten generieren. Die lokale Browser-Ausführung wird vorbereitet.</p>
+    </div>
+  </div>
+</section>
+<a class="skip-link" href="#top">Zum Inhalt springen</a>
 <header class="wrap topbar"><a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#14251e" stroke="#b9ff68" stroke-width="2"/><path d="M12 14h24L15 34h21" fill="none" stroke="#d8ff9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 14h5v5" fill="none" stroke="#56e6b2" stroke-width="2.5" stroke-linecap="round"/></svg><span>ZUNO<b>X</b></span></a><nav class="toplinks" aria-label="Hauptnavigation" id="main-navigation"><a href="#home" data-page="home">START</a><a href="#leaderboard" data-page="leaderboard">RANGLISTE</a><a href="#about" data-page="about">ÜBER UNS</a><a href="#account" data-page="account">ACCOUNT</a><a href="#fishing" data-page="fishing">ANGELN</a><a href="clubs.html" id="clubs-nav">CLUBS</a><a href="#ranks" data-page="ranks">ZUNOX+ &amp; RÄNGE</a><a href="#market" data-page="market">MARKET</a><a href="prize-machine.html" id="prize-machine-nav">PRIZE MACHINE</a><a href="#inbox" data-page="inbox" id="inbox-nav">POSTFACH <span id="inbox-badge" class="inbox-badge" hidden>0</span></a><a href="#feedback" data-page="feedback">TICKETS</a><a href="tickets.html" id="team-nav" hidden>TEAM</a><a href="mod.html" id="mod-nav" hidden>MOD-PANEL</a><a href="admin.html" id="admin-nav" hidden>ADMIN</a></nav><div class="top-right"><select class="language-select" id="language" aria-label="Language"><option value="de">DE</option></select><span class="status"><i></i> ALL SYSTEMS ONLINE</span><button class="auth-button" id="auth-open" type="button">LOGIN / SIGN UP</button><div class="profile-chip"><span class="avatar">Z</span><span><strong>GUEST PLAYER</strong><small>LOCAL PROFILE · LVL 1</small><span id="profile-supporter-badge" class="supporter-badge" hidden></span></span></div></div></header>
 <main class="wrap" id="top">
 <section class="page active" data-zunox-page="home" id="page-home" aria-labelledby="home-title"><section class="intro"><div class="welcome"><div class="kicker">ZUNOX / PLAYER HUB — 001</div><h1>Dein nächster<br><span>Run beginnt hier.</span></h1><p>Keine Downloads. Keine komplizierte Anmeldung. Nur gute Spiele. Such dir deine nächste Herausforderung aus und leg direkt los.</p><div class="welcome-actions"><a class="primary" href="#games">SPIELE ENTDECKEN <span>↘</span></a><a class="secondary" href="#games">ZUNOX PICK</a></div></div><aside class="mission" id="mission"><div class="kicker">ZUNOX PICK</div><h2>Finde dein nächstes Lieblingsspiel.</h2><p>Entdecke heute einen Titel ausserhalb deiner üblichen Kategorie.</p><div class="mission-foot"><a href="#games">MISSION STARTEN ↗</a></div></aside></section>
@@ -952,4 +1035,46 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 document.querySelector("#player-quests").addEventListener("click",async e=>{const b=e.target.closest("[data-player-quest-claim]");if(!b)return;b.disabled=true;b.textContent="Wird abgeholt …";try{const r=await inboxRequest("quest-claim",{questId:b.dataset.playerQuestClaim});document.querySelector("#player-quest-status").textContent="Quest abgeschlossen: +"+new Intl.NumberFormat("de-CH").format(Number(r.awardedCoins)||0)+" Coins";await loadPlayerQuests();}catch(err){document.querySelector("#player-quest-status").textContent=err.message;b.disabled=false;b.textContent="Belohnung abholen"}});
 refreshAccount().then(loadPlayerQuests).catch(()=>loadPlayerQuests());
 </script>
-</body></html>
+
+<script id="zunox-gateway-controller">
+(() => {
+  const gateway = document.getElementById('zunox-gateway');
+  const aiScreen = document.getElementById('zunox-ai-screen');
+  const aiButton = document.getElementById('zg-open-ai');
+  const gamesButton = document.getElementById('zg-open-games');
+  const backButton = document.getElementById('zg-ai-back');
+  if (!gateway || !aiScreen || !aiButton || !gamesButton || !backButton) return;
+
+  function showGateway() {
+    document.body.classList.remove('zunox-entered');
+    gateway.hidden = false;
+    aiScreen.hidden = true;
+    document.getElementById('zunox-switcher')?.remove();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  function showAI() {
+    gateway.hidden = true;
+    aiScreen.hidden = false;
+    document.body.classList.remove('zunox-entered');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  function showGames() {
+    gateway.hidden = true;
+    aiScreen.hidden = true;
+    document.body.classList.add('zunox-entered');
+    if (!document.getElementById('zunox-switcher')) {
+      const switcher = document.createElement('button');
+      switcher.id = 'zunox-switcher';
+      switcher.type = 'button';
+      switcher.textContent = '← BEREICHE';
+      switcher.setAttribute('aria-label', 'Zur ZUNOX-Bereichsauswahl');
+      switcher.addEventListener('click', showGateway);
+      document.body.appendChild(switcher);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  aiButton.addEventListener('click', showAI);
+  gamesButton.addEventListener('click', showGames);
+  backButton.addEventListener('click', showGateway);
+})();
+</script></body></html>

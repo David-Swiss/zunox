@@ -357,12 +357,12 @@ const gameCatalogMigration = fs.existsSync(path.join(root, gameCatalogMigrationP
   : "";
 const rewardsScriptPath = path.join(root, "assets", "zunox-rewards.js");
 const rewardsScript = fs.existsSync(rewardsScriptPath) ? fs.readFileSync(rewardsScriptPath, "utf8") : "";
-const gameRegistryForRewards = portalSource.match(/const GAMES=\\[([\\s\\S]*?)\\n\\];/);
+const gameRegistryForRewards = portalSource.match(/const GAMES=\[([\s\S]*?)\n\];/);
 const registeredGames = gameRegistryForRewards
-  ? [...gameRegistryForRewards[1].matchAll(/\\{[^{}]*?title:'([^']+)'[^{}]*?path:'([^']+)'[^{}]*?\\}/g)]
+  ? [...gameRegistryForRewards[1].matchAll(/\{[^{}]*?title:'([^']+)'[^{}]*?path:'([^']+)'[^{}]*?\}/g)]
   : [];
 const expectedGameSlugs = registeredGames.map(entry => {
-  const normalized = entry[2].replace(/\\/+$/, "");
+  const normalized = entry[2].replace(/\/+$/, "");
   return normalized.startsWith("games/") ? normalized.slice("games/".length) : normalized;
 }).sort();
 for (const entry of registeredGames) {
@@ -375,18 +375,18 @@ for (const entry of registeredGames) {
     errors.push("Game is missing the shared ZUNOX access/coin layer: " + entry[1]);
   }
 }
-const rewardsAllowlist = rewardsScript.match(/const allowedGames = new Set\\(\\[([\\s\\S]*?)\\]\\);/);
+const rewardsAllowlist = rewardsScript.match(/const allowedGames = new Set\(\[([\s\S]*?)\]\);/);
 const rewardsSlugs = rewardsAllowlist ? [...rewardsAllowlist[1].matchAll(/["']([a-z0-9-]+)["']/g)].map(x => x[1]).sort() : [];
 if (!rewardsAllowlist || JSON.stringify(rewardsSlugs) !== JSON.stringify(expectedGameSlugs)) {
   errors.push("Shared coin reward allowlist must match all current portal games exactly.");
 }
-const migrationAllowlist = gameCatalogMigration.match(/v_allowed constant text\\[\\] := array\\[([\\s\\S]*?)\\];/);
+const migrationAllowlist = gameCatalogMigration.match(/v_allowed constant text\[\] := array\[([\s\S]*?)\];/);
 const migrationSlugs = migrationAllowlist ? [...migrationAllowlist[1].matchAll(/'([a-z0-9-]+)'/g)].map(x => x[1]).sort() : [];
 if (!migrationAllowlist || JSON.stringify(migrationSlugs) !== JSON.stringify(expectedGameSlugs)) {
   errors.push("Database coin reward allowlist must match all current portal games exactly.");
 }
 if (!gameCatalogMigration.includes("sum(coin_delta)") ||
-    !/coins_awarded\\s*\\)\\s*values\\s*\\([^;]*v_reward/is.test(gameCatalogMigration) ||
+    !/coins_awarded\s*\)\s*values\s*\([^;]*v_reward/is.test(gameCatalogMigration) ||
     !gameCatalogMigration.includes("rank_transactions_game_reward_user_created_idx") ||
     !gameCatalogMigration.includes("to service_role")) {
   errors.push("Game reward migration must cap actual payouts, record the credited amount and retain service-role-only execution.");

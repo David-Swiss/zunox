@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d12"><title>ZUNOX Prize Machine</title>
+<link rel="icon" href="assets/zunox-icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#080d12;--panel:#101b20;--line:#294044;--text:#eff8f2;--muted:#91a7a1;--acid:#b9ff68;--mint:#56e6b2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#173329 0,transparent 48%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,sans-serif}
+.wrap{width:min(960px,calc(100% - 28px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid #ffffff16}.brand{font-size:23px;font-weight:1000;letter-spacing:-1px;text-decoration:none;color:white}.brand span{color:var(--acid)}.back{color:#cce6d5;text-decoration:none;font-size:12px;font-weight:800}
+.hero{text-align:center;padding:46px 0 22px}.kicker{color:var(--acid);font-size:10px;font-weight:950;letter-spacing:2px}.hero h1{font-size:clamp(34px,7vw,58px);letter-spacing:-2px;line-height:1.02;margin:12px 0}.hero h1 span{color:var(--acid)}.hero p{max-width:590px;margin:0 auto;color:#a9bdb3;font-size:13px}
+.machine{max-width:760px;margin:18px auto;padding:22px;border:1px solid #49614d;border-radius:20px;background:linear-gradient(145deg,#14251e,#101b20 65%,#18262a);box-shadow:0 22px 80px #0006,inset 0 0 35px #b9ff6808}
+.machine-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.machine-head strong{font-size:12px;letter-spacing:1.5px}.daily{padding:6px 10px;border:1px solid #b9ff6855;border-radius:99px;color:var(--acid);font-size:10px;font-weight:900}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;border:1px solid #b9ff6840;border-radius:14px;background:#07110f;box-shadow:inset 0 0 35px #000a}
+.reel{min-height:142px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:11px;background:linear-gradient(180deg,#1a2b27,#0e191a);font-size:clamp(40px,8vw,65px);text-shadow:0 0 22px #b9ff6860;overflow:hidden}
+.reel.spinning{animation:reelPulse .12s linear infinite alternate}
+@keyframes reelPulse{from{filter:blur(0);transform:translateY(-2px)}to{filter:blur(1.4px);transform:translateY(2px)}}
+.machine-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:14px;color:var(--muted);font-size:11px}.spin{display:block;width:100%;margin-top:15px;padding:15px;border:0;border-radius:10px;background:linear-gradient(90deg,var(--acid),var(--mint));color:#102018;font-weight:1000;letter-spacing:1px;cursor:pointer}.spin:disabled{opacity:.5;cursor:not-allowed}
+.status{min-height:24px;margin:12px 0 0;text-align:center;color:var(--acid);font-size:12px;font-weight:750}.status.error{color:#ff9c91}
+.reward{display:none;align-items:center;gap:14px;margin-top:16px;padding:15px;border:1px solid #b9ff6860;border-radius:12px;background:#b9ff6810}.reward.show{display:flex}.reward-icon{width:56px;height:56px;flex:0 0 auto;display:grid;place-items:center;border-radius:13px;background:#b9ff681a;font-size:28px}.reward b,.reward small{display:block}.reward small{margin-top:3px;color:var(--muted);font-size:11px}
+.odds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px auto;max-width:760px}.odds div{padding:12px;border:1px solid #263b3d;border-radius:10px;background:#0e191d;text-align:center}.odds b{display:block;font-size:18px}.odds small{color:var(--muted);font-size:9px;letter-spacing:.7px}
+.note{max-width:760px;margin:0 auto 40px;padding:14px;border:1px solid #263b3d;border-radius:10px;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:560px){.hero{padding-top:34px}.machine{padding:13px}.reel{min-height:110px}.odds{grid-template-columns:repeat(2,1fr)}.machine-head{align-items:flex-start;flex-direction:column}.machine-foot{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="index.html">ZUNO<span>X</span></a><a class="back" href="index.html">← Zurück zu ZUNOX</a></header>
+<section class="hero"><div class="kicker">ZUNOX / DAILY REWARD SYSTEM</div><h1>PRIZE <span>MACHINE</span></h1><p>Drei Walzen, ein tägliches Geschenk. Gewinne exklusive Cosmetics aus dem ZUNOX-Market und sammle deine Sammlung.</p></section>
+<main class="machine">
+<div class="machine-head"><strong>✦ DAILY COSMETIC DROP</strong><span class="daily" id="daily-state">LÄDT …</span></div>
+<div class="reels" aria-label="Drei animierte Gewinnwalzen"><div class="reel" id="reel-1">✦</div><div class="reel" id="reel-2">◈</div><div class="reel" id="reel-3">✧</div></div>
+<div class="machine-foot"><span>Deine nächste Drehung: <b id="next-spin">wird geprüft …</b></span><span>Coin-Einsatz: <b>0</b></span></div>
+<button class="spin" id="spin" type="button" disabled>JETZT KOSTENLOS DREHEN</button>
+<div class="status" id="status" role="status" aria-live="polite">Verbindung wird geprüft …</div>
+<div class="reward" id="reward"><div class="reward-icon" id="reward-icon">✦</div><div><b id="reward-name">Belohnung</b><small id="reward-detail">Dein neues Cosmetic wurde deiner Sammlung hinzugefügt.</small></div></div>
+</main>
+<section class="odds" aria-label="Belohnungschancen"><div><b>60 %</b><small>COMMON</small></div><div><b>25 %</b><small>RARE</small></div><div><b>12 %</b><small>EPIC</small></div><div><b>3 %</b><small>LEGENDARY</small></div></section>
+<p class="note">Jede Drehung ist kostenlos und garantiert ein noch nicht besessenes Cosmetic. Es werden keine Coins eingesetzt oder abgezogen. Pro Account gibt es eine Drehung pro UTC-Kalendertag.</p>
+</div>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const symbols = ["✦","◈","✧","⬡","✺","✹","✷","✸","❖"];
+let busy = false;
+let config = null;
+let session = null;
+async function request(action) {
+  const response = await fetch(config.url.replace(/\/$/,"") + "/functions/v1/admin-api", {
+    method:"POST",
+    headers:{apikey:config.anonKey,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+    body:JSON.stringify({action})
+  });
+  const data = await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error || "Die Anfrage ist fehlgeschlagen.");
+  return data;
+}
+function setStatus(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error);}
+function updateState(data){
+  const today = new Date().toISOString().slice(0,10);
+  const available = data.lastClaim?.claim_day !== today;
+  $("daily-state").textContent = available ? "1 DREHUNG VERFÜGBAR" : "HEUTE BEREITS GEDREHT";
+  $("spin").disabled = !available || busy;
+  $("next-spin").textContent = available ? "Jetzt verfügbar" : "Morgen wieder";
+}
+async function init(){
+  try{
+    session=JSON.parse(localStorage.getItem("zunox-auth-session")||"null");
+    if(!session?.access_token) throw new Error("Bitte melde dich zuerst auf ZUNOX an.");
+    const script=document.createElement("script");
+    script.src="assets/supabase-config.js";
+    script.onload=async()=>{
+      try{
+        config=window.ZUNOX_SUPABASE||{};
+        if(!config.url||!config.anonKey) throw new Error("Supabase-Konfiguration fehlt.");
+        const data=await request("prize-machine-data");
+        updateState(data);
+        if(data.lastClaim){
+          $("reward").classList.add("show");
+          $("reward-name").textContent=data.lastClaim.name||"Dein letztes Cosmetic";
+          $("reward-detail").textContent="Zuletzt gewonnen · "+(data.lastClaim.rarity||"").toUpperCase();
+        }
+        setStatus("Deine tägliche Belohnung ist bereit.");
+      }catch(e){setStatus(e.message,true);}
+    };
+    script.onerror=()=>setStatus("Die Verbindung zu ZUNOX konnte nicht geladen werden.",true);
+    document.head.appendChild(script);
+  }catch(e){setStatus(e.message,true);}
+}
+$("spin").addEventListener("click",async()=>{
+  if(busy||!config||!session)return;
+  busy=true;$("spin").disabled=true;$("reward").classList.remove("show");setStatus("Die Walzen drehen sich …");
+  const reels=[$("reel-1"),$("reel-2"),$("reel-3")];
+  reels.forEach(r=>r.classList.add("spinning"));
+  const timer=setInterval(()=>reels.forEach(r=>r.textContent=symbols[Math.floor(Math.random()*symbols.length)]),90);
+  try{
+    const result=await request("prize-machine-play");
+    await new Promise(resolve=>setTimeout(resolve,1700));
+    clearInterval(timer);reels.forEach(r=>r.classList.remove("spinning"));
+    if(result.alreadySpun) throw new Error("Du hast deine tägliche Drehung bereits verwendet.");
+    if(result.completed){setStatus("Du hast bereits alle verfügbaren Cosmetics gesammelt.");return;}
+    const item=result.item||{};
+    const icon=item.category==="frame"?"⬡":item.category==="title"?"✧":item.category==="dashboard"?"◈":"✦";
+    reels.forEach(r=>r.textContent=icon);
+    $("reward-icon").textContent=icon;
+    $("reward-name").textContent=item.name||"Neues Cosmetic";
+    $("reward-detail").textContent=(item.rarity||"common").toUpperCase()+" · Wurde deiner Sammlung hinzugefügt.";
+    $("reward").classList.add("show");
+    setStatus("Glückwunsch! Dein Cosmetic wurde freigeschaltet.");
+    updateState({lastClaim:{claim_day:new Date().toISOString().slice(0,10)}});
+  }catch(e){clearInterval(timer);reels.forEach(r=>r.classList.remove("spinning"));setStatus(e.message,true);}
+  finally{busy=false;$("spin").disabled=$("daily-state").textContent!=="1 DREHUNG VERFÜGBAR";}
+});
+init();
+})();
+</script>
+</body></html>

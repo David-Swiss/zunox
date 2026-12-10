@@ -392,6 +392,23 @@ if (!gameCatalogMigration.includes("sum(coin_delta)") ||
   errors.push("Game reward migration must cap actual payouts, record the credited amount and retain service-role-only execution.");
 }
 
+
+const fishingLootMigrationPath = "supabase/migrations/20261210133500_fishing_secure_random_loot_and_variable_fish_values.sql";
+const fishingLootMigration = fs.existsSync(path.join(root, fishingLootMigrationPath))
+  ? fs.readFileSync(path.join(root, fishingLootMigrationPath), "utf8")
+  : "";
+if (!fishingLootMigration.includes("extensions.gen_random_bytes(4)") ||
+    !fishingLootMigration.includes("v_legendary_chance") ||
+    !fishingLootMigration.includes("v_value_factor") ||
+    !fishingLootMigration.includes("'valueMultiplier'") ||
+    /\brandom\s*\(\s*\)/i.test(fishingLootMigration)) {
+  errors.push("Fishing loot must use secure independent random rolls for booster tiers, fish rarity, fish selection and variable catch values.");
+}
+if (!portalSource.includes("item.size?' · '+fishingSafe(item.size)") ||
+    !portalSource.includes("result.fish.size?' · '+fishingSafe(result.fish.size)")) {
+  errors.push("Fishing UI must display the random fish size/value variation.");
+}
+
 console.log("ZUNOX game QA: " + htmlFiles.length + " HTML pages, " + jsFiles.length + " JavaScript files checked.");
 if (errors.length) {
   console.error("Found " + errors.length + " issue(s):");

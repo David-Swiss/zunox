@@ -496,7 +496,7 @@ body:not(.zunox-entered) > footer { display:none!important; }
 .closed-model-stats{min-height:16px;margin:0 8px 7px;color:#777;text-align:center;font-size:9px}
 .closed-composer{display:flex;align-items:flex-end;gap:10px;padding:10px 11px 10px 17px;border:1px solid #ffffff20;border-radius:24px;background:#303030;box-shadow:0 8px 30px #0002}
 .closed-composer:focus-within{border-color:#ffffff38}
-.closed-composer textarea{flex:1;min-height:26px;max-height:160px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:#f2f2f2;font:14px/1.5 inherit}
+.closed-composer textarea{flex:1;min-height:26px;max-height:160px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:#f2f2f2;font:inherit;font-size:14px;line-height:1.5}
 .closed-composer textarea::placeholder{color:#969696}
 .closed-send{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:50%;background:#b9ff68;color:#15200d;font-size:22px;font-weight:800;line-height:1;cursor:pointer}
 .closed-send:disabled{background:#555;color:#999;cursor:not-allowed}
@@ -1150,8 +1150,7 @@ refreshAccount().then(loadPlayerQuests).catch(()=>loadPlayerQuests());
 (() => {
  const gateway=document.getElementById('zunox-gateway'),aiScreen=document.getElementById('zunox-ai-screen');
  const aiButton=document.getElementById('zg-open-ai'),gamesButton=document.getElementById('zg-open-games');
- const backButton=document.getElementById('zg-ai-back');
- if(!gateway||!aiScreen||!aiButton||!gamesButton||!backButton)return;
+ if(!gateway||!aiScreen||!aiButton||!gamesButton)return;
  const PUBLIC_MODEL_URL='https://rwiujtykfjcbzxmiucds.supabase.co/storage/v1/object/public/closed-models/latest-model.json';
  const modelStatus=document.getElementById('zga-model-status'),modelStats=document.getElementById('zga-model-stats');
  const sendButton=document.getElementById('zga-send'),promptBox=document.getElementById('zga-prompt');
@@ -1258,6 +1257,6 @@ refreshAccount().then(loadPlayerQuests).catch(()=>loadPlayerQuests());
  function showGateway(){document.body.classList.remove('zunox-entered');gateway.hidden=false;aiScreen.hidden=true;document.getElementById('zunox-switcher')?.remove();window.scrollTo({top:0,behavior:'instant'});}
  function showAI(){gateway.hidden=true;aiScreen.hidden=false;document.body.classList.remove('zunox-entered');loadPublicModel();window.scrollTo({top:0,behavior:'instant'});}
  function showGames(){gateway.hidden=true;aiScreen.hidden=true;document.body.classList.add('zunox-entered');if(!document.getElementById('zunox-switcher')){const switcher=document.createElement('button');switcher.id='zunox-switcher';switcher.type='button';switcher.textContent='← BEREICHE';switcher.setAttribute('aria-label','Zur ZUNOX-Bereichsauswahl');switcher.addEventListener('click',showGateway);document.body.appendChild(switcher);}window.scrollTo({top:0,behavior:'instant'});}
- aiButton.addEventListener('click',showAI);gamesButton.addEventListener('click',showGames);backButton?.addEventListener('click',showGateway);
+ aiButton.addEventListener('click',showAI);gamesButton.addEventListener('click',showGames);
 })();
 </script></body></html>

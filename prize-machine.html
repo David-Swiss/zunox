@@ -46,6 +46,7 @@ const $ = id => document.getElementById(id);
 const symbols = ["✦","◈","✧","⬡","✺","✹","✷","✸","❖"];
 let busy = false;
 let spinsRemaining = 0;
+let collectionComplete = false;
 let config = null;
 let session = null;
 async function request(action) {
@@ -60,12 +61,13 @@ async function request(action) {
 }
 function setStatus(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error);}
 function updateState(data){
+  collectionComplete = collectionComplete || data.completed === true;
   const used = Math.max(0, Math.min(3, Number(data.spinsUsed || 0)));
   spinsRemaining = Math.max(0, Math.min(3, Number(data.spinsRemaining ?? (3 - used))));
-  $("daily-state").textContent = spinsRemaining === 3 ? "3 DREHUNGEN VERFÜGBAR" : spinsRemaining === 1 ? "1 DREHUNG ÜBRIG" : spinsRemaining > 0 ? spinsRemaining + " DREHUNGEN ÜBRIG" : "ALLE 3 VERBRAUCHT";
-  $("spin").disabled = spinsRemaining <= 0 || busy;
-  $("next-spin").textContent = spinsRemaining + " von 3";
-  $("spin").textContent = spinsRemaining > 0 ? "JETZT KOSTENLOS DREHEN (" + spinsRemaining + ")" : "MORGEN WIEDER DREHEN";
+  $("daily-state").textContent = collectionComplete ? "SAMMLUNG VOLLSTÄNDIG" : spinsRemaining === 3 ? "3 DREHUNGEN VERFÜGBAR" : spinsRemaining === 1 ? "1 DREHUNG ÜBRIG" : spinsRemaining > 0 ? spinsRemaining + " DREHUNGEN ÜBRIG" : "ALLE 3 VERBRAUCHT";
+  $("spin").disabled = collectionComplete || spinsRemaining <= 0 || busy;
+  $("next-spin").textContent = collectionComplete ? "Alle Cosmetics gesammelt" : spinsRemaining + " von 3";
+  $("spin").textContent = collectionComplete ? "SAMMLUNG VOLLSTÄNDIG" : spinsRemaining > 0 ? "JETZT KOSTENLOS DREHEN (" + spinsRemaining + ")" : "MORGEN WIEDER DREHEN";
 }
 async function init(){
   try{
@@ -102,7 +104,7 @@ $("spin").addEventListener("click",async()=>{
     await new Promise(resolve=>setTimeout(resolve,1700));
     clearInterval(timer);reels.forEach(r=>r.classList.remove("spinning"));
     if(result.alreadySpun) { updateState({spinsUsed:3,spinsRemaining:0}); throw new Error("Du hast alle drei kostenlosen Drehungen für heute verwendet."); }
-    if(result.completed){setStatus("Du hast bereits alle verfügbaren Cosmetics gesammelt.");return;}
+    if(result.completed){updateState({completed:true,spinsRemaining:0});setStatus("Du hast bereits alle verfügbaren Cosmetics gesammelt.");return;}
     const item=result.item||{};
     const icon=item.category==="frame"?"⬡":item.category==="title"?"✧":item.category==="dashboard"?"◈":"✦";
     reels.forEach(r=>r.textContent=icon);
@@ -113,7 +115,7 @@ $("spin").addEventListener("click",async()=>{
     updateState({spinsUsed:result.spinsUsed,spinsRemaining:result.spinsRemaining});
     setStatus("Glückwunsch! Dein Cosmetic wurde freigeschaltet. Noch " + spinsRemaining + " kostenlose Drehung(en) heute.");
   }catch(e){clearInterval(timer);reels.forEach(r=>r.classList.remove("spinning"));setStatus(e.message,true);}
-  finally{busy=false;$("spin").disabled=spinsRemaining<=0;}
+  finally{busy=false;$("spin").disabled=collectionComplete||spinsRemaining<=0;}
 });
 init();
 })();

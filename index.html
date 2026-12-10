@@ -435,6 +435,14 @@ body:not(.zunox-entered) > footer { display:none!important; }
 .zga-status{display:inline-flex;align-items:center;gap:8px;margin:22px auto 0;padding:9px 12px;border:1px solid #5a623e;border-radius:999px;background:#b9ff6810;color:#d6f4b7;font-size:10px;font-weight:900}
 .zga-status i{width:7px;height:7px;border-radius:50%;background:#ffd078;box-shadow:0 0 10px #ffd078}
 .zga-note{margin:18px auto 0!important;color:#788f84!important;font-size:10px!important}
+.zga-stats{margin:16px auto 0;color:#9fb5ac;font-size:11px}
+.zga-chat{max-width:680px;margin:22px auto 0;text-align:left}
+.zga-chat label{display:block;margin:0 0 7px;color:#d7e8dd;font-size:12px;font-weight:850}
+.zga-chat textarea{width:100%;min-height:82px;resize:vertical;border:1px solid #30483e;border-radius:10px;padding:12px;background:#091318;color:#eff8f2;font:14px/1.5 system-ui}
+.zga-send{margin-top:9px;padding:11px 16px;border:1px solid #b9ff68;border-radius:9px;background:#b9ff68;color:#142015;font-weight:950;cursor:pointer}
+.zga-send:disabled{opacity:.45;cursor:not-allowed}
+.zga-output{min-height:86px;margin-top:12px;padding:14px;border:1px solid #30483e;border-radius:10px;background:#091318;color:#e8f4eb;white-space:pre-wrap;text-align:left;font-size:13px;overflow-wrap:anywhere}
+
 #zunox-switcher{position:fixed;z-index:900;left:12px;top:12px;padding:8px 11px;border:1px solid #40584b;border-radius:8px;background:#0b1512ed;color:#cde2d1;font-size:10px;font-weight:900;cursor:pointer;backdrop-filter:blur(8px)}
 #zunox-switcher:hover,.zga-back:hover{border-color:#b9ff68;color:#b9ff68}
 @media(max-width:640px){.zg-choices{grid-template-columns:1fr}.zg-choice{min-height:245px;padding:17px}.zg-art{height:95px}.zg-art svg{width:86px;height:86px}.zg-subtitle{margin-bottom:22px}#zunox-switcher{top:8px;left:8px}}
@@ -472,10 +480,17 @@ body:not(.zunox-entered) > footer { display:none!important; }
     <div class="zga-panel">
       <div class="zga-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="5" fill="currentColor"/><path d="M24 2v8M24 38v8M2 24h8M38 24h8M8.5 8.5l5.7 5.7M33.8 33.8l5.7 5.7M39.5 8.5l-5.7 5.7M14.2 33.8l-5.7 5.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
       <div class="zga-kicker">ZUNOX / ARTIFICIAL INTELLIGENCE</div>
-      <h1 id="zga-title">Model 02</h1>
-      <p>Ein experimentelles Sprachmodell in Entwicklung. Das Ziel ist eine zweisprachige KI, die Deutsch und Englisch versteht und später direkt im Browser auf dem Gerät der Nutzer läuft.</p>
-      <div class="zga-status"><i></i> IN ENTWICKLUNG</div>
-      <p class="zga-note">Das Modell ist noch nicht trainiert und kann hier noch keine Antworten generieren. Die lokale Browser-Ausführung wird vorbereitet.</p>
+      <h1 id="zga-title">Closed · Model 02</h1>
+      <p>Das experimentelle Sprachmodell von ZUNOX. Das veröffentlichte Modell wird automatisch geladen und läuft direkt in deinem Browser.</p>
+      <div class="zga-status" id="zga-model-status"><i></i> MODELL WIRD GELADEN</div>
+      <div class="zga-stats" id="zga-model-stats">Warte auf das veröffentlichte Modell …</div>
+      <div class="zga-chat">
+        <label for="zga-prompt">Deine Nachricht</label>
+        <textarea id="zga-prompt" rows="3" maxlength="1200" placeholder="Schreibe eine Nachricht oder stelle eine Frage …"></textarea>
+        <button class="zga-send" id="zga-send" type="button" disabled>Antwort generieren</button>
+        <div class="zga-output" id="zga-output" aria-live="polite">Die Antwort erscheint hier.</div>
+      </div>
+      <p class="zga-note">Closed ist ein experimentelles, selbst trainiertes Modell. Antworten können unvollständig oder unsinnig sein. Die Verarbeitung läuft lokal im Browser.</p>
     </div>
   </div>
 </section>
@@ -1045,6 +1060,77 @@ refreshAccount().then(loadPlayerQuests).catch(()=>loadPlayerQuests());
   const backButton = document.getElementById('zg-ai-back');
   if (!gateway || !aiScreen || !aiButton || !gamesButton || !backButton) return;
 
+  const PUBLIC_MODEL_URL = 'https://rwiujtykfjcbzxmiucds.supabase.co/storage/v1/object/public/closed-models/latest-model.json';
+  let publicModel = null;
+  const modelStatus = document.getElementById('zga-model-status');
+  const modelStats = document.getElementById('zga-model-stats');
+  const sendButton = document.getElementById('zga-send');
+  const promptBox = document.getElementById('zga-prompt');
+  const outputBox = document.getElementById('zga-output');
+  const D = 12, H = 24;
+  const tokenize = value => (String(value).normalize('NFC').toLocaleLowerCase('de').match(/[\\p{L}\\p{N}]+(?:['’][\\p{L}]+)?|[…]|[.,!?;:—–()„“"']/gu) || []);
+  function restorePublicModel(raw) {
+    const m = raw && raw.model;
+    if (!raw || raw.format !== 'ClosedPublicModel' || !m || !Array.isArray(m.vocab) || m.V !== m.vocab.length || m.V < 1 || m.V > 6000) throw new Error('Das veröffentlichte Modell hat ein ungültiges Format.');
+    const arrays = {E:m.E,W1:m.W1,b1:m.b1,W2:m.W2,b2:m.b2};
+    const sizes = {E:m.V*D,W1:2*D*H,b1:H,W2:H*m.V,b2:m.V};
+    for (const [key,size] of Object.entries(sizes)) {
+      if (!Array.isArray(arrays[key]) || arrays[key].length !== size || !arrays[key].every(Number.isFinite)) throw new Error('Ungültige Modellgewichte: '+key);
+    }
+    const model = {...m,E:Float32Array.from(m.E),W1:Float32Array.from(m.W1),b1:Float32Array.from(m.b1),W2:Float32Array.from(m.W2),b2:Float32Array.from(m.b2)};
+    model.map = new Map(model.vocab.map((word,index)=>[word,index]));
+    return {model,stats:raw.stats||{},publishedAt:raw.publishedAt};
+  }
+  async function loadPublicModel() {
+    if (publicModel) return;
+    modelStatus.innerHTML='<i></i> MODELL WIRD GELADEN';
+    modelStats.textContent='Lade das aktuelle ZUNOX-Modell …';
+    try {
+      const response = await fetch(PUBLIC_MODEL_URL+'?t='+Date.now(),{cache:'no-store'});
+      if (!response.ok) throw new Error(response.status===404?'Es wurde noch kein Modell veröffentlicht. Bitte später erneut versuchen.':'Modellserver antwortet mit HTTP '+response.status+'.');
+      publicModel=restorePublicModel(await response.json());
+      modelStatus.innerHTML='<i></i> MODELL BEREIT';
+      const s=publicModel.stats;
+      modelStats.textContent=Number(s.examples||0).toLocaleString('de-CH')+' Trainingsbeispiele · '+Number(s.vocabularySize||publicModel.model.V).toLocaleString('de-CH')+' Wörter im Vokabular · '+(publicModel.publishedAt?new Date(publicModel.publishedAt).toLocaleString('de-CH'):'');
+      sendButton.disabled=false;
+    } catch(error) {
+      modelStatus.innerHTML='<i></i> MODELL NOCH NICHT VERFÜGBAR';
+      modelStats.textContent=error.message||'Das Modell konnte nicht geladen werden.';
+      sendButton.disabled=true;
+    }
+  }
+  function forwardPublic(m,a,b) {
+    const hidden=new Float32Array(H);
+    for(let j=0;j<H;j++){let z=m.b1[j];for(let k=0;k<D;k++){z+=m.E[a*D+k]*m.W1[k*H+j];z+=m.E[b*D+k]*m.W1[(D+k)*H+j];}hidden[j]=Math.tanh(z);}
+    const logits=new Float32Array(m.V);let max=-Infinity;
+    for(let v=0;v<m.V;v++){let z=m.b2[v];for(let j=0;j<H;j++)z+=hidden[j]*m.W2[j*m.V+v];logits[v]=z;if(z>max)max=z;}
+    let sum=0;for(let v=0;v<m.V;v++){logits[v]=Math.exp(Math.max(-30,logits[v]-max));sum+=logits[v];}
+    for(let v=0;v<m.V;v++)logits[v]/=sum;
+    return logits;
+  }
+  function generatePublic(prompt,count=48) {
+    const m=publicModel.model,tokens=tokenize(prompt);let a=1,b=1;
+    for(const token of tokens.slice(-2)){a=b;b=m.map.has(token)?m.map.get(token):0;}
+    const output=tokens.slice(),recent=[],recentPairs=[];let generated=0;
+    for(let n=0;n<count;n++){
+      const probs=forwardPublic(m,a,b),candidates=[];
+      for(let i=2;i<probs.length;i++){let p=Math.pow(Math.max(1e-12,probs[i]),0.78);if(recent.includes(i))p/=1.28;if(recentPairs.includes(b+':'+i))p*=0.18;candidates.push([i,p]);}
+      candidates.sort((x,y)=>y[1]-x[1]);candidates.length=Math.min(18,candidates.length);if(!candidates.length)break;
+      let total=0;for(const item of candidates)total+=item[1];let random=Math.random()*total,chosen=candidates[0][0];
+      for(const [id,p] of candidates){random-=p;if(random<=0){chosen=id;break;}}
+      if(chosen===2)break;
+      output.push(m.vocab[chosen]);recent.push(chosen);if(recent.length>10)recent.shift();recentPairs.push(b+':'+chosen);if(recentPairs.length>12)recentPairs.shift();a=b;b=chosen;generated++;
+      if(generated>=7&&/[.!?]/.test(m.vocab[chosen]))break;
+    }
+    let result='';for(const token of output){if(/[.,!?;:…]/.test(token))result=result.replace(/\\s+$/,'')+token+' ';else result+=token+' ';}
+    result=result.trim();return result?result[0].toLocaleUpperCase('de')+result.slice(1):'';
+  }
+  sendButton.addEventListener('click',()=>{
+    if(!publicModel)return;const prompt=promptBox.value.trim();if(!prompt){outputBox.textContent='Schreibe zuerst eine Nachricht.';return;}
+    sendButton.disabled=true;outputBox.textContent='Closed generiert eine Antwort …';
+    setTimeout(()=>{try{outputBox.textContent=generatePublic(prompt);}catch(e){outputBox.textContent='Antwort konnte nicht generiert werden: '+e.message;}finally{sendButton.disabled=false;}},20);
+  });
+  promptBox.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendButton.click();}});
   function showGateway() {
     document.body.classList.remove('zunox-entered');
     gateway.hidden = false;
@@ -1056,6 +1142,7 @@ refreshAccount().then(loadPlayerQuests).catch(()=>loadPlayerQuests());
     gateway.hidden = true;
     aiScreen.hidden = false;
     document.body.classList.remove('zunox-entered');
+    loadPublicModel();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   function showGames() {

@@ -27,17 +27,17 @@
 <body>
 <div class="wrap">
 <header class="top"><a class="brand" href="index.html">ZUNO<span>X</span></a><a class="back" href="index.html">← Zurück zu ZUNOX</a></header>
-<section class="hero"><div class="kicker">ZUNOX / DAILY REWARD SYSTEM</div><h1>PRIZE <span>MACHINE</span></h1><p>Drei Walzen, ein tägliches Geschenk. Gewinne exklusive Cosmetics aus dem ZUNOX-Market und sammle deine Sammlung.</p></section>
+<section class="hero"><div class="kicker">ZUNOX / DAILY REWARD SYSTEM</div><h1>PRIZE <span>MACHINE</span></h1><p>Drei Walzen, ein tägliches Geschenk plus Bonus-Spins vom Admin. Gewinne exklusive Cosmetics aus dem ZUNOX-Market und sammle deine Sammlung.</p></section>
 <main class="machine">
 <div class="machine-head"><strong>✦ DAILY COSMETIC DROP</strong><span class="daily" id="daily-state">LÄDT …</span></div>
 <div class="reels" aria-label="Drei animierte Gewinnwalzen"><div class="reel" id="reel-1">✦</div><div class="reel" id="reel-2">◈</div><div class="reel" id="reel-3">✧</div></div>
-<div class="machine-foot"><span>Deine nächste Drehung: <b id="next-spin">wird geprüft …</b></span><span>Coin-Einsatz: <b>0</b></span></div>
+<div class="machine-foot"><span>Deine nächste Drehung: <b id="next-spin">wird geprüft …</b></span><span>Bonus-Spins: <b id="bonus-spins">0</b></span></div>
 <button class="spin" id="spin" type="button" disabled>JETZT KOSTENLOS DREHEN</button>
 <div class="status" id="status" role="status" aria-live="polite">Verbindung wird geprüft …</div>
 <div class="reward" id="reward"><div class="reward-icon" id="reward-icon">✦</div><div><b id="reward-name">Belohnung</b><small id="reward-detail">Dein neues Cosmetic wurde deiner Sammlung hinzugefügt.</small></div></div>
 </main>
 <section class="odds" aria-label="Belohnungschancen"><div><b>60 %</b><small>COMMON</small></div><div><b>25 %</b><small>RARE</small></div><div><b>12 %</b><small>EPIC</small></div><div><b>3 %</b><small>LEGENDARY</small></div></section>
-<p class="note">Jede Drehung ist kostenlos und garantiert ein noch nicht besessenes Cosmetic. Es werden keine Coins eingesetzt oder abgezogen. Pro Account gibt es eine Drehung pro UTC-Kalendertag.</p>
+<p class="note">Jede Drehung ist kostenlos und garantiert ein noch nicht besessenes Cosmetic. Es werden keine Coins eingesetzt oder abgezogen. Pro Account gibt es einen Gratis-Spin pro UTC-Kalendertag. Der Admin kann zusätzliche Bonus-Spins vergeben.</p>
 </div>
 <script>
 (() => {
@@ -60,10 +60,11 @@ async function request(action) {
 function setStatus(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error);}
 function updateState(data){
   const today = new Date().toISOString().slice(0,10);
-  const available = data.lastClaim?.claim_day !== today;
-  $("daily-state").textContent = available ? "1 DREHUNG VERFÜGBAR" : "HEUTE BEREITS GEDREHT";
+  const available = !data.dailyUsed || Number(data.bonusSpins||0) > 0;
+  $("daily-state").textContent = !data.dailyUsed ? "GRATIS-SPIN VERFÜGBAR" : (Number(data.bonusSpins||0)>0 ? "BONUS-SPIN VERFÜGBAR" : "HEUTE BEREITS GEDREHT");
+  $("bonus-spins").textContent = String(Number(data.bonusSpins||0));
   $("spin").disabled = !available || busy;
-  $("next-spin").textContent = available ? "Jetzt verfügbar" : "Morgen wieder";
+  $("next-spin").textContent = !data.dailyUsed ? "Gratis verfügbar" : (Number(data.bonusSpins||0)>0 ? "Bonus verfügbar" : "Morgen wieder");
 }
 async function init(){
   try{
@@ -109,9 +110,9 @@ $("spin").addEventListener("click",async()=>{
     $("reward-detail").textContent=(item.rarity||"common").toUpperCase()+" · Wurde deiner Sammlung hinzugefügt.";
     $("reward").classList.add("show");
     setStatus("Glückwunsch! Dein Cosmetic wurde freigeschaltet.");
-    updateState({lastClaim:{claim_day:new Date().toISOString().slice(0,10)}});
+    const refreshed=await request("prize-machine-data");updateState(refreshed);
   }catch(e){clearInterval(timer);reels.forEach(r=>r.classList.remove("spinning"));setStatus(e.message,true);}
-  finally{busy=false;$("spin").disabled=$("daily-state").textContent!=="1 DREHUNG VERFÜGBAR";}
+  finally{busy=false;const refreshed=await request("prize-machine-data").catch(()=>null);if(refreshed)updateState(refreshed);else $("spin").disabled=true;}
 });
 init();
 })();

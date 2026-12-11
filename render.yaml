@@ -2,7 +2,7 @@ services:
   - type: web
     name: zunox-nano-cloud
     runtime: node
-    plan: starter
+    plan: free
     region: frankfurt
     rootDir: cloud-ai
     buildCommand: npm install

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: zunox-nano-cloud
+    runtime: node
+    plan: starter
+    region: frankfurt
+    rootDir: cloud-ai
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ADMIN_USER_ID
+        value: 882282c8-df8a-4015-b901-f5ac3f3353b1

@@ -1,0 +1,12 @@
+{
+  "name": "zunox-nano-cloud",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Server-side inference and training service for ZUNOX Nano",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

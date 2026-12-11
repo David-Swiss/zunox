@@ -464,6 +464,12 @@ body:not(.zunox-entered) > footer { display:none!important; }
         <p>Öffne das bekannte ZUNOX-Spieleportal mit deinen Browsergames, Quests und Ranglisten.</p>
         <span class="zg-cta">GAMES ENTDECKEN <span>↗</span></span>
       </button>
+      <button class="zg-choice ai" id="zg-open-ai" type="button" aria-label="ZUNOX AI öffnen – nur für den Admin-Account">
+        <span class="zg-art" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><rect x="22" y="22" width="76" height="76" rx="20" stroke="#b9ff68" stroke-width="3"/><path d="M42 76 60 40l18 36M49 63h22" stroke="#b9ff68" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="87" cy="34" r="7" fill="#56e6b2"/></svg></span>
+        <span class="zg-choice-label">AI</span>
+        <p>Öffne das ZUNOX AI-Labor. Dieser Bereich ist ausschliesslich für den Admin-Account freigegeben.</p>
+        <span class="zg-cta" id="zg-ai-cta">NUR ADMIN <span>🔒</span></span>
+      </button>
     </div>
     <p class="zg-foot">ZUNOX · ONE PLATFORM. TWO WORLDS.</p>
   </div>
@@ -1030,7 +1036,17 @@ refreshAccount().then(loadPlayerQuests).catch(()=>loadPlayerQuests());
 (() => {
  const gateway=document.getElementById('zunox-gateway');
  const gamesButton=document.getElementById('zg-open-games');
- if(!gateway||!gamesButton)return;
+ const aiButton=document.getElementById('zg-open-ai');
+ const aiCta=document.getElementById('zg-ai-cta');
+ const ADMIN_ID='882282c8-df8a-4015-b901-f5ac3f3353b1';
+ if(!gateway||!gamesButton||!aiButton)return;
+ const isAdmin=()=>window.zunoxSession?.user?.id===ADMIN_ID;
+ function updateAiAccess(){
+  const allowed=isAdmin();
+  aiButton.setAttribute('aria-disabled',String(!allowed));
+  aiButton.classList.toggle('ai-locked',!allowed);
+  if(aiCta)aiCta.innerHTML=allowed?'AI-LAB ÖFFNEN <span>↗</span>':'NUR ADMIN <span>🔒</span>';
+ }
  function showGames(){
   gateway.hidden=true;
   document.body.classList.add('zunox-entered');
@@ -1042,6 +1058,7 @@ refreshAccount().then(loadPlayerQuests).catch(()=>loadPlayerQuests());
    switcher.addEventListener('click',()=>{
     document.body.classList.remove('zunox-entered');
     gateway.hidden=false;
+    updateAiAccess();
     document.getElementById('zunox-switcher')?.remove();
     window.scrollTo({top:0,behavior:'instant'});
    });
@@ -1050,5 +1067,15 @@ refreshAccount().then(loadPlayerQuests).catch(()=>loadPlayerQuests());
   window.scrollTo({top:0,behavior:'instant'});
  }
  gamesButton.addEventListener('click',showGames);
+ aiButton.addEventListener('click',()=>{
+  if(!isAdmin()){
+   if(!window.zunoxSession?.user&&typeof window.showAuth==='function')window.showAuth('Melde dich mit dem Admin-Account an, um ZUNOX AI zu öffnen.');
+   else window.alert('ZUNOX AI ist ausschliesslich für den Admin-Account freigegeben.');
+   return;
+  }
+  window.location.href='ai/';
+ });
+ updateAiAccess();
+ window.addEventListener('zunox-session-updated',updateAiAccess);
 })();
 </script></body></html>

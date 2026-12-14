@@ -131,7 +131,7 @@ function interact(){
   ]);}else openDialog('AKADEMIE','Madame Elise',nearest.talk,[{label:'Danke!',action:closeDialog}]);
  }else if(nearest&&nearest.id==='leo'){openDialog('BEGLEITER · LÉO','Ein Abenteuer wartet',nearest.talk,[{label:'Auf geht’s!',action:closeDialog}]);}
  else if(nearest&&nearest.id==='merchant'){openDialog('DORF · MIRA','Kleine Händlerin',nearest.talk,[{label:'Bis später',action:closeDialog}]);}
- else if(nearest&&nearest.id&&enemies.some(e=>e.id===nearest.id)){if(state.stage===0||state.stage===1){openDialog('QUEST GESPERRT','Erst die Akademieprüfung!','Sprich zuerst mit Madame Elise und Léo.',[{label:'Okay',action:closeDialog}]);}else startChallenge(nearest);}
+ else if(nearest&&nearest.id&&enemies.some(e=>e.id===nearest.id)){if(state.stage===0){openDialog('QUEST GESPERRT','Erst die Akademieprüfung!','Sprich zuerst mit Madame Elise und Léo.',[{label:'Okay',action:closeDialog}]);}else startChallenge(nearest);}
  else{notify('Hier gibt es gerade nichts. Suche eine Figur oder einen Gegner in deiner Nähe.');}
 }
 document.getElementById('interact').addEventListener('click',interact);document.getElementById('touch-action').addEventListener('click',interact);

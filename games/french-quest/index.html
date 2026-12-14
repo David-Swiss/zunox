@@ -61,24 +61,70 @@ const enemies=[
  {id:'wolf',name:'Wald-Wächter',x:39*TILE,y:8*TILE,hp:2,stage:2,color:'#d6a65f'},
  {id:'dragon',name:'Drache der Zeiten',x:56*TILE,y:12*TILE,hp:3,stage:3,color:'#e66d60'}
 ];
-const questions=[
- {v:'être',p:'nous',a:'sommes',wrong:['êtes','sont','suis'],sentence:'Nous ___ prêts pour la mission.'},
- {v:'avoir',p:'tu',a:'as',wrong:['a','avons','avez'],sentence:'Tu ___ une carte.'},
- {v:'aller',p:'je',a:'vais',wrong:['va','allons','vas'],sentence:'Je ___ au village.'},
- {v:'faire',p:'je',a:'fais',wrong:['fait','font','faisons'],sentence:'Je ___ mes devoirs.'},
- {v:'pouvoir',p:'ils',a:'peuvent',wrong:['peut','pouvons','pouvez'],sentence:'Ils ___ jouer.'},
- {v:'vouloir',p:'tu',a:'veux',wrong:['veut','voulons','voulez'],sentence:'Tu ___ gagner.'},
- {v:'devoir',p:'nous',a:'devons',wrong:['doivent','dois','devez'],sentence:'Nous ___ aider le roi.'},
- {v:'savoir',p:'elle',a:'sait',wrong:['sais','savons','savez'],sentence:'Elle ___ la réponse.'},
- {v:'parler',p:'nous',a:'parlons',wrong:['parlez','parle','parlent'],sentence:'Nous ___ français.'},
- {v:'jouer',p:'vous',a:'jouez',wrong:['jouons','jouent','joue'],sentence:'Vous ___ ensemble.'},
- {v:'aimer',p:'ils',a:'aiment',wrong:['aime','aimes','aimons'],sentence:'Ils ___ les dragons.'},
- {v:'regarder',p:'je',a:'regarde',wrong:['regardes','regardons','regardez'],sentence:'Je ___ la carte.'},
- {v:'vendre',p:'elle',a:'vend',wrong:['vends','vendez','vendent'],sentence:'Elle ___ des potions.'},
- {v:'être',p:'vous',a:'êtes',wrong:['sommes','sont','êtes'],sentence:'Vous ___ courageux.'},
- {v:'avoir',p:'ils',a:'ont',wrong:['a','as','avons'],sentence:'Ils ___ trois clés.'},
- {v:'faire',p:'vous',a:'faites',wrong:['font','faisons','fait'],sentence:'Vous ___ une bonne équipe.'}
+const verbTables=[
+ {v:'être',forms:['suis','es','est','sommes','êtes','sont'],sent:['Je ___ prêt pour la quête.','Tu ___ dans la bonne équipe.','Elle ___ devant le château.','Nous ___ courageux.','Vous ___ en avance.','Ils ___ dans la forêt.']},
+ {v:'avoir',forms:['ai','as','a','avons','avez','ont'],sent:['J’___ une nouvelle carte.','Tu ___ trois potions.','Il ___ une mission.','Nous ___ assez de temps.','Vous ___ la clé.','Elles ___ un secret.']},
+ {v:'aller',forms:['vais','vas','va','allons','allez','vont'],sent:['Je ___ au village.','Tu ___ à la tour.','Elle ___ dans la forêt.','Nous ___ au marché.','Vous ___ au château.','Ils ___ à la rivière.']},
+ {v:'faire',forms:['fais','fais','fait','faisons','faites','font'],sent:['Je ___ mes exercices.','Tu ___ une potion.','Il ___ froid.','Nous ___ une pause.','Vous ___ un bon travail.','Elles ___ leurs devoirs.']},
+ {v:'pouvoir',forms:['peux','peux','peut','pouvons','pouvez','peuvent'],sent:['Je ___ ouvrir la porte.','Tu ___ venir avec nous.','Elle ___ répondre.','Nous ___ commencer.','Vous ___ choisir.','Ils ___ gagner.']},
+ {v:'vouloir',forms:['veux','veux','veut','voulons','voulez','veulent'],sent:['Je ___ apprendre.','Tu ___ une récompense.','Il ___ partir.','Nous ___ réussir.','Vous ___ jouer.','Elles ___ aider.']},
+ {v:'devoir',forms:['dois','dois','doit','devons','devez','doivent'],sent:['Je ___ étudier.','Tu ___ écouter.','Elle ___ rentrer.','Nous ___ protéger le royaume.','Vous ___ parler français.','Ils ___ travailler.']},
+ {v:'savoir',forms:['sais','sais','sait','savons','savez','savent'],sent:['Je ___ la réponse.','Tu ___ nager.','Il ___ lire la carte.','Nous ___ la vérité.','Vous ___ parler français.','Elles ___ où aller.']},
+ {v:'parler',forms:['parle','parles','parle','parlons','parlez','parlent'],sent:['Je ___ avec Léo.','Tu ___ très vite.','Elle ___ français.','Nous ___ au professeur.','Vous ___ trop fort.','Ils ___ au roi.']},
+ {v:'jouer',forms:['joue','joues','joue','jouons','jouez','jouent'],sent:['Je ___ aux échecs.','Tu ___ au ballon.','Il ___ avec son frère.','Nous ___ ensemble.','Vous ___ dans la cour.','Elles ___ au théâtre.']},
+ {v:'aimer',forms:['aime','aimes','aime','aimons','aimez','aiment'],sent:['J’___ les histoires.','Tu ___ les dragons.','Elle ___ la musique.','Nous ___ cette aventure.','Vous ___ les animaux.','Ils ___ le chocolat.']},
+ {v:'regarder',forms:['regarde','regardes','regarde','regardons','regardez','regardent'],sent:['Je ___ la carte.','Tu ___ le ciel.','Il ___ le tableau.','Nous ___ le match.','Vous ___ la porte.','Elles ___ les étoiles.']},
+ {v:'vendre',forms:['vends','vends','vend','vendons','vendez','vendent'],sent:['Je ___ une potion.','Tu ___ ton vélo.','Elle ___ des fleurs.','Nous ___ des pommes.','Vous ___ vos livres.','Ils ___ leurs cartes.']}
 ];
+const pronouns=['je','tu','il / elle / on','nous','vous','ils / elles'];
+const questions=[];
+for(const verb of verbTables){
+ for(let i=0;i<6;i++){
+  const alternatives=[...new Set(verb.forms.filter((x,j)=>j!==i))].slice(0,3);
+  questions.push({v:verb.v,p:pronouns[i],a:verb.forms[i],wrong:alternatives,sentence:verb.sent[i],kind:'conjugation',difficulty:i===0||i===1?1:2});
+ }
+}
+const extraQuestions=[
+ {v:'être',p:'nous',a:'ne sommes pas',wrong:['ne sont pas','n’est pas','ne sommes'],sentence:'Mets la phrase à la forme négative : « Nous sommes prêts. »',kind:'negation',difficulty:2},
+ {v:'avoir',p:'elle',a:'n’a pas',wrong:['ne a pas','n’ont pas','n’as pas'],sentence:'Mets à la forme négative : « Elle a une clé. »',kind:'negation',difficulty:2},
+ {v:'parler',p:'je',a:'Je ne parle pas français.',wrong:['Je ne parles pas français.','Je pas parle français.','Je ne parler pas français.'],sentence:'Choisis la phrase correcte à la forme négative.',kind:'grammar',difficulty:2},
+ {v:'aller',p:'tu',a:'Est-ce que tu vas au marché ?',wrong:['Est-ce que tu va au marché ?','Est-ce tu vas au marché ?','Est-ce que vas tu au marché ?'],sentence:'Forme une question correcte avec « tu vas au marché ».',kind:'question',difficulty:3},
+ {v:'être',p:'vous',a:'Êtes-vous prêts ?',wrong:['Est-vous prêts ?','Êtes vous prêt ?','Être-vous prêts ?'],sentence:'Choisis l’inversion correcte.',kind:'question',difficulty:3},
+ {v:'avoir',p:'ils',a:'Ils ont un chien.',wrong:['Ils a un chien.','Ils sont un chien.','Ils avons un chien.'],sentence:'Traduis : « Sie haben einen Hund. »',kind:'translation',difficulty:2},
+ {v:'aller',p:'nous',a:'Nous allons à Paris.',wrong:['Nous allez à Paris.','Nous vont à Paris.','Nous allent à Paris.'],sentence:'Traduis : « Wir gehen nach Paris. »',kind:'translation',difficulty:2},
+ {v:'faire',p:'elle',a:'Elle fait ses devoirs.',wrong:['Elle fais ses devoirs.','Elle font ses devoirs.','Elle faites ses devoirs.'],sentence:'Traduis : « Sie macht ihre Hausaufgaben. »',kind:'translation',difficulty:2},
+ {v:'pouvoir',p:'je',a:'Je peux venir.',wrong:['Je peut venir.','Je peux viens.','Je pouvons venir.'],sentence:'Traduis : « Ich kann kommen. »',kind:'translation',difficulty:3},
+ {v:'vouloir',p:'vous',a:'Vous voulez jouer.',wrong:['Vous voulons jouer.','Vous veulent jouer.','Vous voulez jouez.'],sentence:'Traduis : « Ihr wollt spielen. »',kind:'translation',difficulty:3},
+ {v:'devoir',p:'ils',a:'Ils doivent partir.',wrong:['Ils devez partir.','Ils doit partir.','Ils doivent partiront.'],sentence:'Traduis : « Sie müssen gehen. »',kind:'translation',difficulty:3},
+ {v:'savoir',p:'tu',a:'Tu sais nager.',wrong:['Tu sait nager.','Tu savons nager.','Tu sais nage.'],sentence:'Traduis : « Du kannst schwimmen. » (savoir)',kind:'translation',difficulty:3},
+ {v:'parler',p:'nous',a:'Nous ne parlons pas.',wrong:['Nous ne parlent pas.','Nous pas parlons.','Nous n’est pas parler.'],sentence:'Welche Verneinung ist korrekt?',kind:'negation',difficulty:3},
+ {v:'jouer',p:'ils',a:'jouent',wrong:['joue','joues','jouez'],sentence:'Ils ___ au football après l’école.',kind:'conjugation',difficulty:2},
+ {v:'aimer',p:'vous',a:'aimez',wrong:['aiment','aimons','aimes'],sentence:'Vous ___ les animaux.',kind:'conjugation',difficulty:2},
+ {v:'vendre',p:'nous',a:'vendons',wrong:['vendez','vendent','vends'],sentence:'Nous ___ des pommes au marché.',kind:'conjugation',difficulty:3},
+ {v:'être',p:'ils',a:'sont',wrong:['sommes','êtes','est'],sentence:'Pourquoi « ils ___ » et pas « ils est » ?',kind:'conjugation',difficulty:2},
+ {v:'avoir',p:'je',a:'J’ai',wrong:['Je as','Je a','Je suis'],sentence:'Complète correctement : « ___ une question. »',kind:'conjugation',difficulty:2},
+ {v:'faire',p:'nous',a:'faisons',wrong:['font','faites','faisent'],sentence:'Nous ___ un gâteau ensemble.',kind:'conjugation',difficulty:2},
+ {v:'aller',p:'ils',a:'vont',wrong:['allez','allons','va'],sentence:'Les enfants ___ à l’école.',kind:'conjugation',difficulty:2},
+ {v:'pouvoir',p:'vous',a:'pouvez',wrong:['peuvent','pouvons','peut'],sentence:'Vous ___ entrer maintenant.',kind:'conjugation',difficulty:3},
+ {v:'vouloir',p:'elle',a:'veut',wrong:['veux','veulent','voulons'],sentence:'Elle ___ devenir chevalière.',kind:'conjugation',difficulty:3},
+ {v:'devoir',p:'tu',a:'dois',wrong:['doit','devons','devez'],sentence:'Tu ___ apprendre les verbes.',kind:'conjugation',difficulty:3},
+ {v:'savoir',p:'ils',a:'savent',wrong:['savez','sait','savons'],sentence:'Ils ___ déjà la réponse.',kind:'conjugation',difficulty:3},
+ {v:'parler',p:'elle',a:'parle',wrong:['parles','parlons','parlent'],sentence:'Elle ___ avec sa professeure.',kind:'conjugation',difficulty:1},
+ {v:'regarder',p:'vous',a:'regardez',wrong:['regardons','regardent','regardes'],sentence:'Vous ___ le film ce soir.',kind:'conjugation',difficulty:2},
+ {v:'vendre',p:'ils',a:'vendent',wrong:['vendons','vendez','vend'],sentence:'Ils ___ leurs vieux jeux.',kind:'conjugation',difficulty:3},
+ {v:'être',p:'je',a:'Je suis',wrong:['Je es','Je est','Je sommes'],sentence:'Wähle die korrekte Kombination für « Ich bin ».',kind:'translation',difficulty:1},
+ {v:'avoir',p:'nous',a:'Nous avons',wrong:['Nous êtes','Nous ont','Nous avez'],sentence:'Wähle die korrekte Kombination für « Wir haben ».',kind:'translation',difficulty:1},
+ {v:'faire',p:'ils',a:'font',wrong:['fait','faisent','faites'],sentence:'Les chevaliers ___ une pause.',kind:'conjugation',difficulty:3}
+];
+questions.push(...extraQuestions);
+const stageQuest=[
+ ['Die Prüfung der Akademie','Bestehe eine Prüfung mit 5 Aufgaben zu être, avoir und Satzbau.'],
+ ['Das Dorf in Gefahr','Besiege den Verb-Schleim: 5 Aufgaben, auch regelmässige Verben.'],
+ ['Der Smaragdwald','Der Wald-Wächter stellt 8 schwierigere Fragen zu allen Zielverben.'],
+ ['Das Schloss der Zeiten','Meistere 12 gemischte Aufgaben, Übersetzungen und Grammatik.'],
+ ['Francoria gerettet!','Das Königreich ist frei. Wiederhole Prüfungen für XP und sichere dir Bestleistungen.']
+];
+let qIndex=0;
 const stageQuest=[
  ['Die Prüfung beginnt','Sprich mit Madame Elise und bestehe die Prüfung über être und avoir.'],
  ['Das Dorf in Gefahr','Besiege den Verb-Schleim südlich des Dorfes.'],
@@ -99,17 +145,48 @@ function openDialog(kicker,title,text,opts=[]){dialogOpen=true;document.getEleme
 function closeDialog(){dialogOpen=false;document.getElementById('dialog-overlay').classList.remove('open');challenge=null;canvas.focus();}
 document.getElementById('close-dialog').addEventListener('click',closeDialog);
 function startChallenge(enemy){
- const pool=enemy.id==='dragon'?questions.slice(7):enemy.id==='wolf'?questions.slice(4,13):questions.slice(0,9);
- const q=pool[Math.floor(Math.random()*pool.length)],opts=[q.a,...q.wrong].sort(()=>Math.random()-.5);
- challenge={q,enemy};
- openDialog('VERB-DUELL · '+enemy.name,'Welche Form ist richtig?',q.sentence+'  ('+q.v+' · '+q.p+')',opts.map(a=>({label:a,action:b=>answer(a,b)})));
+ const count=enemy.id==='slime'?5:enemy.id==='wolf'?8:12;
+ const maxDifficulty=enemy.id==='slime'?2:enemy.id==='wolf'?3:3;
+ let pool=questions.filter(q=>q.difficulty<=maxDifficulty);
+ if(enemy.id==='slime')pool=pool.filter(q=>q.kind==='conjugation'||q.kind==='translation');
+ const chosen=[];while(chosen.length<count){const q=pool[Math.floor(Math.random()*pool.length)];if(!chosen.includes(q))chosen.push(q);}
+ challenge={enemy,questions:chosen,index:0,correct:0,wrong:0};
+ askChallengeQuestion();
+}
+function askChallengeQuestion(){
+ const q=challenge.questions[challenge.index],enemy=challenge.enemy;
+ const labels=[q.a,...q.wrong].sort(()=>Math.random()-.5);
+ const typeLabel={conjugation:'KONJUGATION',negation:'VERNEINUNG',question:'FRAGEBILDUNG',translation:'ÜBERSETZUNG',grammar:'GRAMMATIK'}[q.kind]||'FRANZÖSISCH';
+ const prompt='Aufgabe '+(challenge.index+1)+' von '+challenge.questions.length+' · '+typeLabel+' · '+q.v+' / '+q.p;
+ openDialog('VERB-DUELL · '+enemy.name,'Wähle die richtige Lösung',q.sentence+'\\n\\n'+prompt,labels.map(a=>({label:a,action:b=>answer(a,b)})));
 }
 function answer(value,button){
- const q=challenge.q,enemy=challenge.enemy;
- if(value!==q.a){document.getElementById('feedback').textContent='Noch nicht! Tipp: '+q.p+' + '+q.v+'. Versuch es erneut.';document.getElementById('feedback').style.color='#ffb47b';return;}
- document.getElementById('feedback').textContent='Richtig! '+q.p+' '+q.v+' → '+q.a+' · +25 XP';document.getElementById('feedback').style.color='var(--acid)';
- addXP(25);enemy.hp--;if(enemy.hp<=0){enemy.dead=true;state.kills++;addItem(enemy.id==='dragon'?'👑 Königskrone':enemy.id==='wolf'?'💚 Waldkristall':'🧪 Schleim-Elixier');}
- save();setTimeout(()=>{if(enemy.hp<=0){closeDialog();progressAfterWin(enemy);notify(enemy.name+' besiegt!');}else{startChallenge(enemy);}},700);
+ const q=challenge.questions[challenge.index],enemy=challenge.enemy;
+ if(value!==q.a){
+  challenge.wrong++;
+  document.getElementById('feedback').textContent='Nicht korrekt. Merke dir die Form und versuche es nochmals. ('+challenge.wrong+' Fehler in dieser Prüfung)';
+  document.getElementById('feedback').style.color='#ffb47b';
+  return;
+ }
+ challenge.correct++;challenge.index++;
+ document.getElementById('feedback').textContent='Richtig! '+q.a+' · '+challenge.correct+'/'+challenge.questions.length+' richtig';
+ document.getElementById('feedback').style.color='var(--acid)';
+ if(challenge.index<challenge.questions.length){setTimeout(askChallengeQuestion,550);return;}
+ const perfect=challenge.wrong===0;
+ const earned=challenge.correct*8+(perfect?25:0);
+ addXP(earned);
+ enemy.dead=true;state.kills++;
+ addItem(enemy.id==='dragon'?'👑 Königskrone':enemy.id==='wolf'?'💚 Waldkristall':'🧪 Schleim-Elixier');
+ save();
+ setTimeout(()=>{
+  closeDialog();
+  progressAfterWin(enemy);
+  openDialog('PRÜFUNG BESTANDEN',perfect?'Perfekte Prüfung!':'Gegner besiegt!',
+   challengeSummary(enemy,earned,perfect),[{label:'Weiter erkunden',action:closeDialog}]);
+ },650);
+}
+function challengeSummary(enemy,earned,perfect){
+ return 'Du hast '+enemy.name+' besiegt.\\nRichtige Antworten: '+challenge.correct+'/'+challenge.questions.length+'\\nFehler: '+challenge.wrong+'\\n'+(perfect?'Fehlerfrei! Bonus-XP erhalten.':'Weiter üben, um eine fehlerfreie Prüfung zu schaffen.')+'\\nBelohnung: '+earned+' XP.';
 }
 function progressAfterWin(enemy){
  if(enemy.id==='slime'&&state.stage<2){state.stage=2;state.unlocked=1;notify('Der Smaragdwald ist offen!');}
@@ -123,7 +200,7 @@ function interact(){
  for(const n of npcs){const d=Math.hypot(player.x-n.x,player.y-n.y);if(d<62&&d<dist){nearest=n;dist=d;}}
  for(const e of enemies){if(!e.dead){const d=Math.hypot(player.x-e.x,player.y-e.y);if(d<68&&d<dist){nearest=e;dist=d;}}}
  if(nearest&&nearest.id==='elise'){
-  if(state.stage===0){openDialog('AKADEMIE · MADAME ELISE','Die erste Prüfung','Wähle die korrekte Form: «Je ___ étudiant.» (être)',[
+  if(state.stage===0){openDialog('AKADEMIE · MADAME ELISE','Die erste Prüfung','Akademie-Test: Wähle die korrekte Form von être: «Je ___ étudiant.» Zusätzlich warten danach fünf Fragen im ersten Duell.',[
    {label:'suis',action:()=>{state.stage=1;addXP(20);addItem('📘 Verb-Foliant');updateUI();save();openDialog('PRÜFUNG BESTANDEN','Sehr gut!','Du hast die Akademieprüfung bestanden. Sprich jetzt mit Léo und gehe dann ins Dorf.',[{label:'Los geht’s!',action:closeDialog}]);}},
    {label:'es',action:()=>{document.getElementById('feedback').textContent='Fast! Bei je lautet être: suis.';document.getElementById('feedback').style.color='#ffb47b';}},
    {label:'est',action:()=>{document.getElementById('feedback').textContent='Fast! Bei je lautet être: suis.';document.getElementById('feedback').style.color='#ffb47b';}},

@@ -170,11 +170,12 @@ function answer(value,button){
  enemy.dead=true;state.kills++;
  addItem(enemy.id==='dragon'?'👑 Königskrone':enemy.id==='wolf'?'💚 Waldkristall':'🧪 Schleim-Elixier');
  save();
+ const summary=challengeSummary(enemy,earned,perfect);
  setTimeout(()=>{
   closeDialog();
   progressAfterWin(enemy);
   openDialog('PRÜFUNG BESTANDEN',perfect?'Perfekte Prüfung!':'Gegner besiegt!',
-   challengeSummary(enemy,earned,perfect),[{label:'Weiter erkunden',action:closeDialog}]);
+   summary,[{label:'Weiter erkunden',action:closeDialog}]);
  },650);
 }
 function challengeSummary(enemy,earned,perfect){

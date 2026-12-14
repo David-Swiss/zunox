@@ -162,7 +162,7 @@ function askChallengeQuestion(){
   box.append(input,submit);input.focus();
  }
 }
-function normalizeAnswer(value){return String(value).toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[.!?¿]/g,'').replace(/\\s+/g,' ').trim();}
+function normalizeAnswer(value){return String(value).toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!?¿]/g,'').replace(/\s+/g,' ').trim();}
 function answer(value,button){
  const q=challenge.questions[challenge.index],enemy=challenge.enemy;
  if(normalizeAnswer(value)!==normalizeAnswer(q.a)){

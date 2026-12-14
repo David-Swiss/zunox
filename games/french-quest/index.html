@@ -125,14 +125,6 @@ const stageQuest=[
  ['Francoria gerettet!','Das Königreich ist frei. Wiederhole Prüfungen für XP und sichere dir Bestleistungen.']
 ];
 let qIndex=0;
-const stageQuest=[
- ['Die Prüfung beginnt','Sprich mit Madame Elise und bestehe die Prüfung über être und avoir.'],
- ['Das Dorf in Gefahr','Besiege den Verb-Schleim südlich des Dorfes.'],
- ['Der Smaragdwald','Besiege den Wald-Wächter mit zwei richtigen Verbformen.'],
- ['Das Schloss der Zeiten','Finde den Drachen und meistere die letzte Prüfung.'],
- ['Francoria gerettet!','Du hast das Königreich gerettet. Spiele weiter und sammle XP!']
-];
-let qIndex=0;
 function updateUI(){
  document.getElementById('level').textContent=state.level;document.getElementById('xp').textContent=state.xp;document.getElementById('hp').textContent=state.hp+' / 3';document.getElementById('kills').textContent=state.kills;
  document.getElementById('xp-label').textContent=state.xp+' / 100 XP';document.getElementById('xp-bar').style.width=state.xp+'%';

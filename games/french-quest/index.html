@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1020"><title>French Quest — Francoria | ZUNOX</title>
+<style>
+:root{color-scheme:dark;--bg:#080d12;--panel:#101a20;--line:#294044;--text:#eff8f2;--muted:#91a7a1;--acid:#b9ff68;--mint:#56e6b2;--gold:#ffd078}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#172a2c,#080d12 65%);color:var(--text);font:14px/1.45 system-ui,sans-serif;min-height:100vh}
+header{height:64px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid #ffffff16;background:#080d12cc}
+.brand{font-weight:1000;letter-spacing:1px;color:var(--acid);text-decoration:none}.brand span{color:white}.crumb{color:var(--muted);font-size:12px}.header-right{margin-left:auto;color:var(--muted);font-size:11px}
+main{width:min(1400px,calc(100% - 28px));margin:18px auto 35px}.hero{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 14px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--acid);font-weight:900}.hero h1{margin:4px 0 0;font-size:clamp(25px,4vw,38px);letter-spacing:-1.5px}.hero p{margin:4px 0 0;color:var(--muted);font-size:12px}.controls-help{color:#a8bbb4;font-size:11px;text-align:right}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}.game-shell{min-width:0;border:1px solid #304a45;border-radius:15px;overflow:hidden;background:#0c1517;box-shadow:0 22px 70px #0007}.canvas-wrap{position:relative;background:#101d1b;overflow:hidden}.canvas-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated;outline:none}.location-pill{position:absolute;top:12px;left:12px;padding:7px 10px;border:1px solid #ffffff28;border-radius:8px;background:#08110edb;font-size:10px;font-weight:900;letter-spacing:1px;pointer-events:none}.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 13px;border-radius:9px;background:#0a1714ed;border:1px solid #b9ff6880;color:var(--acid);font-size:11px;font-weight:900;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1}
+.bottom-bar{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid #ffffff12;background:#0d1719}.bottom-bar small{color:var(--muted)}.action-btn,.small-btn{border:1px solid #506a57;border-radius:8px;background:#17251e;color:var(--acid);padding:9px 12px;font-weight:900;cursor:pointer}.action-btn:hover,.small-btn:hover{background:#203729}.sidebar{display:grid;gap:12px}.panel{border:1px solid #294044;border-radius:13px;background:linear-gradient(145deg,#101b20,#0d171a);padding:14px}.panel h2{margin:0 0 10px;font-size:12px;letter-spacing:1.4px;color:var(--acid)}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:9px;border-radius:8px;background:#08120f;border:1px solid #ffffff0d}.stat b{display:block;font-size:18px}.stat span{color:var(--muted);font-size:9px;letter-spacing:.8px}.bar{height:7px;border-radius:9px;background:#25362f;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--acid));transition:width .25s}.quest{padding:10px;border-radius:9px;background:#111f1a;border:1px solid #38533e}.quest strong{font-size:12px}.quest p{font-size:11px;color:#a8bbb1;margin:5px 0 0}.inventory{display:flex;flex-wrap:wrap;gap:6px}.item{font-size:10px;border:1px solid #3a5549;border-radius:7px;padding:6px 8px;background:#13231b;color:#d7e9dc}.map-legend{display:grid;gap:7px;color:var(--muted);font-size:10px}.map-legend span{display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+.overlay{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:16px;background:#020706d9;backdrop-filter:blur(7px)}.overlay.open{display:grid}.dialog{width:min(560px,100%);border:1px solid #536c50;border-radius:16px;background:linear-gradient(145deg,#15251e,#101a20);padding:22px;box-shadow:0 25px 100px #000b}.dialog-kicker{font-size:10px;letter-spacing:1.8px;color:var(--acid);font-weight:900}.dialog h2{font-size:24px;margin:7px 0}.dialog p{color:#b2c5bb;font-size:13px;line-height:1.65}.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.answer{min-height:48px;text-align:left;border:1px solid #3a5549;border-radius:9px;background:#0c1714;color:white;padding:11px 13px;font-weight:800;cursor:pointer}.answer:hover{border-color:var(--acid);background:#17271d}.answer:disabled{opacity:.65;cursor:default}.feedback{min-height:22px;margin-top:12px;font-weight:900;font-size:12px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.touch{display:none;justify-content:space-between;align-items:center;padding:10px 14px;background:#0b1416;border-top:1px solid #ffffff12}.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);gap:4px}.pad button{border:1px solid #385044;border-radius:7px;background:#17251e;color:white;font-size:17px;touch-action:none}.pad button[data-dir=up]{grid-column:2}.pad button[data-dir=left]{grid-column:1;grid-row:2}.pad button[data-dir=down]{grid-column:2;grid-row:2}.pad button[data-dir=right]{grid-column:3;grid-row:2}.touch .action-btn{min-width:100px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar .panel:first-child{grid-column:span 2}}
+@media(max-width:620px){header{height:54px;padding:0 12px}.crumb{display:none}main{width:calc(100% - 14px);margin:12px auto}.hero{display:block}.controls-help{text-align:left;margin-top:8px}.sidebar{grid-template-columns:1fr 1fr;gap:8px}.sidebar .panel:first-child{grid-column:span 2}.panel{padding:11px}.touch{display:flex}.answers{grid-template-columns:1fr}.dialog{padding:18px}.header-right{font-size:9px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../"><span>ZUNOX</span> / GAMES</a><span class="crumb">/ French Quest</span><span class="header-right">FRANCORIA · LERNEN DURCH SPIELEN</span></header>
+<main>
+<section class="hero"><div><div class="eyebrow">ADVENTURE · FRENCH TRAINING</div><h1>French Quest: <span style="color:var(--acid)">Francoria</span></h1><p>Rette das Königreich – mit Französisch statt langweiligen Arbeitsblättern.</p></div><div class="controls-help">WASD / Pfeiltasten bewegen · E interagieren<br>Auf Mobilgeräten: Steuerkreuz und Aktion</div></section>
+<div class="layout">
+<section class="game-shell">
+<div class="canvas-wrap"><canvas id="world" width="960" height="600" tabindex="0" aria-label="Spielwelt Francoria"></canvas><div class="location-pill" id="location">AKADEMIE DER SPRACHE</div><div class="toast" id="toast"></div></div>
+<div class="bottom-bar"><small id="hint">Finde Madame Elise und drücke E.</small><button class="action-btn" id="interact">AKTION · E</button></div>
+<div class="touch"><div class="pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><button class="action-btn" id="touch-action">AKTION</button></div>
+</section>
+<aside class="sidebar">
+<section class="panel"><h2>HELDENSTATUS</h2><div class="stats"><div class="stat"><b id="level">1</b><span>LEVEL</span></div><div class="stat"><b id="xp">0</b><span>XP</span></div><div class="stat"><b id="hp">3 / 3</b><span>HERZEN</span></div><div class="stat"><b id="kills">0</b><span>SIEGE</span></div></div><div style="margin-top:12px;display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>LEVEL-FORTSCHRITT</span><span id="xp-label">0 / 100 XP</span></div><div class="bar"><i id="xp-bar"></i></div></section>
+<section class="panel"><h2>AKTUELLE QUEST</h2><div class="quest"><strong id="quest-title">Die Prüfung beginnt</strong><p id="quest-desc">Sprich mit Madame Elise in der Akademie.</p></div></section>
+<section class="panel"><h2>INVENTAR</h2><div class="inventory" id="inventory"><span class="item">🗺️ Alte Karte</span></div></section>
+<section class="panel"><h2>WELTKARTE</h2><div class="map-legend"><span><i class="dot" style="background:#d4b56a"></i> Akademie & Dorf</span><span><i class="dot" style="background:#4b985e"></i> Smaragdwald</span><span><i class="dot" style="background:#8c8ba9"></i> Königsschloss</span><span><i class="dot" style="background:#d85e55"></i> Gegner / Boss</span></div></section>
+<section class="panel"><h2>SPEICHERSTAND</h2><div style="font-size:10px;color:var(--muted)" id="save-status">Automatisches Speichern aktiv.</div><button class="small-btn" id="reset" style="margin-top:10px;width:100%">NEUES SPIEL</button></section>
+</aside>
+</div>
+</main>
+<div class="overlay" id="dialog-overlay"><section class="dialog"><div class="dialog-kicker" id="dialog-kicker">FRANCORIA</div><h2 id="dialog-title">Willkommen</h2><p id="dialog-text"></p><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div><div class="dialog-actions"><button class="small-btn" id="close-dialog">SCHLIESSEN</button></div></section></div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+const TILE=40,W=64,H=24,worldW=W*TILE,worldH=H*TILE;
+const keys=new Set();let last=0,toastTimer=0,dialogOpen=false,challenge=null;
+const saveKey='zunox-french-quest-v1';
+const initial={x:6*TILE,y:10*TILE,stage:0,xp:0,level:1,hp:3,kills:0,items:['🗺️ Alte Karte'],unlocked:0};
+let state=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(saveKey)||'null');if(s&&typeof s.x==='number')return {...initial,...s};}catch(e){}return {...initial};}
+function save(){try{localStorage.setItem(saveKey,JSON.stringify(state));document.getElementById('save-status').textContent='Gespeichert · '+new Date().toLocaleTimeString('de-CH');}catch(e){document.getElementById('save-status').textContent='Speichern nicht verfügbar';}}
+function addItem(name){if(!state.items.includes(name))state.items.push(name);}
+function addXP(n){state.xp+=n;while(state.xp>=100){state.xp-=100;state.level++;state.hp=Math.min(3,state.hp+1);notify('LEVEL UP! Du bist jetzt Level '+state.level+'!');}updateUI();save();}
+function notify(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2100);}
+const player={x:state.x,y:state.y,r:12,speed:190,face:'down'};
+const npcs=[
+ {id:'elise',name:'Madame Elise',x:8*TILE,y:7*TILE,color:'#d8a4d1',talk:'Willkommen an der Akademie! Francoria braucht deine Hilfe. Zeige mir, dass du être und avoir beherrschst.'},
+ {id:'leo',name:'Léo',x:15*TILE,y:12*TILE,color:'#79b8e8',talk:'Hey! Ich begleite dich. Im Dorf wartet ein kleiner Schleim. Besiege ihn mit der richtigen Verbform!'},
+ {id:'merchant',name:'Mira',x:25*TILE,y:8*TILE,color:'#e9bd75',talk:'Ich bin Mira, die Händlerin. Für jede gelöste Aufgabe bekommst du Erfahrung und manchmal Ausrüstung.'}
+];
+const enemies=[
+ {id:'slime',name:'Verb-Schleim',x:22*TILE,y:15*TILE,hp:1,stage:1,color:'#75d58b'},
+ {id:'wolf',name:'Wald-Wächter',x:39*TILE,y:8*TILE,hp:2,stage:2,color:'#d6a65f'},
+ {id:'dragon',name:'Drache der Zeiten',x:56*TILE,y:12*TILE,hp:3,stage:3,color:'#e66d60'}
+];
+const questions=[
+ {v:'être',p:'nous',a:'sommes',wrong:['êtes','sont','suis'],sentence:'Nous ___ prêts pour la mission.'},
+ {v:'avoir',p:'tu',a:'as',wrong:['a','avons','avez'],sentence:'Tu ___ une carte.'},
+ {v:'aller',p:'je',a:'vais',wrong:['va','allons','vas'],sentence:'Je ___ au village.'},
+ {v:'faire',p:'je',a:'fais',wrong:['fait','font','faisons'],sentence:'Je ___ mes devoirs.'},
+ {v:'pouvoir',p:'ils',a:'peuvent',wrong:['peut','pouvons','pouvez'],sentence:'Ils ___ jouer.'},
+ {v:'vouloir',p:'tu',a:'veux',wrong:['veut','voulons','voulez'],sentence:'Tu ___ gagner.'},
+ {v:'devoir',p:'nous',a:'devons',wrong:['doivent','dois','devez'],sentence:'Nous ___ aider le roi.'},
+ {v:'savoir',p:'elle',a:'sait',wrong:['sais','savons','savez'],sentence:'Elle ___ la réponse.'},
+ {v:'parler',p:'nous',a:'parlons',wrong:['parlez','parle','parlent'],sentence:'Nous ___ français.'},
+ {v:'jouer',p:'vous',a:'jouez',wrong:['jouons','jouent','joue'],sentence:'Vous ___ ensemble.'},
+ {v:'aimer',p:'ils',a:'aiment',wrong:['aime','aimes','aimons'],sentence:'Ils ___ les dragons.'},
+ {v:'regarder',p:'je',a:'regarde',wrong:['regardes','regardons','regardez'],sentence:'Je ___ la carte.'},
+ {v:'vendre',p:'elle',a:'vend',wrong:['vends','vendez','vendent'],sentence:'Elle ___ des potions.'},
+ {v:'être',p:'vous',a:'êtes',wrong:['sommes','sont','êtes'],sentence:'Vous ___ courageux.'},
+ {v:'avoir',p:'ils',a:'ont',wrong:['a','as','avons'],sentence:'Ils ___ trois clés.'},
+ {v:'faire',p:'vous',a:'faites',wrong:['font','faisons','fait'],sentence:'Vous ___ une bonne équipe.'}
+];
+const stageQuest=[
+ ['Die Prüfung beginnt','Sprich mit Madame Elise und bestehe die Prüfung über être und avoir.'],
+ ['Das Dorf in Gefahr','Besiege den Verb-Schleim südlich des Dorfes.'],
+ ['Der Smaragdwald','Besiege den Wald-Wächter mit zwei richtigen Verbformen.'],
+ ['Das Schloss der Zeiten','Finde den Drachen und meistere die letzte Prüfung.'],
+ ['Francoria gerettet!','Du hast das Königreich gerettet. Spiele weiter und sammle XP!']
+];
+let qIndex=0;
+function updateUI(){
+ document.getElementById('level').textContent=state.level;document.getElementById('xp').textContent=state.xp;document.getElementById('hp').textContent=state.hp+' / 3';document.getElementById('kills').textContent=state.kills;
+ document.getElementById('xp-label').textContent=state.xp+' / 100 XP';document.getElementById('xp-bar').style.width=state.xp+'%';
+ document.getElementById('quest-title').textContent=stageQuest[Math.min(state.stage,4)][0];document.getElementById('quest-desc').textContent=stageQuest[Math.min(state.stage,4)][1];
+ document.getElementById('inventory').innerHTML=state.items.map(x=>'<span class="item">'+escapeHTML(x)+'</span>').join('');
+ document.getElementById('location').textContent=player.x<18*TILE?'AKADEMIE DER SPRACHE':player.x<31*TILE?'DORF FRANCORIA':player.x<47*TILE?'SMARAGDWALD':'KÖNIGSSCHLOSS';
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function openDialog(kicker,title,text,opts=[]){dialogOpen=true;document.getElementById('dialog-kicker').textContent=kicker;document.getElementById('dialog-title').textContent=title;document.getElementById('dialog-text').textContent=text;document.getElementById('feedback').textContent='';const box=document.getElementById('answers');box.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.className='answer';b.textContent=o.label;b.addEventListener('click',()=>o.action(b));box.appendChild(b);});document.getElementById('dialog-overlay').classList.add('open');}
+function closeDialog(){dialogOpen=false;document.getElementById('dialog-overlay').classList.remove('open');challenge=null;canvas.focus();}
+document.getElementById('close-dialog').addEventListener('click',closeDialog);
+function startChallenge(enemy){
+ const pool=enemy.id==='dragon'?questions.slice(7):enemy.id==='wolf'?questions.slice(4,13):questions.slice(0,9);
+ const q=pool[Math.floor(Math.random()*pool.length)],opts=[q.a,...q.wrong].sort(()=>Math.random()-.5);
+ challenge={q,enemy};
+ openDialog('VERB-DUELL · '+enemy.name,'Welche Form ist richtig?',q.sentence+'  ('+q.v+' · '+q.p+')',opts.map(a=>({label:a,action:b=>answer(a,b)})));
+}
+function answer(value,button){
+ const q=challenge.q,enemy=challenge.enemy;
+ if(value!==q.a){document.getElementById('feedback').textContent='Noch nicht! Tipp: '+q.p+' + '+q.v+'. Versuch es erneut.';document.getElementById('feedback').style.color='#ffb47b';return;}
+ document.getElementById('feedback').textContent='Richtig! '+q.p+' '+q.v+' → '+q.a+' · +25 XP';document.getElementById('feedback').style.color='var(--acid)';
+ addXP(25);enemy.hp--;if(enemy.hp<=0){enemy.dead=true;state.kills++;addItem(enemy.id==='dragon'?'👑 Königskrone':enemy.id==='wolf'?'💚 Waldkristall':'🧪 Schleim-Elixier');}
+ save();setTimeout(()=>{if(enemy.hp<=0){closeDialog();progressAfterWin(enemy);notify(enemy.name+' besiegt!');}else{startChallenge(enemy);}},700);
+}
+function progressAfterWin(enemy){
+ if(enemy.id==='slime'&&state.stage<2){state.stage=2;state.unlocked=1;notify('Der Smaragdwald ist offen!');}
+ if(enemy.id==='wolf'&&state.stage<3){state.stage=3;state.unlocked=2;notify('Das Königsschloss ist offen!');}
+ if(enemy.id==='dragon'){state.stage=4;notify('FRANCORIA IST GERETTET!');}
+ updateUI();save();
+}
+function interact(){
+ if(dialogOpen)return;
+ let nearest=null,dist=Infinity;
+ for(const n of npcs){const d=Math.hypot(player.x-n.x,player.y-n.y);if(d<62&&d<dist){nearest=n;dist=d;}}
+ for(const e of enemies){if(!e.dead){const d=Math.hypot(player.x-e.x,player.y-e.y);if(d<68&&d<dist){nearest=e;dist=d;}}}
+ if(nearest&&nearest.id==='elise'){
+  if(state.stage===0){openDialog('AKADEMIE · MADAME ELISE','Die erste Prüfung','Wähle die korrekte Form: «Je ___ étudiant.» (être)',[
+   {label:'suis',action:()=>{state.stage=1;addXP(20);addItem('📘 Verb-Foliant');updateUI();save();openDialog('PRÜFUNG BESTANDEN','Sehr gut!','Du hast die Akademieprüfung bestanden. Sprich jetzt mit Léo und gehe dann ins Dorf.',[{label:'Los geht’s!',action:closeDialog}]);}},
+   {label:'es',action:()=>{document.getElementById('feedback').textContent='Fast! Bei je lautet être: suis.';document.getElementById('feedback').style.color='#ffb47b';}},
+   {label:'est',action:()=>{document.getElementById('feedback').textContent='Fast! Bei je lautet être: suis.';document.getElementById('feedback').style.color='#ffb47b';}},
+   {label:'sommes',action:()=>{document.getElementById('feedback').textContent='Fast! Bei je lautet être: suis.';document.getElementById('feedback').style.color='#ffb47b';}}
+  ]);}else openDialog('AKADEMIE','Madame Elise',nearest.talk,[{label:'Danke!',action:closeDialog}]);
+ }else if(nearest&&nearest.id==='leo'){openDialog('BEGLEITER · LÉO','Ein Abenteuer wartet',nearest.talk,[{label:'Auf geht’s!',action:closeDialog}]);}
+ else if(nearest&&nearest.id==='merchant'){openDialog('DORF · MIRA','Kleine Händlerin',nearest.talk,[{label:'Bis später',action:closeDialog}]);}
+ else if(nearest&&nearest.id&&enemies.some(e=>e.id===nearest.id)){if(state.stage===0||state.stage===1){openDialog('QUEST GESPERRT','Erst die Akademieprüfung!','Sprich zuerst mit Madame Elise und Léo.',[{label:'Okay',action:closeDialog}]);}else startChallenge(nearest);}
+ else{notify('Hier gibt es gerade nichts. Suche eine Figur oder einen Gegner in deiner Nähe.');}
+}
+document.getElementById('interact').addEventListener('click',interact);document.getElementById('touch-action').addEventListener('click',interact);
+function tileAt(tx,ty){if(tx<0||ty<0||tx>=W||ty>=H)return 'wall';if(ty===0||ty===H-1)return 'wall';if(tx<18)return (ty>8&&ty<15)?'path':'grass';if(tx<31)return (ty>9&&ty<15)?'path':'village';if(tx<47)return 'forest';return 'castle';}
+function blocked(x,y){const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE),t=tileAt(tx,ty);if(t==='wall')return true;if(tx>=30&&tx<32&&state.unlocked<1)return true;if(tx>=46&&tx<48&&state.unlocked<2)return true;return false;}
+function drawTile(tx,ty){const t=tileAt(tx,ty),x=tx*TILE,y=ty*TILE;let base=t==='grass'?'#427c4b':t==='path'?'#b69b68':t==='village'?'#7b8951':t==='forest'?'#285c3c':t==='castle'?'#4b5267':'#172a29';ctx.fillStyle=base;ctx.fillRect(x,y,TILE,TILE);if(t==='grass'||t==='village'){ctx.fillStyle='#ffffff0b';ctx.fillRect(x+((tx*17+ty*7)%31),y+((tx*9+ty*13)%29),3,3);}if(t==='path'){ctx.fillStyle='#8d7653';ctx.fillRect(x+8,y+12,5,3);ctx.fillRect(x+27,y+28,4,3);}if(t==='forest'&&((tx*7+ty*11)%4===0))tree(x+20,y+21);if(t==='castle'&&((tx+ty)%6===0)){ctx.fillStyle='#737b91';ctx.fillRect(x+6,y+8,28,25);}}
+function tree(x,y){ctx.fillStyle='#563d2c';ctx.fillRect(x-3,y+6,7,15);ctx.fillStyle='#17472e';ctx.beginPath();ctx.arc(x,y,16,0,Math.PI*2);ctx.fill();ctx.fillStyle='#2f7546';ctx.beginPath();ctx.arc(x-5,y-6,9,0,Math.PI*2);ctx.fill();}
+function building(x,y,w,h,roof,label){ctx.fillStyle='#0005';ctx.fillRect(x+5,y+h-2,w,h/4);ctx.fillStyle='#c8b58b';ctx.fillRect(x,y,w,h);ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(x-7,y+5);ctx.lineTo(x+w/2,y-h*.45);ctx.lineTo(x+w+7,y+5);ctx.closePath();ctx.fill();ctx.fillStyle='#503b2e';ctx.fillRect(x+w*.42,y+h*.48,w*.18,h*.52);ctx.fillStyle='#f6e4ae';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(label,x+w/2,y+h+14);}
+function character(x,y,color,label,playerChar=false){ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y+12,12,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.fillRect(x-8,y-7,16,19);ctx.fillStyle='#f1c6a4';ctx.fillRect(x-7,y-17,14,13);ctx.fillStyle='#3b2d2a';ctx.fillRect(x-7,y-19,14,5);ctx.fillStyle='#17222b';ctx.fillRect(x-5,y-12,3,2);ctx.fillRect(x+3,y-12,3,2);if(playerChar){ctx.fillStyle='#e5e9ed';ctx.fillRect(x-9,y+10,7,5);ctx.fillRect(x+2,y+10,7,5);}ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(label,x,y-25);}
+function draw(){const camX=Math.max(0,Math.min(worldW-canvas.width,player.x-canvas.width/2)),camY=Math.max(0,Math.min(worldH-canvas.height,player.y-canvas.height/2));ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();ctx.translate(-camX,-camY);
+ const x0=Math.max(0,Math.floor(camX/TILE)),x1=Math.min(W,Math.ceil((camX+canvas.width)/TILE)),y0=Math.max(0,Math.floor(camY/TILE)),y1=Math.min(H,Math.ceil((camY+canvas.height)/TILE));
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)drawTile(x,y);
+ building(4*TILE,4*TILE,5*TILE,3*TILE,'#7d5363','AKADEMIE');building(20*TILE,4*TILE,4*TILE,3*TILE,'#9b6449','AUBERGE');building(50*TILE,4*TILE,7*TILE,5*TILE,'#6f718f','SCHLOSS');
+ ctx.fillStyle='#e7d6a3';ctx.fillRect(30*TILE,0,2*TILE,10*TILE);ctx.fillRect(46*TILE,0,2*TILE,10*TILE);
+ if(state.unlocked<1){ctx.fillStyle='#f4d17a';ctx.font='bold 13px system-ui';ctx.fillText('WALD GESPERRT',30*TILE,11*TILE);}if(state.unlocked<2){ctx.fillStyle='#f4d17a';ctx.fillText('SCHLOSS GESPERRT',46*TILE,11*TILE);}
+ for(const n of npcs)character(n.x,n.y,n.color,n.name);
+ for(const e of enemies)if(!e.dead)character(e.x,e.y,e.color,e.name);
+ character(player.x,player.y,'#8fd8d0','DU',true);
+ ctx.restore();
+}
+function tick(ts){const dt=Math.min(.035,(ts-last)/1000||0);last=ts;if(!dialogOpen){let dx=0,dy=0;if(keys.has('ArrowLeft')||keys.has('a'))dx--;if(keys.has('ArrowRight')||keys.has('d'))dx++;if(keys.has('ArrowUp')||keys.has('w'))dy--;if(keys.has('ArrowDown')||keys.has('s'))dy++;if(dx||dy){const l=Math.hypot(dx,dy);dx/=l;dy/=l;player.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');const nx=player.x+dx*player.speed*dt,ny=player.y+dy*player.speed*dt;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;state.x=player.x;state.y=player.y;}}
+ draw();requestAnimationFrame(tick);}
+window.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();if(k==='e'||k==='Enter'){interact();return;}keys.add(k);});
+window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>keys.clear());
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir,k={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}[d];b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);b.setPointerCapture(e.pointerId);});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)));});
+document.getElementById('reset').addEventListener('click',()=>{if(!confirm('Spielstand wirklich zurücksetzen?'))return;localStorage.removeItem(saveKey);state={...initial,items:[...initial.items]};player.x=state.x;player.y=state.y;state.stage=0;state.unlocked=0;state.kills=0;state.hp=3;enemies.forEach(e=>{e.dead=false;e.hp=e.id==='dragon'?3:e.id==='wolf'?2:1;});updateUI();save();notify('Neues Abenteuer gestartet!');});
+player.x=state.x;player.y=state.y;enemies.forEach(e=>{if(e.id==='slime'&&state.kills>=1)e.dead=true;if(e.id==='wolf'&&state.kills>=2)e.dead=true;if(e.id==='dragon'&&state.stage>=4)e.dead=true;});
+updateUI();save();requestAnimationFrame(tick);
+})();
+</script>
+</body></html>

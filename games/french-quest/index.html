@@ -41,7 +41,7 @@ main{width:min(1400px,calc(100% - 28px));margin:18px auto 35px}.hero{display:fle
 'use strict';
 const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
 const TILE=40,W=64,H=24,worldW=W*TILE,worldH=H*TILE;
-const keys=new Set();let last=0,toastTimer=0,dialogOpen=false,challenge=null;
+const keys=new Set();let last=0,toastTimer=0,dialogOpen=false,challenge=null,saveClock=0;
 const saveKey='zunox-french-quest-v1';
 const initial={x:6*TILE,y:10*TILE,stage:0,xp:0,level:1,hp:3,kills:0,items:['🗺️ Alte Karte'],unlocked:0};
 let state=load();
@@ -118,7 +118,7 @@ const extraQuestions=[
 ];
 questions.push(...extraQuestions);
 const stageQuest=[
- ['Die Prüfung der Akademie','Bestehe eine Prüfung mit 5 Aufgaben zu être, avoir und Satzbau.'],
+ ['Die Prüfung der Akademie','Bestehe die 5-teilige Prüfung zu être und avoir, bevor du das Dorf betrittst.'],
  ['Das Dorf in Gefahr','Besiege den Verb-Schleim: 5 Aufgaben, auch regelmässige Verben.'],
  ['Der Smaragdwald','Der Wald-Wächter stellt 8 schwierigere Fragen zu allen Zielverben.'],
  ['Das Schloss der Zeiten','Meistere 12 gemischte Aufgaben, Übersetzungen und Grammatik.'],
@@ -175,6 +175,14 @@ function answer(value,button){
  document.getElementById('feedback').textContent='Richtig! '+q.a+' · '+challenge.correct+'/'+challenge.questions.length+' richtig';
  document.getElementById('feedback').style.color='var(--acid)';
  if(challenge.index<challenge.questions.length){setTimeout(askChallengeQuestion,550);return;}
+ if(enemy.id==='academy'){
+  const perfect=challenge.wrong===0;
+  const earned=challenge.correct*10+(perfect?25:0);
+  const summary='Akademieprüfung bestanden!\\nRichtige Antworten: '+challenge.correct+'/'+challenge.questions.length+'\\nFehler: '+challenge.wrong+'\\n'+(perfect?'Perfekt – 25 Bonus-XP!':'Gute Arbeit! Weiter üben lohnt sich.')+'\\nBelohnung: '+earned+' XP.';
+  state.stage=1;addItem('📘 Verb-Foliant');addXP(earned);save();
+  setTimeout(()=>{closeDialog();updateUI();openDialog('AKADEMIE BESTANDEN','Du bist bereit für Francoria!',summary,[{label:'Ab ins Abenteuer!',action:closeDialog}]);},550);
+  return;
+ }
  const perfect=challenge.wrong===0;
  const earned=challenge.correct*8+(perfect?25:0);
  addXP(earned);
@@ -198,18 +206,21 @@ function progressAfterWin(enemy){
  if(enemy.id==='dragon'){state.stage=4;notify('FRANCORIA IST GERETTET!');}
  updateUI();save();
 }
+function startAcademyExam(){
+ const pool=questions.filter(q=>(q.v==='être'||q.v==='avoir')&&q.difficulty<=2);
+ const chosen=[];
+ while(chosen.length<5){const q=pool[Math.floor(Math.random()*pool.length)];if(!chosen.includes(q))chosen.push(q);}
+ challenge={enemy:{id:'academy',name:'Akademie-Prüfung'},questions:chosen,index:0,correct:0,wrong:0};
+ askChallengeQuestion();
+}
 function interact(){
  if(dialogOpen)return;
  let nearest=null,dist=Infinity;
  for(const n of npcs){const d=Math.hypot(player.x-n.x,player.y-n.y);if(d<62&&d<dist){nearest=n;dist=d;}}
  for(const e of enemies){if(!e.dead){const d=Math.hypot(player.x-e.x,player.y-e.y);if(d<68&&d<dist){nearest=e;dist=d;}}}
  if(nearest&&nearest.id==='elise'){
-  if(state.stage===0){openDialog('AKADEMIE · MADAME ELISE','Die erste Prüfung','Akademie-Test: Wähle die korrekte Form von être: «Je ___ étudiant.» Zusätzlich warten danach fünf Fragen im ersten Duell.',[
-   {label:'suis',action:()=>{state.stage=1;addXP(20);addItem('📘 Verb-Foliant');updateUI();save();openDialog('PRÜFUNG BESTANDEN','Sehr gut!','Du hast die Akademieprüfung bestanden. Sprich jetzt mit Léo und gehe dann ins Dorf.',[{label:'Los geht’s!',action:closeDialog}]);}},
-   {label:'es',action:()=>{document.getElementById('feedback').textContent='Fast! Bei je lautet être: suis.';document.getElementById('feedback').style.color='#ffb47b';}},
-   {label:'est',action:()=>{document.getElementById('feedback').textContent='Fast! Bei je lautet être: suis.';document.getElementById('feedback').style.color='#ffb47b';}},
-   {label:'sommes',action:()=>{document.getElementById('feedback').textContent='Fast! Bei je lautet être: suis.';document.getElementById('feedback').style.color='#ffb47b';}}
-  ]);}else openDialog('AKADEMIE','Madame Elise',nearest.talk,[{label:'Danke!',action:closeDialog}]);
+  if(state.stage===0)startAcademyExam();
+  else openDialog('AKADEMIE','Madame Elise','Du hast die Grundlagen bestanden. Übe weiter und hilf Francoria!',[{label:'Danke!',action:closeDialog}]);
  }else if(nearest&&nearest.id==='leo'){openDialog('BEGLEITER · LÉO','Ein Abenteuer wartet',nearest.talk,[{label:'Auf geht’s!',action:closeDialog}]);}
  else if(nearest&&nearest.id==='merchant'){openDialog('DORF · MIRA','Kleine Händlerin',nearest.talk,[{label:'Bis später',action:closeDialog}]);}
  else if(nearest&&nearest.id&&enemies.some(e=>e.id===nearest.id)){if(state.stage===0){openDialog('QUEST GESPERRT','Erst die Akademieprüfung!','Sprich zuerst mit Madame Elise und Léo.',[{label:'Okay',action:closeDialog}]);}else startChallenge(nearest);}
@@ -233,7 +244,7 @@ function draw(){const camX=Math.max(0,Math.min(worldW-canvas.width,player.x-canv
  character(player.x,player.y,'#8fd8d0','DU',true);
  ctx.restore();
 }
-function tick(ts){const dt=Math.min(.035,(ts-last)/1000||0);last=ts;if(!dialogOpen){let dx=0,dy=0;if(keys.has('ArrowLeft')||keys.has('a'))dx--;if(keys.has('ArrowRight')||keys.has('d'))dx++;if(keys.has('ArrowUp')||keys.has('w'))dy--;if(keys.has('ArrowDown')||keys.has('s'))dy++;if(dx||dy){const l=Math.hypot(dx,dy);dx/=l;dy/=l;player.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');const nx=player.x+dx*player.speed*dt,ny=player.y+dy*player.speed*dt;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;state.x=player.x;state.y=player.y;}}
+function tick(ts){const dt=Math.min(.035,(ts-last)/1000||0);last=ts;saveClock+=dt;if(saveClock>=2){saveClock=0;save();}if(!dialogOpen){let dx=0,dy=0;if(keys.has('ArrowLeft')||keys.has('a'))dx--;if(keys.has('ArrowRight')||keys.has('d'))dx++;if(keys.has('ArrowUp')||keys.has('w'))dy--;if(keys.has('ArrowDown')||keys.has('s'))dy++;if(dx||dy){const l=Math.hypot(dx,dy);dx/=l;dy/=l;player.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');const nx=player.x+dx*player.speed*dt,ny=player.y+dy*player.speed*dt;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;state.x=player.x;state.y=player.y;}}
  draw();requestAnimationFrame(tick);}
 window.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();if(k==='e'||k==='Enter'){interact();return;}keys.add(k);});
 window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>keys.clear());

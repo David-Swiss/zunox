@@ -73,7 +73,10 @@ function bootEngine(mode='lite'){
   if(engine){try{engine.terminate();}catch{}}
   engineReady=false;
   engine=new Worker('./engine-worker.js?v=20261215e&mode='+mode);
+  let fallbackStarted=false;
   const fallback=(reason)=>{
+   if(fallbackStarted)return;
+   fallbackStarted=true;
    if(engineFallbackTimer){clearTimeout(engineFallbackTimer);engineFallbackTimer=null;}
    try{engine.terminate();}catch{}
    if(mode==='full'){$('engine-state').textContent='Wechsle auf Lite …';setStatus('Stockfish Full nicht verfügbar. Starte Lite.');bootEngine('lite');}
@@ -92,11 +95,11 @@ function bootEngine(mode='lite'){
     readyResolve(true);
    }
    if(pendingSearch){
-    const cp=line.match(/score cp (-?\\d+)/),mate=line.match(/score mate (-?\\d+)/),pv=line.match(/\\spv (.+)$/);
+    const cp=line.match(/score cp (-?\d+)/),mate=line.match(/score mate (-?\d+)/),pv=line.match(/\spv (.+)$/);
     if(cp)pendingSearch.score=Number(cp[1])/100;
     if(mate)pendingSearch.mate=Number(mate[1]);
     if(pv)pendingSearch.pv=pv[1];
-    if(line.startsWith('bestmove ')){const m=line.match(/^bestmove\\s+(\\S+)/);const result={move:m&&m[1]!=='(none)'?m[1]:null,score:pendingSearch.score,mate:pendingSearch.mate,pv:pendingSearch.pv};const done=pendingSearch.resolve;pendingSearch=null;done(result);}
+    if(line.startsWith('bestmove ')){const m=line.match(/^bestmove\s+(\S+)/);const result={move:m&&m[1]!=='(none)'?m[1]:null,score:pendingSearch.score,mate:pendingSearch.mate,pv:pendingSearch.pv};const done=pendingSearch.resolve;pendingSearch=null;done(result);}
    }
   };
   engine.onerror=e=>fallback('Worker-Fehler: '+(e.message||'unbekannt')+' '+(e.filename||'')+':'+(e.lineno||''));

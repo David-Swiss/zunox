@@ -70,9 +70,10 @@ let engineFallbackTimer=null;
 function bootEngine(mode='full'){
  try{
   if(engineFallbackTimer){clearTimeout(engineFallbackTimer);engineFallbackTimer=null;}
-  engine=new Worker('./engine-worker.js?mode='+mode);
+  engine=new Worker('./engine-worker.js?v=20261215b&mode='+mode);
   engine.onmessage=e=>{
    const line=String(e.data||'').trim();
+   if(line.startsWith('zunox-engine-load-error')){if(mode==='full'){try{engine.terminate();}catch{}$('engine-state').textContent='Wechsle auf kompatible Engine …';setStatus('Stockfish Full konnte nicht geladen werden. Lite wird gestartet.');bootEngine('lite');}else{$('engine-state').textContent='Engine-Ladefehler';setStatus(line);readyResolve(false);}return;}
    if(line==='uciok'){if(engineFallbackTimer){clearTimeout(engineFallbackTimer);engineFallbackTimer=null;}engine.postMessage('setoption name Hash value 64');engine.postMessage('isready');}
    else if(line==='readyok'){engineReady=true;$('engine-state').textContent=mode==='lite'?'Stockfish Lite bereit (Fallback)':'Stockfish Vollversion bereit';readyResolve(true);}
    if(pendingSearch){
@@ -85,7 +86,7 @@ function bootEngine(mode='full'){
   };
   engine.onerror=()=>{if(mode==='full'){try{engine.terminate();}catch{}$('engine-state').textContent='Wechsle auf kompatible Engine …';setStatus('Die Vollversion konnte nicht gestartet werden. Die kleinere Engine wird als Fallback geladen.');bootEngine('lite');}else{$('engine-state').textContent='Engine konnte nicht geladen werden';setStatus('Auch die kompatible Engine konnte nicht geladen werden. Prüfe die Internetverbindung.');readyResolve(false);}};
   $('engine-state').textContent=mode==='full'?'Stockfish Vollversion lädt …':'Stockfish Kompatibilitätsmodus lädt …';engine.postMessage('uci');
-  if(mode==='full')engineFallbackTimer=setTimeout(()=>{if(!engineReady){try{engine.terminate();}catch{}$('engine-state').textContent='Vollversion dauert zu lange – Fallback …';bootEngine('lite');}},60000);
+  engineFallbackTimer=setTimeout(()=>{if(!engineReady){try{engine.terminate();}catch{}if(mode==='full'){$('engine-state').textContent='Vollversion dauert zu lange – Fallback …';setStatus('Die grosse Engine braucht zu lange. Die kleinere Engine wird gestartet, damit du spielen kannst.');bootEngine('lite');}else{$('engine-state').textContent='Engine-Timeout';setStatus('Stockfish konnte nicht initialisiert werden. Bitte Seite neu laden oder Netzwerk prüfen.');readyResolve(false);}}},mode==='full'?25000:20000);
  }catch(e){$('engine-state').textContent='Engine nicht verfügbar';readyResolve(false);}
 }
 function uciFor(move){return move.from+move.to+(move.promotion||'');}

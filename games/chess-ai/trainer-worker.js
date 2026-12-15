@@ -1,6 +1,6 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
-const BUILD='2026-12-15-fixed-opponent-ab3';
+const BUILD='2026-12-15-fixed-opponent-ab3-mc1';
 let stopped=true, paused=false, stats=null;
 const settings={moveDelay:260,maxPlies:100};
 const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.08, SEARCH_WIDTH=12, OPPONENT_DEPTH=3, OPPONENT_NODE_LIMIT=5000;
@@ -161,17 +161,17 @@ async function loop(){
   while(!stopped){
     if(paused){await wait(200);continue;}
     try{
-      const game=new Chess();let plies=0;
+      const game=new Chess();let plies=0;const trainingStates=[];
       while(!game.isGameOver()&&plies<settings.maxPlies&&!stopped){
         if(paused){await wait(200);continue;}
         const isAI=game.turn()==='w';
         const before=isAI?encode(game):null;
+        if(isAI)trainingStates.push(before);
         const move=isAI?chooseMoveAI(game,stats.brain):chooseStrongOpponent(game);
         if(!move)break;
         const played=game.move({from:move.from,to:move.to,promotion:move.promotion||'q'});
         plies++;
         const reward=terminalReward(game);
-        if(isAI){const nextValue=reward===null?GAMMA*value(game,stats.brain):reward;learn(before,nextValue,stats.brain);}
         postMessage({type:'move',fen:game.fen(),from:played.from,to:played.to,san:played.san,turn:game.turn(),plies,engine:isAI?'A':'B'});
         if(plies%8===0)postMessage({type:'checkpoint',brain:stats.brain});
         await wait(settings.moveDelay);
@@ -179,6 +179,8 @@ async function loop(){
       if(stopped)break;
       const reward=terminalReward(game);
       const outcome=reward===null?'draw':reward>0?'win':reward<0?'loss':'draw';
+      const finalTarget=reward===null?0:reward;
+      for(let i=0;i<trainingStates.length;i++)learn(trainingStates[i],finalTarget*Math.pow(GAMMA,trainingStates.length-1-i),stats.brain);
       stats.games++;
       stats[outcome==='win'?'wins':outcome==='loss'?'losses':'draws']++;
       postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},brain:stats.brain,fen:game.fen(),plies,summary:'[PARTIE '+stats.games+'] Engine A '+outcome.toUpperCase()+' gegen Alpha-Beta · '+plies+' Halbzüge · KI-Gewichte aktualisiert.'});

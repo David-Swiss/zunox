@@ -1,26 +1,117 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
-let stopped=true,paused=false,stats=null,settings={moveDelay:260,maxPlies:100,depth:1};
-const defaults={material:100,center:18,mobility:8,king:14};
-const values={p:100,n:320,b:335,r:500,q:900,k:0};
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function evaluate(chess,w,side){let score=0;const board=chess.board();let mobility=0,center=0,kingSafety=0;
-for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(!p)continue;const sign=p.color==='w'?1:-1;score+=sign*(values[p.type]||0)*w.material/100;
-const dist=Math.abs(3.5-r)+Math.abs(3.5-c);if(p.type!=='k')center+=sign*(7-dist)*2;
-if(p.type==='k'&&(r===0||r===7))kingSafety+=sign*2;}
-const turn=chess.turn();mobility=chess.moves().length*(turn==='w'?1:-1);
-score+=center*w.center/18+mobility*w.mobility/8+kingSafety*w.king/14;
-return side==='w'?score:-score;}
-function minimax(chess,depth,alpha,beta,side,w){if(chess.isCheckmate())return -100000-depth;if(chess.isDraw()||chess.isStalemate()||chess.isThreefoldRepetition())return 0;if(depth===0)return evaluate(chess,w,side);
-const moves=chess.moves({verbose:true});if(!moves.length)return evaluate(chess,w,side);
-let best=-Infinity;for(const m of moves){chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});const val=-minimax(chess,depth-1,-beta,-alpha,side==='w'?'b':'w',w);chess.undo();if(val>best)best=val;if(val>alpha)alpha=val;if(alpha>=beta)break;}return best;}
-function choose(chess,w,depth,noise=0){const side=chess.turn(),moves=chess.moves({verbose:true});let best=-Infinity,choices=[];for(const m of moves){chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});let score=-minimax(chess,depth-1,-Infinity,Infinity,side==='w'?'b':'w',w);chess.undo();score+=(Math.random()-.5)*noise;if(score>best){best=score;choices=[m];}else if(score===best)choices.push(m);}return choices[Math.floor(Math.random()*choices.length)]||moves[Math.floor(Math.random()*moves.length)];}
-function randomOpening(chess){const n=2+Math.floor(Math.random()*9);for(let i=0;i<n&&!chess.isGameOver();i++){const moves=chess.moves({verbose:true});if(!moves.length)break;const m=moves[Math.floor(Math.random()*moves.length)];chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});}}
-function updateWeights(w,result){const rate=.025;const direction=result==='win'?1:result==='loss'?-1:0;w.material=clamp(w.material+direction*rate,85,115);w.center=clamp(w.center+direction*(Math.random()-.35)*rate*3,8,35);w.mobility=clamp(w.mobility+direction*(Math.random()-.35)*rate*2,3,18);w.king=clamp(w.king+direction*(Math.random()-.35)*rate*2,5,25);return w;}
+
+let stopped=true, paused=false, stats=null;
+const settings={moveDelay:260,maxPlies:100};
+const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.18;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function loop(){postMessage({type:'ready',message:'Selbst entwickelte Engine gestartet.'});while(!stopped){if(paused){await wait(200);continue;}try{const game=new Chess();randomOpening(game);let plies=0;while(!game.isGameOver()&&plies<settings.maxPlies&&!stopped&&!paused){const learner=game.turn()==='w';const move=choose(game,learner?stats.weights:defaults,settings.depth,learner?6:65);if(!move)break;const played=game.move({from:move.from,to:move.to,promotion:move.promotion||'q'});plies++;postMessage({type:'move',fen:game.fen(),from:played.from,to:played.to,san:played.san,turn:game.turn(),plies});await wait(settings.moveDelay);}if(stopped)break;if(paused)continue;
-let outcome=game.isDraw()||!game.isGameOver()?'draw':game.turn()==='w'?'loss':'win';
-stats.games++;stats[outcome==='win'?'wins':outcome==='loss'?'losses':'draws']++;stats.weights=updateWeights(stats.weights,outcome);
-postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},weights:stats.weights,fen:game.fen(),summary:'[PARTIE '+stats.games+'] '+outcome.toUpperCase()+' · '+plies+' Halbzüge · Parameter angepasst.'});
-await wait(10);
-}catch(e){postMessage({type:'error',message:e.message});paused=true;}}}
-onmessage=e=>{const d=e.data;if(d.type==='start'){settings={...settings,...(d.settings||{})};stats=d.stats||{games:0,wins:0,draws:0,losses:0,weights:{...defaults}};stats.weights={...defaults,...stats.weights};stopped=false;paused=false;loop();}else if(d.type==='pause')paused=true;else if(d.type==='resume')paused=false;else if(d.type==='stop')stopped=true;};
+
+function newBrain(){
+  const scale=Math.sqrt(2/(INPUTS+HIDDEN));
+  return {
+    w1:Array.from({length:INPUTS*HIDDEN},()=>((Math.random()*2)-1)*scale),
+    b1:Array(HIDDEN).fill(0),
+    w2:Array.from({length:HIDDEN},()=>((Math.random()*2)-1)*0.08),
+    b2:0
+  };
+}
+function normalizeBrain(raw){
+  if(!raw||!Array.isArray(raw.w1)||raw.w1.length!==INPUTS*HIDDEN||!Array.isArray(raw.b1)||raw.b1.length!==HIDDEN||!Array.isArray(raw.w2)||raw.w2.length!==HIDDEN)return newBrain();
+  return {w1:raw.w1,b1:raw.b1,w2:raw.w2,b2:Number(raw.b2)||0};
+}
+function encode(chess){
+  const x=new Array(INPUTS).fill(0), board=chess.board();
+  const types={p:0,n:1,b:2,r:3,q:4,k:5};
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=board[r][c];if(!p)continue;
+    const plane=types[p.type]+(p.color==='b'?6:0);
+    x[plane*64+r*8+c]=1;
+  }
+  x[768]=chess.turn()==='w'?1:-1;
+  const rights=chess.fen().split(' ')[2];
+  x[769]=rights.includes('K')?1:0;x[770]=rights.includes('Q')?1:0;
+  x[771]=rights.includes('k')?1:0;x[772]=rights.includes('q')?1:0;
+  return x;
+}
+function forward(x,brain){
+  const h=new Array(HIDDEN);
+  for(let j=0;j<HIDDEN;j++){
+    let z=brain.b1[j],base=j;
+    for(let i=0;i<INPUTS;i++)z+=x[i]*brain.w1[i*HIDDEN+base];
+    h[j]=Math.tanh(z);
+  }
+  let y=brain.b2;
+  for(let j=0;j<HIDDEN;j++)y+=h[j]*brain.w2[j];
+  return {value:Math.tanh(y),h};
+}
+function value(chess,brain){return forward(encode(chess),brain).value;}
+function learn(x,target,brain){
+  const {value:pred,h}=forward(x,brain);
+  const delta=clamp(target-pred,-1,1)*(1-pred*pred);
+  const oldW2=brain.w2.slice();
+  for(let j=0;j<HIDDEN;j++){
+    const dh=delta*oldW2[j]*(1-h[j]*h[j]);
+    brain.w2[j]=clamp(brain.w2[j]+LR*delta*h[j],-2,2);
+    brain.b1[j]=clamp(brain.b1[j]+LR*dh,-2,2);
+    if(dh!==0){const off=j;for(let i=0;i<INPUTS;i++)brain.w1[i*HIDDEN+off]=clamp(brain.w1[i*HIDDEN+off]+LR*dh*x[i],-1,1);}
+  }
+  brain.b2=clamp(brain.b2+LR*delta,-2,2);
+}
+function chooseMove(chess,brain){
+  const moves=chess.moves({verbose:true});if(!moves.length)return null;
+  if(Math.random()<EXPLORATION)return moves[Math.floor(Math.random()*moves.length)];
+  const white=chess.turn()==='w';let best=white?-Infinity:Infinity,choices=[];
+  for(const m of moves){
+    chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
+    const score=value(chess,brain);
+    chess.undo();
+    if((white&&score>best)||(!white&&score<best)){best=score;choices=[m];}
+    else if(Math.abs(score-best)<1e-8)choices.push(m);
+  }
+  return choices[Math.floor(Math.random()*choices.length)]||moves[0];
+}
+function terminalReward(game){
+  if(!game.isGameOver())return null;
+  if(game.isDraw())return 0;
+  return game.turn()==='w'?-1:1;
+}
+async function loop(){
+  postMessage({type:'ready',message:'Neurales Lernmodell bereit · 773 Eingabewerte · 24 Neuronen · Start ohne Eröffnungswissen.'});
+  while(!stopped){
+    if(paused){await wait(200);continue;}
+    try{
+      const game=new Chess();let plies=0;
+      while(!game.isGameOver()&&plies<settings.maxPlies&&!stopped&&!paused){
+        const before=encode(game);
+        const move=chooseMove(game,stats.brain);
+        if(!move)break;
+        const played=game.move({from:move.from,to:move.to,promotion:move.promotion||'q'});
+        plies++;
+        const reward=terminalReward(game);
+        const nextValue=reward===null?GAMMA*value(game,stats.brain):reward;
+        learn(before,nextValue,stats.brain);
+        postMessage({type:'move',fen:game.fen(),from:played.from,to:played.to,san:played.san,turn:game.turn(),plies});
+        await wait(settings.moveDelay);
+      }
+      if(stopped)break;
+      if(paused)continue;
+      const reward=terminalReward(game);
+      const outcome=reward===null?'draw':reward>0?'win':reward<0?'loss':'draw';
+      stats.games++;
+      stats[outcome==='win'?'wins':outcome==='loss'?'losses':'draws']++;
+      postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},brain:stats.brain,fen:game.fen(),summary:'[PARTIE '+stats.games+'] '+outcome.toUpperCase()+' · '+plies+' Halbzüge · neuronale Gewichte per TD-Lernen aktualisiert.'});
+      await wait(20);
+    }catch(e){postMessage({type:'error',message:e.message});paused=true;}
+  }
+}
+onmessage=e=>{
+  const d=e.data;
+  if(d.type==='start'){
+    Object.assign(settings,d.settings||{});
+    stats=d.stats||{games:0,wins:0,draws:0,losses:0};
+    stats={...stats,brain:normalizeBrain(stats.brain)};
+    stopped=false;paused=false;loop();
+  }else if(d.type==='pause')paused=true;
+  else if(d.type==='resume')paused=false;
+  else if(d.type==='stop')stopped=true;
+};

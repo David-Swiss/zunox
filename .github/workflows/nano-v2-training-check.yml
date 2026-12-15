@@ -1,0 +1,28 @@
+name: Nano V2 training pipeline checks
+
+on:
+  pull_request:
+    paths:
+      - "nano-v2-training/**"
+      - ".github/workflows/nano-v2-training-check.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "nano-v2-training/**"
+      - ".github/workflows/nano-v2-training-check.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python files
+        run: python -m compileall -q nano-v2-training
+      - name: Test legacy backup converter
+        env:
+          PYTHONPATH: nano-v2-training
+        run: python -m unittest discover -s nano-v2-training/tests -v

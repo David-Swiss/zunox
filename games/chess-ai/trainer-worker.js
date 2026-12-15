@@ -176,7 +176,6 @@ async function loop(){
         plies++;
         const reward=terminalReward(game);
         postMessage({type:'move',fen:game.fen(),from:played.from,to:played.to,san:played.san,turn:game.turn(),plies,engine:isAI?'A':'B'});
-        if(plies%8===0)postMessage({type:'checkpoint',brain:stats.brain});
         await wait(settings.moveDelay);
       }
       if(stopped)break;

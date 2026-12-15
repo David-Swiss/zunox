@@ -87,7 +87,8 @@ function bootEngine(mode='lite'){
    else{$('engine-state').textContent='Engine offline';setStatus('Stockfish konnte nicht gestartet werden: '+reason);readyResolve(false);}
   };
   engine.onmessage=e=>{
-   const line=String(e.data||'').trim();\n   if(line)lastEngineMessage=line;
+   const line=String(e.data||'').trim();
+   if(line)lastEngineMessage=line;
    if(line.startsWith('zunox-engine-load-error')||line.startsWith('zunox-engine-runtime-error')){fallback(line);return;}
    if(line==='uciok'){engine.postMessage('setoption name Hash value 32');engine.postMessage('isready');}
    else if(line==='readyok'){

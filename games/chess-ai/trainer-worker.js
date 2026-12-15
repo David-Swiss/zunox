@@ -1,5 +1,6 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
+const BUILD='2026-12-15-liveboard-2';
 let stopped=true, paused=false, stats=null;
 const settings={moveDelay:260,maxPlies:100};
 const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.18;
@@ -76,7 +77,7 @@ function terminalReward(game){
   return game.turn()==='w'?-1:1;
 }
 async function loop(){
-  postMessage({type:'ready',message:'Neurales Lernmodell bereit · 773 Eingabewerte · 24 Neuronen · Start ohne Eröffnungswissen.'});
+  postMessage({type:'ready',message:'Neurales Lernmodell bereit · Build '+BUILD+' · 773 Eingabewerte · 24 Neuronen · Start ohne Eröffnungswissen.'});
   while(!stopped){
     if(paused){await wait(200);continue;}
     try{
@@ -100,7 +101,7 @@ async function loop(){
       const outcome=reward===null?'draw':reward>0?'win':reward<0?'loss':'draw';
       stats.games++;
       stats[outcome==='win'?'wins':outcome==='loss'?'losses':'draws']++;
-      postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},brain:stats.brain,fen:game.fen(),summary:'[PARTIE '+stats.games+'] '+outcome.toUpperCase()+' · '+plies+' Halbzüge · neuronale Gewichte per TD-Lernen aktualisiert.'});
+      postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},brain:stats.brain,fen:game.fen(),plies,summary:'[PARTIE '+stats.games+'] '+outcome.toUpperCase()+' · '+plies+' Halbzüge · neuronale Gewichte per TD-Lernen aktualisiert.'});
       await wait(20);
     }catch(e){postMessage({type:'error',message:e.message});paused=true;}
   }

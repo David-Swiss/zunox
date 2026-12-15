@@ -44,7 +44,7 @@ button,select{font:inherit}button{cursor:pointer;touch-action:manipulation}butto
    <p class="coach-text" id="coach-text">Spiele einen Zug. Ich vergleiche ihn mit der Engine-Empfehlung und erkläre dir, worauf du achten kannst. Du kannst jederzeit auch die aktuelle Stellung analysieren lassen.</p>
    <div class="eval"><strong id="eval-score">—</strong><div><b>Stellungsbewertung</b><br><small id="eval-caption">Noch keine Analyse</small></div></div><div class="eval-bar" role="img" aria-label="Stellungsbewertung Weiss gegen Schwarz"><div class="eval-white" id="eval-white" style="width:50%"></div></div><div class="eval-label"><span>Weiss</span><span>Schwarz</span></div>
    <div class="best-line" id="best-line">Die Engine-Analyse erscheint hier.</div>
-   <div class="board-controls"><button class="btn primary" id="analyze">Stellung analysieren</button><button class="btn" id="hint">Tipp anzeigen</button></div>
+   <div class="board-controls"><button class="btn primary" id="analyze">Stellung analysieren</button><button class="btn" id="engine-test">Engine testen</button><button class="btn" id="hint">Tipp anzeigen</button></div>
   </div>
   <div class="moves" id="moves-panel" hidden><h2>Partieverlauf</h2><div class="moves-list" id="moves-list"><span class="empty">Noch keine Züge.</span></div></div>
   <div class="training" id="training-panel" hidden>
@@ -66,7 +66,7 @@ let game=new Chess(),selected=null,legalTargets=[],flipped=false,engine=null,eng
 const startPgnKey='zunox-chess-pgn-v1';
 const savedPgnKey='zunox-chess-saved-pgn-v1';
 function setStatus(t){$('game-status').textContent=t;}
-let engineFallbackTimer=null,activeEngineMode='lite';
+let engineFallbackTimer=null,activeEngineMode='lite',lastEngineMessage='Noch keine Engine-Antwort';
 function bootEngine(mode='lite'){
  activeEngineMode=mode;
  try{
@@ -87,7 +87,7 @@ function bootEngine(mode='lite'){
    else{$('engine-state').textContent='Engine offline';setStatus('Stockfish konnte nicht gestartet werden: '+reason);readyResolve(false);}
   };
   engine.onmessage=e=>{
-   const line=String(e.data||'').trim();
+   const line=String(e.data||'').trim();\n   if(line)lastEngineMessage=line;
    if(line.startsWith('zunox-engine-load-error')||line.startsWith('zunox-engine-runtime-error')){fallback(line);return;}
    if(line==='uciok'){engine.postMessage('setoption name Hash value 32');engine.postMessage('isready');}
    else if(line==='readyok'){
@@ -128,7 +128,7 @@ async function searchPosition(fen,depth,skill){
  // bestmove from an earlier search with the current position.
  if(pendingSearch)return null;
  const worker=engine;
- const searchDepth=activeEngineMode==='asm'?Math.min(5,depth):activeEngineMode==='full'?Math.min(10,depth):Math.min(8,depth);
+ const searchDepth=activeEngineMode==='asm'?Math.min(4,depth):activeEngineMode==='full'?Math.min(10,depth):Math.min(8,depth);
  return await new Promise(resolve=>{
   const search={resolve,score:null,mate:null,pv:null,depth:0,nodes:0,timer:null};
   pendingSearch=search;
@@ -150,7 +150,7 @@ async function searchPosition(fen,depth,skill){
    // Restart after the old worker is stopped so the next request starts clean.
    try{worker.terminate();}catch{}
    if(engine===worker)bootEngine(activeEngineMode);
-  },15000);
+  },25000);
   try{
    worker.postMessage('setoption name Skill Level value '+Math.max(0,Math.min(20,skill)));
    worker.postMessage('position fen '+fen);
@@ -254,7 +254,53 @@ async function makeHumanMove(from,to){
  busy=false;$('engine-state').textContent=engineReady?'Stockfish bereit':'Engine offline';setStatus(game.isGameOver()?'Partie beendet.':$('mode').value==='analysis'?'Analysemodus: Du bist wieder am Zug.':'Du bist wieder am Zug.');renderBoard();
 }
 function finishGame(){const text=game.isCheckmate()?(game.turn()==='w'?'Schwarz gewinnt durch Schachmatt.':'Weiss gewinnt durch Schachmatt.'):game.isStalemate()?'Patt – Remis.':game.isDraw()?'Remis.':'Partie beendet.';setStatus(text);$('coach-status').textContent='PARTIE BEENDET';$('coach-title').textContent=text;$('coach-text').textContent='Du kannst die Partie zurücknehmen, eine neue starten oder die Züge als PGN kopieren.';}
-async function analyzeCurrent(){if(busy)return;busy=true;setStatus('Stockfish analysiert die Stellung …');$('coach-status').textContent='STELLUNGSANALYSE';$('coach-title').textContent='Engine rechnet …';const fen=game.fen(),result=await searchPosition(fen,depthFor(Number($('level').value)),Number($('level').value));if(result){lastBest=result;lastBestFen=fen;showEval(result,fen);$('coach-title').textContent='Beste Fortsetzung: '+sanFromUci(fen,result.move);$('coach-text').textContent='Die Engine hat die Stellung berechnet. Die Bewertung ist aus Sicht der Seite am Zug. Tippe auf „Tipp anzeigen“, um den besten Zug auf dem Brett hervorzuheben.';}else{$('coach-title').textContent='Analyse nicht verfügbar';$('coach-text').textContent='Die Engine ist noch nicht bereit. Nutze „Engine neu laden“ oder spiele im Analysemodus weiter.';}busy=false;setStatus(result?'Analyse abgeschlossen.':'Analyse nicht verfügbar.');}
+async function analyzeCurrent(){
+ if(busy){setStatus('Bitte warte, bis die aktuelle Engine-Berechnung abgeschlossen ist.');return null;}
+ busy=true;
+ const button=$('analyze');button.disabled=true;button.textContent='Analysiere …';
+ setStatus('Stockfish analysiert die Stellung …');
+ $('coach-status').textContent='STELLUNGSANALYSE · ENGINE ARBEITET';
+ $('coach-title').textContent='Engine rechnet …';
+ $('coach-text').textContent='Die Stellung wird an Stockfish gesendet. Die Antwort wird hier angezeigt.';
+ const fen=game.fen();
+ let result=null;
+ try{
+  result=await searchPosition(fen,depthFor(Number($('level').value)),Number($('level').value));
+  if(result&&result.move){
+   lastBest=result;lastBestFen=fen;showEval(result,fen);
+   $('coach-title').textContent='Beste Fortsetzung: '+sanFromUci(fen,result.move);
+   $('coach-text').textContent='Stockfish hat geantwortet. Bewertung aus Sicht der Seite am Zug. Tiefe: '+(result.depth||'—')+'.';
+   $('coach-status').textContent='ANALYSE FERTIG · TIEFE '+(result.depth||'—');
+  }else{
+   $('coach-title').textContent='Keine Engine-Antwort erhalten';
+   $('coach-text').textContent='Die Engine-Verbindung steht, aber es kam kein bestmove zurück. Letzte Engine-Meldung: '+lastEngineMessage;
+   $('coach-status').textContent='KEIN BESTMOVE · DIAGNOSE';
+  }
+ }catch(error){
+  $('coach-title').textContent='Analysefehler';
+  $('coach-text').textContent='Die Analyse wurde mit einem Fehler beendet: '+String(error&&error.message||error);
+  $('coach-status').textContent='ANALYSEFEHLER';
+ }finally{
+  busy=false;button.disabled=false;button.textContent='Stellung analysieren';
+  setStatus(result&&result.move?'Analyse abgeschlossen.':'Analyse fehlgeschlagen – Details stehen im Coach.');
+ }
+ return result;
+}
+async function testEngine(){
+ if(busy)return;
+ const fen=game.fen();
+ $('coach-status').textContent='ENGINE-TEST LÄUFT';
+ $('coach-title').textContent='UCI-Test wird ausgeführt …';
+ $('coach-text').textContent='Ich fordere einen Suchzug an und prüfe, ob Stockfish mit bestmove antwortet.';
+ const result=await analyzeCurrent();
+ if(result&&result.move){
+  $('coach-title').textContent='Engine-Test erfolgreich';
+  $('coach-text').textContent='Stockfish antwortet korrekt. Testzug: '+sanFromUci(fen,result.move)+'.';
+ }else{
+  $('coach-title').textContent='Engine-Test fehlgeschlagen';
+  $('coach-text').textContent='Keine gültige Antwort. Letzte Meldung: '+lastEngineMessage+'. Bitte „Engine neu laden“ verwenden.';
+ }
+}
 async function showHint(){if(lastBestFen!==game.fen()||!lastBest||!lastBest.move)await analyzeCurrent();if(!lastBest||!lastBest.move||lastBestFen!==game.fen())return;const u=lastBest.move;selected=u.slice(0,2);legalTargets=game.moves({square:selected,verbose:true});renderBoard();$('coach-text').textContent='Tipp: Die Engine empfiehlt '+sanFromUci(game.fen(),u)+'. Das markierte Feld zeigt das Zielfeld.';}
 function newGame(){if(pendingSearch){const p=pendingSearch;pendingSearch=null;if(p.timer)clearTimeout(p.timer);p.resolve(null);try{engine.postMessage('stop');}catch{}}game=new Chess();selected=null;legalTargets=[];lastBest=null;lastBestFen=null;lastEval=null;busy=false;$('eval-score').textContent='—';$('eval-caption').textContent='Noch keine Analyse';$('eval-white').style.width='50%';$('best-line').textContent='Die Engine-Analyse erscheint hier.';$('coach-status').textContent='DEIN SCHACH-COACH';$('coach-title').textContent='Neue Partie gestartet';$('coach-text').textContent='Du spielst Weiss. Entwickle deine Figuren und achte auf das Zentrum.';setStatus('Du spielst Weiss. Tippe eine Figur und danach ein markiertes Zielfeld.');renderBoard();}
 function undo(){if(busy)return;const count=$('mode').value==='engine'&&game.history().length>=2?2:1;for(let i=0;i<count;i++)if(game.history().length)game.undo();selected=null;legalTargets=[];renderBoard();setStatus('Letzten Zug zurückgenommen.');}
@@ -273,7 +319,7 @@ $('engine-retry').addEventListener('click',()=>{setStatus('Engine wird neu gesta
 $('save-game').addEventListener('click',()=>{try{const pgn=game.pgn();if(!pgn){setStatus('Noch keine Züge zum Speichern.');return;}localStorage.setItem(savedPgnKey,pgn);setStatus('Partie wurde auf diesem Gerät gesichert.');}catch{setStatus('Speichern ist in diesem Browser nicht verfügbar.');}});
 $('load-game').addEventListener('click',()=>{if(busy)return;try{const pgn=localStorage.getItem(savedPgnKey);if(!pgn){setStatus('Keine gespeicherte Partie gefunden.');return;}const restored=new Chess();restored.loadPgn(pgn);game=restored;selected=null;legalTargets=[];lastBest=null;lastBestFen=null;renderBoard();$('coach-title').textContent='Gespeicherte Partie geladen';$('coach-text').textContent='Du kannst die Partie fortsetzen, Züge zurücknehmen oder die aktuelle Stellung analysieren.';setStatus('Gespeicherte Partie geladen.');}catch{setStatus('Die gespeicherte Partie konnte nicht geladen werden.');}});
 $('new-game').addEventListener('click',newGame);$('undo').addEventListener('click',undo);$('flip').addEventListener('click',()=>{flipped=!flipped;renderBoard();});
-$('analyze').addEventListener('click',analyzeCurrent);$('hint').addEventListener('click',showHint);
+$('analyze').addEventListener('click',analyzeCurrent);$('engine-test').addEventListener('click',testEngine);$('hint').addEventListener('click',showHint);
 $('mode').addEventListener('change',()=>{setStatus($('mode').value==='analysis'?'Analysemodus: Beide Seiten können von dir gezogen werden.':'Du spielst Weiss gegen Stockfish.');newGame();});
 $('level').addEventListener('change',()=>{setStatus('Engine-Stärke geändert.');});
 $('export').addEventListener('click',async()=>{const pgn=game.pgn()||'[Noch keine Züge]';try{await navigator.clipboard.writeText(pgn);setStatus('PGN wurde kopiert.');}catch{$('coach-text').textContent=pgn;setStatus('PGN wird im Coach-Feld angezeigt.');}});

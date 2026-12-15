@@ -40,7 +40,7 @@ button,select{font:inherit}button{cursor:pointer;touch-action:manipulation}butto
  <section class="panel">
   <div class="tabs"><button class="tab active" data-tab="coach">Coach</button><button class="tab" data-tab="moves">Partie</button><button class="tab" data-tab="training">Training</button></div>
   <div class="coach" id="coach-panel">
-   <div class="coach-status" id="coach-status">DEIN SCHACH-COACH</div><h2 id="coach-title">Bereit für deinen ersten Zug?</h2>
+   <div class="coach-status" id="coach-status">DEIN SCHACH-COACH · STOCKFISH-ZUGBEWERTUNG</div><h2 id="coach-title">Bereit für deinen ersten Zug?</h2>
    <p class="coach-text" id="coach-text">Spiele einen Zug. Ich vergleiche ihn mit der Engine-Empfehlung und erkläre dir, worauf du achten kannst. Du kannst jederzeit auch die aktuelle Stellung analysieren lassen.</p>
    <div class="eval"><strong id="eval-score">—</strong><div><b>Stellungsbewertung</b><br><small id="eval-caption">Noch keine Analyse</small></div></div>
    <div class="best-line" id="best-line">Die Engine-Analyse erscheint hier.</div>
@@ -176,9 +176,31 @@ async function makeHumanMove(from,to){
  const result=await searchPosition(before,Math.min(depth,9),Math.min(level,15));
  if(result&&result.move){
   lastBest=result;lastBestFen=before;const recommended=sanFromUci(before,result.move);
-  if(uciFor(move)===result.move){$('coach-title').textContent='Sehr gut – Engine-Favorit!';$('coach-text').textContent='Du hast den Zug '+move.san+' gefunden, den Stockfish in dieser Stellung bevorzugt. Achte jetzt darauf, welche Antwortmöglichkeiten dein Gegner hat.';}
-  else{$('coach-title').textContent='Ein Kandidat zum Vergleichen';$('coach-text').textContent='Stockfish bevorzugte '+recommended+' statt '+move.san+'. Das bedeutet nicht automatisch, dass dein Zug verliert. Vergleiche die Drohungen und prüfe, welche Figur nach dem Zug angegriffen ist.';}
+  $('coach-title').textContent='Zug wird bewertet …';
+  $('coach-text').textContent='Stockfish vergleicht die Stellung vor und nach '+move.san+'.';
   showEval(result,before);
+  if(!game.isGameOver()){
+   const afterFen=game.fen();
+   const afterResult=await searchPosition(afterFen,Math.min(depth,8),Math.min(level,15));
+   if(afterResult){
+    const asWhite=x=>x.mate!==null&&x.mate!==undefined?(x.mate>0?10000-Math.abs(x.mate):-10000+Math.abs(x.mate)):x.score;
+    const beforeWhite=asWhite(result)*(new Chess(before).turn()==='w'?1:-1);
+    const afterWhite=asWhite(afterResult)*(game.turn()==='w'?1:-1);
+    const loss=(beforeWhite-afterWhite)*(move.color==='w'?1:-1);
+    const quality=loss<=0.25?'Exzellent':loss<=0.60?'Gut':loss<=1.20?'Ungenau':loss<=2.50?'Fehler':'Grober Fehler';
+    const explanation=quality==='Exzellent'?'Du hast die Stellung gehalten oder verbessert.':quality==='Gut'?'Der Zug ist solide.':quality==='Ungenau'?'Es gab eine stärkere Möglichkeit. Prüfe gegnerische Drohungen und ungedeckte Figuren.':quality==='Fehler'?'Der Zug verschlechtert deine Stellung deutlich. Suche nach gegnerischen Drohungen.':'Der Zug gibt einen grossen Teil des Stellungsvorteils ab. Vergleiche ihn mit dem Engine-Favoriten.';
+    $('coach-title').textContent=quality+' · '+move.san;
+    $('coach-text').textContent=explanation+(uciFor(move)!==result.move?' Stockfish bevorzugte '+recommended+'.':' Du hast den Engine-Favoriten gespielt.');
+    showEval(afterResult,afterFen);
+    $('eval-caption').textContent='Zugverlust laut Stockfish: '+Math.max(0,loss).toFixed(2)+' Bauern · '+quality;
+   }else{
+    $('coach-title').textContent=uciFor(move)===result.move?'Sehr gut – Engine-Favorit!':'Alternative zum Engine-Favoriten';
+    $('coach-text').textContent='Stockfish bevorzugte '+recommended+'. Eine Bewertung nach dem Zug war nicht möglich.';
+   }
+  }else{
+   $('coach-title').textContent='Partie beendet';
+   $('coach-text').textContent=game.isCheckmate()?'Schachmatt!':game.isDraw()?'Die Partie ist remis.':'Die Partie ist beendet.';
+  }
  }else{$('coach-title').textContent='Zug gespeichert';$('coach-text').textContent='Die Engine ist gerade nicht verfügbar. Du kannst trotzdem weiterspielen.';}
  if(game.isGameOver()){finishGame();busy=false;renderBoard();return;}
  if($('mode').value==='engine'&&game.turn()==='b'){

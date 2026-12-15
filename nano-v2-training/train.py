@@ -56,17 +56,16 @@ def main():
 
     def render_row(example):
         if isinstance(example.get("messages"), list):
-            messages = example["messages"]
             try:
                 rendered = tokenizer.apply_chat_template(
-                    messages,
+                    example["messages"],
                     tokenize=False,
                     add_generation_prompt=False,
                     enable_thinking=False,
                 )
             except TypeError:
                 rendered = tokenizer.apply_chat_template(
-                    messages,
+                    example["messages"],
                     tokenize=False,
                     add_generation_prompt=False,
                 )
@@ -83,7 +82,7 @@ def main():
     training_args = SFTConfig(
         output_dir=str(args.output),
         dataset_text_field="text",
-        max_seq_length=args.max_seq_length,
+        max_length=args.max_seq_length,
         per_device_train_batch_size=1,
         gradient_accumulation_steps=8,
         warmup_steps=5,
@@ -102,7 +101,7 @@ def main():
     )
     trainer = SFTTrainer(
         model=model,
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
         train_dataset=dataset,
         args=training_args,
     )

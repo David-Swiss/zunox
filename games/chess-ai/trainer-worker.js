@@ -1,10 +1,10 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
-const BUILD='2026-12-15-shared-model-parallel-1';
+const BUILD='2026-12-15-human-play-speed-1';
 let stopped=true, paused=false, stats=null, trainRequestId=0;
 const pendingTraining=new Map();
-const settings={moveDelay:260,maxPlies:100};
-const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.08, SEARCH_WIDTH=12, OPPONENT_DEPTH=3, OPPONENT_NODE_LIMIT=5000;
+const settings={moveDelay:75,maxPlies:84};
+const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.08, SEARCH_WIDTH=6, OPPONENT_DEPTH=2, OPPONENT_NODE_LIMIT=1400;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -159,6 +159,9 @@ function terminalReward(game){
   if(game.isDraw())return 0;
   return game.turn()==='w'?-1:1;
 }
+let playGame=null,playColor='w',playPlies=0;
+function emitPlayMove(engine,move){playPlies++;postMessage({type:'play-move',fen:playGame.fen(),from:move.from,to:move.to,san:move.san,turn:playGame.turn(),plies:playPlies,engine});}
+function makePlayAIMove(){if(!playGame||playGame.isGameOver())return;const m=chooseMoveAI(playGame,stats.brain);if(!m)return;const played=playGame.move({from:m.from,to:m.to,promotion:m.promotion||'q'});emitPlayMove('A',played);if(playGame.isGameOver())postMessage({type:'play-over',fen:playGame.fen(),message:playGame.isCheckmate()?'Schachmatt! '+(playGame.turn()==='w'?'Schwarz':'Weiss')+' gewinnt.':'Remis.'});}
 async function loop(){
   postMessage({type:'ready',message:'Engine A: lernendes neuronales Modell · Engine B: eigener Alpha-Beta-Gegner · Suchtiefe '+OPPONENT_DEPTH+' · Build '+BUILD+'. Kein Stockfish.'});
   while(!stopped){
@@ -198,6 +201,9 @@ onmessage=e=>{
     stats=d.stats||{games:0,wins:0,draws:0,losses:0};
     stats={...stats,brain:normalizeBrain(stats.brain)};
     stopped=false;paused=false;loop();
+  }else if(d.type==='play-start'){if(!stats)stats={games:0,wins:0,draws:0,losses:0,brain:normalizeBrain(d.brain)};else if(d.brain)stats.brain=normalizeBrain(d.brain);playGame=new Chess();playPlies=0;playColor=Math.random()<0.5?'w':'b';postMessage({type:'play-started',playerColor:playColor,fen:playGame.fen()});if(playColor==='b')makePlayAIMove();
+  }else if(d.type==='human-move'){if(!playGame||playGame.isGameOver()||playGame.turn()!==playColor)return;try{const move=playGame.move({from:d.from,to:d.to,promotion:'q'});if(!move)throw new Error('Dieser Zug ist nicht erlaubt.');emitPlayMove('H',move);if(playGame.isGameOver()){postMessage({type:'play-over',fen:playGame.fen(),message:playGame.isCheckmate()?'Schachmatt! Du hast gewonnen.':'Remis.'});return;}makePlayAIMove();}catch(err){postMessage({type:'play-error',message:'Ungültiger Zug. Bitte wähle eine legale Bewegung.'});}
+  }else if(d.type==='play-stop'){playGame=null;
   }else if(d.type==='train-now'){if(stats&&Array.isArray(d.states)){stats.brain=normalizeBrain(d.brain);for(let i=0;i<d.states.length;i++)learn(d.states[i],d.target*Math.pow(GAMMA,d.states.length-1-i),stats.brain);postMessage({type:'train-complete',requestId:d.requestId,brain:stats.brain});const done=pendingTraining.get(d.requestId);if(done){pendingTraining.delete(d.requestId);done(true);}}}
   else if(d.type==='sync'){if(stats&&d.brain)stats.brain=normalizeBrain(d.brain);if(stats&&d.stats)Object.assign(stats,d.stats);}
   else if(d.type==='pause')paused=true;

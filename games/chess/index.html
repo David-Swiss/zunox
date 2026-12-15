@@ -61,7 +61,7 @@ button,select{font:inherit}button{cursor:pointer;touch-action:manipulation}butto
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 const $=id=>document.getElementById(id);
 const PIECES={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
-let game=new Chess(),selected=null,legalTargets=[],flipped=false,engine=null,engineReady=false,readyResolve=null,pendingSearch=null,busy=false,lastBest=null,lastEval=null,trainingIndex=0,trainingScore=0,answered=false;
+let game=new Chess(),selected=null,legalTargets=[],flipped=false,engine=null,engineReady=false,readyResolve=null,pendingSearch=null,busy=false,lastBest=null,lastBestFen=null,lastEval=null,trainingIndex=0,trainingScore=0,answered=false;
 const startPgnKey='zunox-chess-pgn-v1';
 const engineReadyPromise=new Promise(resolve=>{readyResolve=resolve;});
 function setStatus(t){$('game-status').textContent=t;}
@@ -97,21 +97,21 @@ async function searchPosition(fen,depth,skill){
  });
 }
 function depthFor(level){return level<=2?7:level<=5?9:level<=9?11:level<=13?13:15;}
+function formatPv(fen,pv){try{const c=new Chess(fen),out=[];for(const u of (pv||'').split(' ').filter(Boolean).slice(0,8)){const m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(!m)break;out.push(m.san);}return out.join(' ');}catch{return '';}}
 function showEval(result,fen){
  if(!result)return;
  let score='—',caption='Analyse abgeschlossen';
  if(result.mate!==null&&result.mate!==undefined){score='M'+Math.abs(result.mate);caption=result.mate>0?'Matt für die Seite am Zug':'Mattdrohung gegen die Seite am Zug';}
  else if(result.score!==null&&result.score!==undefined){score=(result.score>0?'+':'')+result.score.toFixed(1);caption='Bauern-Einheiten aus Sicht der Seite am Zug';}
  $('eval-score').textContent=score;$('eval-caption').textContent=caption;
- const best=sanFromUci(fen,result.move);$('best-line').textContent='Engine-Favorit: '+best+(result.pv?' · Variante: '+result.pv.split(' ').slice(0,6).map((u,i)=>sanFromUciFromFen(fen,u,i)).join(' '):'');
+ const best=sanFromUci(fen,result.move),pv=formatPv(fen,result.pv);$('best-line').textContent='Engine-Favorit: '+best+(pv?' · Variante: '+pv:'');
 }
-function sanFromUciFromFen(fen,uci,ply){try{const c=new Chess(fen);const moves=[];const tokens=(lastBest&&lastBest.pv)||[];let current=fen;for(let i=0;i<=ply;i++){const m=tokens[i];if(!m)break;const x=new Chess(current);const mv=x.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});if(!mv)return uci;current=x.fen();if(i===ply)return mv.san;}return sanFromUci(fen,uci);}catch{return uci;}}
 function renderBoard(){
  const board=$('board');board.innerHTML='';
  const files='abcdefgh',ranks='12345678',last=game.history({verbose:true}).slice(-1)[0];
  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
   const rank=flipped?row+1:8-row,file=flipped?7-col:col,square=files[file]+rank,piece=game.get(square),btn=document.createElement('button');
-  btn.type='button';btn.className='square '+((file+(rank-1))%2===0?'light':'dark');btn.dataset.square=square;btn.setAttribute('aria-label',square+(piece?' '+(piece.color==='w'?'weisse ':'schwarze ')+piece.type:' leer'));
+  btn.type='button';btn.className='square '+((file+rank)%2===0?'light':'dark');btn.dataset.square=square;btn.setAttribute('aria-label',square+(piece?' '+(piece.color==='w'?'weisse ':'schwarze ')+piece.type:' leer'));
   if(selected===square)btn.classList.add('selected');if(last&&(last.from===square||last.to===square))btn.classList.add('last');
   if(legalTargets.includes(square)){btn.classList.add('target');if(piece)btn.classList.add('occupied');}
   if(piece)btn.textContent=PIECES[piece.color][piece.type];
@@ -146,7 +146,7 @@ async function makeHumanMove(from,to){
  $('coach-status').textContent='ZUGANALYSE';$('coach-title').textContent='Einen Moment …';$('coach-text').textContent='Ich vergleiche deinen Zug mit der Engine-Empfehlung.';
  const result=await searchPosition(before,Math.min(depth,11),Math.min(level,15));
  if(result&&result.move){
-  lastBest=result;const recommended=sanFromUci(before,result.move);
+  lastBest=result;lastBestFen=before;const recommended=sanFromUci(before,result.move);
   if(uciFor(move)===result.move){$('coach-title').textContent='Sehr gut – Engine-Favorit!';$('coach-text').textContent='Du hast den Zug '+move.san+' gefunden, den Stockfish in dieser Stellung bevorzugt. Achte jetzt darauf, welche Antwortmöglichkeiten dein Gegner hat.';}
   else{$('coach-title').textContent='Ein Kandidat zum Vergleichen';$('coach-text').textContent='Stockfish bevorzugte '+recommended+' statt '+move.san+'. Das bedeutet nicht automatisch, dass dein Zug verliert. Vergleiche die Drohungen und prüfe, welche Figur nach dem Zug angegriffen ist.';}
   showEval(result,before);
@@ -154,16 +154,16 @@ async function makeHumanMove(from,to){
  if(game.isGameOver()){finishGame();busy=false;renderBoard();return;}
  if($('mode').value==='engine'&&game.turn()==='b'){
   setStatus('Stockfish überlegt …');$('engine-state').textContent='Engine rechnet …';
-  const reply=await searchPosition(game.fen(),depth,level);
-  if(reply&&reply.move){try{const bot=game.move({from:reply.move.slice(0,2),to:reply.move.slice(2,4),promotion:reply.move[4]||'q'});$('coach-status').textContent='STOCKFISH-ZUG';$('coach-title').textContent='Stockfish spielt '+bot.san;$('coach-text').textContent='Schwarz hat '+bot.san+' gespielt. Wähle deinen nächsten Zug. Wenn du möchtest, kannst du jederzeit die Stellung genauer analysieren lassen.';showEval(reply,game.fen());}catch{$('coach-text').textContent='Die Engine-Antwort konnte nicht übernommen werden.';}}
+  const botFen=game.fen();const reply=await searchPosition(botFen,depth,level);
+  if(reply&&reply.move){try{const bot=game.move({from:reply.move.slice(0,2),to:reply.move.slice(2,4),promotion:reply.move[4]||'q'});lastBest=reply;lastBestFen=botFen;$('coach-status').textContent='STOCKFISH-ZUG';$('coach-title').textContent='Stockfish spielt '+bot.san;$('coach-text').textContent='Schwarz hat '+bot.san+' gespielt. Wähle deinen nächsten Zug. Wenn du möchtest, kannst du jederzeit die Stellung genauer analysieren lassen.';showEval(reply,botFen);}catch{$('coach-text').textContent='Die Engine-Antwort konnte nicht übernommen werden.';}}
   else{$('coach-text').textContent='Stockfish antwortet gerade nicht. Du kannst im Analysemodus weiterarbeiten.';}
  }
  busy=false;$('engine-state').textContent=engineReady?'Stockfish bereit':'Engine offline';setStatus(game.isGameOver()?'Partie beendet.':$('mode').value==='analysis'?'Analysemodus: Du bist wieder am Zug.':'Du bist wieder am Zug.');renderBoard();
 }
 function finishGame(){const text=game.isCheckmate()?(game.turn()==='w'?'Schwarz gewinnt durch Schachmatt.':'Weiss gewinnt durch Schachmatt.'):game.isStalemate()?'Patt – Remis.':game.isDraw()?'Remis.':'Partie beendet.';setStatus(text);$('coach-status').textContent='PARTIE BEENDET';$('coach-title').textContent=text;$('coach-text').textContent='Du kannst die Partie zurücknehmen, eine neue starten oder die Züge als PGN kopieren.';}
-async function analyzeCurrent(){if(busy)return;busy=true;setStatus('Stockfish analysiert die Stellung …');$('coach-status').textContent='STELLUNGSANALYSE';$('coach-title').textContent='Engine rechnet …';const fen=game.fen(),result=await searchPosition(fen,depthFor(Number($('level').value)),Number($('level').value));if(result){lastBest=result;showEval(result,fen);$('coach-title').textContent='Beste Fortsetzung: '+sanFromUci(fen,result.move);$('coach-text').textContent='Die Engine hat die Stellung berechnet. Die Bewertung ist aus Sicht der Seite am Zug. Tippe auf „Tipp anzeigen“, um den besten Zug auf dem Brett hervorzuheben.';}else{$('coach-title').textContent='Analyse nicht verfügbar';$('coach-text').textContent='Die Engine ist noch nicht bereit. Prüfe die Internetverbindung und lade die Seite neu.';}busy=false;setStatus('Analyse abgeschlossen.');}
-function showHint(){if(!lastBest||!lastBest.move){$('coach-text').textContent='Analysiere zuerst die Stellung.';return;}const u=lastBest.move;selected=u.slice(0,2);legalTargets=game.moves({square:selected,verbose:true});renderBoard();$('coach-text').textContent='Tipp: Die Engine empfiehlt '+sanFromUci(game.fen(),u)+'. Das markierte Feld zeigt das Zielfeld.';}
-function newGame(){game=new Chess();selected=null;legalTargets=[];lastBest=null;lastEval=null;busy=false;$('eval-score').textContent='—';$('eval-caption').textContent='Noch keine Analyse';$('best-line').textContent='Die Engine-Analyse erscheint hier.';$('coach-status').textContent='DEIN SCHACH-COACH';$('coach-title').textContent='Neue Partie gestartet';$('coach-text').textContent='Du spielst Weiss. Entwickle deine Figuren und achte auf das Zentrum.';setStatus('Du spielst Weiss. Tippe eine Figur und danach ein markiertes Zielfeld.');renderBoard();}
+async function analyzeCurrent(){if(busy)return;busy=true;setStatus('Stockfish analysiert die Stellung …');$('coach-status').textContent='STELLUNGSANALYSE';$('coach-title').textContent='Engine rechnet …';const fen=game.fen(),result=await searchPosition(fen,depthFor(Number($('level').value)),Number($('level').value));if(result){lastBest=result;lastBestFen=fen;showEval(result,fen);$('coach-title').textContent='Beste Fortsetzung: '+sanFromUci(fen,result.move);$('coach-text').textContent='Die Engine hat die Stellung berechnet. Die Bewertung ist aus Sicht der Seite am Zug. Tippe auf „Tipp anzeigen“, um den besten Zug auf dem Brett hervorzuheben.';}else{$('coach-title').textContent='Analyse nicht verfügbar';$('coach-text').textContent='Die Engine ist noch nicht bereit. Prüfe die Internetverbindung und lade die Seite neu.';}busy=false;setStatus('Analyse abgeschlossen.');}
+async function showHint(){if(lastBestFen!==game.fen()||!lastBest||!lastBest.move)await analyzeCurrent();if(!lastBest||!lastBest.move||lastBestFen!==game.fen())return;const u=lastBest.move;selected=u.slice(0,2);legalTargets=game.moves({square:selected,verbose:true});renderBoard();$('coach-text').textContent='Tipp: Die Engine empfiehlt '+sanFromUci(game.fen(),u)+'. Das markierte Feld zeigt das Zielfeld.';}
+function newGame(){game=new Chess();selected=null;legalTargets=[];lastBest=null;lastBestFen=null;lastEval=null;busy=false;$('eval-score').textContent='—';$('eval-caption').textContent='Noch keine Analyse';$('best-line').textContent='Die Engine-Analyse erscheint hier.';$('coach-status').textContent='DEIN SCHACH-COACH';$('coach-title').textContent='Neue Partie gestartet';$('coach-text').textContent='Du spielst Weiss. Entwickle deine Figuren und achte auf das Zentrum.';setStatus('Du spielst Weiss. Tippe eine Figur und danach ein markiertes Zielfeld.');renderBoard();}
 function undo(){if(busy)return;const count=$('mode').value==='engine'&&game.history().length>=2?2:1;for(let i=0;i<count;i++)if(game.history().length)game.undo();selected=null;legalTargets=[];renderBoard();setStatus('Letzten Zug zurückgenommen.');}
 function setTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('coach-panel').hidden=tab!=='coach';$('moves-panel').hidden=tab!=='moves';$('training-panel').hidden=tab!=='training';}
 const tasks=[

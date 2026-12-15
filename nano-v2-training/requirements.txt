@@ -1,5 +1,5 @@
 unsloth
-trl>=0.20,<0.25
+trl>=0.24,<2.0
 datasets>=3.0
 transformers>=4.51
 accelerate

@@ -1,6 +1,6 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
-const BUILD='2026-12-15-stats-pieces-delay-2';
+const BUILD='2026-12-15-stats-immediate-save-1';
 let stopped=true, paused=false, stats=null, trainRequestId=0;
 const pendingTraining=new Map();
 const settings={moveDelay:75,maxPlies:84};
@@ -186,10 +186,12 @@ async function loop(){
       const aiReward=reward===null?0:(aiColor==='w'?reward:-reward);
       const outcome=aiReward>0?'win':aiReward<0?'loss':'draw';
       const finalTarget=reward===null?0:(aiColor==='w'?reward:-reward);
-      await requestSharedTraining(trainingStates,finalTarget);
+      // Ergebnisse sofort melden und speichern, bevor die gemeinsame Modell-Synchronisierung wartet.
       stats.games++;
       stats[outcome==='win'?'wins':outcome==='loss'?'losses':'draws']++;
-      postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},brain:stats.brain,fen:game.fen(),plies,summary:'[PARTIE '+stats.games+'] Engine A '+outcome.toUpperCase()+' · spielte '+(aiColor==='w'?'Weiss':'Schwarz')+' · '+plies+' Halbzüge · KI-Gewichte aktualisiert.'});
+      postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},brain:stats.brain,fen:game.fen(),plies,summary:'[PARTIE '+stats.games+'] Engine A '+outcome.toUpperCase()+' · spielte '+(aiColor==='w'?'Weiss':'Schwarz')+' · '+plies+' Halbzüge · Ergebnis gespeichert; Modell-Sync läuft.'});
+      await requestSharedTraining(trainingStates,finalTarget);
+      postMessage({type:'checkpoint',brain:stats.brain});
       await wait(20);
     }catch(e){postMessage({type:'error',message:e.message});paused=true;}
   }

@@ -74,8 +74,8 @@ function bootEngine(mode='lite'){
   engine.onmessage=e=>{
    const line=String(e.data||'').trim();
    if(line.startsWith('zunox-engine-load-error')){if(mode==='full'){try{engine.terminate();}catch{}$('engine-state').textContent='Wechsle auf kompatible Engine …';setStatus('Stockfish Full konnte nicht geladen werden. Lite wird gestartet.');bootEngine('lite');}else{$('engine-state').textContent='Engine-Ladefehler';setStatus(line);readyResolve(false);}return;}
-   if(line==='uciok'){if(engineFallbackTimer){clearTimeout(engineFallbackTimer);engineFallbackTimer=null;}engine.postMessage('setoption name Threads value 1');engine.postMessage('setoption name Hash value 32');engine.postMessage('isready');}
-   else if(line==='readyok'){engineReady=true;$('engine-state').textContent=mode==='lite'?'Stockfish Lite bereit (Fallback)':'Stockfish Vollversion bereit';readyResolve(true);}
+   if(line==='uciok'){engine.postMessage('setoption name Threads value 1');engine.postMessage('setoption name Hash value 32');engine.postMessage('isready');}
+   else if(line==='readyok'){if(engineFallbackTimer){clearTimeout(engineFallbackTimer);engineFallbackTimer=null;}engineReady=true;$('engine-state').textContent=mode==='lite'?'Stockfish Lite bereit (Fallback)':'Stockfish Vollversion bereit';readyResolve(true);}
    if(pendingSearch){
     const cp=line.match(/score cp (-?\d+)/),mate=line.match(/score mate (-?\d+)/),pv=line.match(/\spv (.+)$/);
     if(cp)pendingSearch.score=Number(cp[1])/100;

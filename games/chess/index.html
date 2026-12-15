@@ -122,14 +122,43 @@ function bootEngine(mode='lite'){
 function uciFor(move){return move.from+move.to+(move.promotion||'');}
 function sanFromUci(fen,uci){if(!uci||uci.length<4)return uci||'—';try{const c=new Chess(fen);const m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'});return m?m.san:uci;}catch{return uci;}}
 async function searchPosition(fen,depth,skill){
- const ready=await engineReadyPromise;if(!ready||!engine||!engineReady)return null;
- if(pendingSearch){const old=pendingSearch;pendingSearch=null;old.resolve(null);engine.postMessage('stop');}
+ const ready=await engineReadyPromise;
+ if(!ready||!engine||!engineReady)return null;
+ // Never overlap UCI searches: a late bestmove from a stopped search
+ // must not be mistaken for the result of the next position.
+ if(pendingSearch)return null;
+ const worker=engine;
  return await new Promise(resolve=>{
-  pendingSearch={resolve,score:null,mate:null,pv:null,depth:0,nodes:0,timer:null};
-  pendingSearch.timer=setTimeout(()=>{if(!pendingSearch)return;const p=pendingSearch;pendingSearch=null;p.resolve(null);$('engine-state').textContent='Engine antwortet nicht';$('coach-status').textContent='ANALYSE-ZEITÜBERSCHREITUNG';$('coach-text').textContent='Stockfish hat nicht rechtzeitig geantwortet. Die Engine wird automatisch neu gestartet.';try{engine.terminate();}catch{}bootEngine(activeEngineMode);},25000);
-  engine.postMessage('setoption name Skill Level value '+skill);
-  engine.postMessage('position fen '+fen);
-  engine.postMessage('go depth '+depth);
+  const search={resolve,score:null,mate:null,pv:null,depth:0,nodes:0,timer:null};
+  pendingSearch=search;
+  const finish=result=>{
+   if(pendingSearch!==search)return;
+   pendingSearch=null;
+   if(search.timer)clearTimeout(search.timer);
+   resolve(result);
+  };
+  search.timer=setTimeout(()=>{
+   if(pendingSearch!==search)return;
+   pendingSearch=null;
+   $('engine-state').textContent='Engine antwortet nicht';
+   $('coach-status').textContent='ANALYSE ABGEBROCHEN';
+   $('coach-title').textContent='Analyse dauerte zu lange';
+   $('coach-text').textContent='Stockfish hat nicht rechtzeitig geantwortet. Die Engine wird neu gestartet; du kannst weiterspielen.';
+   resolve(null);
+   try{worker.terminate();}catch{}
+   if(engine===worker)bootEngine(activeEngineMode);
+  },10000);
+  try{
+   worker.postMessage('setoption name Skill Level value '+Math.max(0,Math.min(20,skill)));
+   worker.postMessage('position fen '+fen);
+   // A short time budget keeps the ASM-JS fallback responsive on mobile.
+   const moveTime=Math.max(1200,Math.min(2600,Math.round(depth*180)));
+   worker.postMessage('go movetime '+moveTime);
+  }catch(error){
+   finish(null);
+   $('coach-status').textContent='ENGINE-FEHLER';
+   $('coach-text').textContent='Die Analyse konnte nicht gestartet werden: '+String(error&&error.message||error);
+  }
  });
 }
 function depthFor(level){return level<=2?6:level<=5?8:level<=9?10:level<=13?12:14;}

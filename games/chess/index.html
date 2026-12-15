@@ -70,24 +70,46 @@ let engineFallbackTimer=null;
 function bootEngine(mode='lite'){
  try{
   if(engineFallbackTimer){clearTimeout(engineFallbackTimer);engineFallbackTimer=null;}
-  engine=new Worker('./engine-worker.js?v=20261215d&mode='+mode);
+  if(engine){try{engine.terminate();}catch{}}
+  engineReady=false;
+  engine=new Worker('./engine-worker.js?v=20261215e&mode='+mode);
+  const fallback=(reason)=>{
+   if(engineFallbackTimer){clearTimeout(engineFallbackTimer);engineFallbackTimer=null;}
+   try{engine.terminate();}catch{}
+   if(mode==='full'){$('engine-state').textContent='Wechsle auf Lite …';setStatus('Stockfish Full nicht verfügbar. Starte Lite.');bootEngine('lite');}
+   else if(mode==='lite'){$('engine-state').textContent='Wechsle auf ASM-JS …';setStatus('WASM-Lite startet nicht. Starte kompatiblen JavaScript-Fallback.');bootEngine('asm');}
+   else{$('engine-state').textContent='Engine offline';setStatus('Stockfish konnte nicht gestartet werden: '+reason);readyResolve(false);}
+  };
   engine.onmessage=e=>{
    const line=String(e.data||'').trim();
-   if(line.startsWith('zunox-engine-load-error')||line.startsWith('zunox-engine-runtime-error')){if(mode==='full'){try{engine.terminate();}catch{}$('engine-state').textContent='Wechsle auf kompatible Engine …';setStatus('Stockfish Full konnte nicht geladen werden. Lite wird gestartet.');bootEngine('lite');}else{$('engine-state').textContent='Engine-Ladefehler';setStatus(line);readyResolve(false);}return;}
+   if(line.startsWith('zunox-engine-load-error')||line.startsWith('zunox-engine-runtime-error')){fallback(line);return;}
    if(line==='uciok'){engine.postMessage('setoption name Hash value 32');engine.postMessage('isready');}
-   else if(line==='readyok'){if(engineFallbackTimer){clearTimeout(engineFallbackTimer);engineFallbackTimer=null;}engineReady=true;$('engine-state').textContent=mode==='lite'?'Stockfish Lite bereit (Fallback)':'Stockfish Vollversion bereit';readyResolve(true);}
+   else if(line==='readyok'){
+    if(engineFallbackTimer){clearTimeout(engineFallbackTimer);engineFallbackTimer=null;}
+    engineReady=true;
+    $('engine-state').textContent=mode==='lite'?'Stockfish Lite bereit':mode==='asm'?'Stockfish ASM-JS bereit (Kompatibilität)':'Stockfish Vollversion bereit';
+    setStatus('Engine bereit. Du bist am Zug.');
+    readyResolve(true);
+   }
    if(pendingSearch){
-    const cp=line.match(/score cp (-?\d+)/),mate=line.match(/score mate (-?\d+)/),pv=line.match(/\spv (.+)$/);
+    const cp=line.match(/score cp (-?\\d+)/),mate=line.match(/score mate (-?\\d+)/),pv=line.match(/\\spv (.+)$/);
     if(cp)pendingSearch.score=Number(cp[1])/100;
     if(mate)pendingSearch.mate=Number(mate[1]);
     if(pv)pendingSearch.pv=pv[1];
-    if(line.startsWith('bestmove ')){const m=line.match(/^bestmove\s+(\S+)/);const result={move:m&&m[1]!=='(none)'?m[1]:null,score:pendingSearch.score,mate:pendingSearch.mate,pv:pendingSearch.pv};const done=pendingSearch.resolve;pendingSearch=null;done(result);}
+    if(line.startsWith('bestmove ')){const m=line.match(/^bestmove\\s+(\\S+)/);const result={move:m&&m[1]!=='(none)'?m[1]:null,score:pendingSearch.score,mate:pendingSearch.mate,pv:pendingSearch.pv};const done=pendingSearch.resolve;pendingSearch=null;done(result);}
    }
   };
-  engine.onerror=()=>{if(mode==='full'){try{engine.terminate();}catch{}$('engine-state').textContent='Wechsle auf kompatible Engine …';setStatus('Die Vollversion konnte nicht gestartet werden. Die kleinere Engine wird als Fallback geladen.');bootEngine('lite');}else{$('engine-state').textContent='Engine konnte nicht geladen werden';setStatus('Auch die kompatible Engine konnte nicht geladen werden. Prüfe die Internetverbindung.');readyResolve(false);}};
-  $('engine-state').textContent=mode==='full'?'Stockfish Vollversion lädt …':'Stockfish Lite startet schnell …';engine.postMessage('uci');
-  engineFallbackTimer=setTimeout(()=>{if(!engineReady){try{engine.terminate();}catch{}if(mode==='full'){$('engine-state').textContent='Vollversion dauert zu lange – Fallback …';setStatus('Die grosse Engine braucht zu lange. Die kleinere Engine wird gestartet, damit du spielen kannst.');bootEngine('lite');}else{$('engine-state').textContent='Engine-Timeout';setStatus('Stockfish konnte nicht initialisiert werden. Bitte Seite neu laden oder Netzwerk prüfen.');readyResolve(false);}}},mode==='full'?25000:18000);
- }catch(e){$('engine-state').textContent='Engine nicht verfügbar';readyResolve(false);}
+  engine.onerror=e=>fallback('Worker-Fehler: '+(e.message||'unbekannt')+' '+(e.filename||'')+':'+(e.lineno||''));
+  engine.onmessageerror=()=>fallback('Worker-Nachricht konnte nicht gelesen werden.');
+  $('engine-state').textContent=mode==='lite'?'Stockfish Lite lädt …':mode==='asm'?'Stockfish ASM-JS lädt …':'Stockfish Full lädt …';
+  setStatus('Schach-Engine wird initialisiert …');
+  engineFallbackTimer=setTimeout(()=>{if(!engineReady)fallback('Zeitüberschreitung beim Laden von '+mode);},mode==='full'?25000:mode==='lite'?18000:15000);
+  engine.postMessage('uci');
+ }catch(e){
+  $('engine-state').textContent='Engine offline';
+  setStatus('Engine-Startfehler: '+String(e&&e.message||e));
+  readyResolve(false);
+ }
 }
 function uciFor(move){return move.from+move.to+(move.promotion||'');}
 function sanFromUci(fen,uci){if(!uci||uci.length<4)return uci||'—';try{const c=new Chess(fen);const m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'});return m?m.san:uci;}catch{return uci;}}

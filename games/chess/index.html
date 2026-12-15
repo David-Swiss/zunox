@@ -28,7 +28,7 @@ button,select{font:inherit}button{cursor:pointer;touch-action:manipulation}butto
  <div class="board-top"><div><div class="kicker">LIVE PARTIE</div><div class="turn" id="turn-label">Weiss am Zug</div></div><div class="engine-state" id="engine-state">Stockfish Vollversion lädt …</div></div>
  <div class="board" id="board" role="group" aria-label="Schachbrett"></div>
  <div class="board-controls">
-  <button class="btn primary" id="new-game">Neue Partie</button><button class="btn" id="undo">Zug zurück</button><button class="btn" id="flip">Brett drehen</button><button class="btn" id="export">PGN kopieren</button><button class="btn" id="engine-retry" type="button">Engine neu laden</button>
+  <button class="btn primary" id="new-game">Neue Partie</button><button class="btn" id="undo">Zug zurück</button><button class="btn" id="flip">Brett drehen</button><button class="btn" id="export">PGN kopieren</button><button class="btn" id="save-game">Partie sichern</button><button class="btn" id="load-game">Letzte laden</button><button class="btn" id="engine-retry" type="button">Engine neu laden</button>
  </div>
  <div class="settings">
   <label for="mode">Modus</label><select id="mode"><option value="engine">Gegen Stockfish</option><option value="analysis">Analysebrett</option></select>
@@ -64,6 +64,7 @@ const $=id=>document.getElementById(id);
 const PIECES={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
 let game=new Chess(),selected=null,legalTargets=[],flipped=false,engine=null,engineReady=false,readyResolve=null,engineReadyPromise=Promise.resolve(false),pendingSearch=null,busy=false,lastBest=null,lastBestFen=null,lastEval=null,trainingIndex=0,trainingScore=0,answered=false;
 const startPgnKey='zunox-chess-pgn-v1';
+const savedPgnKey='zunox-chess-saved-pgn-v1';
 function setStatus(t){$('game-status').textContent=t;}
 let engineFallbackTimer=null,activeEngineMode='lite';
 function bootEngine(mode='lite'){
@@ -235,6 +236,8 @@ function renderTask(){const t=tasks[trainingIndex];$('training-progress').textCo
 $('next-task').addEventListener('click',()=>{if(!answered)return;if(trainingIndex<tasks.length-1){trainingIndex++;renderTask();}else{$('task-title').textContent='Training abgeschlossen!';$('task-question').textContent='Du hast '+trainingScore+' von '+tasks.length+' Punkten erreicht.';$('task-answers').innerHTML='';$('task-feedback').textContent='Wiederhole die Aufgaben, um die Grundlagen zu festigen.';$('next-task').disabled=true;$('training-progress').textContent='FERTIG · '+trainingScore+' / '+tasks.length+' PUNKTE';}});
 $('restart-training').addEventListener('click',()=>{trainingIndex=0;trainingScore=0;renderTask();});
 $('engine-retry').addEventListener('click',()=>{setStatus('Engine wird neu gestartet …');$('engine-state').textContent='Verbindung wird geprüft …';bootEngine('lite');});
+$('save-game').addEventListener('click',()=>{try{const pgn=game.pgn();if(!pgn){setStatus('Noch keine Züge zum Speichern.');return;}localStorage.setItem(savedPgnKey,pgn);setStatus('Partie wurde auf diesem Gerät gesichert.');}catch{setStatus('Speichern ist in diesem Browser nicht verfügbar.');}});
+$('load-game').addEventListener('click',()=>{if(busy)return;try{const pgn=localStorage.getItem(savedPgnKey);if(!pgn){setStatus('Keine gespeicherte Partie gefunden.');return;}const restored=new Chess();restored.loadPgn(pgn);game=restored;selected=null;legalTargets=[];lastBest=null;lastBestFen=null;renderBoard();$('coach-title').textContent='Gespeicherte Partie geladen';$('coach-text').textContent='Du kannst die Partie fortsetzen, Züge zurücknehmen oder die aktuelle Stellung analysieren.';setStatus('Gespeicherte Partie geladen.');}catch{setStatus('Die gespeicherte Partie konnte nicht geladen werden.');}});
 $('new-game').addEventListener('click',newGame);$('undo').addEventListener('click',undo);$('flip').addEventListener('click',()=>{flipped=!flipped;renderBoard();});
 $('analyze').addEventListener('click',analyzeCurrent);$('hint').addEventListener('click',showHint);
 $('mode').addEventListener('change',()=>{setStatus($('mode').value==='analysis'?'Analysemodus: Beide Seiten können von dir gezogen werden.':'Du spielst Weiss gegen Stockfish.');newGame();});

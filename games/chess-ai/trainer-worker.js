@@ -1,6 +1,6 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
-const BUILD='2026-12-15-fixed-opponent-ab3-mc1';
+const BUILD='2026-12-15-random-colors-1';
 let stopped=true, paused=false, stats=null;
 const settings={moveDelay:260,maxPlies:100};
 const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.08, SEARCH_WIDTH=12, OPPONENT_DEPTH=3, OPPONENT_NODE_LIMIT=5000;
@@ -68,21 +68,22 @@ function scoreAfter(chess,m,brain){
 function chooseMoveAI(chess,brain){
   const moves=chess.moves({verbose:true});if(!moves.length)return null;
   if(Math.random()<EXPLORATION)return moves[Math.floor(Math.random()*moves.length)];
+  const aiMaximizes=chess.turn()==='w';
   const ordered=moves.map(m=>({m,score:scoreAfter(chess,m,brain)}));
-  ordered.sort((a,b)=>b.score-a.score);
+  ordered.sort((a,b)=>aiMaximizes?b.score-a.score:a.score-b.score);
   const candidates=ordered.slice(0,Math.min(SEARCH_WIDTH,ordered.length));
-  let best=-Infinity,choices=[];
+  let best=aiMaximizes?-Infinity:Infinity,choices=[];
   for(const candidate of candidates){
     chess.move({from:candidate.m.from,to:candidate.m.to,promotion:candidate.m.promotion||'q'});
     let replyScore;
     if(chess.isGameOver())replyScore=terminalReward(chess)??0;
     else{
       const replies=chess.moves({verbose:true}).map(m=>({m,score:scoreAfter(chess,m,brain)}));
-      replies.sort((a,b)=>a.score-b.score);
+      replies.sort((a,b)=>aiMaximizes?a.score-b.score:b.score-a.score);
       replyScore=replies.length?replies[0].score:value(chess,brain);
     }
     chess.undo();
-    if(replyScore>best){best=replyScore;choices=[candidate.m];}
+    if((aiMaximizes&&replyScore>best)||(!aiMaximizes&&replyScore<best)){best=replyScore;choices=[candidate.m];}
     else if(Math.abs(replyScore-best)<1e-8)choices.push(candidate.m);
   }
   return choices[Math.floor(Math.random()*choices.length)]||candidates[0]?.m||moves[0];
@@ -161,10 +162,10 @@ async function loop(){
   while(!stopped){
     if(paused){await wait(200);continue;}
     try{
-      const game=new Chess();let plies=0;const trainingStates=[];
+      const game=new Chess();let plies=0;const trainingStates=[];const aiColor=Math.random()<0.5?'w':'b';postMessage({type:'game-start',aiColor});
       while(!game.isGameOver()&&plies<settings.maxPlies&&!stopped){
         if(paused){await wait(200);continue;}
-        const isAI=game.turn()==='w';
+        const isAI=game.turn()===aiColor;
         const before=isAI?encode(game):null;
         if(isAI)trainingStates.push(before);
         const move=isAI?chooseMoveAI(game,stats.brain):chooseStrongOpponent(game);
@@ -178,12 +179,13 @@ async function loop(){
       }
       if(stopped)break;
       const reward=terminalReward(game);
-      const outcome=reward===null?'draw':reward>0?'win':reward<0?'loss':'draw';
-      const finalTarget=reward===null?0:reward;
+      const aiReward=reward===null?0:(aiColor==='w'?reward:-reward);
+      const outcome=aiReward>0?'win':aiReward<0?'loss':'draw';
+      const finalTarget=reward===null?0:(aiColor==='w'?reward:-reward);
       for(let i=0;i<trainingStates.length;i++)learn(trainingStates[i],finalTarget*Math.pow(GAMMA,trainingStates.length-1-i),stats.brain);
       stats.games++;
       stats[outcome==='win'?'wins':outcome==='loss'?'losses':'draws']++;
-      postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},brain:stats.brain,fen:game.fen(),plies,summary:'[PARTIE '+stats.games+'] Engine A '+outcome.toUpperCase()+' gegen Alpha-Beta · '+plies+' Halbzüge · KI-Gewichte aktualisiert.'});
+      postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},brain:stats.brain,fen:game.fen(),plies,summary:'[PARTIE '+stats.games+'] Engine A '+outcome.toUpperCase()+' · spielte '+(aiColor==='w'?'Weiss':'Schwarz')+' · '+plies+' Halbzüge · KI-Gewichte aktualisiert.'});
       await wait(20);
     }catch(e){postMessage({type:'error',message:e.message});paused=true;}
   }

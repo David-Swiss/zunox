@@ -22,12 +22,12 @@ PERCENT_ESCAPE = re.compile(r"%[0-9a-fA-F]{2}")
 
 
 def clean_text(value: str) -> str:
-    value = value.replace("\\r", "\\n").replace("\\x00", " ")
+    value = value.replace("\r", "\n").replace("\x00", " ")
     if len(PERCENT_ESCAPE.findall(value)) >= 4:
         value = unquote(value)
-    value = re.sub(r"[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]", " ", value)
-    value = re.sub(r"[ \\t]+", " ", value)
-    value = re.sub(r"\\n{3,}", "\\n\\n", value).strip()
+    value = re.sub(r"[\u0000-\u0008\u000b\u000c\u000e-\u001f]", " ", value)
+    value = re.sub(r"[ \t]+", " ", value)
+    value = re.sub(r"\n{3,}", "\n\n", value).strip()
     if len(PERCENT_ESCAPE.findall(value)) >= 4:
         return ""
     return value
@@ -124,7 +124,7 @@ def main() -> int:
             seen.add(key)
             rows.append({"messages": messages})
     for block in texts:
-        for paragraph in re.split(r"\\n\\s*\\n+", block):
+        for paragraph in re.split(r"\n\s*\n+", block):
             paragraph = clean_text(paragraph)
             if len(paragraph) < args.min_chars:
                 continue
@@ -141,7 +141,7 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8") as handle:
         for row in rows:
-            handle.write(json.dumps(row, ensure_ascii=False) + "\\n")
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"{len(rows)} Beispiele gespeichert: {args.output}")
     print(f"Dialoge: {sum('messages' in row for row in rows)} · reine Textbeispiele: {sum('text' in row for row in rows)}")
     print("Hinweis: Die alte Nano-Modellgewichtung wird nicht konvertiert; sie bleibt im Backup erhalten.")

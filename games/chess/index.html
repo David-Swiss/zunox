@@ -124,10 +124,11 @@ function sanFromUci(fen,uci){if(!uci||uci.length<4)return uci||'—';try{const c
 async function searchPosition(fen,depth,skill){
  const ready=await engineReadyPromise;
  if(!ready||!engine||!engineReady)return null;
- // Never overlap UCI searches: a late bestmove from a stopped search
- // must not be mistaken for the result of the next position.
+ // Only one UCI search may run at a time. This avoids confusing a delayed
+ // bestmove from an earlier search with the current position.
  if(pendingSearch)return null;
  const worker=engine;
+ const searchDepth=activeEngineMode==='asm'?Math.min(5,depth):activeEngineMode==='full'?Math.min(10,depth):Math.min(8,depth);
  return await new Promise(resolve=>{
   const search={resolve,score:null,mate:null,pv:null,depth:0,nodes:0,timer:null};
   pendingSearch=search;
@@ -140,24 +141,28 @@ async function searchPosition(fen,depth,skill){
   search.timer=setTimeout(()=>{
    if(pendingSearch!==search)return;
    pendingSearch=null;
+   try{worker.postMessage('stop');}catch{}
    $('engine-state').textContent='Engine antwortet nicht';
-   $('coach-status').textContent='ANALYSE ABGEBROCHEN';
-   $('coach-title').textContent='Analyse dauerte zu lange';
-   $('coach-text').textContent='Stockfish hat nicht rechtzeitig geantwortet. Die Engine wird neu gestartet; du kannst weiterspielen.';
+   $('coach-status').textContent='ANALYSE-ZEITLIMIT';
+   $('coach-title').textContent='Stockfish braucht zu lange';
+   $('coach-text').textContent='Die Engine hat innerhalb des Zeitlimits keinen fertigen Zug geliefert. Du kannst weiterspielen oder die Engine neu laden.';
    resolve(null);
+   // Restart after the old worker is stopped so the next request starts clean.
    try{worker.terminate();}catch{}
    if(engine===worker)bootEngine(activeEngineMode);
-  },10000);
+  },15000);
   try{
    worker.postMessage('setoption name Skill Level value '+Math.max(0,Math.min(20,skill)));
    worker.postMessage('position fen '+fen);
-   // A short time budget keeps the ASM-JS fallback responsive on mobile.
-   const moveTime=Math.max(1200,Math.min(2600,Math.round(depth*180)));
-   worker.postMessage('go movetime '+moveTime);
+   $('coach-status').textContent='STOCKFISH RECHNET · TIEFE '+searchDepth;
+   // Fixed-depth searches are more predictable on the slow ASM-JS fallback
+   // than a wall-clock movetime search on mobile browsers.
+   worker.postMessage('go depth '+searchDepth);
   }catch(error){
    finish(null);
    $('coach-status').textContent='ENGINE-FEHLER';
-   $('coach-text').textContent='Die Analyse konnte nicht gestartet werden: '+String(error&&error.message||error);
+   $('coach-title').textContent='Analyse konnte nicht starten';
+   $('coach-text').textContent='Stockfish konnte die Suche nicht starten: '+String(error&&error.message||error);
   }
  });
 }

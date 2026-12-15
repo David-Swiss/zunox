@@ -22,6 +22,8 @@
 
 | Spiel | Pfad | Portrait | Landscape | Touch | Pause/Fokus | Neustart/Zurück |
 |---|---|---:|---:|---:|---:|---:|
+| ZUNOX Chess | `games/chess/` | ☐ | ☐ | ☐ | ☐ | ☐ |
+| French Quest: Francoria | `games/french-quest/` | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Night Shift: Heist | `games/night-shift/` | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Big Baba | `games/big-baba/` | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Arena Clash | `games/arena-clash/` | ☐ | ☐ | ☐ | ☐ | ☐ |

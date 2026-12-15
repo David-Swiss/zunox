@@ -20,6 +20,8 @@ No personal dataset is committed to this repository. Keep backups private and re
 
 ## Run on a free GPU notebook
 
+A ready-to-run notebook is available: [Open ZUNOX Nano V2 in Google Colab](https://colab.research.google.com/github/David-Swiss/zunox/blob/main/nano-v2-training/colab-nano-v2-qlora.ipynb). It uploads your backup, converts it, starts QLoRA training and packages the output.
+
 Free GPU availability, runtime duration and memory are controlled by the notebook provider and are not guaranteed. A free T4 may be enough for a carefully configured 8B QLoRA run, but memory limits can vary. If it runs out of memory, reduce sequence length/batch settings or use a smaller model.
 
 ### 1. Prepare data

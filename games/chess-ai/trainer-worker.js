@@ -1,9 +1,9 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
-const BUILD='2026-12-15-player-labels-search-3';
+const BUILD='2026-12-15-fixed-opponent-ab3';
 let stopped=true, paused=false, stats=null;
 const settings={moveDelay:260,maxPlies:100};
-const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.08, SEARCH_WIDTH=12;
+const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.08, SEARCH_WIDTH=12, OPPONENT_DEPTH=3, OPPONENT_NODE_LIMIT=5000;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -64,28 +64,92 @@ function scoreAfter(chess,m,brain){
   chess.undo();
   return score;
 }
-function chooseMove(chess,brain){
+// Engine A: the user's own learned neural model, playing White.
+function chooseMoveAI(chess,brain){
   const moves=chess.moves({verbose:true});if(!moves.length)return null;
   if(Math.random()<EXPLORATION)return moves[Math.floor(Math.random()*moves.length)];
-  const maximizing=chess.turn()==='w';
   const ordered=moves.map(m=>({m,score:scoreAfter(chess,m,brain)}));
-  ordered.sort((a,b)=>maximizing?b.score-a.score:a.score-b.score);
+  ordered.sort((a,b)=>b.score-a.score);
   const candidates=ordered.slice(0,Math.min(SEARCH_WIDTH,ordered.length));
-  let best=maximizing?-Infinity:Infinity,choices=[];
+  let best=-Infinity,choices=[];
   for(const candidate of candidates){
     chess.move({from:candidate.m.from,to:candidate.m.to,promotion:candidate.m.promotion||'q'});
     let replyScore;
     if(chess.isGameOver())replyScore=terminalReward(chess)??0;
     else{
       const replies=chess.moves({verbose:true}).map(m=>({m,score:scoreAfter(chess,m,brain)}));
-      replies.sort((a,b)=>maximizing?a.score-b.score:b.score-a.score);
-      replyScore=replies.length?replies.slice(0,SEARCH_WIDTH)[0].score:value(chess,brain);
+      replies.sort((a,b)=>a.score-b.score);
+      replyScore=replies.length?replies[0].score:value(chess,brain);
     }
     chess.undo();
-    if((maximizing&&replyScore>best)||(!maximizing&&replyScore<best)){best=replyScore;choices=[candidate.m];}
+    if(replyScore>best){best=replyScore;choices=[candidate.m];}
     else if(Math.abs(replyScore-best)<1e-8)choices.push(candidate.m);
   }
   return choices[Math.floor(Math.random()*choices.length)]||candidates[0]?.m||moves[0];
+}
+const PIECE_VALUE={p:100,n:320,b:335,r:500,q:900,k:20000};
+function evaluateOpponent(chess){
+  if(chess.isCheckmate())return chess.turn()==='w'?-100000:100000;
+  if(chess.isDraw())return 0;
+  const board=chess.board();let score=0, bishops={w:0,b:0};
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=board[r][c];if(!p)continue;
+    const sign=p.color==='w'?1:-1, type=p.type;
+    let v=PIECE_VALUE[type]||0;
+    const center=7-(Math.abs(3.5-r)+Math.abs(3.5-c));
+    if(type==='n'||type==='b')v+=center*9;
+    if(type==='q')v+=center*2;
+    if(type==='p')v+=(p.color==='w'?(6-r):(r-1))*7+(c>0&&c<7?4:0);
+    if(type==='r'&&(p.color==='w'?r===1:r===6))v+=18;
+    if(type==='b')bishops[p.color]++;
+    score+=sign*v;
+  }
+  if(bishops.w>=2)score+=28;
+  if(bishops.b>=2)score-=28;
+  return score;
+}
+function moveOrderScore(m){
+  return (m.captured?(PIECE_VALUE[m.captured]||0)*10-(PIECE_VALUE[m.piece]||0):0)+(m.promotion?8000:0);
+}
+function chooseStrongOpponent(chess){
+  const moves=chess.moves({verbose:true});if(!moves.length)return null;
+  let nodes=0;
+  const ordered=(list)=>list.sort((a,b)=>moveOrderScore(b)-moveOrderScore(a));
+  function search(depth,alpha,beta){
+    nodes++;
+    if(chess.isGameOver())return evaluateOpponent(chess);
+    if(depth===0||nodes>=OPPONENT_NODE_LIMIT)return evaluateOpponent(chess);
+    const maximizing=chess.turn()==='w';
+    const options=ordered(chess.moves({verbose:true}));
+    if(maximizing){
+      let best=-Infinity;
+      for(const m of options){
+        chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
+        const score=search(depth-1,alpha,beta);chess.undo();
+        best=Math.max(best,score);alpha=Math.max(alpha,best);
+        if(beta<=alpha||nodes>=OPPONENT_NODE_LIMIT)break;
+      }
+      return best;
+    }else{
+      let best=Infinity;
+      for(const m of options){
+        chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
+        const score=search(depth-1,alpha,beta);chess.undo();
+        best=Math.min(best,score);beta=Math.min(beta,best);
+        if(beta<=alpha||nodes>=OPPONENT_NODE_LIMIT)break;
+      }
+      return best;
+    }
+  }
+  const maximizing=chess.turn()==='w';let best=maximizing?-Infinity:Infinity,choices=[];
+  for(const m of ordered(moves)){
+    chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
+    const score=search(OPPONENT_DEPTH-1,-Infinity,Infinity);chess.undo();
+    if((maximizing&&score>best)||(!maximizing&&score<best)){best=score;choices=[m];}
+    else if(score===best)choices.push(m);
+    if(nodes>=OPPONENT_NODE_LIMIT)break;
+  }
+  return choices[Math.floor(Math.random()*choices.length)]||moves[0];
 }
 function terminalReward(game){
   if(!game.isGameOver())return null;
@@ -93,22 +157,22 @@ function terminalReward(game){
   return game.turn()==='w'?-1:1;
 }
 async function loop(){
-  postMessage({type:'ready',message:'Neurales Lernmodell bereit · Build '+BUILD+' · 773 Eingabewerte · 24 Neuronen · Start ohne Eröffnungswissen.'});
+  postMessage({type:'ready',message:'Engine A: lernendes neuronales Modell · Engine B: eigener Alpha-Beta-Gegner · Suchtiefe '+OPPONENT_DEPTH+' · Build '+BUILD+'. Kein Stockfish.'});
   while(!stopped){
     if(paused){await wait(200);continue;}
     try{
       const game=new Chess();let plies=0;
       while(!game.isGameOver()&&plies<settings.maxPlies&&!stopped){
         if(paused){await wait(200);continue;}
-        const before=encode(game);
-        const move=chooseMove(game,stats.brain);
+        const isAI=game.turn()==='w';
+        const before=isAI?encode(game):null;
+        const move=isAI?chooseMoveAI(game,stats.brain):chooseStrongOpponent(game);
         if(!move)break;
         const played=game.move({from:move.from,to:move.to,promotion:move.promotion||'q'});
         plies++;
         const reward=terminalReward(game);
-        const nextValue=reward===null?GAMMA*value(game,stats.brain):reward;
-        learn(before,nextValue,stats.brain);
-        postMessage({type:'move',fen:game.fen(),from:played.from,to:played.to,san:played.san,turn:game.turn(),plies});
+        if(isAI){const nextValue=reward===null?GAMMA*value(game,stats.brain):reward;learn(before,nextValue,stats.brain);}
+        postMessage({type:'move',fen:game.fen(),from:played.from,to:played.to,san:played.san,turn:game.turn(),plies,engine:isAI?'A':'B'});
         if(plies%8===0)postMessage({type:'checkpoint',brain:stats.brain});
         await wait(settings.moveDelay);
       }
@@ -117,7 +181,7 @@ async function loop(){
       const outcome=reward===null?'draw':reward>0?'win':reward<0?'loss':'draw';
       stats.games++;
       stats[outcome==='win'?'wins':outcome==='loss'?'losses':'draws']++;
-      postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},brain:stats.brain,fen:game.fen(),plies,summary:'[PARTIE '+stats.games+'] '+outcome.toUpperCase()+' · '+plies+' Halbzüge · neuronale Gewichte per TD-Lernen aktualisiert.'});
+      postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},brain:stats.brain,fen:game.fen(),plies,summary:'[PARTIE '+stats.games+'] Engine A '+outcome.toUpperCase()+' gegen Alpha-Beta · '+plies+' Halbzüge · KI-Gewichte aktualisiert.'});
       await wait(20);
     }catch(e){postMessage({type:'error',message:e.message});paused=true;}
   }

@@ -10,7 +10,7 @@ if(p.type==='k'&&(r===0||r===7))kingSafety+=sign*2;}
 const turn=chess.turn();mobility=chess.moves().length*(turn==='w'?1:-1);
 score+=center*w.center/18+mobility*w.mobility/8+kingSafety*w.king/14;
 return side==='w'?score:-score;}
-function minimax(chess,depth,alpha,beta,side,w){if(chess.isCheckmate())return -100000-depth;if(chess.isDraw()||chess.isStalemate()||chess.isThreefold repetition?.())return 0;if(depth===0)return evaluate(chess,w,side);
+function minimax(chess,depth,alpha,beta,side,w){if(chess.isCheckmate())return -100000-depth;if(chess.isDraw()||chess.isStalemate()||chess.isThreefoldRepetition())return 0;if(depth===0)return evaluate(chess,w,side);
 const moves=chess.moves({verbose:true});if(!moves.length)return evaluate(chess,w,side);
 let best=-Infinity;for(const m of moves){chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});const val=-minimax(chess,depth-1,-beta,-alpha,side==='w'?'b':'w',w);chess.undo();if(val>best)best=val;if(val>alpha)alpha=val;if(alpha>=beta)break;}return best;}
 function choose(chess,w,depth,noise=0){const side=chess.turn(),moves=chess.moves({verbose:true});let best=-Infinity,choices=[];for(const m of moves){chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});let score=-minimax(chess,depth-1,-Infinity,Infinity,side==='w'?'b':'w',w);chess.undo();score+=(Math.random()-.5)*noise;if(score>best){best=score;choices=[m];}else if(score===best)choices.push(m);}return choices[Math.floor(Math.random()*choices.length)]||moves[Math.floor(Math.random()*moves.length)];}

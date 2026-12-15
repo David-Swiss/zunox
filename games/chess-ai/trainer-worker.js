@@ -81,7 +81,8 @@ async function loop(){
     if(paused){await wait(200);continue;}
     try{
       const game=new Chess();let plies=0;
-      while(!game.isGameOver()&&plies<settings.maxPlies&&!stopped&&!paused){
+      while(!game.isGameOver()&&plies<settings.maxPlies&&!stopped){
+        if(paused){await wait(200);continue;}
         const before=encode(game);
         const move=chooseMove(game,stats.brain);
         if(!move)break;
@@ -95,7 +96,6 @@ async function loop(){
         await wait(settings.moveDelay);
       }
       if(stopped)break;
-      if(paused)continue;
       const reward=terminalReward(game);
       const outcome=reward===null?'draw':reward>0?'win':reward<0?'loss':'draw';
       stats.games++;

@@ -22,6 +22,8 @@ jobs:
           python-version: "3.11"
       - name: Compile Python files
         run: python -m compileall -q nano-v2-training
+      - name: Validate Colab notebook JSON
+        run: python -m json.tool nano-v2-training/colab-nano-v2-qlora.ipynb > /dev/null
       - name: Test legacy backup converter
         env:
           PYTHONPATH: nano-v2-training

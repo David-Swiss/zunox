@@ -1,9 +1,9 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
-const BUILD='2026-12-15-liveboard-2';
+const BUILD='2026-12-15-player-labels-search-3';
 let stopped=true, paused=false, stats=null;
 const settings={moveDelay:260,maxPlies:100};
-const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.18;
+const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.08, SEARCH_WIDTH=12;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -58,18 +58,34 @@ function learn(x,target,brain){
   }
   brain.b2=clamp(brain.b2+LR*delta,-2,2);
 }
+function scoreAfter(chess,m,brain){
+  chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
+  const score=terminalReward(chess)??value(chess,brain);
+  chess.undo();
+  return score;
+}
 function chooseMove(chess,brain){
   const moves=chess.moves({verbose:true});if(!moves.length)return null;
   if(Math.random()<EXPLORATION)return moves[Math.floor(Math.random()*moves.length)];
-  const white=chess.turn()==='w';let best=white?-Infinity:Infinity,choices=[];
-  for(const m of moves){
-    chess.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
-    const score=value(chess,brain);
+  const maximizing=chess.turn()==='w';
+  const ordered=moves.map(m=>({m,score:scoreAfter(chess,m,brain)}));
+  ordered.sort((a,b)=>maximizing?b.score-a.score:a.score-b.score);
+  const candidates=ordered.slice(0,Math.min(SEARCH_WIDTH,ordered.length));
+  let best=maximizing?-Infinity:Infinity,choices=[];
+  for(const candidate of candidates){
+    chess.move({from:candidate.m.from,to:candidate.m.to,promotion:candidate.m.promotion||'q'});
+    let replyScore;
+    if(chess.isGameOver())replyScore=terminalReward(chess)??0;
+    else{
+      const replies=chess.moves({verbose:true}).map(m=>({m,score:scoreAfter(chess,m,brain)}));
+      replies.sort((a,b)=>maximizing?a.score-b.score:b.score-a.score);
+      replyScore=replies.length?replies.slice(0,SEARCH_WIDTH)[0].score:value(chess,brain);
+    }
     chess.undo();
-    if((white&&score>best)||(!white&&score<best)){best=score;choices=[m];}
-    else if(Math.abs(score-best)<1e-8)choices.push(m);
+    if((maximizing&&replyScore>best)||(!maximizing&&replyScore<best)){best=replyScore;choices=[candidate.m];}
+    else if(Math.abs(replyScore-best)<1e-8)choices.push(candidate.m);
   }
-  return choices[Math.floor(Math.random()*choices.length)]||moves[0];
+  return choices[Math.floor(Math.random()*choices.length)]||candidates[0]?.m||moves[0];
 }
 function terminalReward(game){
   if(!game.isGameOver())return null;

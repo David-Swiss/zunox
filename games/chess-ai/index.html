@@ -6,7 +6,7 @@
 @media(max-width:760px){.grid{grid-template-columns:1fr}.panel{padding:16px}.hero{padding-top:25px}}
 </style></head><body><div class="wrap">
 <header class="top"><div class="brand">ZUNOX <span>CHESS LAB</span></div><a class="back" href="../../">← ZURÜCK ZU ZUNOX</a></header>
-<section class="hero"><div class="kicker">EXPERIMENTELLES EIGENES SCHACHMODELL</div><h1>Trainiere deine <span>eigene Engine.</span></h1><p>Die Farben werden für jede Partie zufällig neu verteilt. Engine A ist deine lernende neuronale KI; Engine B ist der Alpha-Beta-Gegner. So muss deine KI sowohl mit Weiss als auch mit Schwarz zurechtkommen.</p></section>
+<section class="hero"><div class="kicker">EXPERIMENTELLES EIGENES SCHACHMODELL</div><h1>Trainiere deine <span>eigene Engine.</span></h1><p>Die Farben werden für jede Partie zufällig neu verteilt. Engine A ist deine lernende neuronale KI; Engine B ist der Alpha-Beta-Gegner. Mehrere Tabs trainieren dasselbe Modell und teilen Gewichte sowie Gesamtstatistik.</p></section>
 <div class="grid">
 <section class="panel"><h2>Training</h2><div class="muted">iPad-schonender Modus: kurze Suchläufe, Zugpause und begrenzte Aktualisierungen. Das Training läuft nur, solange diese Seite aktiv bleibt. Die KI-Farbe wird vor jeder Partie ausgelost. Der Gegner spielt jeweils die andere Farbe mit Alpha-Beta-Suche bis Tiefe 3.</div>
 <div class="stats"><div class="stat"><b id="games">0</b><small>TRAININGSPARTIEN</small></div><div class="stat"><b id="wins">0</b><small>KI-SIEGE</small></div><div class="stat"><b id="draws">0</b><small>KI-REMIS</small></div><div class="stat"><b id="losses">0</b><small>KI-NIEDERLAGEN</small></div></div>
@@ -29,9 +29,11 @@ const SHARED_KEY='zunox-ai-chess-lab-shared-v1';
 const channel=('BroadcastChannel' in window)?new BroadcastChannel('zunox-ai-chess-shared-model-v1'):null;
 let saved={games:0,wins:0,draws:0,losses:0,weights:{material:100,center:18,mobility:8,king:14},brain:null};
 let shared={brain:null,instances:{}};
-try{const old=JSON.parse(localStorage.getItem(INSTANCE_KEY)||localStorage.getItem(LEGACY_KEY)||'null');if(old&&old.weights)saved={...saved,...old,weights:{...saved.weights,...old.weights},brain:old.brain||null};}catch{}
+const hasShared=!!localStorage.getItem(SHARED_KEY);
+try{const old=JSON.parse(localStorage.getItem(INSTANCE_KEY)||(!hasShared?localStorage.getItem(LEGACY_KEY):'null')||'null');if(old&&old.weights)saved={...saved,...old,weights:{...saved.weights,...old.weights},brain:old.brain||null};}catch{}
 try{const data=JSON.parse(localStorage.getItem(SHARED_KEY)||'null');if(data&&typeof data==='object')shared={...shared,...data,instances:data.instances||{}};}catch{}
 saved.brain=shared.brain||saved.brain;
+if(!shared.instances[INSTANCE_ID])shared.instances[INSTANCE_ID]={games:saved.games||0,wins:saved.wins||0,draws:saved.draws||0,losses:saved.losses||0};
 function totals(){const t={games:0,wins:0,draws:0,losses:0};for(const v of Object.values(shared.instances||{}))for(const k of Object.keys(t))t[k]+=Number(v[k]||0);return t;}
 function paint(){const t=totals();for(const k of ['games','wins','draws','losses'])$(k).textContent=Number(t[k]||0).toLocaleString('de-CH');$('material').textContent='773';$('center').textContent='24';$('mobility').textContent='0,00035';$('king').textContent='8 %';$('progress').style.width=(t.games%100)+'%';$('progressText').textContent='Gemeinsam gespeichert: '+t.games+' Partien · letzte 100er-Serie '+(t.games%100)+'/100';}
 function log(t){const el=$('log');el.textContent+='\n'+t;el.scrollTop=el.scrollHeight;}

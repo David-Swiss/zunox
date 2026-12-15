@@ -1,7 +1,7 @@
 # Third-party notices — ZUNOX Chess
 
 ## Stockfish.js 19.0.2
-- Default engine: Lite single-threaded WebAssembly build for faster startup on mobile devices.
+- Default engine: Lite single-threaded WebAssembly build for faster startup on mobile devices. ASM-JS is the compatibility fallback if WASM initialization fails.
 - Optional full build: available through the worker's `mode=full` parameter; it is substantially larger and slower to download.
 - Copyright: Stockfish contributors and Stockfish.js contributors.
 - License: GNU General Public License, version 3 (GPL-3.0).

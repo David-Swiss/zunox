@@ -1,6 +1,6 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
-const BUILD='2026-12-15-random-colors-1';
+const BUILD='2026-12-15-shared-model-parallel-1';
 let stopped=true, paused=false, stats=null;
 const settings={moveDelay:260,maxPlies:100};
 const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.08, SEARCH_WIDTH=12, OPPONENT_DEPTH=3, OPPONENT_NODE_LIMIT=5000;
@@ -197,7 +197,8 @@ onmessage=e=>{
     stats=d.stats||{games:0,wins:0,draws:0,losses:0};
     stats={...stats,brain:normalizeBrain(stats.brain)};
     stopped=false;paused=false;loop();
-  }else if(d.type==='pause')paused=true;
+  }else if(d.type==='sync'){if(stats&&d.brain)stats.brain=normalizeBrain(d.brain);if(stats&&d.stats)Object.assign(stats,d.stats);}
+  else if(d.type==='pause')paused=true;
   else if(d.type==='resume')paused=false;
   else if(d.type==='stop')stopped=true;
 };

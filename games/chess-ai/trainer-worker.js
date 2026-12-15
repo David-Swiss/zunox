@@ -1,7 +1,8 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
 const BUILD='2026-12-15-shared-model-parallel-1';
-let stopped=true, paused=false, stats=null;
+let stopped=true, paused=false, stats=null, trainRequestId=0;
+const pendingTraining=new Map();
 const settings={moveDelay:260,maxPlies:100};
 const INPUTS=773, HIDDEN=24, LR=0.00035, GAMMA=0.985, EXPLORATION=0.08, SEARCH_WIDTH=12, OPPONENT_DEPTH=3, OPPONENT_NODE_LIMIT=5000;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -152,6 +153,7 @@ function chooseStrongOpponent(chess){
   }
   return choices[Math.floor(Math.random()*choices.length)]||moves[0];
 }
+function requestSharedTraining(states,target){return new Promise(resolve=>{const requestId=++trainRequestId;pendingTraining.set(requestId,resolve);postMessage({type:'train-request',requestId,states,target});});}
 function terminalReward(game){
   if(!game.isGameOver())return null;
   if(game.isDraw())return 0;
@@ -182,7 +184,7 @@ async function loop(){
       const aiReward=reward===null?0:(aiColor==='w'?reward:-reward);
       const outcome=aiReward>0?'win':aiReward<0?'loss':'draw';
       const finalTarget=reward===null?0:(aiColor==='w'?reward:-reward);
-      for(let i=0;i<trainingStates.length;i++)learn(trainingStates[i],finalTarget*Math.pow(GAMMA,trainingStates.length-1-i),stats.brain);
+      await requestSharedTraining(trainingStates,finalTarget);
       stats.games++;
       stats[outcome==='win'?'wins':outcome==='loss'?'losses':'draws']++;
       postMessage({type:'progress',stats:{games:stats.games,wins:stats.wins,draws:stats.draws,losses:stats.losses},brain:stats.brain,fen:game.fen(),plies,summary:'[PARTIE '+stats.games+'] Engine A '+outcome.toUpperCase()+' · spielte '+(aiColor==='w'?'Weiss':'Schwarz')+' · '+plies+' Halbzüge · KI-Gewichte aktualisiert.'});
@@ -197,7 +199,8 @@ onmessage=e=>{
     stats=d.stats||{games:0,wins:0,draws:0,losses:0};
     stats={...stats,brain:normalizeBrain(stats.brain)};
     stopped=false;paused=false;loop();
-  }else if(d.type==='sync'){if(stats&&d.brain)stats.brain=normalizeBrain(d.brain);if(stats&&d.stats)Object.assign(stats,d.stats);}
+  }else if(d.type==='train-now'){if(stats&&Array.isArray(d.states)){stats.brain=normalizeBrain(d.brain);for(let i=0;i<d.states.length;i++)learn(d.states[i],d.target*Math.pow(GAMMA,d.states.length-1-i),stats.brain);postMessage({type:'train-complete',requestId:d.requestId,brain:stats.brain});const done=pendingTraining.get(d.requestId);if(done){pendingTraining.delete(d.requestId);done(true);}}}
+  else if(d.type==='sync'){if(stats&&d.brain)stats.brain=normalizeBrain(d.brain);if(stats&&d.stats)Object.assign(stats,d.stats);}
   else if(d.type==='pause')paused=true;
   else if(d.type==='resume')paused=false;
   else if(d.type==='stop')stopped=true;

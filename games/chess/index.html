@@ -74,7 +74,7 @@ function bootEngine(mode='lite'){
   if(engine){try{engine.terminate();}catch{}}
   engineReady=false;
   engineReadyPromise=new Promise(resolve=>{readyResolve=resolve;});
-  engine=new Worker('./engine-worker.js?v=20261215f&mode='+mode);
+  engine=new Worker('./engine-worker.js?v=20261215g&mode='+mode);
   let fallbackStarted=false;
   const fallback=(reason)=>{
    if(fallbackStarted)return;

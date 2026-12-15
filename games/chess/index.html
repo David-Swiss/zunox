@@ -22,10 +22,10 @@ button,select{font:inherit}button{cursor:pointer;touch-action:manipulation}butto
 <body>
 <a class="back" href="../../">← Zurück zu ZUNOX</a>
 <div class="wrap">
-<header class="hero"><div><div class="kicker">ZUNOX / STRATEGIE</div><h1>CHESS<span style="color:var(--acid)">.</span></h1><p>Spiele gegen Stockfish, analysiere deine Züge und trainiere mit einem Coach, der dir erklärt, worauf es ankommt.</p></div><span class="version">BROWSER ENGINE · STOCKFISH 19</span></header>
+<header class="hero"><div><div class="kicker">ZUNOX / STRATEGIE</div><h1>CHESS<span style="color:var(--acid)">.</span></h1><p>Spiele gegen Stockfish, analysiere deine Züge und trainiere mit einem Coach, der dir erklärt, worauf es ankommt.</p></div><span class="version">FULL ENGINE · STOCKFISH 19</span></header>
 <div class="layout">
 <section class="panel board-panel">
- <div class="board-top"><div><div class="kicker">LIVE PARTIE</div><div class="turn" id="turn-label">Weiss am Zug</div></div><div class="engine-state" id="engine-state">Engine wird geladen …</div></div>
+ <div class="board-top"><div><div class="kicker">LIVE PARTIE</div><div class="turn" id="turn-label">Weiss am Zug</div></div><div class="engine-state" id="engine-state">Stockfish Vollversion lädt …</div></div>
  <div class="board" id="board" role="group" aria-label="Schachbrett"></div>
  <div class="board-controls">
   <button class="btn primary" id="new-game">Neue Partie</button><button class="btn" id="undo">Zug zurück</button><button class="btn" id="flip">Brett drehen</button><button class="btn" id="export">PGN kopieren</button>
@@ -55,7 +55,7 @@ button,select{font:inherit}button{cursor:pointer;touch-action:manipulation}butto
  <section class="panel"><div class="kicker">SCHNELLTIPPS</div><h2 style="font-size:16px;margin:5px 0 8px">Drei Regeln für bessere Partien</h2><ol style="margin:0;padding-left:19px;color:#b8c9c1;font-size:11px;line-height:1.9"><li>Kontrolliere das Zentrum mit Bauern und Figuren.</li><li>Entwickle Springer und Läufer, statt dieselbe Figur ständig zu ziehen.</li><li>Bringe deinen König rechtzeitig in Sicherheit.</li></ol></section>
 </aside>
 </div>
-<p class="license">Schachregeln: chess.js 1.4.0 (BSD-2-Clause). Engine: Stockfish.js 19 Lite Single-Thread (GPL-3.0), wird bei Bedarf im Browser geladen. <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js-Quellcode und Lizenz</a> · <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noopener">chess.js-Quellcode</a>.</p>
+<p class="license">Schachregeln: chess.js 1.4.0 (BSD-2-Clause). Engine: Stockfish.js 19 Full Single-Thread (GPL-3.0, ca. 94 MB), wird bei Bedarf im Browser geladen. <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js-Quellcode und Lizenz</a> · <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noopener">chess.js-Quellcode</a>.</p>
 </div>
 <script src="../../assets/zunox-access.js"></script>
 <script type="module">
@@ -71,7 +71,7 @@ function bootEngine(){
   engine=new Worker('./engine-worker.js');
   engine.onmessage=e=>{
    const line=String(e.data||'').trim();
-   if(line==='uciok'){engine.postMessage('setoption name Threads value 1');engine.postMessage('setoption name Hash value 32');engine.postMessage('isready');}
+   if(line==='uciok'){engine.postMessage('setoption name Hash value 64');engine.postMessage('isready');}
    else if(line==='readyok'){engineReady=true;$('engine-state').textContent='Stockfish bereit';readyResolve(true);}
    if(pendingSearch){
     const cp=line.match(/score cp (-?\\d+)/),mate=line.match(/score mate (-?\\d+)/),pv=line.match(/\\spv (.+)$/);
@@ -97,7 +97,7 @@ async function searchPosition(fen,depth,skill){
   engine.postMessage('go depth '+depth);
  });
 }
-function depthFor(level){return level<=2?7:level<=5?9:level<=9?11:level<=13?13:15;}
+function depthFor(level){return level<=2?8:level<=5?11:level<=9?14:level<=13?17:20;}
 function formatPv(fen,pv){try{const c=new Chess(fen),out=[];for(const u of (pv||'').split(' ').filter(Boolean).slice(0,8)){const m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(!m)break;out.push(m.san);}return out.join(' ');}catch{return '';}}
 function showEval(result,fen){
  if(!result)return;
@@ -145,7 +145,7 @@ async function makeHumanMove(from,to){
  try{move=game.move({from,to,promotion:'q'});}catch{return;}
  selected=null;legalTargets=[];renderBoard();busy=true;setStatus('Coach prüft deinen Zug …');
  $('coach-status').textContent='ZUGANALYSE';$('coach-title').textContent='Einen Moment …';$('coach-text').textContent='Ich vergleiche deinen Zug mit der Engine-Empfehlung.';
- const result=await searchPosition(before,Math.min(depth,11),Math.min(level,15));
+ const result=await searchPosition(before,Math.min(depth,14),Math.min(level,15));
  if(result&&result.move){
   lastBest=result;lastBestFen=before;const recommended=sanFromUci(before,result.move);
   if(uciFor(move)===result.move){$('coach-title').textContent='Sehr gut – Engine-Favorit!';$('coach-text').textContent='Du hast den Zug '+move.san+' gefunden, den Stockfish in dieser Stellung bevorzugt. Achte jetzt darauf, welche Antwortmöglichkeiten dein Gegner hat.';}

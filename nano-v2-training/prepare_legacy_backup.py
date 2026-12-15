@@ -22,15 +22,12 @@ PERCENT_ESCAPE = re.compile(r"%[0-9a-fA-F]{2}")
 
 
 def clean_text(value: str) -> str:
-    value = value.replace("\\r", "\\n")
+    value = value.replace("\\r", "\\n").replace("\\x00", " ")
     if len(PERCENT_ESCAPE.findall(value)) >= 4:
         value = unquote(value)
-    value = value.replace("\\x00", " ")
     value = re.sub(r"[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]", " ", value)
     value = re.sub(r"[ \\t]+", " ", value)
-    value = re.sub(r"\\n{3,}", "\\n\\n", value)
-    value = value.strip()
-    # Reject strings that still look like URL-encoded storage corruption.
+    value = re.sub(r"\\n{3,}", "\\n\\n", value).strip()
     if len(PERCENT_ESCAPE.findall(value)) >= 4:
         return ""
     return value
@@ -66,12 +63,15 @@ def extract(root) -> tuple[list[str], list[list[dict]]]:
             seen_objects.add(id(node))
             for k, value in node.items():
                 lk = str(k).lower()
+                if lk == "localstorage" and isinstance(value, dict):
+                    for storage_key, storage_value in value.items():
+                        storage_name = str(storage_key).lower()
+                        if any(part in storage_name for part in ("archive", "corpus")) and isinstance(storage_value, str):
+                            cleaned = clean_text(storage_value)
+                            if cleaned:
+                                texts.append(cleaned)
+                    continue
                 if lk in SKIP_KEYS:
-                    # localStorage is handled selectively below, not dumped wholesale.
-                    if lk == "localstorage" and isinstance(value, dict):
-                        for storage_key, storage_value in value.items():
-                            if any(part in str(storage_key).lower() for part in ("archive", "corpus")):
-                                visit(storage_value, str(storage_key))
                     continue
                 if lk in {"messages", "conversation", "turns"}:
                     messages = normalize_messages(value)
@@ -124,7 +124,6 @@ def main() -> int:
             seen.add(key)
             rows.append({"messages": messages})
     for block in texts:
-        # Preserve paragraph/document boundaries; don't fabricate dialogue pairs.
         for paragraph in re.split(r"\\n\\s*\\n+", block):
             paragraph = clean_text(paragraph)
             if len(paragraph) < args.min_chars:

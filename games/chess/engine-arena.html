@@ -15,7 +15,7 @@
 <section class="panel"><div class="meta"><b id="turn">Bereit</b><span id="engineState">Engine lädt …</span></div><div id="board" class="board" aria-label="Schachbrett"></div>
 <div class="bar"><span id="progress"></span></div><div class="meta"><span id="ply">0 Halbzüge</span><span id="elapsed">0:00</span></div>
 <div class="controls"><button class="primary" id="start">▶ Automatisch starten</button><button id="pause" disabled>Ⅱ Pause</button><button id="resume" disabled>Fortsetzen</button><button id="new">↻ Neue Partie</button><button id="flip">Brett drehen</button></div>
-<div class="settings"><label for="depth">Suchtiefe</label><select id="depth"><option value="8">8</option><option value="12">12</option><option value="8" selected>8</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="24">24</option></select><label for="delay">Zugpause</label><select id="delay"><option value="250">0,25 s</option><option value="600" selected>0,6 s</option><option value="1000">1 s</option></select></div>
+<div class="settings"><label for="depth">Suchtiefe</label><select id="depth"><option value="8" selected>8</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="24">24</option></select><label for="delay">Zugpause</label><select id="delay"><option value="250">0,25 s</option><option value="600" selected>0,6 s</option><option value="1000">1 s</option></select></div>
 <p class="status" id="status">Bereit. Starte eine Engine-gegen-Engine-Partie.</p></section>
 <aside class="panel">
 <div class="kicker">WEBSITE VERBINDUNG</div>
@@ -56,7 +56,7 @@ function bootEngine(mode='lite'){
   if(line.startsWith('bestmove ')){
    if(!thinking)return;
    if(searchTimer){clearTimeout(searchTimer);searchTimer=null;}
-   thinking=false;const uci=line.split(/\\s+/)[1];
+   thinking=false;const uci=line.split(/\s+/)[1];
    if(analysisOnly){analysisOnly=false;$('analysisResult').textContent=uci&&uci!=='(none)'?'Bester Zug: '+uci.slice(0,2)+' → '+uci.slice(2,4)+(uci[4]?' ('+uci[4]+')':''):'Keine legale Engine-Fortsetzung gefunden.';return;}
    if(!started||paused)return;
    if(!uci||uci==='(none)'){finish();return;}

@@ -92,30 +92,29 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <body>
 <main>
 <header><div class="logo">ZU<b>NOX</b> / LABS</div><div class="header-right"><span>THREAT MONITOR  /  DEVICE STATUS</span><span class="live">MONITORING</span></div></header>
-<div id="fake-error" class="fake-error" role="status" aria-live="polite"><div class="error-symbol">!</div><div><strong>Seite konnte nicht sicher überprüft werden</strong><p>Beim Laden ist ein unerwarteter Fehler aufgetreten. Sicherheitsstatus wird geprüft…</p><span>DIAGNOSTIK-ID: 7F3A-91C2</span></div></div>
 <div id="ipad-popup" class="popup-shade" role="dialog" aria-modal="true" aria-labelledby="popup-title" hidden>
 <div class="ipad-popup"><div class="popup-icon">!</div><div class="popup-kicker">ZUNOX SECURITY</div><h2 id="popup-title">Sicherheitsmeldung</h2><p>2 verdächtige Elemente erkannt.</p><p class="popup-note">Prank-Demo</p><div class="popup-actions"><button id="popup-continue" class="btn" type="button">Scan durchführen</button><button id="popup-ignore" class="popup-ignore" type="button">Ignorieren</button></div></div></div>
 <section class="window" aria-label="VIRUS.EXE Simulation">
-<div class="windowbar"><div class="windowtitle"><span class="shield"></span><span>ZUNOX THREAT DETECTION <span class="dim">/</span> VIRUS.EXE</span></div><div class="window-controls">— □ ×</div></div>
+<div class="windowbar"><div class="windowtitle"><span class="shield"></span><span>ENDPOINT MONITOR <span class="dim">/</span> VIRUS.EXE</span></div><div class="window-controls">— □ ×</div></div>
 <div class="content">
-<div class="alert-head"><div class="alert-icon">!</div><div><div class="eyebrow">ZUNOX SECURITY ENGINE <span class="dim">·</span> STATUSBERICHT</div><h1>Verdächtige Aktivität erkannt</h1></div></div>
-<p class="intro">Die Systemprüfung wurde abgeschlossen. Im Prüflauf wurden vier auffällige Einträge markiert. Öffne die Detailansicht, um die Ergebnisse zu prüfen.</p>
+<div class="alert-head"><div class="alert-icon">!</div><div><div class="eyebrow">ENDPOINT PROTECTION <span class="dim">·</span> ÜBERSICHT</div><h1>Verdächtige Aktivität erkannt</h1></div></div>
+<p class="intro">Überwache den simulierten Gerätestatus, starte eine Diagnose und prüfe die protokollierten Ereignisse.</p>
 <div class="metrics">
-<div class="metric"><small>BEDROHUNGSLEVEL</small><strong class="danger" id="level">SCAN LÄUFT</strong></div>
+<div class="metric"><small>BEDROHUNGSLEVEL</small><strong class="danger" id="level">BEREIT</strong></div>
 <div class="metric"><small>GEFUNDENE OBJEKTE</small><strong id="found">0</strong></div>
 <div class="metric"><small>SYSTEMSTATUS</small><strong class="safe" id="system">BEREIT</strong></div>
 </div>
 <div class="scanbox">
-<div class="scanhead"><span>◈ PRÜFPROTOKOLL <span class="dim">/</span> LOKALE SIMULATION</span><span id="scanstate">ABGESCHLOSSEN</span></div>
+<div class="scanhead"><span>◈ PRÜFPROTOKOLL <span class="dim">/</span> LOKALE SIMULATION</span><span id="scanstate">BEREIT</span></div>
 <div class="scanbody">
-<div class="progressrow"><span id="scanlabel">Automatischer Start wird vorbereitet...</span><span id="percent">0%</span></div>
+<div class="progressrow"><span id="scanlabel">Warte auf Diagnose...</span><span id="percent">0%</span></div>
 <div class="track"><div class="fill" id="progress"></div></div>
-<div class="scanmeta"><span id="current">PRÜFUNG ABGESCHLOSSEN</span><span>MODUS: DEMO</span></div>
+<div class="scanmeta"><span id="current">BEREIT</span><span>MODUS: DEMO</span></div>
 </div>
 </div>
 <div class="lower">
 <div class="terminal"><div class="sectionhead">▸ LIVE SYSTEM LOG</div><div class="log" id="log" aria-live="polite"><span class="logline dim">[--:--:--] Konsole initialisiert.</span><span class="logline ok">[--:--:--] Simulation bereit.</span><span class="logline dim">[--:--:--] Warte auf Benutzeraktion...</span></div></div>
-<div class="threats"><div class="sectionhead">▸ BEDROHUNGSANALYSE</div><div class="threatrow"><span class="threat-name">Suspicious.Pattern</span><span class="threat-status" id="t1">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">Unknown.Payload</span><span class="threat-status" id="t2">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">Trojan.Generic</span><span class="threat-status" id="t3">WIRD GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">RemoteControl.Extension</span><span class="threat-status" id="t4">WIRD GEPRÜFT</span></div></div>
+<div class="threats"><div class="sectionhead">▸ BEDROHUNGSANALYSE</div><div class="threatrow"><span class="threat-name">Suspicious.Pattern</span><span class="threat-status" id="t1">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">Unknown.Payload</span><span class="threat-status" id="t2">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">Trojan.Generic</span><span class="threat-status" id="t3">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">RemoteControl.Extension</span><span class="threat-status" id="t4">WIRD GEPRÜFT</span></div></div>
 </div>
 <div class="actions"><button class="btn" id="start" type="button">SCAN ERNEUT STARTEN</button><button class="btn secondary" id="reset" type="button">SIMULATION ZURÜCKSETZEN</button></div>
 <div class="status" id="status">STATUS: Bereit · Simulation kann jederzeit zurückgesetzt werden.</div>
@@ -149,11 +148,63 @@ function startScan(){if(timer)return;if(index>=steps.length)clear();start.disabl
 start.addEventListener('click',startScan);
 $('popup-continue').addEventListener('click',()=>{popup.hidden=true;startScan();});
 $('popup-ignore').addEventListener('click',()=>{popup.hidden=true;$('status').textContent='STATUS: Scan ignoriert · Simulation pausiert.';addLog('Diagnose vom Benutzer ignoriert.','dim');});
-setTimeout(()=>{$('fake-error').style.display='none';popup.hidden=false;},750);
-reset.addEventListener('click',()=>{clear();$('status').textContent='STATUS: Zurückgesetzt · Automatischer Scan startet in Kürze erneut.';setTimeout(startScan,900);});
+popup.hidden=false;
+reset.addEventListener('click',()=>{clear();$('status').textContent='STATUS: Zurückgesetzt · Bereit für eine neue Diagnose.';});
 
+clear();
 })();
 </script>
 <script src="../../assets/zunox-access.js"></script>
 </body>
 </html>
+<style>
+/* Final polish: coherent, restrained endpoint-monitor interface */
+body{background:#080d13;color:#e7edf4;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1120px,100%)}
+header{height:54px;border-bottom-color:#202b38;letter-spacing:1.2px}
+.logo{font-size:15px;letter-spacing:.8px}
+.logo b{color:#91b8d4}
+.header-right{font-size:9px;color:#78899b}
+.live{color:#80c7a0}
+.live:before{background:#64c98f;box-shadow:0 0 8px #64c98f}
+.window{margin-top:22px;border-radius:11px;border-color:#2b3949;background:#0e151e;box-shadow:0 25px 80px #0009}
+.windowbar{height:46px;background:#121b26;border-color:#273443}
+.windowtitle{font-size:10px;letter-spacing:.65px}
+.shield{border-color:#86a9c6}
+.shield:after{color:#a8c8e2}
+.window-controls{letter-spacing:5px;color:#718399}
+.content{padding:clamp(19px,3.5vw,34px)}
+.alert-head{padding:17px 19px;border-radius:8px;border-color:#344354;background:linear-gradient(110deg,#182535,#131d29)}
+.alert-icon{width:38px;height:38px;border-radius:9px;border:1px solid #8d5260;background:#6e29331c;color:#f08b96;font-size:22px;box-shadow:none}
+.eyebrow{color:#9cb4c9;font-size:9px;letter-spacing:1.6px}
+.alert-head h1{font-size:clamp(21px,3vw,28px);letter-spacing:-.6px}
+.intro{margin:17px 0 22px;color:#9baaba;font-size:12px;line-height:1.7}
+.metrics{gap:12px}
+.metric{border-radius:8px;background:#111a25;border-color:#293747;padding:14px 16px}
+.metric small{color:#8294a7;font-size:9px;letter-spacing:1.1px}
+.metric strong{font-size:17px;color:#e3eaf1}
+.metric .danger{color:#f08b96}.metric .safe{color:#80c7a0}
+.scanbox,.terminal,.threats{border-radius:8px;border-color:#293747;background:#0b121a}
+.scanhead,.sectionhead{background:#121b26;border-color:#293747;color:#aebdcd}
+.scanhead{font-size:9px}
+.scanbody{padding:17px}
+.progressrow{font-size:10px;color:#b3c0ce}
+.track{height:6px;background:#202d3b;border-radius:8px}
+.fill{background:linear-gradient(90deg,#6b9dbd,#a9c7dc);box-shadow:none;border-radius:8px}
+.scanmeta{color:#718398}
+.lower{gap:12px}
+.sectionhead{font-size:9px;letter-spacing:1.2px}
+.log{font-size:10px;line-height:1.85}
+.time{color:#586b80}.warn{color:#e6a0a4}.ok{color:#82c7a1}
+.threatrow{border-color:#202c39;padding:13px}
+.threat-name{color:#bdc9d5}.threat-status{color:#d59a9e}
+.btn{border-radius:6px;background:#315f7c;border-color:#477b9d;box-shadow:none}
+.btn:hover{background:#3d7393}
+.btn.secondary{background:#141e29;border-color:#354456;color:#aebdcb}
+.actions{margin-top:16px}
+.status{font-size:10px;color:#8293a5}
+.safety{color:#8290a0}
+footer{color:#6e8093}
+.back{color:#a8c8df}
+@media(max-width:650px){.content{padding:14px}.metrics{gap:7px}.metric{padding:10px}.metric small{font-size:8px}.metric strong{font-size:13px}.alert-head{padding:13px}.lower{gap:9px}}
+</style>

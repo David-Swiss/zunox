@@ -38,6 +38,34 @@ button{font:inherit;touch-action:manipulation}a{color:inherit;text-decoration:no
 @media(max-width:760px){.app{padding:0 13px}.layout{grid-template-columns:1fr;gap:13px;padding-top:15px}.sidebar{display:flex;gap:5px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:0 0 10px}.side-label,.side-note{display:none}.nav{width:auto;white-space:nowrap;padding:8px 10px;margin:0}.overview{grid-template-columns:1fr}.columns{grid-template-columns:1fr}.pagehead{margin-bottom:13px}.topbar{height:55px}.topright{font-size:9px}.stats{margin-top:15px}}
 @media(max-width:390px){.nav{font-size:10px;gap:6px;padding:7px}.stats{gap:5px}.stat{padding:8px}.stat strong{font-size:14px}.pagehead{display:block}.status-pill{display:inline-flex;margin-top:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Refined in-app security notice */
+.shade{background:rgba(3,8,14,.76);backdrop-filter:blur(11px) saturate(.8);-webkit-backdrop-filter:blur(11px) saturate(.8);padding:20px}
+.dialog{width:min(370px,100%);padding:0;overflow:hidden;text-align:left;border:1px solid #3a4e60;border-radius:11px;background:linear-gradient(155deg,#1b2a38 0%,#121c27 70%);box-shadow:0 30px 100px #000b,0 1px 0 #ffffff12 inset;animation:dialog-in .22s ease-out}
+@keyframes dialog-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.dialog-top{height:43px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2a3a49;background:#172431}
+.dialog-brand{display:flex;align-items:center;gap:7px;color:#e0e9f0;font-size:10px;font-weight:800;letter-spacing:1px}
+.dialog-brand>span:last-child{color:#8298aa;font-size:9px;font-weight:600}
+.dialog-mark{color:#9fc5df;font-size:16px}
+.dialog-demo{padding:3px 6px;border:1px solid #405b70;border-radius:3px;color:#a9c9df;font:8px ui-monospace,monospace;letter-spacing:1px}
+.dialog-content{padding:22px 23px 17px}
+.dialog-symbol{width:39px;height:39px;border:1px solid #80535d;background:#462b35;border-radius:9px;display:grid;place-items:center;margin-bottom:15px}
+.dialog-symbol span{width:17px;height:17px;border:1.5px solid #f0a0a5;border-radius:50%;display:grid;place-items:center;color:#f0a0a5;font:700 11px/1 sans-serif}
+.dialog-label{color:#c18e98;font:8px ui-monospace,monospace;letter-spacing:1.5px}
+.dialog h2{margin:5px 0 7px;color:#edf3f8;font-size:21px;line-height:1.25;letter-spacing:-.45px}
+.dialog p{margin:0;color:#a9b8c6;font-size:12px;line-height:1.6}
+.dialog-detail{display:flex;align-items:center;gap:9px;margin-top:17px;padding:10px 11px;border:1px solid #344655;border-radius:5px;background:#101a24;color:#b9c8d5;font-size:10px}
+.detail-dot{width:6px;height:6px;border-radius:50%;background:#e4a0a2;box-shadow:0 0 8px #e4a0a244}
+.detail-arrow{margin-left:auto;color:#8297a9;font-size:18px}
+.dialog-actions{display:flex;gap:8px;padding:0 23px 16px;margin:0}
+.dialog-actions .primary,.dialog-actions .secondary{flex:1;min-height:39px;font-size:10px}
+.dialog-actions .primary{display:flex;align-items:center;justify-content:center;gap:12px}
+.dialog-actions .primary span{font-size:15px;font-weight:400}
+.dialog-actions .secondary{background:#17232f}
+.dialog-foot{padding:10px 23px;border-top:1px solid #2a3a49;color:#708598;font:8px ui-monospace,monospace;letter-spacing:1px}
+.dialog-foot span{padding:0 4px;color:#536b7e}
+@media(max-width:420px){.dialog{width:min(350px,100%)}.dialog-content{padding:19px 19px 15px}.dialog-actions{padding:0 19px 14px}.dialog-foot{padding:9px 19px}}
+@media(prefers-reduced-motion:reduce){.dialog{animation:none}}
 </style>
 </head>
 <body>
@@ -72,7 +100,7 @@ button{font:inherit;touch-action:manipulation}a{color:inherit;text-decoration:no
 </div>
 <footer class="footer"><a class="back" href="../../">← ZURÜCK ZU ZUNOX</a><span>VIRUS.EXE · SECURITY SIMULATION</span></footer>
 </div>
-<div class="shade" id="prompt" role="dialog" aria-modal="true" aria-labelledby="prompt-title" hidden><div class="dialog"><div class="dialog-icon">!</div><h2 id="prompt-title">Sicherheitsmeldung</h2><p>Die Demo-Konsole meldet zwei beispielhafte Auffälligkeiten.</p><p class="demo-note">ZUNOX · PRANK-DEMO</p><div class="dialog-actions"><button class="primary" id="prompt-start" type="button">Scan durchführen</button><button class="secondary" id="prompt-ignore" type="button">Ignorieren</button></div></div></div>
+<div class="shade" id="prompt" role="dialog" aria-modal="true" aria-labelledby="prompt-title" hidden><div class="dialog"><div class="dialog-top"><span class="dialog-brand"><span class="dialog-mark">◈</span>ZUNOX <span>SECURITY</span></span><span class="dialog-demo">DEMO</span></div><div class="dialog-content"><div class="dialog-symbol"><span>!</span></div><div class="dialog-label">SICHERHEITSHINWEIS</div><h2 id="prompt-title">Prüfung empfohlen</h2><p>Die Simulation hat zwei verdächtige Muster vorgemerkt.</p><div class="dialog-detail"><span class="detail-dot"></span><span>2 Hinweise warten auf Überprüfung</span><span class="detail-arrow">›</span></div></div><div class="dialog-actions"><button class="primary" id="prompt-start" type="button">Prüfung starten <span>→</span></button><button class="secondary" id="prompt-ignore" type="button">Später</button></div><div class="dialog-foot">ZUNOX SECURITY CENTER <span>·</span> SIMULATION</div></div></div>
 <script>
 (()=> {
 const $=id=>document.getElementById(id);

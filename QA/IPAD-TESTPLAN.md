@@ -42,7 +42,7 @@
 | Crystal Duel | `games/crystal-duel/` | ☐ | ☐ | ☐ | ☐ | ☐ |
 | FRONTLINES 1939 | `games/frontlines-1939/` | ☐ | ☐ | ☐ | ☐ | ☐ |
 
-| VIRUS.EXE – Dein PC ist infiziert?! | `games/virus-prank/` | ☐ | ☐ | ☐ | ☐ | ☐ |
+| VIRUS.EXE — Security Lab | `games/virus-prank/` | ☐ | ☐ | ☐ | ☐ | ☐ |\n| ZUNOX AI Chess Lab | `games/chess-ai/` | ☐ | ☐ | ☐ | ☐ | ☐ |
 
 ## Ergebnisprotokoll
 

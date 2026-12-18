@@ -64,6 +64,29 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 .ipad-popup .popup-note{font-size:9px;color:#8b8b92;margin:0 0 10px}
 .ipad-popup .btn{width:calc(100% + 40px);margin:0 -20px;border:0;border-top:1px solid #d2d2d7;border-radius:0 0 14px 14px;background:transparent;color:#087aff;box-shadow:none;padding:12px;font-size:16px;font-weight:600;letter-spacing:0}
 .ipad-popup .btn:hover{background:#e9e9ee}.popup-actions{margin:0 -20px;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d2d2d7}.ipad-popup .popup-actions .btn{width:100%;margin:0;border:0;border-radius:0 0 0 14px;padding:12px 5px;font-size:14px}.popup-ignore{border:0;border-left:1px solid #d2d2d7;border-radius:0 0 14px 0;background:transparent;color:#55555d;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;padding:12px 5px;cursor:pointer}.popup-ignore:hover{background:#e9e9ee}
+/* Klarere, kompakte Security-Dashboard-Hierarchie */
+.window{border-color:#3b4656;background:linear-gradient(180deg,#111923,#0d121a);box-shadow:0 28px 100px #000b,0 0 0 1px #ffffff08 inset}
+.windowbar{background:#111720}
+.content{padding:clamp(20px,4vw,38px)}
+.alert-head{background:linear-gradient(105deg,#25212a,#171e29);border-color:#4a3b48}
+.alert-icon{background:#ff334d12}
+.eyebrow{letter-spacing:1.45px}
+.intro{max-width:650px;color:#aeb8c6;line-height:1.7;margin:17px 0 22px}
+.metric{background:linear-gradient(180deg,#171e28,#111720);border-color:#303b49;padding:14px}
+.metric small{letter-spacing:1.25px}
+.metric strong{font-size:clamp(15px,2vw,19px)}
+.scanbox{border-color:#344050}
+.scanhead{font-weight:700;letter-spacing:1px}
+.scanbody{padding:17px}
+.track{height:7px;background:#252d39}
+.fill{background:linear-gradient(90deg,#a91832,#f34d65)}
+.lower{gap:14px}
+.terminal,.threats{border-color:#303947;background:#0c1118}
+.sectionhead{font-weight:700;letter-spacing:1.25px}
+.threatrow{padding:14px}
+.safety{font-size:9px;letter-spacing:.2px}
+@media(max-width:650px){.content{padding:16px}.alert-head{padding:13px}.metric{padding:10px 8px}.scanbody{padding:13px}}
+
 </style>
 </head>
 <body>
@@ -73,21 +96,21 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <div id="ipad-popup" class="popup-shade" role="dialog" aria-modal="true" aria-labelledby="popup-title" hidden>
 <div class="ipad-popup"><div class="popup-icon">!</div><div class="popup-kicker">ZUNOX SECURITY</div><h2 id="popup-title">Sicherheitsmeldung</h2><p>2 verdächtige Elemente erkannt.</p><p class="popup-note">Prank-Demo</p><div class="popup-actions"><button id="popup-continue" class="btn" type="button">Scan durchführen</button><button id="popup-ignore" class="popup-ignore" type="button">Ignorieren</button></div></div></div>
 <section class="window" aria-label="VIRUS.EXE Simulation">
-<div class="windowbar"><div class="windowtitle"><span class="shield"></span> ZUNOX THREAT DETECTION // VIRUS.EXE</div><div class="window-controls">— □ ×</div></div>
+<div class="windowbar"><div class="windowtitle"><span class="shield"></span><span>ZUNOX THREAT DETECTION <span class="dim">/</span> VIRUS.EXE</span></div><div class="window-controls">— □ ×</div></div>
 <div class="content">
-<div class="alert-head"><div class="alert-icon">!</div><div><div class="eyebrow">ENDPOINT SECURITY  /  STATUSMELDUNG</div><h1>Verdächtige Aktivität erkannt</h1></div></div>
-<p class="intro">Automatische Systemdiagnose läuft. Die Konsole untersucht jetzt simulierte Systembereiche und meldet verdächtige Funde.</p>
+<div class="alert-head"><div class="alert-icon">!</div><div><div class="eyebrow">ZUNOX SECURITY ENGINE <span class="dim">·</span> STATUSBERICHT</div><h1>Verdächtige Aktivität erkannt</h1></div></div>
+<p class="intro">Die Systemprüfung wurde abgeschlossen. Im Prüflauf wurden vier auffällige Einträge markiert. Öffne die Detailansicht, um die Ergebnisse zu prüfen.</p>
 <div class="metrics">
 <div class="metric"><small>BEDROHUNGSLEVEL</small><strong class="danger" id="level">SCAN LÄUFT</strong></div>
 <div class="metric"><small>GEFUNDENE OBJEKTE</small><strong id="found">0</strong></div>
 <div class="metric"><small>SYSTEMSTATUS</small><strong class="safe" id="system">BEREIT</strong></div>
 </div>
 <div class="scanbox">
-<div class="scanhead"><span>◈ SYSTEMDIAGNOSE / LOKAL</span><span id="scanstate">AUTO START</span></div>
+<div class="scanhead"><span>◈ PRÜFPROTOKOLL <span class="dim">/</span> LOKALE SIMULATION</span><span id="scanstate">ABGESCHLOSSEN</span></div>
 <div class="scanbody">
 <div class="progressrow"><span id="scanlabel">Automatischer Start wird vorbereitet...</span><span id="percent">0%</span></div>
 <div class="track"><div class="fill" id="progress"></div></div>
-<div class="scanmeta"><span id="current">INITIALISIERUNG</span><span>PRÜFMODUS: LOKAL</span></div>
+<div class="scanmeta"><span id="current">PRÜFUNG ABGESCHLOSSEN</span><span>MODUS: DEMO</span></div>
 </div>
 </div>
 <div class="lower">

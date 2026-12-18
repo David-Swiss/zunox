@@ -63,7 +63,7 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 .ipad-popup p{font-size:13px;line-height:1.4;color:#303036;margin:0 0 12px}
 .ipad-popup .popup-note{font-size:9px;color:#8b8b92;margin:0 0 10px}
 .ipad-popup .btn{width:calc(100% + 40px);margin:0 -20px;border:0;border-top:1px solid #d2d2d7;border-radius:0 0 14px 14px;background:transparent;color:#087aff;box-shadow:none;padding:12px;font-size:16px;font-weight:600;letter-spacing:0}
-.ipad-popup .btn:hover{background:#e9e9ee}
+.ipad-popup .btn:hover{background:#e9e9ee}.popup-actions{margin:0 -20px;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d2d2d7}.ipad-popup .popup-actions .btn{width:100%;margin:0;border:0;border-radius:0 0 0 14px;padding:12px 5px;font-size:14px}.popup-ignore{border:0;border-left:1px solid #d2d2d7;border-radius:0 0 14px 0;background:transparent;color:#55555d;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;padding:12px 5px;cursor:pointer}.popup-ignore:hover{background:#e9e9ee}
 </style>
 </head>
 <body>
@@ -71,7 +71,7 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <header><div class="logo">ZU<b>NOX</b> / LABS</div><div class="header-right"><span>THREAT MONITOR  /  DEVICE STATUS</span><span class="live">MONITORING</span></div></header>
 <div id="fake-error" class="fake-error" role="status" aria-live="polite"><div class="error-symbol">!</div><div><strong>Seite konnte nicht sicher überprüft werden</strong><p>Beim Laden ist ein unerwarteter Fehler aufgetreten. Sicherheitsstatus wird geprüft…</p><span>DIAGNOSTIK-ID: 7F3A-91C2</span></div></div>
 <div id="ipad-popup" class="popup-shade" role="dialog" aria-modal="true" aria-labelledby="popup-title" hidden>
-<div class="ipad-popup"><div class="popup-icon">!</div><div class="popup-kicker">ZUNOX SECURITY</div><h2 id="popup-title">Sicherheitsmeldung</h2><p>2 verdächtige Elemente erkannt.</p><p class="popup-note">Prank-Demo</p><button id="popup-continue" class="btn" type="button">OK</button></div></div>
+<div class="ipad-popup"><div class="popup-icon">!</div><div class="popup-kicker">ZUNOX SECURITY</div><h2 id="popup-title">Sicherheitsmeldung</h2><p>2 verdächtige Elemente erkannt.</p><p class="popup-note">Prank-Demo</p><div class="popup-actions"><button id="popup-continue" class="btn" type="button">Scan durchführen</button><button id="popup-ignore" class="popup-ignore" type="button">Ignorieren</button></div></div></div>
 <section class="window" aria-label="VIRUS.EXE Simulation">
 <div class="windowbar"><div class="windowtitle"><span class="shield"></span> ZUNOX THREAT DETECTION // VIRUS.EXE</div><div class="window-controls">— □ ×</div></div>
 <div class="content">
@@ -125,9 +125,10 @@ function runStep(){const s=steps[index];progress.style.width=s.p+'%';$('percent'
 function startScan(){if(timer)return;if(index>=steps.length)clear();start.disabled=true;start.textContent='AUTOMATISCHER SCAN LÄUFT…';$('status').textContent='STATUS: Automatische visuelle Simulation läuft – keine echten Daten werden geprüft.';addLog('Automatische Diagnosesitzung gestartet.','dim');timer=setInterval(runStep,1150);}
 start.addEventListener('click',startScan);
 $('popup-continue').addEventListener('click',()=>{popup.hidden=true;startScan();});
+$('popup-ignore').addEventListener('click',()=>{popup.hidden=true;$('status').textContent='STATUS: Scan ignoriert · Simulation pausiert.';addLog('Diagnose vom Benutzer ignoriert.','dim');});
 setTimeout(()=>{$('fake-error').style.display='none';popup.hidden=false;},750);
 reset.addEventListener('click',()=>{clear();$('status').textContent='STATUS: Zurückgesetzt · Automatischer Scan startet in Kürze erneut.';setTimeout(startScan,900);});
-setTimeout(startScan,1300);
+
 })();
 </script>
 <script src="../../assets/zunox-access.js"></script>

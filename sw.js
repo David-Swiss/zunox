@@ -1,7 +1,7 @@
 /* ZUNOX app-wide PWA service worker. Never cache authenticated/API responses. */
 const VERSION="zunox-ecosystem-v1",PREFIX="zunox-ecosystem-",BASE=new URL("./",self.registration.scope);
 const SHELL=[BASE.href,new URL("hub/",BASE).href,new URL("manifest.json",BASE).href,new URL("assets/zunox-icon.svg",BASE).href,new URL("assets/apple-touch-icon.png",BASE).href];
-const isPrivateOrApi=url=>/\\/(?:auth|rest|functions|storage|admin-api)(?:\\/|$)/i.test(url.pathname)||/[?&](?:token|apikey|code)=/i.test(url.search);
+const isPrivateOrApi=url=>["/auth/","/rest/","/functions/","/storage/","/admin-api"].some(part=>url.pathname.includes(part))||/[?&](?:token|apikey|code)=/i.test(url.search);
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(VERSION);await Promise.allSettled(SHELL.map(url=>cache.add(url)));if(!self.registration.active)await self.skipWaiting();})()));
 self.addEventListener("message",event=>{if(event.data?.type==="SKIP_WAITING")self.skipWaiting();});
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==VERSION).map(key=>caches.delete(key)));await self.clients.claim();})()));

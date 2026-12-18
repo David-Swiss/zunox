@@ -1,1 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#260d19"/><stop offset="1" stop-color="#09121d"/></linearGradient><radialGradient id="r"><stop stop-color="#ff334f" stop-opacity=".45"/><stop offset="1" stop-color="#ff334f" stop-opacity="0"/></radialGradient></defs><rect width="640" height="360" fill="url(#g)"/><circle cx="320" cy="180" r="210" fill="url(#r)"/><rect x="78" y="62" width="484" height="236" rx="18" fill="#0a1019" stroke="#713044" stroke-width="3"/><path d="M78 104h484" stroke="#713044" stroke-width="2"/><circle cx="104" cy="83" r="6" fill="#ff5269"/><circle cx="124" cy="83" r="6" fill="#ffb45c"/><circle cx="144" cy="83" r="6" fill="#76ff9b"/><text x="320" y="160" fill="#ff5269" font-family="Arial,sans-serif" font-size="52" font-weight="900" text-anchor="middle">VIRUS.EXE</text><text x="320" y="208" fill="#f4f6fb" font-family="Arial,sans-serif" font-size="25" font-weight="800" text-anchor="middle">DEIN PC IST INFIZIERT?!</text><text x="320" y="250" fill="#9fb3c7" font-family="monospace" font-size="15" text-anchor="middle">[ SIMULATION · PRANK ]</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="VIRUS.EXE ZUNOX Security Lab">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101c2a"/><stop offset=".55" stop-color="#0b111a"/><stop offset="1" stop-color="#1d1018"/></linearGradient>
+ <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#1b2735"/><stop offset="1" stop-color="#101720"/></linearGradient>
+ <linearGradient id="red" x2="1"><stop stop-color="#ff536b"/><stop offset="1" stop-color="#b91e3c"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#e73555" stop-opacity=".24"/><stop offset="1" stop-color="#e73555" stop-opacity="0"/></radialGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect width="640" height="360" fill="url(#bg)"/>
+<circle cx="500" cy="175" r="220" fill="url(#glow)"/>
+<path d="M0 300 640 90M0 340 640 130" stroke="#9e344a" stroke-opacity=".09" stroke-width="1"/>
+<rect x="42" y="34" width="556" height="292" rx="16" fill="#050a10" opacity=".7" filter="url(#shadow)"/>
+<rect x="48" y="30" width="544" height="300" rx="13" fill="url(#panel)" stroke="#425063" stroke-width="1.5"/>
+<path d="M48 73h544" stroke="#3a4656"/>
+<circle cx="72" cy="52" r="5" fill="#ff6678"/><circle cx="90" cy="52" r="5" fill="#e5b25e"/><circle cx="108" cy="52" r="5" fill="#72d69b"/>
+<text x="132" y="57" fill="#b9c5d3" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="2">ZUNOX SECURITY LAB</text>
+<rect x="505" y="43" width="64" height="19" rx="9" fill="#ff52691a" stroke="#ff667855"/>
+<text x="537" y="56" text-anchor="middle" fill="#ff8797" font-family="Arial,sans-serif" font-size="9" font-weight="700">SIMULATION</text>
+<rect x="72" y="101" width="122" height="122" rx="18" fill="#321823" stroke="#b83d55" stroke-width="1.5"/>
+<path d="M133 119 166 132v26c0 25-16 42-33 51-17-9-33-26-33-51v-26z" fill="none" stroke="url(#red)" stroke-width="5" stroke-linejoin="round"/>
+<path d="M133 139v27m0 12v2" stroke="#ff8797" stroke-width="6" stroke-linecap="round"/>
+<text x="222" y="130" fill="#9baabd" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="2">INTERACTIVE CYBER DEMO</text>
+<text x="218" y="174" fill="#f4f7fb" font-family="Arial,sans-serif" font-size="37" font-weight="900" letter-spacing="-1">VIRUS.EXE</text>
+<text x="220" y="202" fill="#aebaca" font-family="Arial,sans-serif" font-size="15">Threat detection simulation</text>
+<rect x="72" y="250" width="496" height="48" rx="7" fill="#0a1119" stroke="#334253"/>
+<text x="89" y="270" fill="#91a1b3" font-family="monospace" font-size="10">SCAN PROGRESS</text>
+<rect x="89" y="280" width="375" height="5" rx="3" fill="#283443"/>
+<rect x="89" y="280" width="282" height="5" rx="3" fill="url(#red)"/>
+<text x="546" y="284" text-anchor="end" fill="#ff8294" font-family="monospace" font-size="12" font-weight="700">75%</text>
+</svg>

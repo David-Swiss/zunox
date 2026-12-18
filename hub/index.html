@@ -109,7 +109,7 @@ body.light{color-scheme:light;--bg:#f1f5f1;--panel:#fff;--panel2:#e9f0e9;--line:
  <div class="tool"><h3>Darstellung</h3><p>Wähle das Erscheinungsbild des HUBs.</p><div class="tool-row"><button class="btn" id="settings-theme">Hell / Dunkel wechseln</button><span class="muted" id="theme-status">Dunkel</span></div></div>
  <div class="tool"><h3>Soundeffekte</h3><p>Optionale kurze Signaltöne, zum Beispiel wenn der Fokus-Timer fertig ist.</p><label class="setting-toggle"><input id="hub-sound" type="checkbox"> Sound aktivieren</label></div>
  <div class="tool"><h3>Benachrichtigungen</h3><p>Erlaube dem Browser, dich an abgeschlossene Fokus-Sessions zu erinnern.</p><button class="btn" id="notification-enable">Benachrichtigungen aktivieren</button><span class="muted" id="notification-status" style="font-size:10px">Berechtigung noch nicht angefragt</span></div>
- <div class="tool"><h3>Deine Daten</h3><p>Favoriten, Notizen, Aufgaben und Einstellungen werden lokal gespeichert. Cloud-Konto und Spielstände bleiben im bestehenden ZUNOX-Konto.</p><button class="btn" id="export-settings">Lokale HUB-Daten exportieren</button><span class="muted" id="export-status" style="font-size:10px">Export als JSON-Datei</span></div>
+ <div class="tool"><h3>Deine Daten</h3><p>Favoriten, Notizen, Aufgaben und Einstellungen werden lokal gespeichert. Cloud-Konto und Spielstände bleiben im bestehenden ZUNOX-Konto.</p><div class="tool-row"><button class="btn" id="export-settings">Backup exportieren</button><button class="btn" id="import-settings">Backup importieren</button><input id="import-file" type="file" accept="application/json,.json" hidden></div><span class="muted" id="export-status" style="font-size:10px">Backup enthält Favoriten, Notizen, Aufgaben, Tagesziele und Einstellungen.</span></div>
 </div></section>
 <section class="section" id="favorites"><div class="section-head"><div><h2>Deine Favoriten</h2><p>Markiere häufig genutzte Bereiche mit dem Stern.</p></div></div><div class="grid" id="favorite-grid"><div class="empty">Noch keine Favoriten. Tippe bei einem Bereich auf ☆.</div></div></section>
 <section class="section" id="tools"><div class="section-head"><div><h2>Tools & Produktivität</h2><p>Kleine Helfer direkt im Dashboard. Deine Notizen und Aufgaben bleiben lokal auf diesem Gerät.</p></div></div>
@@ -167,8 +167,28 @@ function syncThemeStatus(){$('theme-status').textContent=document.body.classList
 $('settings-theme').onclick=()=>{$('theme-btn').click();syncThemeStatus()};
 $('theme-btn').addEventListener('click',syncThemeStatus);syncThemeStatus();
 $('notification-enable').onclick=async()=>{const status=$('notification-status');if(!('Notification'in window)){status.textContent='Dieser Browser unterstützt keine Benachrichtigungen.';return}try{const permission=await Notification.requestPermission();status.textContent=permission==='granted'?'Benachrichtigungen aktiviert.':permission==='denied'?'Im Browser blockiert.':'Nicht aktiviert.'}catch{status.textContent='Konnte nicht aktiviert werden.'}};
-$('export-settings').onclick=()=>{const payload={exportedAt:new Date().toISOString(),favorites:[...favs],notes:localStorage.getItem('zunox-hub-notes')||'',todos:read('zunox-hub-todos',[]),focusMinutes:Number(localStorage.getItem('zunox-hub-focus')||0),theme:localStorage.getItem('zunox-hub-theme')||'dark',language:hubSettings.language,sound:hubSettings.sound};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='zunox-hub-backup.json';a.click();URL.revokeObjectURL(url);$('export-status').textContent='Backup erstellt.'};
-applyHubLanguage();
+$('export-settings').onclick=()=>{const payload={exportedAt:new Date().toISOString(),favorites:[...favs],notes:localStorage.getItem('zunox-hub-notes')||'',todos:read('zunox-hub-todos',[]),habits:read('zunox-hub-habits',[]),focusMinutes:Number(localStorage.getItem('zunox-hub-focus')||0),theme:localStorage.getItem('zunox-hub-theme')||'dark',language:hubSettings.language,sound:hubSettings.sound};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='zunox-hub-backup.json';a.click();URL.revokeObjectURL(url);$('export-status').textContent='Backup erstellt.'};
+
+$('import-settings').onclick=()=>$('import-file').click();
+$('import-file').onchange=async()=>{
+ const file=$('import-file').files?.[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Ungültige Backup-Datei.');
+  if(!confirm('Lokale HUB-Daten mit diesem Backup ersetzen?'))return;
+  if(Array.isArray(data.favorites))write('zunox-hub-favorites',data.favorites.filter(x=>typeof x==='string'));
+  if(typeof data.notes==='string')localStorage.setItem('zunox-hub-notes',data.notes);
+  if(Array.isArray(data.todos))write('zunox-hub-todos',data.todos.filter(x=>x&&typeof x.text==='string').slice(0,200));
+  if(Array.isArray(data.habits))write('zunox-hub-habits',data.habits.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.days)).slice(0,12));
+  if(Number.isFinite(Number(data.focusMinutes)))localStorage.setItem('zunox-hub-focus',String(Math.max(0,Number(data.focusMinutes))));
+  if(data.language==='de'||data.language==='en'){hubSettings.language=data.language;localStorage.setItem('zunox-hub-language',data.language)}
+  if(typeof data.sound==='boolean'){hubSettings.sound=data.sound;localStorage.setItem('zunox-hub-sound',String(data.sound))}
+  if(data.theme==='light'||data.theme==='dark'){localStorage.setItem('zunox-hub-theme',data.theme);document.body.classList.toggle('light',data.theme==='light')}
+  location.reload();
+ }catch(error){$('export-status').textContent=error.message||'Backup konnte nicht importiert werden.'}
+ finally{$('import-file').value=''}
+};
+\napplyHubLanguage();
 
 const favs=new Set(read('zunox-hub-favorites',[]));
 function renderFavs(){document.querySelectorAll('[data-fav]').forEach(b=>{const on=favs.has(b.dataset.fav);b.classList.toggle('on',on);b.textContent=on?'★':'☆'});$('stat-favs').textContent=favs.size;const grid=$('favorite-grid');grid.innerHTML='';const cards=[...document.querySelectorAll('#app-grid .app-card')].filter(c=>favs.has(c.querySelector('[data-fav]')?.dataset.fav));if(!cards.length){grid.innerHTML='<div class="empty">Noch keine Favoriten. Tippe bei einem Bereich auf ☆.</div>';return}cards.forEach(c=>{const clone=c.cloneNode(true);clone.querySelector('[data-fav]')?.remove();grid.append(clone)})}

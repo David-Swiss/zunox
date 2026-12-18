@@ -54,6 +54,16 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 .back{color:#baff6b;text-decoration:none;font-weight:800;letter-spacing:.7px}
 @media(max-width:650px){body{padding:10px}.window{margin-top:15px}.metrics{gap:6px}.metric{padding:10px 8px}.metric strong{font-size:13px}.lower{grid-template-columns:1fr}.terminal,.threats{min-height:0}.log{height:125px}.actions .btn{flex:1 1 100%}.header-right{gap:8px;font-size:8px}.content{padding:15px}}
 .fake-error{display:flex;gap:13px;align-items:center;margin:22px auto 0;padding:14px 16px;border:1px solid #75404a;background:#211219;border-radius:7px;color:#f2dce0;box-shadow:0 8px 30px #0005}.fake-error strong{font-size:13px}.fake-error p{margin:3px 0;color:#b9a3aa;font-size:11px}.fake-error span{font:9px ui-monospace,monospace;color:#ff8291}.error-symbol,.popup-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid #ff596e;border-radius:50%;color:#ff6579;font-weight:900;font-size:20px}.popup-shade{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:#080a10a8;backdrop-filter:blur(10px)}.popup-shade[hidden]{display:none}.ipad-popup{width:min(390px,100%);padding:24px 22px 19px;text-align:center;background:linear-gradient(180deg,#303641,#1d222b);border:1px solid #69717e;border-radius:17px;box-shadow:0 28px 100px #000d,0 2px 8px #ffffff12 inset;color:#f5f7fb}.popup-icon{margin:0 auto 13px;width:43px;height:43px;font-size:24px}.popup-kicker{font:800 9px ui-monospace,monospace;letter-spacing:1.3px;color:#ff8b9a}.ipad-popup h2{font-size:22px;margin:9px 0}.ipad-popup p{font-size:12px;color:#bdc6d2}.popup-detail{margin:16px 0;padding:12px;border:1px solid #5a3440;background:#35151f;border-radius:8px}.popup-detail span,.popup-detail strong{display:block}.popup-detail span{font:9px ui-monospace,monospace;color:#c69aa3}.popup-detail strong{margin-top:4px;color:#ff7b8d;font:800 13px ui-monospace,monospace}.ipad-popup .popup-note{font-size:9px;color:#8e99a8;margin:12px 0 0}.ipad-popup .btn{width:100%;margin-top:8px}
+
+.popup-shade{background:rgba(0,0,0,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.ipad-popup{width:min(310px,100%);padding:22px 20px 0;text-align:center;background:rgba(247,247,250,.97);border:1px solid rgba(255,255,255,.8);border-radius:14px;box-shadow:0 22px 70px #0005;color:#17171a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif}
+.popup-icon{width:43px;height:43px;margin:0 auto 10px;border:0;border-radius:12px;background:linear-gradient(145deg,#ff6b64,#d92337);color:#fff;font-size:28px;box-shadow:0 3px 8px #b21e3033}
+.popup-kicker{font:700 12px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:0;color:#25252a}
+.ipad-popup h2{font-size:17px;line-height:1.25;margin:7px 0 8px;font-weight:700;letter-spacing:-.2px}
+.ipad-popup p{font-size:13px;line-height:1.4;color:#303036;margin:0 0 12px}
+.ipad-popup .popup-note{font-size:9px;color:#8b8b92;margin:0 0 10px}
+.ipad-popup .btn{width:calc(100% + 40px);margin:0 -20px;border:0;border-top:1px solid #d2d2d7;border-radius:0 0 14px 14px;background:transparent;color:#087aff;box-shadow:none;padding:12px;font-size:16px;font-weight:600;letter-spacing:0}
+.ipad-popup .btn:hover{background:#e9e9ee}
 </style>
 </head>
 <body>
@@ -61,7 +71,7 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <header><div class="logo">ZU<b>NOX</b> / LABS</div><div class="header-right"><span>THREAT MONITOR  /  DEVICE STATUS</span><span class="live">MONITORING</span></div></header>
 <div id="fake-error" class="fake-error" role="status" aria-live="polite"><div class="error-symbol">!</div><div><strong>Seite konnte nicht sicher überprüft werden</strong><p>Beim Laden ist ein unerwarteter Fehler aufgetreten. Sicherheitsstatus wird geprüft…</p><span>DIAGNOSTIK-ID: 7F3A-91C2</span></div></div>
 <div id="ipad-popup" class="popup-shade" role="dialog" aria-modal="true" aria-labelledby="popup-title" hidden>
-<div class="ipad-popup"><div class="popup-icon">!</div><div class="popup-kicker">SICHERHEITSHINWEIS</div><h2 id="popup-title">Verdächtige Aktivität erkannt</h2><p>Der Scan hat eine unbekannte App-Komponente und eine verdächtige Erweiterung gemeldet.</p><div class="popup-detail"><span>SCAN-ERGEBNIS</span><strong>2 BEDROHUNGEN GEFUNDEN</strong></div><p class="popup-note">Demo · keine echte Systemwarnung</p><button id="popup-continue" class="btn" type="button">WEITER ZUR SIMULATION</button></div></div>
+<div class="ipad-popup"><div class="popup-icon">!</div><div class="popup-kicker">APPLEDEFENDER</div><h2 id="popup-title">Sicherheitswarnung</h2><p>Auf diesem Gerät wurden 2 mögliche Bedrohungen erkannt.</p><p class="popup-note">Demo</p><button id="popup-continue" class="btn" type="button">OK</button></div></div>
 <section class="window" aria-label="VIRUS.EXE Simulation">
 <div class="windowbar"><div class="windowtitle"><span class="shield"></span> ZUNOX THREAT DETECTION // VIRUS.EXE</div><div class="window-controls">— □ ×</div></div>
 <div class="content">

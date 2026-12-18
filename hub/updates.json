@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "icon": "⬡",
+      "label": "HUB",
+      "title": "ZUNOX HUB als zentraler Einstieg",
+      "description": "Games, Nano, Community, Ranglisten, Account und Produktivitäts-Tools sind über ein gemeinsames Dashboard erreichbar."
+    },
+    {
+      "icon": "📲",
+      "label": "PWA",
+      "title": "ZUNOX installierbar",
+      "description": "Der HUB kann ohne App Store zum Home-Bildschirm hinzugefügt und im App-Modus geöffnet werden. Ein gemeinsamer Service Worker deckt die gesamte ZUNOX-Seite ab."
+    },
+    {
+      "icon": "🏆",
+      "label": "FORTSCHRITT",
+      "title": "Achievements & Quests im HUB",
+      "description": "Der neue Schnellzugriff führt direkt zu den bestehenden Quests und Belohnungen deines ZUNOX-Kontos."
+    },
+    {
+      "icon": "◷",
+      "label": "COMMUNITY",
+      "title": "Community und Ranglisten",
+      "description": "Clubs, Spieler-Community und Ranglisten bleiben mit dem bestehenden ZUNOX-Konto verbunden."
+    }
+  ]
+}

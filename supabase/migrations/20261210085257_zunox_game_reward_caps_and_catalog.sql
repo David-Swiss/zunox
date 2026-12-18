@@ -22,7 +22,7 @@ declare
     'night-shift','big-baba','arena-clash','lost-kingdom','wobble-brawl',
     'lumen-realm','neon-swing','chain-blast','neon-bastion','void-survivors',
     'neon-orbit','drift-arena','shooter','farm','ballstorm','crystal-duel',
-    'frontlines-1939','french-quest','chess','virus-prank'
+    'frontlines-1939','french-quest','chess','chess-ai','virus-prank'
   ];
   v_now timestamptz := clock_timestamp();
   v_today date := (clock_timestamp() at time zone 'utc')::date;

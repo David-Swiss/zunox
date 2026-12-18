@@ -3,208 +3,107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08090c">
-<meta name="description" content="VIRUS.EXE — ZUNOX Security Console.">
-<link rel="canonical" href="https://david-swiss.github.io/zunox/games/virus-prank/">
-<title>VIRUS.EXE — ZUNOX</title>
+<meta name="theme-color" content="#111923">
+<meta name="description" content="VIRUS.EXE — interaktive ZUNOX Security-Demo.">
+<title>VIRUS.EXE — ZUNOX Security</title>
 <style>
-:root{color-scheme:dark;--red:#ff334d;--red2:#a80f2c;--bg:#08090c;--panel:#101318;--line:#292e38;--muted:#929ba9;--green:#62e69a;--amber:#ffc45c}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#202b3b 0,transparent 58%),#0b0e13;color:#e9edf3;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:18px}
-button{touch-action:manipulation;font:inherit}
-main{width:min(1000px,100%);margin:0 auto}
-header{height:42px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292e38;color:#8c96a5;font:700 10px/1 ui-monospace,monospace;letter-spacing:1.7px}
-.logo{font:900 17px system-ui;letter-spacing:1px;color:#f4f6f9}.logo b{color:#baff6b}
-.header-right{display:flex;gap:16px;align-items:center}.live{color:#ff6478}.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:7px;box-shadow:0 0 10px var(--red)}
-.window{margin:26px auto 0;border:1px solid #303a49;background:#10151d;box-shadow:0 24px 90px #000b,0 0 55px #6b14220d;border-radius:8px;overflow:hidden}
-.windowbar{height:42px;background:#171a20;border-bottom:1px solid #30343d;display:flex;align-items:center;justify-content:space-between;padding:0 15px;color:#b8c0cb;font:11px ui-monospace,monospace}
-.windowtitle{display:flex;align-items:center;gap:9px}.shield{width:15px;height:17px;border:2px solid #ff5066;border-radius:7px 7px 8px 8px;display:inline-block;position:relative}.shield:after{content:"!";position:absolute;inset:-1px 0 0;text-align:center;font:bold 10px/14px sans-serif;color:#ff6578}
-.window-controls{letter-spacing:7px;color:#758091}
-.content{padding:clamp(18px,4vw,34px)}
-.alert-head{display:flex;gap:15px;align-items:center;border:1px solid #394454;background:linear-gradient(90deg,#202b39,#171e28);padding:15px 17px;border-radius:5px}
-.alert-icon{width:42px;height:42px;flex:none;border:1px solid #ff4059;border-radius:50%;display:grid;place-items:center;color:#ff536a;font-size:26px;font-weight:800;box-shadow:0 0 22px #ff334522}
-.eyebrow{color:#d4a0a8;font:800 10px ui-monospace,monospace;letter-spacing:1.7px}
-.alert-head h1{margin:3px 0 0;font-size:clamp(20px,4vw,29px);line-height:1.15;letter-spacing:-.7px}
-.intro{color:#a5afbd;margin:18px 0 24px;max-width:690px}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:17px}
-.metric{background:#12161d;border:1px solid #292f39;border-radius:5px;padding:12px 14px;min-width:0}
-.metric small{display:block;color:#7e8999;font:9px ui-monospace,monospace;letter-spacing:1.1px}
-.metric strong{display:block;margin-top:5px;font:700 17px ui-monospace,monospace;color:#e8edf4;overflow-wrap:anywhere}
-.metric .danger{color:#ff6478}.metric .safe{color:var(--green)}
-.scanbox{border:1px solid #2b323d;background:#090c11;border-radius:5px;overflow:hidden}
-.scanhead{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;background:#141922;border-bottom:1px solid #2b323d;color:#b7c0ce;font:10px ui-monospace,monospace;letter-spacing:.8px}
-.scanbody{padding:15px}
-.progressrow{display:flex;justify-content:space-between;color:#aab4c2;font:10px ui-monospace,monospace;margin-bottom:8px}
-.track{height:8px;background:#252b35;border-radius:2px;overflow:hidden}
-.fill{height:100%;width:0;background:linear-gradient(90deg,#b30f2c,#ff5268);box-shadow:0 0 12px #ff334d88;transition:width .35s}
-.scanmeta{display:flex;justify-content:space-between;gap:8px;margin-top:9px;color:#778393;font:9px ui-monospace,monospace}
-.lower{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:13px}
-.terminal,.threats{border:1px solid #292f39;background:#090c11;border-radius:5px;min-height:190px;overflow:hidden}
-.sectionhead{padding:10px 12px;background:#141922;border-bottom:1px solid #292f39;color:#aeb8c6;font:9px ui-monospace,monospace;letter-spacing:1.2px}
-.log{height:155px;overflow:auto;padding:10px 12px;font:10px/1.9 ui-monospace,monospace;color:#8c9aaa}
-.logline{display:block;overflow-wrap:anywhere}.time{color:#647184}.warn{color:#ff687d}.ok{color:#68df9a}.dim{color:#7d8999}
-.threatrow{padding:12px;border-bottom:1px solid #202630;display:flex;justify-content:space-between;gap:8px;align-items:center;font:10px ui-monospace,monospace}
-.threatrow:last-child{border:0}.threat-name{color:#b9c3d0}.threat-status{color:#ff7184;font-size:9px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.btn{border:1px solid #ff405a;background:#c91e39;color:#fff;border-radius:4px;padding:12px 18px;font-weight:850;font-size:11px;letter-spacing:.8px;cursor:pointer;box-shadow:0 4px 18px #b20e2a33}
-.btn:hover{background:#ed2947}.btn.secondary{background:#151b24;border-color:#3a4350;color:#c5ceda;box-shadow:none}.btn:disabled{opacity:.55;cursor:wait}
-.status{margin-top:12px;color:#8c98a8;font:10px ui-monospace,monospace}
-.safety{margin-top:12px;padding:0;color:#687384;font-size:9px;text-align:center;border:0;background:transparent}
-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:16px 2px;color:#687384;font:9px ui-monospace,monospace}
-.back{color:#baff6b;text-decoration:none;font-weight:800;letter-spacing:.7px}
-@media(max-width:650px){body{padding:10px}.window{margin-top:15px}.metrics{gap:6px}.metric{padding:10px 8px}.metric strong{font-size:13px}.lower{grid-template-columns:1fr}.terminal,.threats{min-height:0}.log{height:125px}.actions .btn{flex:1 1 100%}.header-right{gap:8px;font-size:8px}.content{padding:15px}}
-.fake-error{display:flex;gap:13px;align-items:center;margin:22px auto 0;padding:14px 16px;border:1px solid #75404a;background:#211219;border-radius:7px;color:#f2dce0;box-shadow:0 8px 30px #0005}.fake-error strong{font-size:13px}.fake-error p{margin:3px 0;color:#b9a3aa;font-size:11px}.fake-error span{font:9px ui-monospace,monospace;color:#ff8291}.error-symbol,.popup-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid #ff596e;border-radius:50%;color:#ff6579;font-weight:900;font-size:20px}.popup-shade{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:#080a10a8;backdrop-filter:blur(10px)}.popup-shade[hidden]{display:none}.ipad-popup{width:min(390px,100%);padding:24px 22px 19px;text-align:center;background:linear-gradient(180deg,#303641,#1d222b);border:1px solid #69717e;border-radius:17px;box-shadow:0 28px 100px #000d,0 2px 8px #ffffff12 inset;color:#f5f7fb}.popup-icon{margin:0 auto 13px;width:43px;height:43px;font-size:24px}.popup-kicker{font:800 9px ui-monospace,monospace;letter-spacing:1.3px;color:#ff8b9a}.ipad-popup h2{font-size:22px;margin:9px 0}.ipad-popup p{font-size:12px;color:#bdc6d2}.popup-detail{margin:16px 0;padding:12px;border:1px solid #5a3440;background:#35151f;border-radius:8px}.popup-detail span,.popup-detail strong{display:block}.popup-detail span{font:9px ui-monospace,monospace;color:#c69aa3}.popup-detail strong{margin-top:4px;color:#ff7b8d;font:800 13px ui-monospace,monospace}.ipad-popup .popup-note{font-size:9px;color:#8e99a8;margin:12px 0 0}.ipad-popup .btn{width:100%;margin-top:8px}
-
-.popup-shade{background:rgba(0,0,0,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.ipad-popup{width:min(310px,100%);padding:22px 20px 0;text-align:center;background:rgba(247,247,250,.97);border:1px solid rgba(255,255,255,.8);border-radius:14px;box-shadow:0 22px 70px #0005;color:#17171a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif}
-.popup-icon{width:43px;height:43px;margin:0 auto 10px;border:0;border-radius:12px;background:linear-gradient(145deg,#ff6b64,#d92337);color:#fff;font-size:28px;box-shadow:0 3px 8px #b21e3033}
-.popup-kicker{font:700 12px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:0;color:#25252a}
-.ipad-popup h2{font-size:17px;line-height:1.25;margin:7px 0 8px;font-weight:700;letter-spacing:-.2px}
-.ipad-popup p{font-size:13px;line-height:1.4;color:#303036;margin:0 0 12px}
-.ipad-popup .popup-note{font-size:9px;color:#8b8b92;margin:0 0 10px}
-.ipad-popup .btn{width:calc(100% + 40px);margin:0 -20px;border:0;border-top:1px solid #d2d2d7;border-radius:0 0 14px 14px;background:transparent;color:#087aff;box-shadow:none;padding:12px;font-size:16px;font-weight:600;letter-spacing:0}
-.ipad-popup .btn:hover{background:#e9e9ee}.popup-actions{margin:0 -20px;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d2d2d7}.ipad-popup .popup-actions .btn{width:100%;margin:0;border:0;border-radius:0 0 0 14px;padding:12px 5px;font-size:14px}.popup-ignore{border:0;border-left:1px solid #d2d2d7;border-radius:0 0 14px 0;background:transparent;color:#55555d;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;padding:12px 5px;cursor:pointer}.popup-ignore:hover{background:#e9e9ee}
-/* Klarere, kompakte Security-Dashboard-Hierarchie */
-.window{border-color:#3b4656;background:linear-gradient(180deg,#111923,#0d121a);box-shadow:0 28px 100px #000b,0 0 0 1px #ffffff08 inset}
-.windowbar{background:#111720}
-.content{padding:clamp(20px,4vw,38px)}
-.alert-head{background:linear-gradient(105deg,#25212a,#171e29);border-color:#4a3b48}
-.alert-icon{background:#ff334d12}
-.eyebrow{letter-spacing:1.45px}
-.intro{max-width:650px;color:#aeb8c6;line-height:1.7;margin:17px 0 22px}
-.metric{background:linear-gradient(180deg,#171e28,#111720);border-color:#303b49;padding:14px}
-.metric small{letter-spacing:1.25px}
-.metric strong{font-size:clamp(15px,2vw,19px)}
-.scanbox{border-color:#344050}
-.scanhead{font-weight:700;letter-spacing:1px}
-.scanbody{padding:17px}
-.track{height:7px;background:#252d39}
-.fill{background:linear-gradient(90deg,#a91832,#f34d65)}
-.lower{gap:14px}
-.terminal,.threats{border-color:#303947;background:#0c1118}
-.sectionhead{font-weight:700;letter-spacing:1.25px}
-.threatrow{padding:14px}
-.safety{font-size:9px;letter-spacing:.2px}
-@media(max-width:650px){.content{padding:16px}.alert-head{padding:13px}.metric{padding:10px 8px}.scanbody{padding:13px}}
-
+:root{color-scheme:dark;--bg:#0b1118;--panel:#121b25;--panel2:#0e161f;--line:#263544;--text:#e6edf4;--muted:#8999aa;--blue:#83b5d4;--red:#e7838d;--green:#83c7a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 48% -25%,#20364a 0,transparent 58%),var(--bg);color:var(--text);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;touch-action:manipulation}a{color:inherit;text-decoration:none}
+.app{width:min(1160px,100%);min-height:100vh;margin:auto;padding:0 22px;display:flex;flex-direction:column}
+.topbar{height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:1.2px}.brandmark{width:29px;height:32px;display:grid;place-items:center;border:1px solid #54758e;border-radius:8px;color:var(--blue);font-size:17px}.brand small{display:block;color:var(--muted);font-size:9px;font-weight:600;letter-spacing:1.5px}
+.topright{display:flex;align-items:center;gap:13px;color:var(--muted);font:10px ui-monospace,monospace}.demo{border:1px solid #3b596f;border-radius:4px;padding:4px 7px;color:#a7cbe1;letter-spacing:1px}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:24px;flex:1;padding:25px 0 18px}
+.sidebar{border-right:1px solid var(--line);padding:3px 17px 0 0}
+.side-label{margin:12px 0 9px 10px;color:#627487;font:9px ui-monospace,monospace;letter-spacing:1.4px}
+.nav{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:1px solid transparent;border-radius:6px;background:transparent;color:#9eacba;text-align:left;font-size:12px;cursor:pointer;margin:3px 0}
+.nav .ico{width:17px;text-align:center;color:#8097aa;font-size:15px}.nav.active{background:#1a2937;border-color:#2b4357;color:#e4edf5}.nav.active .ico{color:var(--blue)}
+.side-note{margin:25px 8px 0;padding:12px 0;border-top:1px solid var(--line);color:#728395;font-size:10px;line-height:1.65}
+.main{min-width:0}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:3px 0 20px}.kicker{color:#8eabc0;font:9px ui-monospace,monospace;letter-spacing:1.5px}.pagehead h1{margin:5px 0 3px;font-size:clamp(23px,3vw,30px);letter-spacing:-.8px}.subtitle{margin:0;color:var(--muted);font-size:12px}
+.status-pill{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #345242;border-radius:5px;color:#9bd3b3;font:10px ui-monospace,monospace;white-space:nowrap}.dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.overview{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(210px,.8fr);gap:13px}
+.card{border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,#15212d,#111923);min-width:0}
+.cardhead{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;color:#aebdcb;font:10px ui-monospace,monospace;letter-spacing:1px}
+.cardbody{padding:17px}
+.device-state{display:flex;align-items:center;gap:14px}.device-icon{width:46px;height:46px;border:1px solid #38556b;border-radius:9px;display:grid;place-items:center;color:#9ac4df;font-size:22px;background:#1b3040}.device-state strong{display:block;font-size:16px}.device-state small{color:var(--muted);font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:22px}.stat{padding:10px;background:#0d151e;border:1px solid #243342;border-radius:6px}.stat span{display:block;color:#7e91a4;font:9px ui-monospace,monospace;letter-spacing:.8px}.stat strong{display:block;margin-top:5px;font:700 17px ui-monospace,monospace}
+.scan-card .cardbody{padding:18px}.scan-title{font-size:13px;font-weight:700}.scan-copy{color:var(--muted);font-size:11px;margin:4px 0 16px}.progress-meta{display:flex;justify-content:space-between;color:#9babb9;font:10px ui-monospace,monospace;margin-bottom:7px}.track{height:6px;border-radius:9px;background:#273746;overflow:hidden}.fill{width:0;height:100%;background:linear-gradient(90deg,#5686a6,#a8c9df);transition:width .4s;border-radius:9px}.scan-foot{display:flex;justify-content:space-between;gap:8px;margin-top:9px;color:#708497;font:9px ui-monospace,monospace}
+.primary,.secondary{border-radius:5px;padding:10px 13px;font-size:11px;font-weight:700;cursor:pointer}.primary{border:1px solid #4b7897;background:#315d79;color:#f1f7fb}.primary:hover{background:#3c7191}.secondary{border:1px solid #354657;background:#17232f;color:#b8c6d3}.primary:disabled{opacity:.55;cursor:wait}
+.columns{display:grid;grid-template-columns:1.2fr .8fr;gap:13px;margin-top:13px}.listrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-bottom:1px solid #202d39;font-size:11px}.listrow:last-child{border-bottom:0}.itemname{color:#c6d1dc}.itemmeta{display:block;color:#74879a;font-size:9px;margin-top:2px}.tag{font:9px ui-monospace,monospace;color:#8296a8}.tag.alert{color:var(--red)}.tag.good{color:var(--green)}
+.activity{height:177px;overflow:auto;padding:10px 14px;font:10px/1.9 ui-monospace,monospace;color:#9aaaba}.logline{display:block;overflow-wrap:anywhere}.time{color:#607487}.logline.warn{color:#e5a0a5}.logline.ok{color:#8dc9a8}
+.page-panel{display:none}.page-panel.active{display:block}.empty{padding:28px 18px;color:#8b9bab;font-size:12px;text-align:center}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.fineprint{margin:14px 0 0;color:#708194;font-size:9px}.footer{display:flex;justify-content:space-between;gap:12px;padding:13px 0 18px;border-top:1px solid var(--line);color:#718397;font:9px ui-monospace,monospace}.back{color:#a9c9df;font-weight:700;letter-spacing:.6px}
+.shade{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:#03070c99;backdrop-filter:blur(8px)}.shade[hidden]{display:none}.dialog{width:min(340px,100%);padding:22px;border:1px solid #405264;border-radius:10px;background:#17222e;box-shadow:0 25px 80px #000b;text-align:center}.dialog-icon{width:42px;height:42px;margin:0 auto 12px;border:1px solid #a66b72;border-radius:9px;display:grid;place-items:center;color:#ef9aa1;font-size:22px}.dialog h2{margin:0 0 7px;font-size:18px}.dialog p{margin:0 0 8px;color:#b1bdc9;font-size:12px}.dialog .demo-note{color:#8ea0b1;font-size:9px;margin:12px 0}.dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+@media(max-width:760px){.app{padding:0 13px}.layout{grid-template-columns:1fr;gap:13px;padding-top:15px}.sidebar{display:flex;gap:5px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:0 0 10px}.side-label,.side-note{display:none}.nav{width:auto;white-space:nowrap;padding:8px 10px;margin:0}.overview{grid-template-columns:1fr}.columns{grid-template-columns:1fr}.pagehead{margin-bottom:13px}.topbar{height:55px}.topright{font-size:9px}.stats{margin-top:15px}}
+@media(max-width:390px){.nav{font-size:10px;gap:6px;padding:7px}.stats{gap:5px}.stat{padding:8px}.stat strong{font-size:14px}.pagehead{display:block}.status-pill{display:inline-flex;margin-top:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-<header><div class="logo">ZU<b>NOX</b> / LABS</div><div class="header-right"><span>THREAT MONITOR  /  DEVICE STATUS</span><span class="live">MONITORING</span></div></header>
-<div id="ipad-popup" class="popup-shade" role="dialog" aria-modal="true" aria-labelledby="popup-title" hidden>
-<div class="ipad-popup"><div class="popup-icon">!</div><div class="popup-kicker">ZUNOX SECURITY</div><h2 id="popup-title">Sicherheitsmeldung</h2><p>2 verdächtige Elemente erkannt.</p><p class="popup-note">Prank-Demo</p><div class="popup-actions"><button id="popup-continue" class="btn" type="button">Scan durchführen</button><button id="popup-ignore" class="popup-ignore" type="button">Ignorieren</button></div></div></div>
-<section class="window" aria-label="VIRUS.EXE Simulation">
-<div class="windowbar"><div class="windowtitle"><span class="shield"></span><span>ENDPOINT MONITOR <span class="dim">/</span> VIRUS.EXE</span></div><div class="window-controls">— □ ×</div></div>
-<div class="content">
-<div class="alert-head"><div class="alert-icon">!</div><div><div class="eyebrow">ENDPOINT PROTECTION <span class="dim">·</span> ÜBERSICHT</div><h1>Verdächtige Aktivität erkannt</h1></div></div>
-<p class="intro">Überwache den simulierten Gerätestatus, starte eine Diagnose und prüfe die protokollierten Ereignisse.</p>
-<div class="metrics">
-<div class="metric"><small>BEDROHUNGSLEVEL</small><strong class="danger" id="level">BEREIT</strong></div>
-<div class="metric"><small>GEFUNDENE OBJEKTE</small><strong id="found">0</strong></div>
-<div class="metric"><small>SYSTEMSTATUS</small><strong class="safe" id="system">BEREIT</strong></div>
+<div class="app">
+<header class="topbar"><div class="brand"><span class="brandmark">◈</span><span>ZUNOX <small>SECURITY CENTER</small></span></div><div class="topright"><span>ENDPOINT MONITOR</span><span class="demo">DEMO</span></div></header>
+<div class="layout">
+<aside class="sidebar" aria-label="Navigation">
+<div class="side-label">ARBEITSBEREICH</div>
+<button class="nav active" data-page="overview"><span class="ico">▦</span>Übersicht</button>
+<button class="nav" data-page="protection"><span class="ico">◇</span>Schutzstatus</button>
+<button class="nav" data-page="quarantine"><span class="ico">▤</span>Quarantäne</button>
+<button class="nav" data-page="activity"><span class="ico">≡</span>Aktivität</button>
+<div class="side-note">ZUNOX Security<br>Lokale Demo-Umgebung<br><span style="color:#9bbbd0">Version 1.0.4</span></div>
+</aside>
+<main class="main">
+<section class="page-panel active" id="page-overview">
+<div class="pagehead"><div><div class="kicker">SICHERHEITSZENTRALE / ÜBERSICHT</div><h1>Gerätesicherheit</h1><p class="subtitle">Status und letzte Diagnose im Überblick.</p></div><div class="status-pill"><i class="dot" id="status-dot"></i><span id="status-pill">BEREIT</span></div></div>
+<div class="overview">
+<section class="card"><div class="cardhead"><span>GERÄTESTATUS</span><span class="tag">DIESE SITZUNG</span></div><div class="cardbody"><div class="device-state"><div class="device-icon">◇</div><div><strong id="device-state">Schutz bereit</strong><small id="device-sub">Es wurde noch keine Diagnose ausgeführt.</small></div></div><div class="stats"><div class="stat"><span>BEDROHUNGEN</span><strong id="threat-count">—</strong></div><div class="stat"><span>LETZTE PRÜFUNG</span><strong id="last-scan">—</strong></div><div class="stat"><span>STATUS</span><strong id="overall">Bereit</strong></div></div></div></section>
+<section class="card scan-card"><div class="cardhead"><span>DIAGNOSE</span><span class="tag">SIMULIERT</span></div><div class="cardbody"><div class="scan-title" id="scan-title">Schnellprüfung</div><p class="scan-copy" id="scan-copy">Prüft beispielhafte Bereiche in einer kurzen Simulation.</p><div class="progress-meta"><span id="scan-stage">WARTEND</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="progress"></div></div><div class="scan-foot"><span id="scan-detail">Bereit zum Start</span><span>DEMO</span></div><div class="actions"><button class="primary" id="start" type="button">Schnellprüfung starten</button><button class="secondary" id="reset" type="button">Zurücksetzen</button></div></div></section>
 </div>
-<div class="scanbox">
-<div class="scanhead"><span>◈ PRÜFPROTOKOLL <span class="dim">/</span> LOKALE SIMULATION</span><span id="scanstate">BEREIT</span></div>
-<div class="scanbody">
-<div class="progressrow"><span id="scanlabel">Warte auf Diagnose...</span><span id="percent">0%</span></div>
-<div class="track"><div class="fill" id="progress"></div></div>
-<div class="scanmeta"><span id="current">BEREIT</span><span>MODUS: DEMO</span></div>
+<div class="columns">
+<section class="card"><div class="cardhead"><span>LETZTE ERGEBNISSE</span><span class="tag" id="result-label">KEINE DATEN</span></div><div id="results"><div class="empty">Noch keine Prüfung durchgeführt.</div></div></section>
+<section class="card"><div class="cardhead"><span>AKTIVITÄTSPROTOKOLL</span><span class="tag">LIVE</span></div><div class="activity" id="log" aria-live="polite"><span class="logline"><span class="time">--:--:--</span> Sicherheitskonsole gestartet.</span><span class="logline ok"><span class="time">--:--:--</span> Demo-Umgebung bereit.</span></div></section>
 </div>
-</div>
-<div class="lower">
-<div class="terminal"><div class="sectionhead">▸ LIVE SYSTEM LOG</div><div class="log" id="log" aria-live="polite"><span class="logline dim">[--:--:--] Konsole initialisiert.</span><span class="logline ok">[--:--:--] Simulation bereit.</span><span class="logline dim">[--:--:--] Warte auf Benutzeraktion...</span></div></div>
-<div class="threats"><div class="sectionhead">▸ BEDROHUNGSANALYSE</div><div class="threatrow"><span class="threat-name">Suspicious.Pattern</span><span class="threat-status" id="t1">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">Unknown.Payload</span><span class="threat-status" id="t2">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">Trojan.Generic</span><span class="threat-status" id="t3">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">RemoteControl.Extension</span><span class="threat-status" id="t4">WIRD GEPRÜFT</span></div></div>
-</div>
-<div class="actions"><button class="btn" id="start" type="button">SCAN ERNEUT STARTEN</button><button class="btn secondary" id="reset" type="button">SIMULATION ZURÜCKSETZEN</button></div>
-<div class="status" id="status">STATUS: Bereit · Simulation kann jederzeit zurückgesetzt werden.</div>
-
-</div>
+<p class="fineprint">Demo-Modus: Es werden keine Dateien, Apps, Einstellungen oder Gerätebereiche tatsächlich untersucht oder verändert.</p>
 </section>
-<footer><a class="back" href="../../">← ZURÜCK ZU ZUNOX</a><span>ZUNOX SECURITY  /  DEMO</span></footer>
+<section class="page-panel" id="page-protection"><div class="pagehead"><div><div class="kicker">SICHERHEITSZENTRALE / SCHUTZSTATUS</div><h1>Schutzstatus</h1><p class="subtitle">Übersicht der simulierten Schutzmodule.</p></div></div><section class="card"><div class="listrow"><span class="itemname">Dateiüberwachung<span class="itemmeta">Beispielmodul · keine Dateizugriffe</span></span><span class="tag good">BEREIT</span></div><div class="listrow"><span class="itemname">Webschutz<span class="itemmeta">Beispielmodul · keine Netzwerkprüfung</span></span><span class="tag good">BEREIT</span></div><div class="listrow"><span class="itemname">Erweiterungskontrolle<span class="itemmeta">Beispielmodul · keine Browserprüfung</span></span><span class="tag good">BEREIT</span></div></section></section>
+<section class="page-panel" id="page-quarantine"><div class="pagehead"><div><div class="kicker">SICHERHEITSZENTRALE / QUARANTÄNE</div><h1>Quarantäne</h1><p class="subtitle">Nur beispielhafte Einträge aus der Demo.</p></div></div><section class="card" id="quarantine-list"><div class="empty">Die Quarantäne ist leer. Simulierte Funde werden nach einer Diagnose hier angezeigt.</div></section></section>
+<section class="page-panel" id="page-activity"><div class="pagehead"><div><div class="kicker">SICHERHEITSZENTRALE / PROTOKOLL</div><h1>Aktivität</h1><p class="subtitle">Ereignisse dieser Demo-Sitzung.</p></div></div><section class="card"><div class="cardhead"><span>SITZUNGSPROTOKOLL</span><span class="tag">LOKAL</span></div><div class="activity" id="full-log" style="height:320px"></div></section></section>
 </main>
+</div>
+<footer class="footer"><a class="back" href="../../">← ZURÜCK ZU ZUNOX</a><span>VIRUS.EXE · SECURITY SIMULATION</span></footer>
+</div>
+<div class="shade" id="prompt" role="dialog" aria-modal="true" aria-labelledby="prompt-title" hidden><div class="dialog"><div class="dialog-icon">!</div><h2 id="prompt-title">Sicherheitsmeldung</h2><p>Die Demo-Konsole meldet zwei beispielhafte Auffälligkeiten.</p><p class="demo-note">ZUNOX · PRANK-DEMO</p><div class="dialog-actions"><button class="primary" id="prompt-start" type="button">Scan durchführen</button><button class="secondary" id="prompt-ignore" type="button">Ignorieren</button></div></div></div>
 <script>
-(()=>{
+(()=> {
 const $=id=>document.getElementById(id);
-// Speichert beim Öffnen ein kleines Kennzeichen für die Prank-Simulation.
-document.cookie='zunox_prank=Prank; Path=/zunox/games/virus-prank/; Max-Age=2592000; SameSite=Lax';
-const log=$('log'),progress=$('progress'),start=$('start'),reset=$('reset'),popup=$('ipad-popup');
-let timer=null,index=0;
-const steps=[
-{p:7,label:'Initialisiere automatische Systemdiagnose...',current:'AUTO INITIALIZATION',msg:'Automatischer Sicherheitscheck gestartet.',kind:'ok'},
-{p:19,label:'Analysiere simulierte Systembereiche...',current:'SYSTEM ANALYSIS',msg:'Ungewöhnliches Muster erkannt: SYS_PATTERN_0xFAKE',kind:'warn',found:1,threat:'t1'},
-{p:34,label:'Prüfe verdächtige Hintergrundobjekte...',current:'PROCESS INSPECTION',msg:'Verdächtiges Objekt gefunden: background_task.sim',kind:'warn',found:2,threat:'t2'},
-{p:51,label:'Untersuche unbekannte Datei-Signatur...',current:'THREAT DETECTION',msg:'TROJANER ERKANNT: Trojan.Generic (simulierter Fund).',kind:'warn',found:3,threat:'t3'},
-{p:69,label:'Analysiere Browser-Erweiterungen...',current:'EXTENSION ANALYSIS',msg:'KRITISCHER FUND: RemoteControl.Extension – simulierte Fernsteuerungs-Erweiterung erkannt.',kind:'warn',found:4,threat:'t4'},
-{p:83,label:'Bewerte simuliertes Sicherheitsrisiko...',current:'RISK ASSESSMENT',msg:'Zwei simulierte Bedrohungen markiert. Keine echte Verbindung oder Kontrolle aktiv.',kind:'warn'},
-{p:94,label:'Schliesse Diagnosebericht ab...',current:'REPORT FINALIZATION',msg:'Erstelle lokalen Demo-Bericht...',kind:'ok'},
-{p:100,label:'Diagnose abgeschlossen.',current:'SIMULATION COMPLETE',msg:'Demo abgeschlossen. Alle Funde waren erfunden; dein Gerät ist unverändert.',kind:'ok',done:true}
+const log=$('log'),fullLog=$('full-log'),prompt=$('prompt'),start=$('start');
+let timer=null,step=0,done=false;
+const checks=[
+{p:12,name:'Vorbereitung',message:'Diagnose-Sitzung initialisiert.',kind:'ok'},
+{p:27,name:'Systemübersicht',message:'Beispielbereich auf verdächtige Muster geprüft.',kind:'ok'},
+{p:43,name:'Dateimuster',message:'Simulierter Fund: Suspicious.Pattern',kind:'warn',found:'Suspicious.Pattern'},
+{p:61,name:'Hintergrundobjekte',message:'Simulierter Fund: Trojan.Generic',kind:'warn',found:'Trojan.Generic'},
+{p:78,name:'Erweiterungsprüfung',message:'Beispielhinweis: RemoteControl.Extension',kind:'warn',found:'RemoteControl.Extension'},
+{p:92,name:'Risikobewertung',message:'Beispielhafte Ereignisse wurden zusammengefasst.',kind:'ok'},
+{p:100,name:'Abgeschlossen',message:'Demo-Prüfung abgeschlossen. Keine echten Gerätedaten wurden untersucht.',kind:'ok',complete:true}
 ];
 function stamp(){return new Date().toLocaleTimeString('de-CH',{hour12:false});}
-function addLog(message,kind=''){const row=document.createElement('span');row.className='logline '+kind;const tm=document.createElement('span');tm.className='time';tm.textContent='['+stamp()+'] ';row.append(tm,document.createTextNode(message));log.append(row);log.scrollTop=log.scrollHeight;}
-function clear(){if(timer)clearInterval(timer);timer=null;index=0;progress.style.width='0%';$('percent').textContent='0%';$('scanlabel').textContent='Warte auf Diagnose...';$('current').textContent='BEREIT';$('scanstate').textContent='IDLE';$('level').textContent='UNBEKANNT';$('found').textContent='0';$('system').textContent='BEREIT';$('system').className='safe';['t1','t2','t3','t4'].forEach(id=>$(id).textContent='NICHT GEPRÜFT');log.replaceChildren();addLog('Konsole initialisiert.','dim');addLog('Simulation bereit.','ok');addLog('Warte auf Benutzeraktion...','dim');start.disabled=false;start.textContent='⚠ DIAGNOSE STARTEN';$('status').textContent='STATUS: Bereit · Simulation kann jederzeit zurückgesetzt werden.';}
-function runStep(){const s=steps[index];progress.style.width=s.p+'%';$('percent').textContent=s.p+'%';$('scanlabel').textContent=s.label;$('current').textContent=s.current;$('scanstate').textContent=s.done?'COMPLETE':'SCANNING';addLog(s.msg,s.kind);if(s.found)$('found').textContent=String(s.found);if(s.threat)$(s.threat).textContent='ERKANNT';if(s.found){$('level').textContent='KRITISCH';$('system').textContent='WARNUNG';$('system').className='danger';}if(s.done){$('level').textContent='2 BEDROHUNGEN';$('system').textContent='ALARM';$('system').className='danger';$('status').textContent='STATUS: Demo-Alarm · Trojaner und RemoteControl-Erweiterung wurden nur simuliert.';start.disabled=false;start.textContent='SCAN ERNEUT STARTEN';clearInterval(timer);timer=null;}index++;}
-function startScan(){if(timer)return;if(index>=steps.length)clear();start.disabled=true;start.textContent='AUTOMATISCHER SCAN LÄUFT…';$('status').textContent='STATUS: Automatische visuelle Simulation läuft – keine echten Daten werden geprüft.';addLog('Automatische Diagnosesitzung gestartet.','dim');timer=setInterval(runStep,1150);}
-start.addEventListener('click',startScan);
-$('popup-continue').addEventListener('click',()=>{popup.hidden=true;startScan();});
-$('popup-ignore').addEventListener('click',()=>{popup.hidden=true;$('status').textContent='STATUS: Scan ignoriert · Simulation pausiert.';addLog('Diagnose vom Benutzer ignoriert.','dim');});
-popup.hidden=false;
-reset.addEventListener('click',()=>{clear();$('status').textContent='STATUS: Zurückgesetzt · Bereit für eine neue Diagnose.';});
-
-clear();
+function addLog(message,kind=''){const line=document.createElement('span');line.className='logline '+kind;const time=document.createElement('span');time.className='time';time.textContent=stamp()+'  ';line.append(time,document.createTextNode(message));log.append(line);const copy=line.cloneNode(true);fullLog.append(copy);log.scrollTop=log.scrollHeight;fullLog.scrollTop=fullLog.scrollHeight;}
+function setPage(page){document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page-panel').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));}
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
+function showFindings(items){$('results').replaceChildren();$('result-label').textContent='3 BEISPIELFUNDE';$('threat-count').textContent='03';$('last-scan').textContent=stamp().slice(0,5);$('overall').textContent='Hinweis';$('overall').style.color='var(--red)';$('device-state').textContent='Auffälligkeiten simuliert';$('device-sub').textContent='Die Diagnose hat drei fiktive Einträge erzeugt.';$('status-pill').textContent='HINWEISE';$('status-dot').style.background='var(--red)';
+items.forEach((name,i)=>{const row=document.createElement('div');row.className='listrow';const left=document.createElement('span');left.className='itemname';left.textContent=name;const meta=document.createElement('span');meta.className='itemmeta';meta.textContent='Simulierter Eintrag · Demo';left.append(meta);const tag=document.createElement('span');tag.className='tag alert';tag.textContent='BEISPIELFUND';row.append(left,tag);$('results').append(row);});
+$('quarantine-list').replaceChildren();items.forEach(name=>{const row=document.createElement('div');row.className='listrow';const left=document.createElement('span');left.className='itemname';left.textContent=name;const tag=document.createElement('span');tag.className='tag';tag.textContent='NICHT VORHANDEN';row.append(left,tag);$('quarantine-list').append(row);});}
+function finish(){done=true;timer=null;start.disabled=false;start.textContent='Erneut prüfen';$('scan-title').textContent='Prüfung abgeschlossen';$('scan-copy').textContent='Drei fiktive Einträge wurden für die Demo protokolliert.';$('scan-stage').textContent='ABGESCHLOSSEN';$('scan-detail').textContent='Demo-Bericht erstellt';$('device-state').textContent='Demo-Prüfung abgeschlossen';$('device-sub').textContent='Keine echte Prüfung oder Änderung am Gerät.';showFindings(['Suspicious.Pattern','Trojan.Generic','RemoteControl.Extension']);}
+function run(){const s=checks[step];$('progress').style.width=s.p+'%';$('percent').textContent=s.p+'%';$('scan-stage').textContent=s.name.toUpperCase();$('scan-detail').textContent=s.name;addLog(s.message,s.kind);if(s.complete){finish();}step++;}
+function begin(){if(timer)return;if(done)reset();prompt.hidden=true;start.disabled=true;start.textContent='Prüfung läuft…';$('scan-title').textContent='Schnellprüfung läuft';$('scan-copy').textContent='Die Demo zeigt beispielhafte Prüfschritte.';$('status-pill').textContent='PRÜFUNG LÄUFT';$('status-dot').style.background='var(--blue)';$('device-state').textContent='Diagnose läuft';$('device-sub').textContent='Simulierte Prüfung · keine echten Scans';addLog('Schnellprüfung gestartet.','ok');timer=setInterval(run,950);}
+function reset(){if(timer)clearInterval(timer);timer=null;step=0;done=false;$('progress').style.width='0%';$('percent').textContent='0%';$('scan-stage').textContent='WARTEND';$('scan-detail').textContent='Bereit zum Start';$('scan-title').textContent='Schnellprüfung';$('scan-copy').textContent='Prüft beispielhafte Bereiche in einer kurzen Simulation.';$('status-pill').textContent='BEREIT';$('status-dot').style.background='var(--green)';$('device-state').textContent='Schutz bereit';$('device-sub').textContent='Es wurde noch keine Diagnose ausgeführt.';$('threat-count').textContent='—';$('last-scan').textContent='—';$('overall').textContent='Bereit';$('overall').style.color='';$('results').innerHTML='<div class="empty">Noch keine Prüfung durchgeführt.</div>';$('result-label').textContent='KEINE DATEN';$('quarantine-list').innerHTML='<div class="empty">Die Quarantäne ist leer. Simulierte Funde werden nach einer Diagnose hier angezeigt.</div>';start.disabled=false;start.textContent='Schnellprüfung starten';addLog('Demo wurde zurückgesetzt.','ok');}
+start.addEventListener('click',begin);$('reset').addEventListener('click',reset);$('prompt-start').addEventListener('click',begin);$('prompt-ignore').addEventListener('click',()=>{prompt.hidden=true;addLog('Startmeldung ignoriert.','');});
+addLog('Sicherheitskonsole gestartet.','');addLog('Demo-Umgebung bereit.','ok');$('full-log').innerHTML=log.innerHTML;
+prompt.hidden=false;
+document.cookie='zunox_prank=Prank; Path=/zunox/games/virus-prank/; Max-Age=2592000; SameSite=Lax';
 })();
 </script>
 <script src="../../assets/zunox-access.js"></script>
 </body>
 </html>
-<style>
-/* Final polish: coherent, restrained endpoint-monitor interface */
-body{background:#080d13;color:#e7edf4;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{width:min(1120px,100%)}
-header{height:54px;border-bottom-color:#202b38;letter-spacing:1.2px}
-.logo{font-size:15px;letter-spacing:.8px}
-.logo b{color:#91b8d4}
-.header-right{font-size:9px;color:#78899b}
-.live{color:#80c7a0}
-.live:before{background:#64c98f;box-shadow:0 0 8px #64c98f}
-.window{margin-top:22px;border-radius:11px;border-color:#2b3949;background:#0e151e;box-shadow:0 25px 80px #0009}
-.windowbar{height:46px;background:#121b26;border-color:#273443}
-.windowtitle{font-size:10px;letter-spacing:.65px}
-.shield{border-color:#86a9c6}
-.shield:after{color:#a8c8e2}
-.window-controls{letter-spacing:5px;color:#718399}
-.content{padding:clamp(19px,3.5vw,34px)}
-.alert-head{padding:17px 19px;border-radius:8px;border-color:#344354;background:linear-gradient(110deg,#182535,#131d29)}
-.alert-icon{width:38px;height:38px;border-radius:9px;border:1px solid #8d5260;background:#6e29331c;color:#f08b96;font-size:22px;box-shadow:none}
-.eyebrow{color:#9cb4c9;font-size:9px;letter-spacing:1.6px}
-.alert-head h1{font-size:clamp(21px,3vw,28px);letter-spacing:-.6px}
-.intro{margin:17px 0 22px;color:#9baaba;font-size:12px;line-height:1.7}
-.metrics{gap:12px}
-.metric{border-radius:8px;background:#111a25;border-color:#293747;padding:14px 16px}
-.metric small{color:#8294a7;font-size:9px;letter-spacing:1.1px}
-.metric strong{font-size:17px;color:#e3eaf1}
-.metric .danger{color:#f08b96}.metric .safe{color:#80c7a0}
-.scanbox,.terminal,.threats{border-radius:8px;border-color:#293747;background:#0b121a}
-.scanhead,.sectionhead{background:#121b26;border-color:#293747;color:#aebdcd}
-.scanhead{font-size:9px}
-.scanbody{padding:17px}
-.progressrow{font-size:10px;color:#b3c0ce}
-.track{height:6px;background:#202d3b;border-radius:8px}
-.fill{background:linear-gradient(90deg,#6b9dbd,#a9c7dc);box-shadow:none;border-radius:8px}
-.scanmeta{color:#718398}
-.lower{gap:12px}
-.sectionhead{font-size:9px;letter-spacing:1.2px}
-.log{font-size:10px;line-height:1.85}
-.time{color:#586b80}.warn{color:#e6a0a4}.ok{color:#82c7a1}
-.threatrow{border-color:#202c39;padding:13px}
-.threat-name{color:#bdc9d5}.threat-status{color:#d59a9e}
-.btn{border-radius:6px;background:#315f7c;border-color:#477b9d;box-shadow:none}
-.btn:hover{background:#3d7393}
-.btn.secondary{background:#141e29;border-color:#354456;color:#aebdcb}
-.actions{margin-top:16px}
-.status{font-size:10px;color:#8293a5}
-.safety{color:#8290a0}
-footer{color:#6e8093}
-.back{color:#a8c8df}
-@media(max-width:650px){.content{padding:14px}.metrics{gap:7px}.metric{padding:10px}.metric small{font-size:8px}.metric strong{font-size:13px}.alert-head{padding:13px}.lower{gap:9px}}
-</style>

@@ -10,20 +10,20 @@
 <style>
 :root{color-scheme:dark;--red:#ff334d;--red2:#a80f2c;--bg:#08090c;--panel:#101318;--line:#292e38;--muted:#929ba9;--green:#62e69a;--amber:#ffc45c}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#38101a 0,transparent 55%),#08090c;color:#e9edf3;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:18px}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#202b3b 0,transparent 58%),#0b0e13;color:#e9edf3;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:18px}
 button{touch-action:manipulation;font:inherit}
 main{width:min(1000px,100%);margin:0 auto}
 header{height:42px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292e38;color:#8c96a5;font:700 10px/1 ui-monospace,monospace;letter-spacing:1.7px}
 .logo{font:900 17px system-ui;letter-spacing:1px;color:#f4f6f9}.logo b{color:#baff6b}
 .header-right{display:flex;gap:16px;align-items:center}.live{color:#ff6478}.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:7px;box-shadow:0 0 10px var(--red)}
-.window{margin:26px auto 0;border:1px solid #57303a;background:#0d1015;box-shadow:0 24px 90px #000b,0 0 55px #6b14221c;border-radius:10px;overflow:hidden}
+.window{margin:26px auto 0;border:1px solid #303a49;background:#10151d;box-shadow:0 24px 90px #000b,0 0 55px #6b14220d;border-radius:8px;overflow:hidden}
 .windowbar{height:42px;background:#171a20;border-bottom:1px solid #30343d;display:flex;align-items:center;justify-content:space-between;padding:0 15px;color:#b8c0cb;font:11px ui-monospace,monospace}
 .windowtitle{display:flex;align-items:center;gap:9px}.shield{width:15px;height:17px;border:2px solid #ff5066;border-radius:7px 7px 8px 8px;display:inline-block;position:relative}.shield:after{content:"!";position:absolute;inset:-1px 0 0;text-align:center;font:bold 10px/14px sans-serif;color:#ff6578}
 .window-controls{letter-spacing:7px;color:#758091}
 .content{padding:clamp(18px,4vw,34px)}
-.alert-head{display:flex;gap:15px;align-items:center;border:1px solid #642b38;background:linear-gradient(90deg,#3c111c88,#1c101688);padding:15px 17px;border-radius:6px}
+.alert-head{display:flex;gap:15px;align-items:center;border:1px solid #394454;background:linear-gradient(90deg,#202b39,#171e28);padding:15px 17px;border-radius:5px}
 .alert-icon{width:42px;height:42px;flex:none;border:1px solid #ff4059;border-radius:50%;display:grid;place-items:center;color:#ff536a;font-size:26px;font-weight:800;box-shadow:0 0 22px #ff334522}
-.eyebrow{color:#ff7587;font:800 10px ui-monospace,monospace;letter-spacing:1.7px}
+.eyebrow{color:#d4a0a8;font:800 10px ui-monospace,monospace;letter-spacing:1.7px}
 .alert-head h1{margin:3px 0 0;font-size:clamp(20px,4vw,29px);line-height:1.15;letter-spacing:-.7px}
 .intro{color:#a5afbd;margin:18px 0 24px;max-width:690px}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:17px}
@@ -58,14 +58,14 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 </head>
 <body>
 <main>
-<header><div class="logo">ZU<b>NOX</b> / LABS</div><div class="header-right"><span>SECURITY CONSOLE 4.9.2</span><span class="live">LIVE SIMULATION</span></div></header>
-<div id="fake-error" class="fake-error" role="status" aria-live="polite"><div class="error-symbol">!</div><div><strong>Seite konnte nicht sicher überprüft werden</strong><p>Beim Laden ist ein unerwarteter Fehler aufgetreten. Sicherheitsstatus wird geprüft…</p><span>FEHLERCODE: ZNX-SEC-0xFAKE</span></div></div>
+<header><div class="logo">ZU<b>NOX</b> / LABS</div><div class="header-right"><span>THREAT MONITOR  /  DEVICE STATUS</span><span class="live">MONITORING</span></div></header>
+<div id="fake-error" class="fake-error" role="status" aria-live="polite"><div class="error-symbol">!</div><div><strong>Seite konnte nicht sicher überprüft werden</strong><p>Beim Laden ist ein unerwarteter Fehler aufgetreten. Sicherheitsstatus wird geprüft…</p><span>DIAGNOSTIK-ID: 7F3A-91C2</span></div></div>
 <div id="ipad-popup" class="popup-shade" role="dialog" aria-modal="true" aria-labelledby="popup-title" hidden>
 <div class="ipad-popup"><div class="popup-icon">!</div><div class="popup-kicker">SICHERHEITSHINWEIS</div><h2 id="popup-title">Verdächtige Aktivität erkannt</h2><p>Der Scan hat eine unbekannte App-Komponente und eine verdächtige Erweiterung gemeldet.</p><div class="popup-detail"><span>SCAN-ERGEBNIS</span><strong>2 BEDROHUNGEN GEFUNDEN</strong></div><p class="popup-note">Prank-Simulation · keine echte iPadOS-Warnung</p><button id="popup-continue" class="btn" type="button">WEITER ZUR SIMULATION</button></div></div>
 <section class="window" aria-label="VIRUS.EXE Simulation">
 <div class="windowbar"><div class="windowtitle"><span class="shield"></span> ZUNOX THREAT DETECTION // VIRUS.EXE</div><div class="window-controls">— □ ×</div></div>
 <div class="content">
-<div class="alert-head"><div class="alert-icon">!</div><div><div class="eyebrow">KRITISCHE SYSTEMWARNUNG · SIMULIERTER ALARM</div><h1>Verdächtige Aktivität erkannt</h1></div></div>
+<div class="alert-head"><div class="alert-icon">!</div><div><div class="eyebrow">ENDPOINT SECURITY  /  STATUSMELDUNG</div><h1>Verdächtige Aktivität erkannt</h1></div></div>
 <p class="intro">Automatische Systemdiagnose läuft. Die Konsole untersucht jetzt simulierte Systembereiche und meldet verdächtige Funde.</p>
 <div class="metrics">
 <div class="metric"><small>BEDROHUNGSLEVEL</small><strong class="danger" id="level">SCAN LÄUFT</strong></div>
@@ -73,11 +73,11 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <div class="metric"><small>SYSTEMSTATUS</small><strong class="safe" id="system">BEREIT</strong></div>
 </div>
 <div class="scanbox">
-<div class="scanhead"><span>◈ SYSTEMDIAGNOSE / LOKALE SIMULATION</span><span id="scanstate">AUTO START</span></div>
+<div class="scanhead"><span>◈ SYSTEMDIAGNOSE / LOKAL</span><span id="scanstate">AUTO START</span></div>
 <div class="scanbody">
 <div class="progressrow"><span id="scanlabel">Automatischer Start wird vorbereitet...</span><span id="percent">0%</span></div>
 <div class="track"><div class="fill" id="progress"></div></div>
-<div class="scanmeta"><span id="current">INITIALISIERUNG</span><span>MODUS: VISUELLE SIMULATION</span></div>
+<div class="scanmeta"><span id="current">INITIALISIERUNG</span><span>PRÜFMODUS: LOKAL</span></div>
 </div>
 </div>
 <div class="lower">
@@ -89,7 +89,7 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <div class="safety">Nur eine Prank-Simulation – keine echte Sicherheitswarnung.</div>
 </div>
 </section>
-<footer><a class="back" href="../../">← ZURÜCK ZU ZUNOX</a><span>VIRUS.EXE // FICTIONAL DEMO</span></footer>
+<footer><a class="back" href="../../">← ZURÜCK ZU ZUNOX</a><span>ZUNOX SECURITY  /  DEMO</span></footer>
 </main>
 <script>
 (()=>{
@@ -109,7 +109,7 @@ const steps=[
 function stamp(){return new Date().toLocaleTimeString('de-CH',{hour12:false});}
 function addLog(message,kind=''){const row=document.createElement('span');row.className='logline '+kind;const tm=document.createElement('span');tm.className='time';tm.textContent='['+stamp()+'] ';row.append(tm,document.createTextNode(message));log.append(row);log.scrollTop=log.scrollHeight;}
 function clear(){if(timer)clearInterval(timer);timer=null;index=0;progress.style.width='0%';$('percent').textContent='0%';$('scanlabel').textContent='Warte auf Diagnose...';$('current').textContent='BEREIT';$('scanstate').textContent='IDLE';$('level').textContent='UNBEKANNT';$('found').textContent='0';$('system').textContent='BEREIT';$('system').className='safe';['t1','t2','t3','t4'].forEach(id=>$(id).textContent='NICHT GEPRÜFT');log.replaceChildren();addLog('Konsole initialisiert.','dim');addLog('Simulation bereit.','ok');addLog('Warte auf Benutzeraktion...','dim');start.disabled=false;start.textContent='⚠ DIAGNOSE STARTEN';$('status').textContent='STATUS: Bereit · Simulation kann jederzeit zurückgesetzt werden.';}
-function runStep(){const s=steps[index];progress.style.width=s.p+'%';$('percent').textContent=s.p+'%';$('scanlabel').textContent=s.label;$('current').textContent=s.current;$('scanstate').textContent=s.done?'COMPLETE':'SCANNING';addLog(s.msg,s.kind);if(s.found)$('found').textContent=String(s.found);if(s.threat)$(s.threat).textContent=s.threat==='t4'?'UNAUFFÄLLIG':'ERKANNT';if(s.found){$('level').textContent='KRITISCH';$('system').textContent='WARNUNG';$('system').className='danger';}if(s.done){$('level').textContent='2 BEDROHUNGEN';$('system').textContent='ALARM';$('system').className='danger';$('status').textContent='STATUS: Demo-Alarm · Trojaner und RemoteControl-Erweiterung wurden nur simuliert.';start.disabled=false;start.textContent='SCAN ERNEUT STARTEN';clearInterval(timer);timer=null;}index++;}
+function runStep(){const s=steps[index];progress.style.width=s.p+'%';$('percent').textContent=s.p+'%';$('scanlabel').textContent=s.label;$('current').textContent=s.current;$('scanstate').textContent=s.done?'COMPLETE':'SCANNING';addLog(s.msg,s.kind);if(s.found)$('found').textContent=String(s.found);if(s.threat)$(s.threat).textContent='ERKANNT';if(s.found){$('level').textContent='KRITISCH';$('system').textContent='WARNUNG';$('system').className='danger';}if(s.done){$('level').textContent='2 BEDROHUNGEN';$('system').textContent='ALARM';$('system').className='danger';$('status').textContent='STATUS: Demo-Alarm · Trojaner und RemoteControl-Erweiterung wurden nur simuliert.';start.disabled=false;start.textContent='SCAN ERNEUT STARTEN';clearInterval(timer);timer=null;}index++;}
 function startScan(){if(timer)return;if(index>=steps.length)clear();start.disabled=true;start.textContent='AUTOMATISCHER SCAN LÄUFT…';$('status').textContent='STATUS: Automatische visuelle Simulation läuft – keine echten Daten werden geprüft.';addLog('Automatische Diagnosesitzung gestartet.','dim');timer=setInterval(runStep,1150);}
 start.addEventListener('click',startScan);
 $('popup-continue').addEventListener('click',()=>{popup.hidden=true;startScan();});

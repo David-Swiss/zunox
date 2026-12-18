@@ -1,0 +1,19 @@
+{
+  "name": "ZUNOX HUB",
+  "short_name": "ZUNOX HUB",
+  "description": "Games, AI, Community und Tools an einem Ort.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080e0d",
+  "theme_color": "#09110f",
+  "icons": [
+    {
+      "src": "../assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

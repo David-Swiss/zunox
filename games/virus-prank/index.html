@@ -62,25 +62,25 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <div class="windowbar"><div class="windowtitle"><span class="shield"></span> ZUNOX THREAT DETECTION // VIRUS.EXE</div><div class="window-controls">— □ ×</div></div>
 <div class="content">
 <div class="alert-head"><div class="alert-icon">!</div><div><div class="eyebrow">KRITISCHE SYSTEMWARNUNG · SIMULIERTER ALARM</div><h1>Verdächtige Aktivität erkannt</h1></div></div>
-<p class="intro">Die Sicherheitskonsole hat ein unbekanntes Muster entdeckt. Starte die Diagnose, um die simulierten Bedrohungen zu untersuchen.</p>
+<p class="intro">Automatische Systemdiagnose läuft. Die Konsole untersucht jetzt simulierte Systembereiche und meldet verdächtige Funde.</p>
 <div class="metrics">
-<div class="metric"><small>BEDROHUNGSLEVEL</small><strong class="danger" id="level">UNBEKANNT</strong></div>
+<div class="metric"><small>BEDROHUNGSLEVEL</small><strong class="danger" id="level">SCAN LÄUFT</strong></div>
 <div class="metric"><small>GEFUNDENE OBJEKTE</small><strong id="found">0</strong></div>
 <div class="metric"><small>SYSTEMSTATUS</small><strong class="safe" id="system">BEREIT</strong></div>
 </div>
 <div class="scanbox">
-<div class="scanhead"><span>◈ SYSTEMDIAGNOSE / LOKALE SIMULATION</span><span id="scanstate">IDLE</span></div>
+<div class="scanhead"><span>◈ SYSTEMDIAGNOSE / LOKALE SIMULATION</span><span id="scanstate">AUTO START</span></div>
 <div class="scanbody">
-<div class="progressrow"><span id="scanlabel">Warte auf Diagnose...</span><span id="percent">0%</span></div>
+<div class="progressrow"><span id="scanlabel">Automatischer Start wird vorbereitet...</span><span id="percent">0%</span></div>
 <div class="track"><div class="fill" id="progress"></div></div>
-<div class="scanmeta"><span id="current">BEREIT</span><span>MODUS: VISUELLE SIMULATION</span></div>
+<div class="scanmeta"><span id="current">INITIALISIERUNG</span><span>MODUS: VISUELLE SIMULATION</span></div>
 </div>
 </div>
 <div class="lower">
 <div class="terminal"><div class="sectionhead">▸ LIVE SYSTEM LOG</div><div class="log" id="log" aria-live="polite"><span class="logline dim">[--:--:--] Konsole initialisiert.</span><span class="logline ok">[--:--:--] Simulation bereit.</span><span class="logline dim">[--:--:--] Warte auf Benutzeraktion...</span></div></div>
-<div class="threats"><div class="sectionhead">▸ BEDROHUNGSANALYSE</div><div class="threatrow"><span class="threat-name">Suspicious.Pattern</span><span class="threat-status" id="t1">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">Unknown.Payload</span><span class="threat-status" id="t2">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">VIRUS.EXE</span><span class="threat-status" id="t3">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">System.Integrity</span><span class="threat-status" id="t4">NICHT GEPRÜFT</span></div></div>
+<div class="threats"><div class="sectionhead">▸ BEDROHUNGSANALYSE</div><div class="threatrow"><span class="threat-name">Suspicious.Pattern</span><span class="threat-status" id="t1">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">Unknown.Payload</span><span class="threat-status" id="t2">NICHT GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">Trojan.Generic</span><span class="threat-status" id="t3">WIRD GEPRÜFT</span></div><div class="threatrow"><span class="threat-name">RemoteControl.Extension</span><span class="threat-status" id="t4">WIRD GEPRÜFT</span></div></div>
 </div>
-<div class="actions"><button class="btn" id="start" type="button">⚠ DIAGNOSE STARTEN</button><button class="btn secondary" id="reset" type="button">SIMULATION ZURÜCKSETZEN</button></div>
+<div class="actions"><button class="btn" id="start" type="button">SCAN ERNEUT STARTEN</button><button class="btn secondary" id="reset" type="button">SIMULATION ZURÜCKSETZEN</button></div>
 <div class="status" id="status">STATUS: Bereit · Simulation kann jederzeit zurückgesetzt werden.</div>
 <div class="safety">HARMLOSE BROWSER-SIMULATION: Diese Seite scannt dein Gerät nicht. Sie liest oder verändert keine Dateien, greift nicht auf Systemfunktionen zu und überträgt keine Daten.</div>
 </div>
@@ -93,20 +93,23 @@ const $=id=>document.getElementById(id);
 const log=$('log'),progress=$('progress'),start=$('start'),reset=$('reset');
 let timer=null,index=0;
 const steps=[
-{p:8,label:'Initialisiere Diagnose...',current:'INITIALISIERUNG',msg:'Diagnose-Engine gestartet.',kind:'ok'},
-{p:21,label:'Analysiere Systemmuster...',current:'PATTERN ANALYSIS',msg:'Ungewöhnliches Muster erkannt: PATTERN_0xFAKE',kind:'warn',found:1,threat:'t1'},
-{p:39,label:'Prüfe simulierte Prozesse...',current:'PROCESS CHECK',msg:'Unbekannter Prozess identifiziert: unknown_payload.sim',kind:'warn',found:2,threat:'t2'},
-{p:58,label:'Untersuche verdächtiges Objekt...',current:'OBJECT SCAN',msg:'VIRUS.EXE erkannt – Signatur ist Teil dieser Demo.',kind:'warn',found:3,threat:'t3'},
-{p:77,label:'Überprüfe Systemintegrität...',current:'INTEGRITY CHECK',msg:'Keine echte Systemprüfung durchgeführt.',kind:'dim',threat:'t4'},
-{p:92,label:'Schliesse simulierte Analyse ab...',current:'FINALIZING',msg:'Simulierte Bedrohungen werden verworfen...',kind:'ok'},
-{p:100,label:'Diagnose abgeschlossen.',current:'SIMULATION COMPLETE',msg:'Fertig. Dein echtes Gerät wurde nicht untersucht oder verändert.',kind:'ok',done:true}
+{p:7,label:'Initialisiere automatische Systemdiagnose...',current:'AUTO INITIALIZATION',msg:'Automatischer Sicherheitscheck gestartet.',kind:'ok'},
+{p:19,label:'Analysiere simulierte Systembereiche...',current:'SYSTEM ANALYSIS',msg:'Ungewöhnliches Muster erkannt: SYS_PATTERN_0xFAKE',kind:'warn',found:1,threat:'t1'},
+{p:34,label:'Prüfe verdächtige Hintergrundobjekte...',current:'PROCESS INSPECTION',msg:'Verdächtiges Objekt gefunden: background_task.sim',kind:'warn',found:2,threat:'t2'},
+{p:51,label:'Untersuche unbekannte Datei-Signatur...',current:'THREAT DETECTION',msg:'TROJANER ERKANNT: Trojan.Generic (simulierter Fund).',kind:'warn',found:3,threat:'t3'},
+{p:69,label:'Analysiere Browser-Erweiterungen...',current:'EXTENSION ANALYSIS',msg:'KRITISCHER FUND: RemoteControl.Extension – simulierte Fernsteuerungs-Erweiterung erkannt.',kind:'warn',found:4,threat:'t4'},
+{p:83,label:'Bewerte simuliertes Sicherheitsrisiko...',current:'RISK ASSESSMENT',msg:'Zwei simulierte Bedrohungen markiert. Keine echte Verbindung oder Kontrolle aktiv.',kind:'warn'},
+{p:94,label:'Schliesse Diagnosebericht ab...',current:'REPORT FINALIZATION',msg:'Erstelle lokalen Demo-Bericht...',kind:'ok'},
+{p:100,label:'Diagnose abgeschlossen.',current:'SIMULATION COMPLETE',msg:'Demo abgeschlossen. Alle Funde waren erfunden; dein Gerät ist unverändert.',kind:'ok',done:true}
 ];
 function stamp(){return new Date().toLocaleTimeString('de-CH',{hour12:false});}
 function addLog(message,kind=''){const row=document.createElement('span');row.className='logline '+kind;const tm=document.createElement('span');tm.className='time';tm.textContent='['+stamp()+'] ';row.append(tm,document.createTextNode(message));log.append(row);log.scrollTop=log.scrollHeight;}
 function clear(){if(timer)clearInterval(timer);timer=null;index=0;progress.style.width='0%';$('percent').textContent='0%';$('scanlabel').textContent='Warte auf Diagnose...';$('current').textContent='BEREIT';$('scanstate').textContent='IDLE';$('level').textContent='UNBEKANNT';$('found').textContent='0';$('system').textContent='BEREIT';$('system').className='safe';['t1','t2','t3','t4'].forEach(id=>$(id).textContent='NICHT GEPRÜFT');log.replaceChildren();addLog('Konsole initialisiert.','dim');addLog('Simulation bereit.','ok');addLog('Warte auf Benutzeraktion...','dim');start.disabled=false;start.textContent='⚠ DIAGNOSE STARTEN';$('status').textContent='STATUS: Bereit · Simulation kann jederzeit zurückgesetzt werden.';}
-function runStep(){const s=steps[index];progress.style.width=s.p+'%';$('percent').textContent=s.p+'%';$('scanlabel').textContent=s.label;$('current').textContent=s.current;$('scanstate').textContent=s.done?'COMPLETE':'SCANNING';addLog(s.msg,s.kind);if(s.found)$('found').textContent=String(s.found);if(s.threat)$(s.threat).textContent=s.threat==='t4'?'UNAUFFÄLLIG':'ERKANNT';if(s.found){$('level').textContent='HOCH';$('system').textContent='WARNUNG';$('system').className='danger';}if(s.done){$('level').textContent='BEREINIGT';$('system').textContent='SICHER';$('system').className='safe';$('status').textContent='STATUS: Abgeschlossen · Alle angezeigten Funde waren erfunden.';start.disabled=false;start.textContent='ERNEUT AUSFÜHREN';clearInterval(timer);timer=null;}index++;}
-start.addEventListener('click',()=>{if(timer)return;if(index>=steps.length)clear();start.disabled=true;start.textContent='DIAGNOSE LÄUFT…';$('status').textContent='STATUS: Visuelle Simulation läuft – keine echten Daten werden geprüft.';addLog('Neue Diagnosesitzung angefordert.','dim');timer=setInterval(runStep,1050);});
-reset.addEventListener('click',clear);
+function runStep(){const s=steps[index];progress.style.width=s.p+'%';$('percent').textContent=s.p+'%';$('scanlabel').textContent=s.label;$('current').textContent=s.current;$('scanstate').textContent=s.done?'COMPLETE':'SCANNING';addLog(s.msg,s.kind);if(s.found)$('found').textContent=String(s.found);if(s.threat)$(s.threat).textContent=s.threat==='t4'?'UNAUFFÄLLIG':'ERKANNT';if(s.found){$('level').textContent='KRITISCH';$('system').textContent='WARNUNG';$('system').className='danger';}if(s.done){$('level').textContent='2 BEDROHUNGEN';$('system').textContent='ALARM';$('system').className='danger';$('status').textContent='STATUS: Demo-Alarm · Trojaner und RemoteControl-Erweiterung wurden nur simuliert.';start.disabled=false;start.textContent='SCAN ERNEUT STARTEN';clearInterval(timer);timer=null;}index++;}
+function startScan(){if(timer)return;if(index>=steps.length)clear();start.disabled=true;start.textContent='AUTOMATISCHER SCAN LÄUFT…';$('status').textContent='STATUS: Automatische visuelle Simulation läuft – keine echten Daten werden geprüft.';addLog('Automatische Diagnosesitzung gestartet.','dim');timer=setInterval(runStep,1150);}
+start.addEventListener('click',startScan);
+reset.addEventListener('click',()=>{clear();$('status').textContent='STATUS: Zurückgesetzt · Automatischer Scan startet in Kürze erneut.';setTimeout(startScan,900);});
+setTimeout(startScan,1300);
 })();
 </script>
 <script src="../../assets/zunox-access.js"></script>

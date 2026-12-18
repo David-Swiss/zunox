@@ -1,6 +1,12 @@
 {
   "items": [
     {
+      "icon": "⚙",
+      "label": "EINSTELLUNGEN",
+      "title": "Neue persönliche HUB-Einstellungen",
+      "description": "Sprache Deutsch/Englisch, Hell-/Dunkelmodus, optionale Soundeffekte, Benachrichtigungen und ein Export deiner lokalen HUB-Daten."
+    },
+    {
       "icon": "⬡",
       "label": "HUB",
       "title": "ZUNOX HUB als zentraler Einstieg",

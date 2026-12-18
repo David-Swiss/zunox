@@ -93,7 +93,7 @@ class ZunoxNanoV2 {
 /* ZUNOX Nano 2 candidate: 1,024 hidden units; ordered 8 x 4-token context groups. */
 
 
-const tokenize = s => (String(s || "").normalize("NFC").toLocaleLowerCase("de").match(/[\\p{L}\\p{N}]+(?:['’][\\p{L}]+)?|[…]|[.,!?;:—–()„“\"']/gu) || []);
+const tokenize = s => (String(s || "").normalize("NFC").toLocaleLowerCase("de").match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?|[…]|[.,!?;:—–()„“\"']/gu) || []);
 const cors = {
   "Access-Control-Allow-Origin": ORIGIN,
   "Access-Control-Allow-Headers": "authorization, content-type",

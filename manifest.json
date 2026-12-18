@@ -1,0 +1,57 @@
+{
+  "name": "ZUNOX – Dein digitales Ökosystem",
+  "short_name": "ZUNOX",
+  "description": "Games, ZUNOX Nano, Community, Fortschritt und Tools – alles an einem Ort.",
+  "lang": "de",
+  "start_url": "./hub/",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#050807",
+  "theme_color": "#00ff88",
+  "categories": [
+    "games",
+    "entertainment",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "assets/zunox-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Games Library",
+      "short_name": "Games",
+      "url": "./#games"
+    },
+    {
+      "name": "ZUNOX Nano",
+      "short_name": "Nano",
+      "url": "./ai/"
+    },
+    {
+      "name": "Community",
+      "short_name": "Community",
+      "url": "./clubs.html"
+    },
+    {
+      "name": "Achievements",
+      "short_name": "Erfolge",
+      "url": "./#player-quests"
+    }
+  ]
+}

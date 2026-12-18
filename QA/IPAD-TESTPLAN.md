@@ -42,6 +42,8 @@
 | Crystal Duel | `games/crystal-duel/` | ☐ | ☐ | ☐ | ☐ | ☐ |
 | FRONTLINES 1939 | `games/frontlines-1939/` | ☐ | ☐ | ☐ | ☐ | ☐ |
 
+| VIRUS.EXE – Dein PC ist infiziert?! | `games/virus-prank/` | ☐ | ☐ | ☐ | ☐ | ☐ |
+
 ## Ergebnisprotokoll
 
 | Spiel | Fehler / Auffälligkeit | Browser + Ausrichtung | Schweregrad | Erledigt |

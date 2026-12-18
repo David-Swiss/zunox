@@ -1,30 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="VIRUS.EXE ZUNOX Security Lab">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="VIRUS.EXE endpoint security simulation">
 <defs>
- <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101c2a"/><stop offset=".55" stop-color="#0b111a"/><stop offset="1" stop-color="#1d1018"/></linearGradient>
- <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#1b2735"/><stop offset="1" stop-color="#101720"/></linearGradient>
- <linearGradient id="red" x2="1"><stop stop-color="#ff536b"/><stop offset="1" stop-color="#b91e3c"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#e73555" stop-opacity=".24"/><stop offset="1" stop-color="#e73555" stop-opacity="0"/></radialGradient>
- <filter id="shadow"><feGaussianBlur stdDeviation="14"/></filter>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#111d2b"/><stop offset="1" stop-color="#080d14"/></linearGradient>
+ <linearGradient id="card" x2="0" y2="1"><stop stop-color="#192738"/><stop offset="1" stop-color="#101923"/></linearGradient>
+ <linearGradient id="line" x2="1"><stop stop-color="#5684a5"/><stop offset="1" stop-color="#a9c7df"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#6c9fbe" stop-opacity=".22"/><stop offset="1" stop-color="#6c9fbe" stop-opacity="0"/></radialGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="18"/></filter>
 </defs>
 <rect width="640" height="360" fill="url(#bg)"/>
-<circle cx="500" cy="175" r="220" fill="url(#glow)"/>
-<path d="M0 300 640 90M0 340 640 130" stroke="#9e344a" stroke-opacity=".09" stroke-width="1"/>
-<rect x="42" y="34" width="556" height="292" rx="16" fill="#050a10" opacity=".7" filter="url(#shadow)"/>
-<rect x="48" y="30" width="544" height="300" rx="13" fill="url(#panel)" stroke="#425063" stroke-width="1.5"/>
-<path d="M48 73h544" stroke="#3a4656"/>
-<circle cx="72" cy="52" r="5" fill="#ff6678"/><circle cx="90" cy="52" r="5" fill="#e5b25e"/><circle cx="108" cy="52" r="5" fill="#72d69b"/>
-<text x="132" y="57" fill="#b9c5d3" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="2">ZUNOX SECURITY LAB</text>
-<rect x="505" y="43" width="64" height="19" rx="9" fill="#ff52691a" stroke="#ff667855"/>
-<text x="537" y="56" text-anchor="middle" fill="#ff8797" font-family="Arial,sans-serif" font-size="9" font-weight="700">SIMULATION</text>
-<rect x="72" y="101" width="122" height="122" rx="18" fill="#321823" stroke="#b83d55" stroke-width="1.5"/>
-<path d="M133 119 166 132v26c0 25-16 42-33 51-17-9-33-26-33-51v-26z" fill="none" stroke="url(#red)" stroke-width="5" stroke-linejoin="round"/>
-<path d="M133 139v27m0 12v2" stroke="#ff8797" stroke-width="6" stroke-linecap="round"/>
-<text x="222" y="130" fill="#9baabd" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="2">INTERACTIVE CYBER DEMO</text>
-<text x="218" y="174" fill="#f4f7fb" font-family="Arial,sans-serif" font-size="37" font-weight="900" letter-spacing="-1">VIRUS.EXE</text>
-<text x="220" y="202" fill="#aebaca" font-family="Arial,sans-serif" font-size="15">Threat detection simulation</text>
-<rect x="72" y="250" width="496" height="48" rx="7" fill="#0a1119" stroke="#334253"/>
-<text x="89" y="270" fill="#91a1b3" font-family="monospace" font-size="10">SCAN PROGRESS</text>
-<rect x="89" y="280" width="375" height="5" rx="3" fill="#283443"/>
-<rect x="89" y="280" width="282" height="5" rx="3" fill="url(#red)"/>
-<text x="546" y="284" text-anchor="end" fill="#ff8294" font-family="monospace" font-size="12" font-weight="700">75%</text>
+<circle cx="500" cy="160" r="210" fill="url(#glow)"/>
+<path d="M0 80H640M0 280H640" stroke="#9bbbd0" stroke-opacity=".07"/>
+<rect x="42" y="27" width="556" height="306" rx="12" fill="#000" opacity=".55" filter="url(#shadow)"/>
+<rect x="42" y="24" width="556" height="306" rx="10" fill="url(#card)" stroke="#3a4b5d"/>
+<path d="M42 67H598" stroke="#344456"/>
+<circle cx="63" cy="45" r="4" fill="#7fa5c1"/><circle cx="78" cy="45" r="4" fill="#5d748a"/><circle cx="93" cy="45" r="4" fill="#5d748a"/>
+<text x="113" y="49" fill="#c1cfdb" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.6">ZUNOX / ENDPOINT MONITOR</text>
+<rect x="481" y="35" width="94" height="20" rx="4" fill="#172d3b" stroke="#4d7896"/>
+<text x="528" y="49" text-anchor="middle" fill="#a9c9df" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing=".7">DEMO MODE</text>
+<text x="70" y="103" fill="#91a9bd" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="2">SECURITY OPERATIONS</text>
+<text x="70" y="139" fill="#f0f4f8" font-family="Arial,sans-serif" font-size="29" font-weight="800" letter-spacing="-.7">VIRUS.EXE</text>
+<text x="70" y="161" fill="#9aabba" font-family="Arial,sans-serif" font-size="12">Endpoint threat detection simulation</text>
+<rect x="70" y="185" width="500" height="1" fill="#344456"/>
+<text x="70" y="211" fill="#8298ab" font-family="monospace" font-size="9" letter-spacing="1">DIAGNOSTIC STATUS</text>
+<text x="70" y="238" fill="#e7edf3" font-family="Arial,sans-serif" font-size="16" font-weight="700">SYSTEM READY</text>
+<rect x="70" y="255" width="500" height="7" rx="3.5" fill="#283849"/>
+<rect x="70" y="255" width="318" height="7" rx="3.5" fill="url(#line)"/>
+<text x="70" y="290" fill="#8298ab" font-family="monospace" font-size="9">LOCAL SIMULATION</text>
+<text x="570" y="290" text-anchor="end" fill="#a9c9df" font-family="monospace" font-size="10" font-weight="700">64%</text>
 </svg>

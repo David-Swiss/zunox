@@ -24,6 +24,10 @@ body.light{color-scheme:light;--bg:#f1f5f1;--panel:#fff;--panel2:#e9f0e9;--line:
 .install-modal{display:none;position:fixed;inset:0;z-index:30;background:#030a08c9;backdrop-filter:blur(8px);padding:18px;align-items:center;justify-content:center}.install-modal.open{display:flex}.install-dialog{width:min(100%,520px);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 80px #0008}.install-dialog h2{margin:5px 0 8px;font-size:24px}.install-dialog p{color:var(--muted);font-size:13px;line-height:1.6}.install-steps{display:grid;gap:12px;margin:18px 0}.install-step{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}.install-step b{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:9px;background:var(--acid);color:#102016}.install-step strong{display:block;margin-bottom:3px;font-size:13px}.install-step span{font-size:12px;color:var(--muted);line-height:1.5}.install-dialog-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}.install-dialog-actions button{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel2);color:var(--text);font-weight:700}.install-dialog-actions .primary{background:var(--acid);color:#102016;border-color:var(--acid)}@media(max-width:700px){.top-actions #install-btn{display:inline-flex;padding:8px 10px;font-size:10px}.install-dialog{padding:18px}}
 .event-list{display:grid;gap:7px;margin-top:10px}.event-row{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:11px}.event-date{min-width:66px;text-align:center;border-radius:8px;background:#00ff8818;color:var(--acid);padding:7px 5px;font-weight:900;font-variant-numeric:tabular-nums}.event-info{flex:1;min-width:0}.event-info strong{display:block;overflow-wrap:anywhere}.event-info small{color:var(--muted);font-size:9px}.event-row button{border:0;background:transparent;color:var(--muted);font-size:16px}.habit-list{display:grid;gap:7px;margin-top:10px}.habit-row{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:11px}.habit-row span{flex:1;overflow-wrap:anywhere}.habit-row input{width:18px;height:18px;accent-color:var(--acid)}.habit-row small{color:var(--muted);font-size:9px}.habit-row button{border:0;background:transparent;color:var(--muted);font-size:16px}.habit-progress{height:7px;background:#263a33;border-radius:99px;overflow:hidden;margin-top:9px}.habit-progress i{display:block;height:100%;width:0;background:var(--acid);border-radius:99px}.setting-toggle{display:flex;align-items:center;gap:10px;padding:10px 0;font-weight:800;font-size:12px}.setting-toggle input{width:20px;height:20px;accent-color:var(--acid)}
 #player-xp-bar{transition:width .25s ease}#progress .stat{background:#0a1510}#progress .stats{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){#progress .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.zunox-launch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.zunox-launch-grid a{display:flex;align-items:center;justify-content:flex-start;min-height:42px;font-size:10px}.zunox-recent-list,.zunox-snippet-list{display:grid;gap:7px;margin-top:10px}.zunox-recent-item,.zunox-snippet-item{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:10px}.zunox-recent-item a,.zunox-snippet-item strong{flex:1;min-width:0;overflow-wrap:anywhere}.zunox-snippet-item button{white-space:nowrap}.zunox-challenge{padding:13px;border:1px solid #41634a;border-radius:10px;background:linear-gradient(120deg,#14291d,#101916);margin-top:10px}.zunox-challenge strong{display:block;font-size:14px}.zunox-challenge span{display:block;color:var(--muted);font-size:10px;margin-top:5px}.zunox-empty{color:var(--muted);font-size:10px;padding:9px 0}
+@media(max-width:500px){.zunox-launch-grid{grid-template-columns:1fr}.zunox-launch-grid a{min-height:38px}}
+
 </style>
 </head>
 <body>
@@ -46,6 +50,7 @@ body.light{color-scheme:light;--bg:#f1f5f1;--panel:#fff;--panel2:#e9f0e9;--line:
 <a href="#apps"><span class="ico">▦</span>Alle Bereiche</a>
 <a href="#favorites"><span class="ico">☆</span>Favoriten</a>
 <a href="#tools"><span class="ico">⌘</span>Tools & Produktivität</a>
+<a href="#zunox-toolkit"><span class="ico">⚡</span>Quick Launch & Toolkit</a>
 <a href="#progress"><span class="ico">🏆</span>Player-Fortschritt</a>
 <a href="#settings"><span class="ico">⚙</span>Einstellungen</a>
 </nav>
@@ -138,6 +143,31 @@ body.light{color-scheme:light;--bg:#f1f5f1;--panel:#fff;--panel2:#e9f0e9;--line:
 <div class="tool"><h3>Meine Aufgaben</h3><p>Eine kleine To-do-Liste für deinen Tag.</p><form class="tool-row" id="todo-form"><input id="todo-input" maxlength="90" placeholder="Neue Aufgabe …" aria-label="Neue Aufgabe" style="flex:1;min-width:120px"><button class="btn primary" type="submit">Hinzufügen</button></form><div class="todo-list" id="todo-list"></div></div>
 <div class="tool"><h3>Terminplaner</h3><p>Plane wichtige Termine und behalte deine nächsten Ereignisse im Blick. Lokal auf diesem Gerät gespeichert.</p><form id="event-form" class="tool-row"><input id="event-title" maxlength="70" placeholder="Terminname …" aria-label="Terminname" required style="flex:1;min-width:130px"><input id="event-date" type="datetime-local" aria-label="Datum und Uhrzeit" required style="flex:1;min-width:155px"><button class="btn primary" type="submit">Planen</button></form><div class="event-list" id="event-list"></div></div><div class="tool"><h3>Habit Tracker</h3><p>Kleine tägliche Ziele abhaken. Dein Fortschritt wird lokal gespeichert.</p><form class="tool-row" id="habit-form"><input id="habit-input" maxlength="50" placeholder="Neues Tagesziel …" aria-label="Neues Tagesziel" style="flex:1;min-width:120px"><button class="btn primary" type="submit">Hinzufügen</button></form><div class="habit-progress"><i id="habit-progress-bar"></i></div><div class="muted" id="habit-progress-text" style="font-size:10px;margin-top:5px">0 Ziele erledigt</div><div class="habit-list" id="habit-list"></div></div><div class="tool"><h3>Taschenrechner</h3><p>Ein einfacher Rechner für schnelle Berechnungen.</p><div class="calc-display" id="calc-display" aria-live="polite">0</div><div class="calc-grid" id="calc-grid"><button class="btn" data-calc="C">C</button><button class="btn" data-calc="back">⌫</button><button class="btn" data-calc="/">÷</button><button class="btn" data-calc="*">×</button><button class="btn" data-calc="7">7</button><button class="btn" data-calc="8">8</button><button class="btn" data-calc="9">9</button><button class="btn" data-calc="-">−</button><button class="btn" data-calc="4">4</button><button class="btn" data-calc="5">5</button><button class="btn" data-calc="6">6</button><button class="btn" data-calc="+">+</button><button class="btn" data-calc="1">1</button><button class="btn" data-calc="2">2</button><button class="btn" data-calc="3">3</button><button class="btn primary" data-calc="=" style="grid-row:span 2">=</button><button class="btn" data-calc="0" style="grid-column:span 2">0</button><button class="btn" data-calc=".">.</button></div></div>
 </div></section>
+
+<section class="section" id="zunox-toolkit">
+ <div class="section-head"><div><h2>Quick Launch & Toolkit</h2><p>Schnellzugriffe, zuletzt geöffnete Bereiche und persönliche Textbausteine.</p></div><span class="tag">PERSÖNLICH · LOKAL</span></div>
+ <div class="toolgrid">
+  <div class="tool"><h3>⚡ Schnellstart</h3><p>Öffne wichtige ZUNOX-Bereiche direkt von hier.</p>
+   <div class="zunox-launch-grid">
+    <a class="btn primary" href="../#games">🎮 Games Library ↗</a>
+    <a class="btn" href="../ai/">✦ AI Center ↗</a>
+    <a class="btn" href="../clubs.html">◉ Community ↗</a>
+    <a class="btn" href="../#market">◇ Market ↗</a>
+    <a class="btn" href="../#leaderboard">♛ Ranglisten ↗</a>
+    <a class="btn" href="../#inbox">✉ Postfach ↗</a>
+   </div>
+  </div>
+  <div class="tool"><h3>🕘 Zuletzt geöffnet</h3><p>Deine letzten Bereiche auf diesem Gerät.</p><div id="zunox-recent-list" class="zunox-recent-list"><div class="muted">Noch keine zuletzt geöffneten Bereiche.</div></div></div>
+  <div class="tool"><h3>📋 Textbausteine</h3><p>Speichere häufig benötigte Texte und kopiere sie mit einem Tipp. Nur lokal auf diesem Gerät.</p>
+   <form id="zunox-snippet-form" class="tool-row"><input id="zunox-snippet-title" maxlength="40" placeholder="Titel" required style="flex:1;min-width:100px"><input id="zunox-snippet-text" maxlength="500" placeholder="Textbaustein" required style="flex:2;min-width:130px"><button class="btn primary" type="submit">Speichern</button></form>
+   <div id="zunox-snippet-list" class="zunox-snippet-list"></div><span id="zunox-snippet-status" class="muted" style="font-size:10px" aria-live="polite">Bis zu 30 Textbausteine.</span>
+  </div>
+  <div class="tool"><h3>🎯 Tages-Challenge</h3><p>Eine kleine tägliche Mission im ZUNOX HUB. Die Erledigung wird lokal gespeichert.</p>
+   <div class="zunox-challenge" id="zunox-daily-challenge"><strong>Challenge wird geladen …</strong></div>
+   <div class="tool-row"><button class="btn primary" id="zunox-challenge-done" type="button">Challenge abschliessen · +15 XP</button><span class="muted" id="zunox-challenge-status" style="font-size:10px" aria-live="polite"></span></div>
+  </div>
+ </div>
+</section>
 <footer class="footer"><span>© ZUNOX HUB · One account, connected experiences.</span><span><a href="../">Klassische ZUNOX-Seite</a> · <a href="../#feedback">Feedback</a></span></footer>
 </div>
 </main></div>
@@ -222,6 +252,54 @@ let playerProgress=read('zunox-hub-progress',{xp:0,tasksDone:0,habitsDone:0,focu
 function awardXP(amount,kind){playerProgress.xp=Math.max(0,playerProgress.xp||0)+amount;if(kind==='task')playerProgress.tasksDone=(playerProgress.tasksDone||0)+1;if(kind==='habit')playerProgress.habitsDone=(playerProgress.habitsDone||0)+1;if(kind==='focus')playerProgress.focusDone=(playerProgress.focusDone||0)+1;write('zunox-hub-progress',playerProgress);renderPlayerProgress()}
 function renderPlayerProgress(){const xp=playerProgress.xp||0,level=Math.floor(xp/100)+1,into=xp%100;const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};set('player-level','Level '+level);set('player-xp-label',xp+' XP gesammelt');set('player-xp-current',into+' / 100 XP');set('player-xp-next',(100-into)+' XP bis Level '+(level+1));set('player-total-xp',xp);set('player-tasks-done',playerProgress.tasksDone||0);set('player-habits-done',playerProgress.habitsDone||0);set('player-focus-done',playerProgress.focusDone||0);$('player-xp-bar').style.width=into+'%';set('player-xp-message',xp?'Weiter so – jede erledigte Aktivität bringt dich näher zum nächsten Level.':'Erledige eine Aufgabe, um deine ersten XP zu sammeln.')}
 renderPlayerProgress();
+
+/* ZUNOX Toolkit: lokale Schnellzugriffe, Textbausteine und Tages-Challenge. */
+const recentKey='zunox-hub-recent',snippetKey='zunox-hub-snippets';
+let recentItems=read(recentKey,[]).filter(x=>x&&typeof x.title==='string'&&typeof x.href==='string').slice(0,8);
+function renderRecent(){
+ const box=$('zunox-recent-list');if(!box)return;box.replaceChildren();
+ if(!recentItems.length){const e=document.createElement('div');e.className='zunox-empty';e.textContent='Noch keine zuletzt geöffneten Bereiche.';box.append(e);return}
+ recentItems.forEach(item=>{const row=document.createElement('div');row.className='zunox-recent-item';const a=document.createElement('a');a.href=item.href;a.textContent=item.title+' ↗';const when=document.createElement('span');when.className='muted';when.textContent='Zuletzt';row.append(a,when);box.append(row)});
+}
+document.querySelectorAll('#app-grid .app-card').forEach(card=>card.addEventListener('click',e=>{
+ if(e.target.closest('[data-fav]'))return;
+ const title=card.querySelector('h3')?.textContent?.trim()||'ZUNOX Bereich',href=card.getAttribute('href')||'../';
+ recentItems=[{title,href},...recentItems.filter(x=>x.href!==href)].slice(0,8);write(recentKey,recentItems);
+}));
+renderRecent();
+let snippets=read(snippetKey,[]).filter(x=>x&&typeof x.title==='string'&&typeof x.text==='string').slice(0,30);
+function renderSnippets(){
+ const box=$('zunox-snippet-list');if(!box)return;box.replaceChildren();
+ if(!snippets.length){const e=document.createElement('div');e.className='zunox-empty';e.textContent='Noch keine Textbausteine gespeichert.';box.append(e);return}
+ snippets.forEach((item,index)=>{
+  const row=document.createElement('div');row.className='zunox-snippet-item';
+  const label=document.createElement('strong');label.textContent=item.title;
+  const copy=document.createElement('button');copy.className='btn';copy.type='button';copy.textContent='Kopieren';
+  copy.onclick=async()=>{try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(item.text);else{const t=document.createElement('textarea');t.value=item.text;document.body.append(t);t.select();document.execCommand('copy');t.remove()}$('zunox-snippet-status').textContent='Textbaustein kopiert.'}catch{$('zunox-snippet-status').textContent='Kopieren nicht möglich. Bitte Text manuell markieren.'}};
+  const del=document.createElement('button');del.className='btn';del.type='button';del.textContent='×';del.setAttribute('aria-label',item.title+' löschen');del.onclick=()=>{snippets.splice(index,1);write(snippetKey,snippets);renderSnippets()};
+  row.append(label,copy,del);box.append(row);
+ });
+}
+$('zunox-snippet-form').onsubmit=e=>{e.preventDefault();const title=$('zunox-snippet-title').value.trim(),textValue=$('zunox-snippet-text').value.trim();if(!title||!textValue)return;if(snippets.length>=30){$('zunox-snippet-status').textContent='Maximal 30 Textbausteine. Lösche zuerst einen alten.';return}snippets.unshift({title,text:textValue});write(snippetKey,snippets);$('zunox-snippet-title').value='';$('zunox-snippet-text').value='';$('zunox-snippet-status').textContent='Gespeichert – nur auf diesem Gerät.';renderSnippets()};
+renderSnippets();
+const challengeKey='zunox-hub-challenge-'+new Date().toISOString().slice(0,10);
+const challengePool=[
+ ['Favorit setzen','Markiere einen häufig genutzten ZUNOX-Bereich als Favorit.'],
+ ['Workspace nutzen','Erstelle oder erledige eine Aufgabe in deinem Workspace.'],
+ ['Idee festhalten','Schreibe eine neue Idee in deine Quick Notes.'],
+ ['Tagesziel planen','Füge ein persönliches Tagesziel im Habit Tracker hinzu.'],
+ ['ZUNOX entdecken','Öffne einen Bereich, den du heute noch nicht genutzt hast.']
+];
+const dayNumber=Math.floor(new Date(new Date().toDateString()).getTime()/86400000);
+const challenge=challengePool[((dayNumber%challengePool.length)+challengePool.length)%challengePool.length];
+$('zunox-daily-challenge').replaceChildren();
+const challengeTitle=document.createElement('strong');challengeTitle.textContent=challenge[0];
+const challengeDesc=document.createElement('span');challengeDesc.textContent=challenge[1];
+$('zunox-daily-challenge').append(challengeTitle,challengeDesc);
+function renderChallenge(){const done=localStorage.getItem(challengeKey)==='done';$('zunox-challenge-done').disabled=done;$('zunox-challenge-done').textContent=done?'Heute abgeschlossen ✓':'Challenge abschliessen · +15 XP';$('zunox-challenge-status').textContent=done?'Für heute erledigt.':'Einmal pro Tag abschliessbar.'}
+$('zunox-challenge-done').onclick=()=>{if(localStorage.getItem(challengeKey)==='done')return;localStorage.setItem(challengeKey,'done');awardXP(15,'challenge');renderChallenge()};
+renderChallenge();
+
 let todos=read('zunox-hub-todos',[]);function renderTodos(){const list=$('todo-list');list.innerHTML='';todos.forEach((t,i)=>{const row=document.createElement('div');row.className='todo-item'+(t.done?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;cb.setAttribute('aria-label','Aufgabe erledigt');cb.onchange=()=>{const wasDone=!!todos[i].done;todos[i].done=cb.checked;if(cb.checked&&!wasDone&&!todos[i].xpAwarded){todos[i].xpAwarded=true;awardXP(10,'task')}saveTodos()};const span=document.createElement('span');span.textContent=t.text;const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Aufgabe löschen');del.onclick=()=>{todos.splice(i,1);saveTodos()};row.append(cb,span,del);list.append(row)});if(!todos.length)list.innerHTML='<div class="muted" style="font-size:10px">Noch keine Aufgaben hinzugefügt.</div>';const open=todos.filter(t=>!t.done).length;$('stat-tasks').textContent=open;$('stat-task-sub').textContent=open?open+' offen':'Alles erledigt'}function saveTodos(){write('zunox-hub-todos',todos);renderTodos()}$('todo-form').onsubmit=e=>{e.preventDefault();const value=$('todo-input').value.trim();if(!value)return;todos.unshift({text:value,done:false});$('todo-input').value='';saveTodos()};renderTodos();
 
 

@@ -3,7 +3,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 const root = process.cwd();
-const gameRoots = ["assets", "games", "chain-blast", "drift-arena", "farm", "neon-orbit", "shooter"];
+const gameRoots = ["assets", "games", "chain-blast", "drift-arena", "farm", "neon-orbit", "shooter", "hub", "ai", "cloud-ai", "scripts"];
 const errors = [];
 const htmlFiles = [];
 const jsFiles = [];

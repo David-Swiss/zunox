@@ -28,6 +28,9 @@ body.light{color-scheme:light;--bg:#f1f5f1;--panel:#fff;--panel2:#e9f0e9;--line:
 .zunox-launch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.zunox-launch-grid a{display:flex;align-items:center;justify-content:flex-start;min-height:42px;font-size:10px}.zunox-recent-list,.zunox-snippet-list{display:grid;gap:7px;margin-top:10px}.zunox-recent-item,.zunox-snippet-item{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:10px}.zunox-recent-item a,.zunox-snippet-item strong{flex:1;min-width:0;overflow-wrap:anywhere}.zunox-snippet-item button{white-space:nowrap}.zunox-challenge{padding:13px;border:1px solid #41634a;border-radius:10px;background:linear-gradient(120deg,#14291d,#101916);margin-top:10px}.zunox-challenge strong{display:block;font-size:14px}.zunox-challenge span{display:block;color:var(--muted);font-size:10px;margin-top:5px}.zunox-empty{color:var(--muted);font-size:10px;padding:9px 0}
 @media(max-width:500px){.zunox-launch-grid{grid-template-columns:1fr}.zunox-launch-grid a{min-height:38px}}
 
+
+.zunox-badges-wrap{margin-top:8px}.zunox-badges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:9px}.zunox-badge{display:grid;gap:4px;justify-items:center;text-align:center;padding:10px 5px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);opacity:.58}.zunox-badge.unlocked{opacity:1;border-color:#547d54;background:#173022}.zunox-badge span{font-size:20px}.zunox-badge strong{font-size:9px}.zunox-badge small{font-size:8px;color:var(--muted)}@media(max-width:700px){.zunox-badges{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -109,6 +112,7 @@ body.light{color-scheme:light;--bg:#f1f5f1;--panel:#fff;--panel2:#e9f0e9;--line:
    <div class="stat"><small>Fokus-Sessions</small><strong id="player-focus-done">0</strong><em>Abgeschlossen</em></div>
   </div>
   <p id="player-xp-message" class="muted" style="font-size:10px;margin:12px 0 0">Erledige eine Aufgabe, um deine ersten XP zu sammeln.</p>
+  <div class="zunox-badges-wrap"><div class="eyebrow" style="margin-top:17px">DEINE ERFOLGE</div><div id="player-badges" class="zunox-badges" aria-live="polite"></div></div>
  </div>
 </section>
 <section class="section" id="apps"><div class="section-head"><div><h2>Deine Bereiche</h2><p>Alle wichtigen ZUNOX-Funktionen auf einen Blick.</p></div><span class="tag" id="result-count">12 BEREICHE</span></div>
@@ -250,7 +254,7 @@ $('global-search').addEventListener('input',()=>{const q=$('global-search').valu
 $('notes').value=localStorage.getItem('zunox-hub-notes')||'';let noteDelay; $('notes').addEventListener('input',()=>{ $('notes-status').textContent='Speichert …';clearTimeout(noteDelay);noteDelay=setTimeout(()=>{localStorage.setItem('zunox-hub-notes',$('notes').value);$('notes-status').textContent='Gespeichert · nur auf diesem Gerät'},250)});$('clear-notes').onclick=()=>{if(confirm('Notizfeld wirklich leeren?')){$('notes').value='';localStorage.removeItem('zunox-hub-notes');$('notes-status').textContent='Notiz geleert'}};
 let playerProgress=read('zunox-hub-progress',{xp:0,tasksDone:0,habitsDone:0,focusDone:0});
 function awardXP(amount,kind){playerProgress.xp=Math.max(0,playerProgress.xp||0)+amount;if(kind==='task')playerProgress.tasksDone=(playerProgress.tasksDone||0)+1;if(kind==='habit')playerProgress.habitsDone=(playerProgress.habitsDone||0)+1;if(kind==='focus')playerProgress.focusDone=(playerProgress.focusDone||0)+1;write('zunox-hub-progress',playerProgress);renderPlayerProgress()}
-function renderPlayerProgress(){const xp=playerProgress.xp||0,level=Math.floor(xp/100)+1,into=xp%100;const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};set('player-level','Level '+level);set('player-xp-label',xp+' XP gesammelt');set('player-xp-current',into+' / 100 XP');set('player-xp-next',(100-into)+' XP bis Level '+(level+1));set('player-total-xp',xp);set('player-tasks-done',playerProgress.tasksDone||0);set('player-habits-done',playerProgress.habitsDone||0);set('player-focus-done',playerProgress.focusDone||0);$('player-xp-bar').style.width=into+'%';set('player-xp-message',xp?'Weiter so – jede erledigte Aktivität bringt dich näher zum nächsten Level.':'Erledige eine Aufgabe, um deine ersten XP zu sammeln.')}
+function renderPlayerProgress(){const xp=playerProgress.xp||0,level=Math.floor(xp/100)+1,into=xp%100;const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};set('player-level','Level '+level);set('player-xp-label',xp+' XP gesammelt');set('player-xp-current',into+' / 100 XP');set('player-xp-next',(100-into)+' XP bis Level '+(level+1));set('player-total-xp',xp);set('player-tasks-done',playerProgress.tasksDone||0);set('player-habits-done',playerProgress.habitsDone||0);set('player-focus-done',playerProgress.focusDone||0);$('player-xp-bar').style.width=into+'%';set('player-xp-message',xp?'Weiter so – jede erledigte Aktivität bringt dich näher zum nächsten Level.':'Erledige eine Aufgabe, um deine ersten XP zu sammeln.');const badgeBox=$('player-badges');if(badgeBox){const badges=[['🌱','Erster Schritt',xp>=1],['⚡','Level 5',level>=5],['📚','10 Aufgaben',(playerProgress.tasksDone||0)>=10],['🎯','7 Tagesziele',(playerProgress.habitsDone||0)>=7],['⏱️','5 Fokus-Sessions',(playerProgress.focusDone||0)>=5]];badgeBox.replaceChildren();badges.forEach(([icon,name,unlocked])=>{const item=document.createElement('div');item.className='zunox-badge'+(unlocked?' unlocked':'');const symbol=document.createElement('span');symbol.textContent=icon;const label=document.createElement('strong');label.textContent=name;const state=document.createElement('small');state.textContent=unlocked?'Freigeschaltet':'Noch gesperrt';item.append(symbol,label,state);badgeBox.append(item)})}}
 renderPlayerProgress();
 
 /* ZUNOX Toolkit: lokale Schnellzugriffe, Textbausteine und Tages-Challenge. */
@@ -282,7 +286,7 @@ function renderSnippets(){
 }
 $('zunox-snippet-form').onsubmit=e=>{e.preventDefault();const title=$('zunox-snippet-title').value.trim(),textValue=$('zunox-snippet-text').value.trim();if(!title||!textValue)return;if(snippets.length>=30){$('zunox-snippet-status').textContent='Maximal 30 Textbausteine. Lösche zuerst einen alten.';return}snippets.unshift({title,text:textValue});write(snippetKey,snippets);$('zunox-snippet-title').value='';$('zunox-snippet-text').value='';$('zunox-snippet-status').textContent='Gespeichert – nur auf diesem Gerät.';renderSnippets()};
 renderSnippets();
-const challengeKey='zunox-hub-challenge-'+new Date().toISOString().slice(0,10);
+const challengeToday=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();const challengeKey='zunox-hub-challenge-'+challengeToday;
 const challengePool=[
  ['Favorit setzen','Markiere einen häufig genutzten ZUNOX-Bereich als Favorit.'],
  ['Workspace nutzen','Erstelle oder erledige eine Aufgabe in deinem Workspace.'],

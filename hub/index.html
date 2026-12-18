@@ -17,9 +17,10 @@ body.light{color-scheme:light;--bg:#f1f5f1;--panel:#fff;--panel2:#e9f0e9;--line:
 @media(max-width:1050px){.sidebar{width:205px}.main{margin-left:205px}.content{padding:22px}.topbar{padding:0 22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}.hero-aside{display:none}}
 @media(max-width:700px){.sidebar{width:260px;transform:translateX(-102%);transition:transform .2s;box-shadow:var(--shadow)}body.menu-open .sidebar{transform:translateX(0)}.main{margin-left:0}.topbar{height:60px;padding:0 12px}.mobile-menu{display:inline-flex}.content{padding:17px 13px 35px}.search{max-width:none}.top-actions .hide-mobile{display:none}.hero-main{padding:20px}.hero h1{font-size:38px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.app-card{padding:12px;min-height:145px}.toolgrid{grid-template-columns:1fr}.section{margin-top:23px}}
 @media(max-width:390px){.grid{grid-template-columns:1fr}.top-actions .pill{padding:8px}.stats{gap:7px}}
-</style>
+ .update-banner{display:none;position:sticky;top:70px;z-index:6;margin:12px 30px 0;padding:12px 14px;border:1px solid #7da95b;border-radius:11px;background:#17251b;align-items:center;gap:12px;box-shadow:0 8px 24px #0003}.update-banner.show{display:flex}.update-banner p{margin:0;flex:1;font-size:11px;color:#dcebdc}.update-banner strong{color:var(--acid)}.update-banner button{white-space:nowrap}@media(max-width:700px){.update-banner{top:60px;margin:9px 13px 0;flex-wrap:wrap}}</style>
 </head>
 <body>
+<div class="update-banner" id="update-banner" role="status" aria-live="polite"><p><strong>Neue ZUNOX-Version verfügbar.</strong> Aktualisiere den HUB, um die neuesten Änderungen zu laden.</p><button class="btn primary" id="update-now">Jetzt aktualisieren</button><button class="btn ghost" id="update-later">Später</button></div>
 <div id="gate"><form class="authbox" id="auth-form">
 <div class="brand">ZUNO<b>X</b><small>HUB / PLAYER ACCESS</small></div>
 <h2 id="auth-title">Willkommen zurück.</h2><p id="auth-desc">Ein Account für das gesamte ZUNOX-Universum. Melde dich an oder registriere dich kostenlos.</p>
@@ -112,7 +113,40 @@ $('calc-grid').onclick=e=>{const b=e.target.closest('[data-calc]');if(!b)return;
 $('theme-btn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('zunox-hub-theme',document.body.classList.contains('light')?'light':'dark')};if(localStorage.getItem('zunox-hub-theme')==='light')document.body.classList.add('light');
 $('menu-btn').onclick=()=>document.body.classList.toggle('menu-open');document.querySelectorAll('.sidebar a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('menu-open')));
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('install-btn').hidden=false});$('install-btn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('install-btn').hidden=true};
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+ let hubRegistration=null,updateDismissed=false,reloadingForUpdate=false;
+ const banner=$('update-banner');
+ function showUpdate(){if(!updateDismissed)banner.classList.add('show')}
+ window.addEventListener('load',async()=>{
+  try{
+   hubRegistration=await navigator.serviceWorker.register('./sw.js');
+   if(hubRegistration.waiting&&navigator.serviceWorker.controller)showUpdate();
+   hubRegistration.addEventListener('updatefound',()=>{
+    const worker=hubRegistration.installing;
+    if(!worker)return;
+    worker.addEventListener('statechange',()=>{
+     if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdate();
+    });
+   });
+   const check=()=>hubRegistration&&hubRegistration.update().catch(()=>{});
+   check();
+   window.addEventListener('focus',check);
+   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  }catch(error){console.warn('ZUNOX Update-Prüfung fehlgeschlagen:',error)}
+ });
+ $('update-now').onclick=()=>{
+  if(!hubRegistration)return;
+  const waiting=hubRegistration.waiting;
+  if(waiting){waiting.postMessage({type:'SKIP_WAITING'});$('update-now').disabled=true;$('update-now').textContent='Aktualisiere …'}
+  else{hubRegistration.update().then(()=>{if(hubRegistration.waiting)hubRegistration.waiting.postMessage({type:'SKIP_WAITING'});else location.reload()}).catch(()=>location.reload())}
+ };
+ $('update-later').onclick=()=>{updateDismissed=true;banner.classList.remove('show')};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(reloadingForUpdate)return;
+  reloadingForUpdate=true;
+  location.reload();
+ });
+}
 validateSession();
 })();
 </script>

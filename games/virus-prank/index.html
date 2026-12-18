@@ -104,6 +104,8 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
+// Speichert beim Öffnen ein kleines Kennzeichen für die Prank-Simulation.
+document.cookie='zunox_prank=Prank; Path=/zunox/games/virus-prank/; Max-Age=2592000; SameSite=Lax';
 const log=$('log'),progress=$('progress'),start=$('start'),reset=$('reset'),popup=$('ipad-popup');
 let timer=null,index=0;
 const steps=[

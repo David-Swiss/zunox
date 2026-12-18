@@ -476,6 +476,53 @@ body:not(.zunox-entered) > footer { display:none!important; }
 @media(max-width:680px){.topbar{gap:8px!important;padding:9px 0!important}.topbar>.brand{font-size:20px}.topbar>.brand .brand-mark{width:32px;height:32px}.menu-toggle{min-height:38px;padding:0 10px;font-size:11px}.topbar>.top-right{gap:5px}.topbar>.top-right .language-select{padding:6px 7px;font-size:9px}.topbar>.top-right .auth-button{padding:7px 9px;font-size:9px;white-space:nowrap}.topbar>.toplinks{left:0!important;right:0!important;top:calc(100% + 7px)!important;width:100%!important;max-width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr));padding:9px!important}.topbar>.toplinks a{font-size:10px!important;min-height:42px}.topbar .status,.topbar .profile-chip{display:none!important}}
 @media(max-width:360px){.topbar>.brand{font-size:18px}.menu-toggle{gap:5px;padding:0 8px}.topbar>.top-right .auth-button{font-size:8px;padding:6px 7px}}
 @media(prefers-reduced-motion:reduce){.menu-toggle{transition:none}}
+
+/* Navigation polish: compact, balanced and easier to scan on tablets. */
+.topbar>.toplinks{
+ width:min(650px,calc(100vw - 28px))!important;
+ max-height:min(64vh,540px)!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:4px 7px!important;
+ padding:14px!important;
+ border-radius:16px!important;
+ background:linear-gradient(145deg,#0d1b1d,#0a1418 78%)!important;
+ box-shadow:0 22px 60px #000c,0 0 0 1px #b9ff680b!important;
+}
+.topbar>.toplinks:before{
+ content:"ZUNOX NAVIGATION";
+ grid-column:1/-1;
+ padding:2px 9px 9px;
+ margin:0 0 3px;
+ border-bottom:1px solid #ffffff12;
+ color:#7f9a90;
+ font-size:9px;
+ font-weight:950;
+ letter-spacing:1.8px;
+}
+.topbar>.toplinks a{
+ min-width:0;
+ min-height:38px!important;
+ padding:8px 9px!important;
+ border:1px solid transparent;
+ border-radius:9px!important;
+ font-size:10px!important;
+ letter-spacing:.35px!important;
+ transition:background .15s,border-color .15s,color .15s;
+}
+.topbar>.toplinks a:hover,.topbar>.toplinks a[aria-current=page]{
+ border-color:#b9ff6824;
+ background:#b9ff6814!important;
+}
+.topbar>.toplinks::-webkit-scrollbar{width:6px}
+.topbar>.toplinks::-webkit-scrollbar-thumb{background:#36534a;border-radius:8px}
+@media(max-width:680px){
+ .topbar>.toplinks{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-height:calc(100dvh - 125px)!important;padding:10px!important}
+ .topbar>.toplinks:before{padding-bottom:7px}
+ .topbar>.toplinks a{min-height:40px!important;font-size:9px!important}
+}
+
 </style>
 </head><body>
 <div id="zunox-gateway" aria-labelledby="zg-title">

@@ -139,6 +139,10 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
  function showUpdate(){if(!updateDismissed)banner.classList.add('show')}
  window.addEventListener('load',async()=>{
   try{
+   const legacyScope=new URL('./',location.href).href;
+   const registrations=await navigator.serviceWorker.getRegistrations();
+   const legacy=registrations.find(item=>item.scope===legacyScope&&item.active?.scriptURL!==new URL('../sw.js',location.href).href);
+   if(legacy){await legacy.unregister();location.reload();return;}
    hubRegistration=await navigator.serviceWorker.register('../sw.js',{scope:'../'});
    if(hubRegistration.waiting&&navigator.serviceWorker.controller)showUpdate();
    hubRegistration.addEventListener('updatefound',()=>{

@@ -66,7 +66,19 @@ def load_db():
         STATE['games'] = games
         settings = data.get('settings', {})
         if isinstance(settings, dict):
-            STATE['settings'].update(settings)
+            allowed = {'sort', 'list', 'mini', 'theme', 'showMissing'}
+            clean = {}
+            for key in allowed:
+                if key not in settings:
+                    continue
+                value = settings[key]
+                if key == 'sort' and isinstance(value, str) and value in {'name', 'platform', 'last', 'added'}:
+                    clean[key] = value
+                elif key in {'list', 'mini', 'showMissing'} and isinstance(value, bool):
+                    clean[key] = value
+                elif key == 'theme' and isinstance(value, str) and value in {'dark', 'light', 'system'}:
+                    clean[key] = value
+            STATE['settings'].update(clean)
 
 def save_db():
     """Persist a consistent snapshot using an atomic replace."""
@@ -273,19 +285,33 @@ def steam_cover(appid):
     if not appid: return None
     return f'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{appid}/library_600x900.jpg'
 
-def track_session(game_id, process):
-    started=time.monotonic()
+def track_session(game_id, process, events=None):
+    """Track an executable session without touching Tk widgets from this worker."""
+    started = time.monotonic()
     try:
-        process.wait()
-    except Exception:
+        return_code = process.wait()
+    except Exception as exc:
+        if events is not None:
+            events.put(('error', f'Spielzeit konnte nicht erfasst werden: {exc}'))
         return
-    elapsed=max(0,int(time.monotonic()-started))
+    elapsed = max(0, int(time.monotonic() - started))
     if elapsed:
         with LOCK:
-            game=next((x for x in STATE['games'] if x.get('id')==game_id),None)
-            if game: game['total_seconds']=int(game.get('total_seconds',0))+elapsed
-        try: save_db()
-        except OSError: pass
+            game = next((x for x in STATE['games'] if x.get('id') == game_id), None)
+            if game:
+                game['total_seconds'] = max(0, int(game.get('total_seconds', 0))) + elapsed
+                name = game.get('name', 'Spiel')
+            else:
+                name = 'Spiel'
+        try:
+            save_db()
+        except OSError as exc:
+            if events is not None:
+                events.put(('error', f'Spielzeit konnte nicht gespeichert werden: {exc}'))
+            return
+        if events is not None:
+            suffix = f' (Exit-Code {return_code})' if return_code not in (0, None) else ''
+            events.put(('session', f'Sitzung beendet: {name} · {elapsed // 60} Min. erfasst{suffix}'))
 
 
 class Handler(BaseHTTPRequestHandler):

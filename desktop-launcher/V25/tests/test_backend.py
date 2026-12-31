@@ -99,6 +99,36 @@ class BackendTests(unittest.TestCase):
             backend.set_game_target(first, second["target"])
         self.assertEqual(first["target"], r"C:\\Games\\one.exe")
 
+    def test_backup_import_preserves_game_metadata(self):
+        count = backend.import_games([{
+            "name": "Imported Game", "target": r"C:\\Games\\imported.exe",
+            "source": "Steam", "fav": True, "rating": 5,
+            "collection": "RPG", "notes": "Keep this note",
+            "tags": ["story", "singleplayer"], "launches": 12,
+            "last": 1700000000, "total_seconds": 900
+        }], settings={"theme": "dark", "unknown": "ignored"})
+        self.assertEqual(count, 1)
+        game = backend.STATE["games"][0]
+        self.assertTrue(game["fav"])
+        self.assertEqual(game["rating"], 5)
+        self.assertEqual(game["collection"], "RPG")
+        self.assertEqual(game["notes"], "Keep this note")
+        self.assertEqual(game["tags"], ["story", "singleplayer"])
+        self.assertEqual(game["launches"], 12)
+        self.assertEqual(backend.STATE["settings"]["theme"], "dark")
+        self.assertNotIn("unknown", backend.STATE["settings"])
+
+    def test_backup_import_merges_existing_game_without_duplicate(self):
+        target = r"C:\\Games\\same.exe"
+        backend.add_game("Old name", "Manual", target)
+        count = backend.import_games([{
+            "name": "New name", "target": target, "fav": True
+        }])
+        self.assertEqual(count, 0)
+        self.assertEqual(len(backend.STATE["games"]), 1)
+        self.assertEqual(backend.STATE["games"][0]["name"], "New name")
+        self.assertTrue(backend.STATE["games"][0]["fav"])
+
 
 if __name__ == "__main__":
     unittest.main()

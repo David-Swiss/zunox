@@ -36,19 +36,22 @@ def load_db():
             game = dict(item)
             game['name'] = name
             game['target'] = target
-            game.setdefault('id', gid(target))
-            game.setdefault('source', 'Import')
-            game.setdefault('installed', True)
-            game.setdefault('fav', False)
-            game.setdefault('hidden', False)
-            game.setdefault('last', 0)
-            game.setdefault('launches', 0)
-            game.setdefault('collection', 'Nicht zugeordnet')
-            game.setdefault('rating', 0)
-            game.setdefault('total_seconds', 0)
-            game.setdefault('tags', [])
-            game.setdefault('notes', '')
-            game.setdefault('added', 0)
+            game['id'] = str(game.get('id') or gid(target))
+            game['source'] = str(game.get('source') or 'Import')
+            game['installed'] = bool(game.get('installed', True))
+            game['fav'] = bool(game.get('fav', False))
+            game['hidden'] = bool(game.get('hidden', False))
+            game['collection'] = str(game.get('collection') or 'Nicht zugeordnet')[:40]
+            game['notes'] = str(game.get('notes') or '')[:2000]
+            raw_tags = game.get('tags', [])
+            game['tags'] = [str(tag).strip()[:30] for tag in raw_tags[:20]
+                            if str(tag).strip()] if isinstance(raw_tags, list) else []
+            for numeric in ('last', 'launches', 'rating', 'total_seconds', 'added'):
+                try:
+                    game[numeric] = max(0, int(game.get(numeric, 0) or 0))
+                except (TypeError, ValueError, OverflowError):
+                    game[numeric] = 0
+            game['rating'] = min(5, game['rating'])
             games.append(game)
     with LOCK:
         STATE['games'] = games

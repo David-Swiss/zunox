@@ -348,22 +348,58 @@ class ZunoxApp(tk.Tk):
     def edit_game(self):
         g = self.selected()
         if not g: return self._info("Spiel auswählen","Bitte wähle zuerst ein Spiel aus.")
-        w = tk.Toplevel(self); w.title("Spiel bearbeiten"); w.configure(bg=BG)
-        w.geometry("500x330"); w.transient(self); w.grab_set()
+        w = tk.Toplevel(self)
+        w.title("Spieldetails bearbeiten")
+        w.configure(bg=BG)
+        w.geometry("650x560")
+        w.minsize(560,500)
+        w.transient(self)
+        w.grab_set()
+        w.grid_columnconfigure(1, weight=1)
+        playtime = max(0, int(g.get("total_seconds", 0) or 0))
+        hours, remainder = divmod(playtime, 3600)
+        minutes = remainder // 60
+        tk.Label(w, text=f'{g.get("source", "Unbekannt")}  ·  {int(g.get("launches", 0) or 0)} Starts  ·  {hours} Std. {minutes} Min. Spielzeit',
+                 bg=BG, fg=ACCENT, font=SMALL).grid(row=0, column=0, columnspan=2,
+                 sticky="w", padx=22, pady=(20,12))
         fields = {}
-        for i,(key,title) in enumerate((("name","Name"),("collection","Kategorie"),("target","Startziel"),("notes","Notizen"))):
-            tk.Label(w,text=title,bg=BG,fg=MUTED,font=SMALL).grid(row=i,column=0,sticky="w",padx=20,pady=(14,2))
-            e=tk.Entry(w,bg=PANEL_HI,fg=FG,insertbackground=FG,relief="flat",font=FONT,width=48)
-            e.insert(0,str(g.get(key,""))); e.grid(row=i,column=1,sticky="ew",padx=20,pady=(14,2),ipady=6); fields[key]=e
+        for i,(key,title) in enumerate((("name","Name"),("collection","Kategorie"),("target","Startziel"),("tags","Tags (Komma getrennt)")) , start=1):
+            tk.Label(w,text=title,bg=BG,fg=MUTED,font=SMALL).grid(row=i,column=0,sticky="w",padx=22,pady=8)
+            e=tk.Entry(w,bg=PANEL_HI,fg=FG,insertbackground=FG,relief="flat",font=FONT)
+            value = ", ".join(g.get("tags", [])) if key == "tags" else str(g.get(key,""))
+            e.insert(0,value)
+            e.grid(row=i,column=1,sticky="ew",padx=22,pady=8,ipady=7)
+            fields[key]=e
+        tk.Label(w,text="Notizen",bg=BG,fg=MUTED,font=SMALL).grid(row=5,column=0,sticky="nw",padx=22,pady=8)
+        notes=tk.Text(w,bg=PANEL_HI,fg=FG,insertbackground=FG,relief="flat",
+                      font=FONT,height=6,wrap="word",undo=True)
+        notes.insert("1.0",str(g.get("notes","")))
+        notes.grid(row=5,column=1,sticky="nsew",padx=22,pady=8)
+        w.grid_rowconfigure(5,weight=1)
         def save():
             name=fields["name"].get().strip()
             target=fields["target"].get().strip()
-            if not name or not target: return self._error("Ungültige Eingabe","Name und Startziel dürfen nicht leer sein.")
-            try: core.set_game_target(g, target)
-            except ValueError as e: return self._error("Startziel nicht übernommen", str(e))
-            g.update(name=name,collection=fields["collection"].get().strip() or "Nicht zugeordnet",notes=fields["notes"].get())
-            self._save_refresh("Änderungen gespeichert."); w.destroy()
-        self._button(w,"Änderungen speichern",save,True).grid(row=5,column=1,sticky="e",padx=20,pady=18)
+            if not name or not target:
+                return self._error("Ungültige Eingabe","Name und Startziel dürfen nicht leer sein.")
+            if len(name)>120:
+                return self._error("Ungültige Eingabe","Der Spielname darf maximal 120 Zeichen lang sein.")
+            tags=[]
+            for item in fields["tags"].get().split(","):
+                tag=item.strip()[:30]
+                if tag and tag.casefold() not in [x.casefold() for x in tags]:
+                    tags.append(tag)
+            try:
+                core.set_game_target(g,target)
+            except ValueError as e:
+                return self._error("Startziel nicht übernommen",str(e))
+            g.update(name=name,collection=fields["collection"].get().strip()[:40] or "Nicht zugeordnet",
+                     notes=notes.get("1.0","end-1c")[:2000],tags=tags[:20])
+            self._save_refresh("Spieldetails gespeichert.")
+            w.destroy()
+        buttons=tk.Frame(w,bg=BG)
+        buttons.grid(row=6,column=0,columnspan=2,sticky="e",padx=22,pady=18)
+        self._button(buttons,"Abbrechen",w.destroy).pack(side="right",padx=(8,0))
+        self._button(buttons,"Speichern",save,True).pack(side="right")
 
     def remove_selected(self):
         g=self.selected()

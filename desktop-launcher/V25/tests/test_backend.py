@@ -67,6 +67,22 @@ class BackendTests(unittest.TestCase):
         self.assertFalse(backend.STATE["scanning"])
         self.assertTrue(any("test failure" in warning for warning in backend.STATE["warnings"]))
 
+    def test_duplicate_ids_are_normalized(self):
+        backend.DB.write_text(json.dumps({"games": [
+            {"id": "same", "name": "First", "target": "first.exe"},
+            {"id": "same", "name": "Second", "target": "second.exe"}
+        ]}), encoding="utf-8")
+        backend.load_db()
+        ids = [game["id"] for game in backend.STATE["games"]]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_extreme_timestamps_are_clamped(self):
+        backend.DB.write_text(json.dumps({"games": [{
+            "name": "Future", "target": "future.exe", "last": 10**100
+        }]}), encoding="utf-8")
+        backend.load_db()
+        self.assertEqual(backend.STATE["games"][0]["last"], 253402300799)
+
 
 if __name__ == "__main__":
     unittest.main()

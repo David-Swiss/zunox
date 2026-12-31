@@ -69,10 +69,24 @@ def load_db():
             STATE['settings'].update(settings)
 
 def save_db():
+    """Persist a consistent snapshot using an atomic replace."""
     with LOCK:
-        tmp=DB.with_suffix('.tmp')
-        tmp.write_text(json.dumps({'version':26,'games':STATE['games'],'settings':STATE['settings']},ensure_ascii=False,indent=2),encoding='utf-8')
-        tmp.replace(DB)
+        tmp = DB.with_name(f".{DB.name}.{threading.get_ident()}.tmp")
+        payload = json.dumps(
+            {'version': 26, 'games': STATE['games'], 'settings': STATE['settings']},
+            ensure_ascii=False, indent=2
+        )
+        try:
+            with tmp.open('w', encoding='utf-8', newline='\\n') as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(tmp, DB)
+        finally:
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 def gid(target):
     """Stable ID for a launch target, normalized for Windows path casing."""

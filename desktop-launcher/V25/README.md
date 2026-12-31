@@ -7,6 +7,8 @@ V26 uses a native Python/Tkinter interface. It does not require a local browser 
 - Dashboard with library statistics and continue-playing shortcut.
 - Dedicated navigation for library, favorites, recent games, platforms, and settings.
 - Search, platform filtering, and sorting.
+- Keyboard shortcuts: Ctrl+F search, Ctrl+N add game, F5 rescan, Enter launch selected game, Delete remove selected game.
+- Per-game 0–5 star ratings and tag-aware search.
 - Game actions: start, edit metadata, change start path, favorite, remove, and add.
 - Backup export/import and game scanning.
 - Scan results are delivered to the GUI thread through a queue to avoid Tkinter cross-thread UI updates.
@@ -14,5 +16,8 @@ V26 uses a native Python/Tkinter interface. It does not require a local browser 
 ## Build
 On Windows with Python 3.10+, run `build_windows.cmd`. It creates `dist\ZUNOX_Launcher_V26.exe` as a PyInstaller one-file application.
 
+## Automated checks and build
+GitHub Actions workflows are included for Python compilation, backend regression tests, and a Windows x64 PyInstaller build artifact. The Windows workflow uploads the executable as a temporary Actions artifact (14-day retention); it does not publish a GitHub Release automatically.
+
 ## Verification status
-The source update is committed. A native Windows GUI session, actual client launches, Windows registry scanning, and the generated EXE have not been verified in this environment. Do not treat the EXE as tested until it has been built and exercised on Windows.
+The source and workflows are committed. At the time of this update, GitHub had not returned a workflow run for the latest commits, so no passing CI result or generated EXE can yet be claimed. A native Windows GUI session and actual game launches still require runtime testing.

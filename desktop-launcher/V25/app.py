@@ -307,7 +307,8 @@ class ZunoxApp(tk.Tk):
         p = filedialog.askopenfilename(parent=self,title="Startdatei auswählen",
             filetypes=[("Programme","*.exe *.lnk *.bat *.cmd"),("Alle Dateien","*.*")])
         if p:
-            g.update(target=p,location=p,installed=True)
+            try: core.set_game_target(g, p)
+            except ValueError as e: return self._error("Pfad nicht übernommen", str(e))
             self._save_refresh("Startpfad gespeichert.")
 
     def edit_game(self):
@@ -324,7 +325,9 @@ class ZunoxApp(tk.Tk):
             name=fields["name"].get().strip()
             target=fields["target"].get().strip()
             if not name or not target: return self._error("Ungültige Eingabe","Name und Startziel dürfen nicht leer sein.")
-            g.update(name=name,target=target,location=target,collection=fields["collection"].get().strip() or "Nicht zugeordnet",notes=fields["notes"].get())
+            try: core.set_game_target(g, target)
+            except ValueError as e: return self._error("Startziel nicht übernommen", str(e))
+            g.update(name=name,collection=fields["collection"].get().strip() or "Nicht zugeordnet",notes=fields["notes"].get())
             self._save_refresh("Änderungen gespeichert."); w.destroy()
         self._button(w,"Änderungen speichern",save,True).grid(row=5,column=1,sticky="e",padx=20,pady=18)
 

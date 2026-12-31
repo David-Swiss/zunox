@@ -204,6 +204,7 @@ class ZunoxApp(tk.Tk):
         platforms = ["Alle Plattformen"] + sorted({g.get("source", "Unbekannt") for g in core.STATE["games"]})
         cb = ttk.Combobox(filter_row, textvariable=self.platform, values=platforms,
                           state="readonly", width=19)
+        self.platform_combo = cb
         cb.pack(side="left", padx=(0, 8))
         cb.bind("<<ComboboxSelected>>", lambda e: self._populate())
         sort = ttk.Combobox(filter_row, textvariable=self.sort,
@@ -302,6 +303,13 @@ class ZunoxApp(tk.Tk):
     def _populate(self):
         if not hasattr(self,"table") or not self.table.winfo_exists(): return
         self.table.delete(*self.table.get_children())
+        platforms = ["Alle Plattformen"] + sorted({
+            str(game.get("source", "Unbekannt")) for game in core.STATE["games"]
+        })
+        if hasattr(self, "platform_combo") and self.platform_combo.winfo_exists():
+            self.platform_combo.configure(values=platforms)
+        if self.platform.get() not in platforms:
+            self.platform.set("Alle Plattformen")
         visible = self._visible_games()
         if visible:
             self.empty_label.place_forget()

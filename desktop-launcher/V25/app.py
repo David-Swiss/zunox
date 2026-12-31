@@ -498,7 +498,7 @@ class ZunoxApp(tk.Tk):
     def show_scan_report(self):
         if not self.last_scan_warnings:
             return self._info("Scan-Protokoll", "Beim letzten Scan wurden keine Fehler gemeldet.")
-        messagebox.showwarning("Scan-Protokoll", "Beim letzten Scan gab es Hinweise:\\n\\n" + "\\n".join(self.last_scan_warnings), parent=self)
+        messagebox.showwarning("Scan-Protokoll", "Beim letzten Scan gab es Hinweise: " + "; ".join(self.last_scan_warnings), parent=self)
 
     def open_data(self):
         try:

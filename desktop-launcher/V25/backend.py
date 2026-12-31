@@ -77,7 +77,7 @@ def save_db():
             ensure_ascii=False, indent=2
         )
         try:
-            with tmp.open('w', encoding='utf-8', newline='\\n') as stream:
+            with tmp.open('w', encoding='utf-8') as stream:
                 stream.write(payload)
                 stream.flush()
                 os.fsync(stream.fileno())

@@ -199,6 +199,7 @@ class ZunoxApp(tk.Tk):
                             values=["Name","Plattform","Zuletzt gespielt","Neu hinzugefügt"],
                             state="readonly", width=18)
         sort.pack(side="left"); sort.bind("<<ComboboxSelected>>", lambda e:self._populate())
+        self._button(bar, "Zurücksetzen", self._reset_filters).pack(side="left", padx=(8,0))
         self._button(bar, "↻", lambda:self._populate()).pack(side="left", padx=(8,0))
         columns = ("name", "source", "collection", "rating", "state", "last")
         table_frame = tk.Frame(self.body, bg=BG)
@@ -217,6 +218,8 @@ class ZunoxApp(tk.Tk):
                                     bg=PANEL, fg=MUTED, font=FONT, padx=24, pady=18)
         self.empty_label.place(relx=0.5, rely=0.5, anchor="center")
         self.table.bind("<Double-1>", lambda e:self.launch_selected())
+        self.table.bind("<Button-3>", self._game_context_menu)
+        self.table.bind("<Shift-F10>", self._game_context_menu)
         actions = tk.Frame(self.body, bg=BG)
         actions.pack(fill="x", pady=12)
         for title, cmd, primary in (("▶ STARTEN",self.launch_selected,True),
@@ -225,6 +228,37 @@ class ZunoxApp(tk.Tk):
                 ("Entfernen",self.remove_selected,False)):
             self._button(actions,title,cmd,primary).pack(side="left", padx=(0,8))
         self._populate()
+
+    def _reset_filters(self):
+        self.query.set("")
+        self.platform.set("Alle Plattformen")
+        self.sort.set("Name")
+        self._populate()
+        self.status.set("Filter zurückgesetzt.")
+
+    def _game_context_menu(self, event):
+        if not hasattr(self, "table") or not self.table.winfo_exists():
+            return "break"
+        row = self.table.identify_row(event.y) if hasattr(event, "y") else ""
+        if row:
+            self.table.selection_set(row)
+            self.table.focus(row)
+        if not self.table.selection():
+            return "break"
+        menu = tk.Menu(self, tearoff=0, bg=PANEL_HI, fg=FG,
+                       activebackground="#254466", activeforeground=FG)
+        menu.add_command(label="▶  Spiel starten", command=self.launch_selected)
+        menu.add_command(label="Details bearbeiten", command=self.edit_game)
+        menu.add_command(label="★  Favorit umschalten", command=self.toggle_fav)
+        menu.add_command(label="Bewertung ändern", command=self.rate_selected)
+        menu.add_separator()
+        menu.add_command(label="Startpfad ändern", command=self.change_path)
+        menu.add_command(label="Aus Bibliothek entfernen", command=self.remove_selected)
+        try:
+            menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            menu.grab_release()
+        return "break"
 
     def _visible_games(self):
         q = self.query.get().casefold().strip()

@@ -92,6 +92,62 @@ def add_game(name, source, target, installed=True, cover=None):
             STATE['games'].append({'id':ident,'name':name,'source':source,'target':target,'location':target,'installed':bool(installed),'fav':False,'hidden':False,'last':0,'launches':0,'notes':'','tags':[],'collection':'Nicht zugeordnet','rating':0,'total_seconds':0,'added':int(time.time()),'cover':cover})
 
 
+
+def import_games(items, replace=False, settings=None):
+    """Import backup records, preserving supported metadata and unique IDs."""
+    if not isinstance(items, list):
+        raise ValueError("Backup enthält keine gültige Spieleliste.")
+    with LOCK:
+        if replace:
+            STATE['games'] = []
+        imported = 0
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get('name') or '').strip()[:120]
+            target = str(item.get('target') or item.get('path') or '').strip()
+            if not name or not target:
+                continue
+            ident = gid(target)
+            game = next((g for g in STATE['games'] if g.get('id') == ident), None)
+            if game is None:
+                add_game(name, str(item.get('source') or 'Import')[:80],
+                         target, bool(item.get('installed', True)), item.get('cover'))
+                game = next((g for g in STATE['games'] if g.get('id') == ident), None)
+                imported += 1
+            if game is None:
+                continue
+            game['name'] = name
+            game['source'] = str(item.get('source') or game.get('source') or 'Import')[:80]
+            game['installed'] = bool(item.get('installed', game.get('installed', True)))
+            game['fav'] = bool(item.get('fav', game.get('fav', False)))
+            game['hidden'] = bool(item.get('hidden', game.get('hidden', False)))
+            game['collection'] = str(item.get('collection') or game.get('collection') or 'Nicht zugeordnet')[:40]
+            game['notes'] = str(item.get('notes') or '')[:2000]
+            raw_tags = item.get('tags', [])
+            game['tags'] = list(dict.fromkeys(str(x).strip()[:30] for x in raw_tags[:20]
+                                              if str(x).strip())) if isinstance(raw_tags, list) else []
+            for key in ('last', 'launches', 'total_seconds', 'added'):
+                try:
+                    game[key] = min(253402300799, max(0, int(item.get(key, game.get(key, 0)) or 0)))
+                except (TypeError, ValueError, OverflowError):
+                    game[key] = 0
+            try:
+                game['rating'] = min(5, max(0, int(item.get('rating', game.get('rating', 0)) or 0)))
+            except (TypeError, ValueError, OverflowError):
+                game['rating'] = 0
+            cover = item.get('cover')
+            if isinstance(cover, str) and len(cover) <= 2048:
+                game['cover'] = cover
+        if isinstance(settings, dict):
+            allowed = {'sort', 'list', 'mini', 'theme', 'showMissing'}
+            for key, value in settings.items():
+                if key in allowed and isinstance(value, (str, bool, int, float)):
+                    STATE['settings'][key] = value
+    save_db()
+    return imported
+
+
 def set_game_target(game, target):
     """Change a game's launch target while keeping its stable ID consistent."""
     target = str(target).strip()

@@ -36,7 +36,16 @@ def load_db():
             game = dict(item)
             game['name'] = name
             game['target'] = target
-            game['id'] = str(game.get('id') or gid(target))
+            ident = str(game.get('id') or gid(target)).strip()[:64] or gid(target)
+            # Treeview IDs must be unique even when an imported backup is malformed.
+            if any(existing.get('id') == ident for existing in games):
+                ident = gid(target)
+                suffix = 2
+                base_ident = ident
+                while any(existing.get('id') == ident for existing in games):
+                    ident = f"{base_ident}-{suffix}"
+                    suffix += 1
+            game['id'] = ident
             game['source'] = str(game.get('source') or 'Import')
             game['installed'] = bool(game.get('installed', True))
             game['fav'] = bool(game.get('fav', False))
@@ -48,7 +57,7 @@ def load_db():
                             if str(tag).strip()] if isinstance(raw_tags, list) else []
             for numeric in ('last', 'launches', 'rating', 'total_seconds', 'added'):
                 try:
-                    game[numeric] = max(0, int(game.get(numeric, 0) or 0))
+                    game[numeric] = min(253402300799, max(0, int(game.get(numeric, 0) or 0)))
                 except (TypeError, ValueError, OverflowError):
                     game[numeric] = 0
             game['rating'] = min(5, game['rating'])
@@ -212,7 +221,7 @@ class Handler(BaseHTTPRequestHandler):
             try: self.send(200,UI.read_bytes(),'text/html; charset=utf-8')
             except OSError: self.send(500,{'error':'ui.html fehlt'})
         elif u.path=='/health':
-            self.send(200,{'ok':True,'app':'ZUNOX','version':'25'})
+            self.send(200,{'ok':True,'app':'ZUNOX','version':'26'})
         elif u.path=='/backup':
             if urllib.parse.parse_qs(u.query).get('token',[''])[0] != TOKEN: self.send(403,{'error':'Ungültiger Sitzungsschlüssel'}); return
             with LOCK: data=json.dumps({'version':26,'exported':int(time.time()),'games':STATE['games'],'settings':STATE['settings']},ensure_ascii=False,indent=2).encode('utf-8')

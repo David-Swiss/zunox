@@ -201,13 +201,21 @@ class ZunoxApp(tk.Tk):
         sort.pack(side="left"); sort.bind("<<ComboboxSelected>>", lambda e:self._populate())
         self._button(bar, "↻", lambda:self._populate()).pack(side="left", padx=(8,0))
         columns = ("name", "source", "collection", "rating", "state", "last")
-        self.table = ttk.Treeview(self.body, columns=columns, show="headings", selectmode="browse")
+        table_frame = tk.Frame(self.body, bg=BG)
+        table_frame.pack(fill="both", expand=True)
+        self.table = ttk.Treeview(table_frame, columns=columns, show="headings", selectmode="browse")
         for col, title, width in (("name","SPIEL",330),("source","PLATTFORM",150),
                                   ("collection","SAMMLUNG",150),("rating","BEWERTUNG",105),
                                   ("state","STATUS",120),("last","ZULETZT GESPIELT",150)):
             self.table.heading(col, text=title)
             self.table.column(col, width=width, anchor="w")
-        self.table.pack(fill="both", expand=True)
+        scroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.table.yview)
+        self.table.configure(yscrollcommand=scroll.set)
+        self.table.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
+        self.empty_label = tk.Label(table_frame, text="Keine Spiele gefunden. Passe den Filter an oder füge ein Spiel hinzu.",
+                                    bg=PANEL, fg=MUTED, font=FONT, padx=24, pady=18)
+        self.empty_label.place(relx=0.5, rely=0.5, anchor="center")
         self.table.bind("<Double-1>", lambda e:self.launch_selected())
         actions = tk.Frame(self.body, bg=BG)
         actions.pack(fill="x", pady=12)
@@ -238,7 +246,12 @@ class ZunoxApp(tk.Tk):
     def _populate(self):
         if not hasattr(self,"table") or not self.table.winfo_exists(): return
         self.table.delete(*self.table.get_children())
-        for g in self._visible_games():
+        visible = self._visible_games()
+        if visible:
+            self.empty_label.place_forget()
+        else:
+            self.empty_label.place(relx=0.5, rely=0.5, anchor="center")
+        for g in visible:
             last = time.strftime("%d.%m.%Y",time.localtime(g["last"])) if g.get("last") else "Noch nie"
             self.table.insert("", "end", iid=g["id"], values=(g.get("name",""),g.get("source",""),
                 g.get("collection","Nicht zugeordnet"),"★"*max(0,min(5,int(g.get("rating",0) or 0))),

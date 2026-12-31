@@ -67,7 +67,7 @@ def save_db():
 
 def gid(target):
     """Stable ID for a launch target, normalized for Windows path casing."""
-    normalized = str(target).strip().replace('/', '\\\\').casefold()
+    normalized = str(target).strip().replace('/', chr(92)).casefold()
     return hashlib.sha1(normalized.encode('utf-8', 'replace')).hexdigest()[:16]
 def add_game(name, source, target, installed=True, cover=None):
     target=str(target).strip(); name=str(name).strip()

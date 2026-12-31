@@ -1,7 +1,7 @@
 from __future__ import annotations
 import json, os, queue, threading, time, tkinter as tk
 from pathlib import Path
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog, messagebox, simpledialog
 import backend as core
 
 VERSION = "26"
@@ -34,6 +34,11 @@ class ZunoxApp(tk.Tk):
         self._style()
         core.load_db()
         self._build_shell()
+        self.bind("<Control-f>", self._focus_search)
+        self.bind("<Control-n>", lambda e: self.add_game())
+        self.bind("<F5>", lambda e: self.scan())
+        self.bind("<Return>", lambda e: self.launch_selected() if self.page in ("library", "favorites", "recent") else None)
+        self.bind("<Delete>", lambda e: self.remove_selected() if self.page in ("library", "favorites", "recent") else None)
         self.show("home")
         self.after(120, self._poll)
         if not core.STATE["games"]:
@@ -184,6 +189,7 @@ class ZunoxApp(tk.Tk):
         search = tk.Entry(bar, textvariable=self.query, bg=PANEL_HI, fg=FG,
                           insertbackground=FG, relief="flat", font=FONT)
         search.pack(side="left", fill="x", expand=True, ipady=9, padx=(0,10))
+        self.search_entry = search
         search.bind("<KeyRelease>", lambda e:self._populate())
         platforms = ["Alle Plattformen"] + sorted({g.get("source","Unbekannt") for g in core.STATE["games"]})
         cb = ttk.Combobox(bar, textvariable=self.platform, values=platforms,
@@ -194,11 +200,11 @@ class ZunoxApp(tk.Tk):
                             state="readonly", width=18)
         sort.pack(side="left"); sort.bind("<<ComboboxSelected>>", lambda e:self._populate())
         self._button(bar, "↻", lambda:self._populate()).pack(side="left", padx=(8,0))
-        columns = ("name", "source", "collection", "state", "last")
+        columns = ("name", "source", "collection", "rating", "state", "last")
         self.table = ttk.Treeview(self.body, columns=columns, show="headings", selectmode="browse")
         for col, title, width in (("name","SPIEL",330),("source","PLATTFORM",150),
-                                  ("collection","SAMMLUNG",180),("state","STATUS",130),
-                                  ("last","ZULETZT GESPIELT",170)):
+                                  ("collection","SAMMLUNG",150),("rating","BEWERTUNG",105),
+                                  ("state","STATUS",120),("last","ZULETZT GESPIELT",150)):
             self.table.heading(col, text=title)
             self.table.column(col, width=width, anchor="w")
         self.table.pack(fill="both", expand=True)
@@ -207,7 +213,8 @@ class ZunoxApp(tk.Tk):
         actions.pack(fill="x", pady=12)
         for title, cmd, primary in (("▶ STARTEN",self.launch_selected,True),
                 ("Details",self.edit_game,False),("★ Favorit",self.toggle_fav,False),
-                ("Pfad ändern",self.change_path,False),("Entfernen",self.remove_selected,False)):
+                ("Pfad ändern",self.change_path,False),("Bewertung",self.rate_selected,False),
+                ("Entfernen",self.remove_selected,False)):
             self._button(actions,title,cmd,primary).pack(side="left", padx=(0,8))
         self._populate()
 
@@ -219,7 +226,7 @@ class ZunoxApp(tk.Tk):
             if self.page == "favorites" and not g.get("fav"): continue
             if self.page == "recent" and not g.get("last"): continue
             if self.platform.get() != "Alle Plattformen" and g.get("source") != self.platform.get(): continue
-            hay = " ".join(str(x) for x in (g.get("name",""),g.get("source",""),g.get("collection",""),g.get("notes","")))
+            hay = " ".join(str(x) for x in (g.get("name",""),g.get("source",""),g.get("collection",""),g.get("notes","")," ".join(g.get("tags",[]) if isinstance(g.get("tags"),list) else [])))
             if q and q not in hay.casefold(): continue
             result.append(g)
         key = {"Name":lambda g:g.get("name","").casefold(),
@@ -234,7 +241,8 @@ class ZunoxApp(tk.Tk):
         for g in self._visible_games():
             last = time.strftime("%d.%m.%Y",time.localtime(g["last"])) if g.get("last") else "Noch nie"
             self.table.insert("", "end", iid=g["id"], values=(g.get("name",""),g.get("source",""),
-                g.get("collection","Nicht zugeordnet"),"Verfügbar" if g.get("installed") else "Nicht gefunden",last))
+                g.get("collection","Nicht zugeordnet"),"★"*max(0,min(5,int(g.get("rating",0) or 0))),
+                "Verfügbar" if g.get("installed") else "Nicht gefunden",last))
 
     def selected(self):
         if not hasattr(self,"table") or not self.table.winfo_exists(): return None
@@ -256,6 +264,23 @@ class ZunoxApp(tk.Tk):
             core.save_db()
             self.status.set("Gestartet: "+g.get("name","Spiel"))
         except Exception as e: self._error("Start fehlgeschlagen",str(e))
+
+    def rate_selected(self):
+        g = self.selected()
+        if not g:
+            return self._info("Spiel auswählen", "Bitte wähle zuerst ein Spiel aus.")
+        value = simpledialog.askinteger("Spiel bewerten", "Bewertung von 0 bis 5 Sternen:",
+                                        parent=self, minvalue=0, maxvalue=5,
+                                        initialvalue=int(g.get("rating", 0) or 0))
+        if value is not None:
+            g["rating"] = value
+            self._save_refresh("Bewertung gespeichert.")
+
+    def _focus_search(self, _event=None):
+        if self.page in ("library", "favorites", "recent") and hasattr(self, "search_entry"):
+            self.search_entry.focus_set()
+            self.search_entry.selection_range(0, "end")
+        return "break"
 
     def toggle_fav(self):
         g = self.selected()

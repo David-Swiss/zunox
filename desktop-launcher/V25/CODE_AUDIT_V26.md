@@ -27,6 +27,7 @@ Die Prüfung umfasst die oben genannten Dateien und die darin gefundenen relevan
 | Die Bibliothek hatte nur einen vertikalen Scrollbalken. | Horizontalen Scrollbalken ergänzt und Treeview mit Grid-Gewichtung eingebaut. | Auch breite Spalten bleiben zugänglich. |
 | Nach einem Scan wurde abhängig vom bisherigen Ablauf häufig zur Übersicht navigiert. | Scan-Abschluss aktualisiert jetzt die aktive Bibliotheks-/Favoriten-/Zuletzt-Seite; Plattformen und Übersicht werden nur auf ihrer jeweiligen Seite aktualisiert. | Der Scan reisst den Nutzer nicht mehr aus dem aktuellen Arbeitsbereich. |
 | Ein sehr weit in der Zukunft liegender oder beschädigter Zeitstempel konnte bei der Datumsformatierung einen Fehler auslösen. | Datumsformatierung im GUI gegen `OverflowError`, `OSError` und `ValueError` abgesichert. | Ein fehlerhafter Zeitwert soll nicht die ganze Bibliotheksansicht blockieren. |
+| Plattformen, die erst nach einem Scan auftauchen, fehlten bis zum Neuaufbau der Seite im Filter. | Die Plattform-Auswahlliste wird bei jeder Bibliotheksaktualisierung aus den aktuellen Einträgen neu aufgebaut. | Neu erkannte Quellen sind direkt filterbar. |
 | Im Detaildialog konnte ein beliebiger Text als Startziel gespeichert werden und später erst beim Start fehlschlagen. | Vor dem Speichern wird ein vorhandenes Ziel mit erlaubter Dateiendung verlangt; Steam-URIs bleiben zulässig. | Fehlerhafte Startpfade früher abweisen. |
 
 ### Backend und Datensicherheit

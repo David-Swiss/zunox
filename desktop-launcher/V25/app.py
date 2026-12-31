@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json, os, queue, threading, time, tkinter as tk
 from pathlib import Path
+import subprocess
 from tkinter import ttk, filedialog, messagebox, simpledialog
 import backend as core
 
@@ -303,14 +304,32 @@ class ZunoxApp(tk.Tk):
 
     def launch(self,g):
         try:
-            target = str(g.get("target",""))
-            if not target: raise ValueError("Für dieses Spiel ist kein Startziel gespeichert.")
-            if os.name == "nt": os.startfile(target)
-            else: raise OSError("Spielstarts sind in dieser Version für Windows vorgesehen.")
-            g["last"] = int(time.time()); g["launches"] = int(g.get("launches",0))+1
+            target = str(g.get("target","")).strip()
+            if not target:
+                raise ValueError("Für dieses Spiel ist kein Startziel gespeichert.")
+            if os.name != "nt":
+                raise OSError("Spielstarts sind in dieser Version für Windows vorgesehen.")
+            if target.startswith("steam://"):
+                os.startfile(target)
+            else:
+                path = Path(target).expanduser()
+                if not path.is_file():
+                    raise FileNotFoundError("Die Startdatei wurde nicht gefunden. Bitte korrigiere den Startpfad in den Spieldetails.")
+                if path.suffix.lower() not in {".exe", ".lnk", ".bat", ".cmd"}:
+                    raise ValueError("Dieses Dateiformat kann ZUNOX nicht als Spiel starten.")
+                if path.suffix.lower() == ".exe":
+                    process = subprocess.Popen([str(path)], cwd=str(path.parent), shell=False)
+                    threading.Thread(target=core.track_session,
+                                     args=(g.get("id"), process), daemon=True).start()
+                else:
+                    os.startfile(str(path))
+            g["last"] = int(time.time())
+            g["launches"] = int(g.get("launches",0))+1
             core.save_db()
             self.status.set("Gestartet: "+g.get("name","Spiel"))
-        except Exception as e: self._error("Start fehlgeschlagen",str(e))
+            self._populate()
+        except Exception as e:
+            self._error("Start fehlgeschlagen",str(e))
 
     def rate_selected(self):
         g = self.selected()

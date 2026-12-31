@@ -15,6 +15,23 @@ SCAN_LOCK = threading.Lock()
 ALLOWED_IMAGE = {'.png','.jpg','.jpeg','.webp'}
 ALLOWED_LAUNCH = {'.exe','.lnk','.bat','.cmd'}
 
+def clean_settings(settings):
+    """Return only recognized settings with the exact supported value types."""
+    if not isinstance(settings, dict):
+        return {}
+    clean = {}
+    sort = settings.get('sort')
+    if isinstance(sort, str) and sort in {'name', 'platform', 'last', 'added'}:
+        clean['sort'] = sort
+    for key in ('list', 'mini', 'showMissing'):
+        if isinstance(settings.get(key), bool):
+            clean[key] = settings[key]
+    theme = settings.get('theme')
+    if isinstance(theme, str) and theme in {'dark', 'light', 'system'}:
+        clean['theme'] = theme
+    return clean
+
+
 def load_db():
     """Load and normalize the library without allowing malformed entries to crash the UI."""
     try:
@@ -64,21 +81,7 @@ def load_db():
             games.append(game)
     with LOCK:
         STATE['games'] = games
-        settings = data.get('settings', {})
-        if isinstance(settings, dict):
-            allowed = {'sort', 'list', 'mini', 'theme', 'showMissing'}
-            clean = {}
-            for key in allowed:
-                if key not in settings:
-                    continue
-                value = settings[key]
-                if key == 'sort' and isinstance(value, str) and value in {'name', 'platform', 'last', 'added'}:
-                    clean[key] = value
-                elif key in {'list', 'mini', 'showMissing'} and isinstance(value, bool):
-                    clean[key] = value
-                elif key == 'theme' and isinstance(value, str) and value in {'dark', 'light', 'system'}:
-                    clean[key] = value
-            STATE['settings'].update(clean)
+        STATE['settings'].update(clean_settings(data.get('settings', {})))
 
 def save_db():
     """Persist a consistent snapshot using an atomic replace."""
@@ -167,11 +170,7 @@ def import_games(items, replace=False, settings=None):
             cover = item.get('cover')
             if isinstance(cover, str) and len(cover) <= 2048:
                 game['cover'] = cover
-        if isinstance(settings, dict):
-            allowed = {'sort', 'list', 'mini', 'theme', 'showMissing'}
-            for key, value in settings.items():
-                if key in allowed and isinstance(value, (str, bool, int, float)):
-                    STATE['settings'][key] = value
+        STATE['settings'].update(clean_settings(settings))
     save_db()
     return imported
 

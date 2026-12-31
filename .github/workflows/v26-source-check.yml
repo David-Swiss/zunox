@@ -1,0 +1,17 @@
+name: V26 source check
+on:
+  push:
+    branches: [launcher-v26-rebuild]
+  workflow_dispatch:
+jobs:
+  python-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile launcher modules
+        run: python -m py_compile desktop-launcher/V25/app.py desktop-launcher/V25/backend.py
+      - name: Check required files
+        run: test -s desktop-launcher/V25/app.py && test -s desktop-launcher/V25/backend.py && test -s desktop-launcher/V25/build_windows.cmd

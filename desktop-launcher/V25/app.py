@@ -1,164 +1,392 @@
 from __future__ import annotations
-import tkinter as tk
-from tkinter import ttk, filedialog, messagebox, simpledialog
-import threading, os, json, time
+import json, os, queue, threading, time, tkinter as tk
 from pathlib import Path
+from tkinter import ttk, filedialog, messagebox
 import backend as core
 
-VERSION = '25'
-BG='#0a1020'; PANEL='#111d33'; PANEL2='#172640'; FG='#edf4ff'; MUTED='#9aabc5'; GREEN='#a4ff4f'; BORDER='#263a59'
+VERSION = "26"
+BG = "#0b1220"
+SIDEBAR = "#0e192b"
+PANEL = "#121f33"
+PANEL_HI = "#192b45"
+BORDER = "#263a56"
+FG = "#edf3fc"
+MUTED = "#93a5bf"
+ACCENT = "#a6f45b"
+FONT = ("Segoe UI", 10)
+TITLE = ("Segoe UI Semibold", 22)
+SMALL = ("Segoe UI", 9)
 
 class ZunoxApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('ZUNOX Launcher · V25')
-        self.geometry('1180x760'); self.minsize(900,600); self.configure(bg=BG)
+        self.title("ZUNOX Launcher · V26")
+        self.geometry("1280x820")
+        self.minsize(980, 660)
+        self.configure(bg=BG)
+        self.events = queue.Queue()
+        self.page = "home"
+        self.mode = "grid"
+        self.query = tk.StringVar()
+        self.platform = tk.StringVar(value="Alle Plattformen")
+        self.sort = tk.StringVar(value="Name")
+        self.status = tk.StringVar(value="Deine Spiele. Ein Ort.")
+        self._style()
         core.load_db()
-        self.query=tk.StringVar(); self.status=tk.StringVar(value='Deine Spiele an einem Ort.')
-        self._style(); self._shell(); self.show_home()
-        if not core.STATE['games']: self.after(400,self.scan)
-        self.after(1200,self.refresh_status)
+        self._build_shell()
+        self.show("home")
+        self.after(120, self._poll)
+        if not core.STATE["games"]:
+            self.after(500, self.scan)
 
     def _style(self):
-        s=ttk.Style(self); s.theme_use('clam')
-        s.configure('Treeview',background=PANEL,foreground=FG,fieldbackground=PANEL,rowheight=38,borderwidth=0,font=('Segoe UI',10))
-        s.configure('Treeview.Heading',background=PANEL2,foreground=MUTED,font=('Segoe UI Semibold',9),relief='flat')
-        s.map('Treeview',background=[('selected','#25466a')],foreground=[('selected','#ffffff')])
-        s.configure('TEntry',fieldbackground=PANEL2,foreground=FG,insertcolor=FG,bordercolor=BORDER)
+        s = ttk.Style(self)
+        s.theme_use("clam")
+        s.configure("TCombobox", fieldbackground=PANEL_HI, background=PANEL_HI,
+                    foreground=FG, arrowcolor=ACCENT, bordercolor=BORDER, padding=7)
+        s.map("TCombobox", fieldbackground=[("readonly", PANEL_HI)],
+              foreground=[("readonly", FG)])
+        s.configure("Treeview", background=PANEL, fieldbackground=PANEL,
+                    foreground=FG, rowheight=42, borderwidth=0, font=FONT)
+        s.configure("Treeview.Heading", background=PANEL_HI, foreground=MUTED,
+                    font=("Segoe UI Semibold", 9), relief="flat", padding=9)
+        s.map("Treeview", background=[("selected", "#254466")],
+              foreground=[("selected", "#ffffff")])
 
-    def _shell(self):
-        self.grid_columnconfigure(1,weight=1); self.grid_rowconfigure(0,weight=1)
-        self.side=tk.Frame(self,bg='#0d1729',width=220); self.side.grid(row=0,column=0,sticky='ns'); self.side.grid_propagate(False)
-        tk.Label(self.side,text='ZUNOX',font=('Segoe UI Black',24),fg=GREEN,bg='#0d1729').pack(anchor='w',padx=24,pady=(26,0))
-        tk.Label(self.side,text='GAME LAUNCHER',font=('Segoe UI',8,'bold'),fg=MUTED,bg='#0d1729').pack(anchor='w',padx=26,pady=(0,30))
-        for label,cmd in [('ÜBERSICHT',self.show_home),('SPIELBIBLIOTHEK',self.show_library),('FAVORITEN',lambda:self.show_library('fav')),('SPIELE SCANNEN',self.scan),('BACKUP IMPORTIEREN',self.import_backup)]:
-            self.nav(label,cmd)
-        tk.Frame(self.side,bg=BORDER,height=1).pack(fill='x',padx=18,pady=22)
-        tk.Label(self.side,text='LAUNCHER VERSION',fg=MUTED,bg='#0d1729',font=('Segoe UI',8,'bold')).pack(anchor='w',padx=24)
-        tk.Label(self.side,text='V25',fg=GREEN,bg='#0d1729',font=('Segoe UI Semibold',14)).pack(anchor='w',padx=24,pady=(3,0))
-        self.main=tk.Frame(self,bg=BG); self.main.grid(row=0,column=1,sticky='nsew'); self.main.grid_columnconfigure(0,weight=1); self.main.grid_rowconfigure(1,weight=1)
-        top=tk.Frame(self.main,bg=BG); top.grid(row=0,column=0,sticky='ew',padx=34,pady=(26,10))
-        self.page_title=tk.Label(top,text='Übersicht',font=('Segoe UI Semibold',22),fg=FG,bg=BG); self.page_title.pack(side='left')
-        tk.Label(top,text='V25',font=('Segoe UI Bold',9),fg=GREEN,bg='#1c3025',padx=10,pady=5).pack(side='right')
-        self.content=tk.Frame(self.main,bg=BG); self.content.grid(row=1,column=0,sticky='nsew',padx=34,pady=12)
-        foot=tk.Label(self.main,textvariable=self.status,fg=MUTED,bg=BG,anchor='w',font=('Segoe UI',9)); foot.grid(row=2,column=0,sticky='ew',padx=34,pady=(0,14))
+    def _build_shell(self):
+        self.grid_columnconfigure(1, weight=1)
+        self.grid_rowconfigure(0, weight=1)
+        side = tk.Frame(self, bg=SIDEBAR, width=232)
+        side.grid(row=0, column=0, sticky="ns")
+        side.grid_propagate(False)
+        tk.Label(side, text="ZUNOX", bg=SIDEBAR, fg=ACCENT,
+                 font=("Segoe UI Black", 26)).pack(anchor="w", padx=24, pady=(28, 0))
+        tk.Label(side, text="YOUR GAME LIBRARY", bg=SIDEBAR, fg=MUTED,
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w", padx=27, pady=(0, 28))
+        self.nav_buttons = {}
+        for key, title in (("home", "Übersicht"), ("library", "Alle Spiele"),
+                           ("favorites", "Favoriten"), ("recent", "Zuletzt gespielt"),
+                           ("platforms", "Plattformen"), ("settings", "Einstellungen")):
+            b = tk.Button(side, text=title, anchor="w", command=lambda k=key: self.show(k),
+                          bg=SIDEBAR, fg=FG, activebackground=PANEL_HI,
+                          activeforeground=ACCENT, relief="flat", bd=0,
+                          font=("Segoe UI Semibold", 10), padx=22, pady=12,
+                          cursor="hand2")
+            b.pack(fill="x", padx=10, pady=2)
+            self.nav_buttons[key] = b
+        tk.Frame(side, bg=BORDER, height=1).pack(fill="x", padx=20, pady=20)
+        tk.Label(side, text="LAUNCHER", bg=SIDEBAR, fg=MUTED,
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w", padx=24)
+        tk.Label(side, text="VERSION 26", bg=SIDEBAR, fg=ACCENT,
+                 font=("Segoe UI Semibold", 11)).pack(anchor="w", padx=24, pady=(5, 0))
+        main = tk.Frame(self, bg=BG)
+        main.grid(row=0, column=1, sticky="nsew")
+        main.grid_columnconfigure(0, weight=1)
+        main.grid_rowconfigure(1, weight=1)
+        top = tk.Frame(main, bg=BG)
+        top.grid(row=0, column=0, sticky="ew", padx=34, pady=(26, 8))
+        self.page_title = tk.Label(top, text="Übersicht", bg=BG, fg=FG, font=TITLE)
+        self.page_title.pack(side="left")
+        tk.Label(top, text="V26", bg="#1d3025", fg=ACCENT,
+                 font=("Segoe UI Semibold", 9), padx=12, pady=6).pack(side="right")
+        self.body = tk.Frame(main, bg=BG)
+        self.body.grid(row=1, column=0, sticky="nsew", padx=34, pady=12)
+        self.body.grid_columnconfigure(0, weight=1)
+        foot = tk.Frame(main, bg=BG)
+        foot.grid(row=2, column=0, sticky="ew", padx=34, pady=(0, 15))
+        tk.Label(foot, textvariable=self.status, bg=BG, fg=MUTED,
+                 font=SMALL, anchor="w").pack(side="left")
+        tk.Button(foot, text="＋ Spiel hinzufügen", command=self.add_game,
+                  bg=ACCENT, fg="#0a1420", activebackground="#c6ff8d",
+                  relief="flat", font=("Segoe UI Semibold", 9),
+                  padx=13, pady=7, cursor="hand2").pack(side="right")
 
-    def nav(self,text,cmd):
-        b=tk.Button(self.side,text=text,command=cmd,anchor='w',relief='flat',bd=0,bg='#0d1729',fg=FG,activebackground=PANEL2,activeforeground=GREEN,font=('Segoe UI Semibold',9),padx=24,pady=12,cursor='hand2')
-        b.pack(fill='x')
-        b.bind('<Enter>',lambda e:b.configure(fg=GREEN)); b.bind('<Leave>',lambda e:b.configure(fg=FG))
+    def _clear(self):
+        for child in self.body.winfo_children():
+            child.destroy()
 
-    def clear(self):
-        for w in self.content.winfo_children(): w.destroy()
+    def _heading(self, text, subtitle=None):
+        tk.Label(self.body, text=text, bg=BG, fg=FG,
+                 font=("Segoe UI Semibold", 15)).pack(anchor="w", pady=(4, 5))
+        if subtitle:
+            tk.Label(self.body, text=subtitle, bg=BG, fg=MUTED,
+                     font=SMALL).pack(anchor="w", pady=(0, 12))
 
-    def card(self,parent,title,desc,cmd,accent=GREEN):
-        f=tk.Frame(parent,bg=PANEL,highlightbackground=BORDER,highlightthickness=1,padx=20,pady=18)
-        tk.Label(f,text=title,fg=accent,bg=PANEL,font=('Segoe UI Semibold',13)).pack(anchor='w')
-        tk.Label(f,text=desc,fg=MUTED,bg=PANEL,font=('Segoe UI',9),wraplength=260,justify='left').pack(anchor='w',pady=(8,16))
-        tk.Button(f,text='ÖFFNEN  →',command=cmd,bg=PANEL2,fg=FG,activebackground='#25466a',activeforeground=FG,relief='flat',padx=12,pady=8,cursor='hand2').pack(anchor='w')
-        return f
+    def _button(self, parent, text, command, primary=False):
+        return tk.Button(parent, text=text, command=command,
+                         bg=ACCENT if primary else PANEL_HI,
+                         fg="#0a1420" if primary else FG,
+                         activebackground="#c6ff8d" if primary else "#254466",
+                         activeforeground="#0a1420" if primary else FG,
+                         relief="flat", bd=0, font=("Segoe UI Semibold", 9),
+                         padx=13, pady=9, cursor="hand2")
 
-    def show_home(self):
-        self.page_title.configure(text='Übersicht'); self.clear()
-        games=core.STATE['games']; fav=sum(bool(g.get('fav')) for g in games); installed=sum(bool(g.get('installed')) for g in games)
-        stats=tk.Frame(self.content,bg=BG); stats.pack(fill='x',pady=(8,26))
-        for label,value in [('SPIELE',len(games)),('VERFÜGBAR',installed),('FAVORITEN',fav)]:
-            p=tk.Frame(stats,bg=PANEL,padx=20,pady=15); p.pack(side='left',fill='x',expand=True,padx=(0,12))
-            tk.Label(p,text=label,fg=MUTED,bg=PANEL,font=('Segoe UI',8,'bold')).pack(anchor='w')
-            tk.Label(p,text=str(value),fg=FG,bg=PANEL,font=('Segoe UI Semibold',23)).pack(anchor='w',pady=(3,0))
-        tk.Label(self.content,text='Was möchtest du tun?',fg=FG,bg=BG,font=('Segoe UI Semibold',16)).pack(anchor='w',pady=(0,14))
-        grid=tk.Frame(self.content,bg=BG); grid.pack(fill='x')
-        for i,(title,desc,cmd) in enumerate([
-            ('Spielbibliothek','Alle installierten und manuell hinzugefügten Spiele durchsuchen.',self.show_library),
-            ('Spiele erkennen','Steam, Epic Games und Windows-Verknüpfungen automatisch finden.',self.scan),
-            ('Favoriten','Direkt zu deinen markierten Spielen springen.',lambda:self.show_library('fav')),
-            ('Backup importieren','Eine vorhandene ZUNOX-Bibliothek oder JSON-Sicherung übernehmen.',self.import_backup)]):
-            c=self.card(grid,title,desc,cmd); c.grid(row=i//2,column=i%2,sticky='nsew',padx=(0,14),pady=(0,14)); grid.grid_columnconfigure(i%2,weight=1)
-        tk.Label(self.content,text='V25 · Native Desktop-Oberfläche · Keine HTML-Seite und kein lokaler Browser-Server',fg=MUTED,bg=BG,font=('Segoe UI',9)).pack(anchor='w',pady=18)
+    def show(self, page):
+        self.page = page
+        names = {"home":"Übersicht", "library":"Alle Spiele", "favorites":"Favoriten",
+                 "recent":"Zuletzt gespielt", "platforms":"Plattformen", "settings":"Einstellungen"}
+        self.page_title.configure(text=names.get(page, "ZUNOX"))
+        for k, b in self.nav_buttons.items():
+            b.configure(bg=PANEL_HI if k == page else SIDEBAR,
+                        fg=ACCENT if k == page else FG)
+        self._clear()
+        if page == "home": self._home()
+        elif page in ("library", "favorites", "recent"): self._library()
+        elif page == "platforms": self._platforms()
+        elif page == "settings": self._settings()
 
-    def show_library(self,mode='all'):
-        self.page_title.configure(text='Spielbibliothek' if mode=='all' else 'Favoriten'); self.clear()
-        bar=tk.Frame(self.content,bg=BG); bar.pack(fill='x',pady=(0,14))
-        ent=ttk.Entry(bar,textvariable=self.query); ent.pack(side='left',fill='x',expand=True,ipady=8); ent.bind('<KeyRelease>',lambda e:self.populate(mode))
-        tk.Button(bar,text='+ SPIEL HINZUFÜGEN',command=self.add_game,bg=GREEN,fg='#101a12',activebackground='#c4ff82',relief='flat',font=('Segoe UI Bold',9),padx=14,pady=10).pack(side='left',padx=(12,0))
-        cols=('name','source','collection','rating','state')
-        self.table=ttk.Treeview(self.content,columns=cols,show='headings',selectmode='browse')
-        for key,title,width in [('name','SPIEL',330),('source','PLATTFORM',130),('collection','SAMMLUNG',170),('rating','BEWERTUNG',100),('state','STATUS',120)]: self.table.heading(key,text=title); self.table.column(key,width=width,anchor='w')
-        self.table.pack(fill='both',expand=True); self.table.bind('<Double-1>',lambda e:self.launch_selected())
-        actions=tk.Frame(self.content,bg=BG); actions.pack(fill='x',pady=12)
-        for label,cmd in [('STARTEN',self.launch_selected),('FAVORIT UMSCHALTEN',self.toggle_fav),('DETAILS / PFAD',self.edit_path),('ENTFERNEN',self.remove_selected)]:
-            tk.Button(actions,text=label,command=cmd,bg=PANEL2,fg=FG,activebackground='#25466a',activeforeground=FG,relief='flat',padx=12,pady=9).pack(side='left',padx=(0,8))
-        self.populate(mode)
+    def _home(self):
+        games = core.STATE["games"]
+        installed = sum(bool(g.get("installed")) for g in games)
+        favorites = sum(bool(g.get("fav")) for g in games)
+        stats = tk.Frame(self.body, bg=BG)
+        stats.pack(fill="x", pady=(8, 24))
+        for title, value in (("SPIELE", len(games)), ("INSTALLIERT", installed), ("FAVORITEN", favorites)):
+            box = tk.Frame(stats, bg=PANEL, padx=18, pady=15)
+            box.pack(side="left", fill="x", expand=True, padx=(0, 12))
+            tk.Label(box, text=title, bg=PANEL, fg=MUTED,
+                     font=("Segoe UI", 8, "bold")).pack(anchor="w")
+            tk.Label(box, text=str(value), bg=PANEL, fg=FG,
+                     font=("Segoe UI Semibold", 24)).pack(anchor="w", pady=(3, 0))
+        recent = sorted((g for g in games if g.get("last")), key=lambda g: -g["last"])
+        if recent:
+            g = recent[0]
+            hero = tk.Frame(self.body, bg=PANEL, padx=24, pady=22)
+            hero.pack(fill="x", pady=(0, 22))
+            tk.Label(hero, text="WEITERSPIELEN", bg=PANEL, fg=ACCENT,
+                     font=("Segoe UI", 8, "bold")).pack(anchor="w")
+            tk.Label(hero, text=g.get("name", "Unbekannt"), bg=PANEL, fg=FG,
+                     font=("Segoe UI Semibold", 20)).pack(anchor="w", pady=(8, 2))
+            tk.Label(hero, text=f'{g.get("source","")}  ·  Zuletzt gespielt',
+                     bg=PANEL, fg=MUTED, font=SMALL).pack(anchor="w", pady=(0, 12))
+            self._button(hero, "▶  STARTEN", lambda x=g: self.launch(x), True).pack(anchor="w")
+        self._heading("Schnellzugriff", "Direkt zu den wichtigsten Bereichen.")
+        grid = tk.Frame(self.body, bg=BG)
+        grid.pack(fill="x")
+        actions = [("Spielebibliothek", "Durchsuche und verwalte deine Spiele.", lambda:self.show("library")),
+                   ("Spiele erkennen", "Installierte Spiele automatisch suchen.", self.scan),
+                   ("Favoriten", "Deine markierten Spiele.", lambda:self.show("favorites")),
+                   ("Backup importieren", "Eine vorhandene Bibliothek übernehmen.", self.import_backup)]
+        for i, (title, desc, cmd) in enumerate(actions):
+            box = tk.Frame(grid, bg=PANEL, padx=18, pady=16)
+            box.grid(row=i//2, column=i%2, sticky="nsew", padx=(0,12), pady=(0,12))
+            grid.grid_columnconfigure(i%2, weight=1)
+            tk.Label(box, text=title, bg=PANEL, fg=FG,
+                     font=("Segoe UI Semibold", 12)).pack(anchor="w")
+            tk.Label(box, text=desc, bg=PANEL, fg=MUTED, font=SMALL,
+                     wraplength=340, justify="left").pack(anchor="w", pady=8)
+            self._button(box, "ÖFFNEN  →", cmd).pack(anchor="w")
 
-    def populate(self,mode='all'):
-        if not hasattr(self,'table') or not self.table.winfo_exists(): return
-        self.table.delete(*self.table.get_children()); q=self.query.get().casefold().strip()
-        for g in sorted(core.STATE['games'],key=lambda x:x.get('name','').casefold()):
-            if mode=='fav' and not g.get('fav'): continue
-            hay=' '.join([str(g.get('name','')),str(g.get('source','')),str(g.get('collection','')),str(g.get('notes','')),*[str(x) for x in g.get('tags',[])]]).casefold()
-            if q and q not in hay: continue
-            self.table.insert('', 'end',iid=g['id'],values=(g.get('name',''),g.get('source',''),g.get('collection','Nicht zugeordnet'),'★'*int(g.get('rating',0)), 'Verfügbar' if g.get('installed') else 'Nicht gefunden'))
+    def _library(self):
+        self._heading("Deine Sammlung", "Suche, filtere und starte deine installierten Spiele.")
+        bar = tk.Frame(self.body, bg=BG)
+        bar.pack(fill="x", pady=(0, 12))
+        search = tk.Entry(bar, textvariable=self.query, bg=PANEL_HI, fg=FG,
+                          insertbackground=FG, relief="flat", font=FONT)
+        search.pack(side="left", fill="x", expand=True, ipady=9, padx=(0,10))
+        search.bind("<KeyRelease>", lambda e:self._populate())
+        platforms = ["Alle Plattformen"] + sorted({g.get("source","Unbekannt") for g in core.STATE["games"]})
+        cb = ttk.Combobox(bar, textvariable=self.platform, values=platforms,
+                          state="readonly", width=19)
+        cb.pack(side="left", padx=(0,8)); cb.bind("<<ComboboxSelected>>", lambda e:self._populate())
+        sort = ttk.Combobox(bar, textvariable=self.sort,
+                            values=["Name","Plattform","Zuletzt gespielt","Neu hinzugefügt"],
+                            state="readonly", width=18)
+        sort.pack(side="left"); sort.bind("<<ComboboxSelected>>", lambda e:self._populate())
+        self._button(bar, "↻", lambda:self._populate()).pack(side="left", padx=(8,0))
+        columns = ("name", "source", "collection", "state", "last")
+        self.table = ttk.Treeview(self.body, columns=columns, show="headings", selectmode="browse")
+        for col, title, width in (("name","SPIEL",330),("source","PLATTFORM",150),
+                                  ("collection","SAMMLUNG",180),("state","STATUS",130),
+                                  ("last","ZULETZT GESPIELT",170)):
+            self.table.heading(col, text=title)
+            self.table.column(col, width=width, anchor="w")
+        self.table.pack(fill="both", expand=True)
+        self.table.bind("<Double-1>", lambda e:self.launch_selected())
+        actions = tk.Frame(self.body, bg=BG)
+        actions.pack(fill="x", pady=12)
+        for title, cmd, primary in (("▶ STARTEN",self.launch_selected,True),
+                ("Details",self.edit_game,False),("★ Favorit",self.toggle_fav,False),
+                ("Pfad ändern",self.change_path,False),("Entfernen",self.remove_selected,False)):
+            self._button(actions,title,cmd,primary).pack(side="left", padx=(0,8))
+        self._populate()
+
+    def _visible_games(self):
+        q = self.query.get().casefold().strip()
+        result = []
+        for g in core.STATE["games"]:
+            if g.get("hidden"): continue
+            if self.page == "favorites" and not g.get("fav"): continue
+            if self.page == "recent" and not g.get("last"): continue
+            if self.platform.get() != "Alle Plattformen" and g.get("source") != self.platform.get(): continue
+            hay = " ".join(str(x) for x in (g.get("name",""),g.get("source",""),g.get("collection",""),g.get("notes","")))
+            if q and q not in hay.casefold(): continue
+            result.append(g)
+        key = {"Name":lambda g:g.get("name","").casefold(),
+               "Plattform":lambda g:(g.get("source",""),g.get("name","").casefold()),
+               "Zuletzt gespielt":lambda g:-int(g.get("last",0)),
+               "Neu hinzugefügt":lambda g:-int(g.get("added",0))}
+        return sorted(result,key=key.get(self.sort.get(),key["Name"]))
+
+    def _populate(self):
+        if not hasattr(self,"table") or not self.table.winfo_exists(): return
+        self.table.delete(*self.table.get_children())
+        for g in self._visible_games():
+            last = time.strftime("%d.%m.%Y",time.localtime(g["last"])) if g.get("last") else "Noch nie"
+            self.table.insert("", "end", iid=g["id"], values=(g.get("name",""),g.get("source",""),
+                g.get("collection","Nicht zugeordnet"),"Verfügbar" if g.get("installed") else "Nicht gefunden",last))
 
     def selected(self):
-        ids=self.table.selection() if hasattr(self,'table') and self.table.winfo_exists() else ()
-        return next((g for g in core.STATE['games'] if ids and g.get('id')==ids[0]),None)
+        if not hasattr(self,"table") or not self.table.winfo_exists(): return None
+        ids = self.table.selection()
+        return next((g for g in core.STATE["games"] if ids and g.get("id")==ids[0]),None)
 
     def launch_selected(self):
-        g=self.selected()
-        if not g: messagebox.showinfo('ZUNOX','Wähle zuerst ein Spiel aus.'); return
+        g = self.selected()
+        if not g: return self._info("Spiel auswählen","Bitte wähle zuerst ein Spiel aus.")
+        self.launch(g)
+
+    def launch(self,g):
         try:
-            target=g.get('target','')
-            if target.startswith('steam://'): os.startfile(target)
-            elif os.name=='nt': os.startfile(target)
-            else: messagebox.showerror('Start fehlgeschlagen','Spielstarts werden in dieser Version unter Windows unterstützt.'); return
-            g['last']=int(time.time()); g['launches']=int(g.get('launches',0))+1; core.save_db(); self.status.set('Gestartet: '+g['name'])
-        except Exception as e: messagebox.showerror('Start fehlgeschlagen',str(e))
+            target = str(g.get("target",""))
+            if not target: raise ValueError("Für dieses Spiel ist kein Startziel gespeichert.")
+            if os.name == "nt": os.startfile(target)
+            else: raise OSError("Spielstarts sind in dieser Version für Windows vorgesehen.")
+            g["last"] = int(time.time()); g["launches"] = int(g.get("launches",0))+1
+            core.save_db()
+            self.status.set("Gestartet: "+g.get("name","Spiel"))
+        except Exception as e: self._error("Start fehlgeschlagen",str(e))
 
     def toggle_fav(self):
-        g=self.selected()
-        if g: g['fav']=not g.get('fav',False); core.save_db(); self.populate('fav' if self.page_title.cget('text')=='Favoriten' else 'all')
+        g = self.selected()
+        if g:
+            g["fav"] = not bool(g.get("fav"))
+            self._save_refresh("Favorit aktualisiert.")
 
-    def edit_path(self):
-        g=self.selected()
-        if not g: return
-        p=filedialog.askopenfilename(title='Startdatei auswählen',filetypes=[('Programme','*.exe *.lnk *.bat *.cmd'),('Alle Dateien','*.*')])
-        if p: g['target']=p; g['location']=p; g['installed']=True; core.save_db(); self.populate()
+    def change_path(self):
+        g = self.selected()
+        if not g: return self._info("Spiel auswählen","Bitte wähle zuerst ein Spiel aus.")
+        p = filedialog.askopenfilename(parent=self,title="Startdatei auswählen",
+            filetypes=[("Programme","*.exe *.lnk *.bat *.cmd"),("Alle Dateien","*.*")])
+        if p:
+            g.update(target=p,location=p,installed=True)
+            self._save_refresh("Startpfad gespeichert.")
+
+    def edit_game(self):
+        g = self.selected()
+        if not g: return self._info("Spiel auswählen","Bitte wähle zuerst ein Spiel aus.")
+        w = tk.Toplevel(self); w.title("Spiel bearbeiten"); w.configure(bg=BG)
+        w.geometry("500x330"); w.transient(self); w.grab_set()
+        fields = {}
+        for i,(key,title) in enumerate((("name","Name"),("collection","Kategorie"),("target","Startziel"),("notes","Notizen"))):
+            tk.Label(w,text=title,bg=BG,fg=MUTED,font=SMALL).grid(row=i,column=0,sticky="w",padx=20,pady=(14,2))
+            e=tk.Entry(w,bg=PANEL_HI,fg=FG,insertbackground=FG,relief="flat",font=FONT,width=48)
+            e.insert(0,str(g.get(key,""))); e.grid(row=i,column=1,sticky="ew",padx=20,pady=(14,2),ipady=6); fields[key]=e
+        def save():
+            name=fields["name"].get().strip()
+            target=fields["target"].get().strip()
+            if not name or not target: return self._error("Ungültige Eingabe","Name und Startziel dürfen nicht leer sein.")
+            g.update(name=name,target=target,location=target,collection=fields["collection"].get().strip() or "Nicht zugeordnet",notes=fields["notes"].get())
+            self._save_refresh("Änderungen gespeichert."); w.destroy()
+        self._button(w,"Änderungen speichern",save,True).grid(row=5,column=1,sticky="e",padx=20,pady=18)
 
     def remove_selected(self):
         g=self.selected()
-        if g and messagebox.askyesno('Spiel entfernen',f'{g["name"]} aus der Bibliothek entfernen?'):
-            core.STATE['games'].remove(g); core.save_db(); self.populate()
+        if not g: return self._info("Spiel auswählen","Bitte wähle zuerst ein Spiel aus.")
+        if messagebox.askyesno("Spiel entfernen",f'„{g.get("name","")}“ aus der Bibliothek entfernen?\nDas Spiel wird nicht deinstalliert.',parent=self):
+            core.STATE["games"].remove(g); self._save_refresh("Spiel entfernt.")
 
     def add_game(self):
-        p=filedialog.askopenfilename(title='Spiel auswählen',filetypes=[('Programme','*.exe *.lnk *.bat *.cmd'),('Alle Dateien','*.*')])
-        if p: core.add_game(Path(p).stem,'Manuell',str(Path(p).resolve()),True); core.save_db(); self.populate()
-
-    def scan(self):
-        if core.STATE['scanning']: self.status.set('Scan läuft bereits …'); return
-        self.status.set('Suche nach installierten Spielen …')
-        def work():
-            core.scan(); self.after(0,self.scan_done)
-        threading.Thread(target=work,daemon=True).start()
-
-    def scan_done(self):
-        self.status.set(f'Scan abgeschlossen · {len(core.STATE["games"])} Spiele in der Bibliothek'); self.show_home()
-
-    def import_backup(self):
-        p=filedialog.askopenfilename(title='ZUNOX-Backup auswählen',filetypes=[('JSON-Dateien','*.json'),('Alle Dateien','*.*')])
+        p=filedialog.askopenfilename(parent=self,title="Spiel auswählen",
+            filetypes=[("Programme","*.exe *.lnk *.bat *.cmd"),("Alle Dateien","*.*")])
         if not p: return
         try:
-            data=json.loads(Path(p).read_text('utf-8'))
-            if not isinstance(data,dict) or not isinstance(data.get('games'),list): raise ValueError('Ungültiges ZUNOX-Backup.')
+            core.add_game(Path(p).stem,"Manuell",str(Path(p)),True)
+            self._save_refresh("Spiel hinzugefügt.")
+        except Exception as e: self._error("Hinzufügen fehlgeschlagen",str(e))
+
+    def scan(self):
+        if core.STATE.get("scanning"): return self.status.set("Ein Scan läuft bereits …")
+        self.status.set("Suche installierte Spiele …")
+        def work():
+            try:
+                core.scan()
+                self.events.put(("scan",f'Scan abgeschlossen · {len(core.STATE["games"])} Spiele'))
+            except Exception as e: self.events.put(("error",str(e)))
+        threading.Thread(target=work,daemon=True).start()
+
+    def _platforms(self):
+        self._heading("Plattformen","Erkannte Quellen in deiner Bibliothek.")
+        counts={}
+        for g in core.STATE["games"]: counts[g.get("source","Unbekannt")]=counts.get(g.get("source","Unbekannt"),0)+1
+        if not counts:
+            tk.Label(self.body,text="Noch keine Spiele gefunden. Starte einen Scan.",bg=BG,fg=MUTED,font=FONT).pack(anchor="w")
+        for name,count in sorted(counts.items()):
+            box=tk.Frame(self.body,bg=PANEL,padx=18,pady=14); box.pack(fill="x",pady=5)
+            tk.Label(box,text=name,bg=PANEL,fg=FG,font=("Segoe UI Semibold",11)).pack(side="left")
+            tk.Label(box,text=f"{count} Spiele",bg=PANEL,fg=ACCENT,font=FONT).pack(side="right")
+
+    def _settings(self):
+        self._heading("Einstellungen","Daten, Sicherungen und Diagnose.")
+        for title,desc,actions in (
+            ("Bibliothek sichern","Exportiere deine Spielbibliothek als JSON.",[("Backup exportieren",self.export_backup)]),
+            ("Bibliothek wiederherstellen","Importiere eine vorhandene ZUNOX-Sicherung.",[("Backup importieren",self.import_backup)]),
+            ("Spiele erkennen","Suche erneut nach installierten Spielen.",[("Scan starten",self.scan)]),
+            ("Datenordner","Öffne den Ordner mit Bibliothek und Protokoll.",[("Ordner öffnen",self.open_data)])):
+            box=tk.Frame(self.body,bg=PANEL,padx=18,pady=14); box.pack(fill="x",pady=6)
+            tk.Label(box,text=title,bg=PANEL,fg=FG,font=("Segoe UI Semibold",11)).pack(anchor="w")
+            tk.Label(box,text=desc,bg=PANEL,fg=MUTED,font=SMALL).pack(anchor="w",pady=5)
+            for label,cmd in actions: self._button(box,label,cmd).pack(anchor="w",pady=(4,0))
+
+    def export_backup(self):
+        p=filedialog.asksaveasfilename(parent=self,defaultextension=".json",
+            initialfile="ZUNOX-Backup.json",filetypes=[("JSON","*.json")])
+        if not p: return
+        try:
+            Path(p).write_text(json.dumps({"version":VERSION,"games":core.STATE["games"],
+                "settings":core.STATE.get("settings",{})},ensure_ascii=False,indent=2),"utf-8")
+            self.status.set("Backup exportiert.")
+        except Exception as e: self._error("Backup fehlgeschlagen",str(e))
+
+    def import_backup(self):
+        p=filedialog.askopenfilename(parent=self,title="ZUNOX-Backup auswählen",filetypes=[("JSON","*.json")])
+        if not p: return
+        try:
+            data=json.loads(Path(p).read_text("utf-8"))
+            if not isinstance(data,dict) or not isinstance(data.get("games"),list): raise ValueError("Ungültiges Backup-Format.")
             count=0
-            for g in data['games']:
-                if isinstance(g,dict) and g.get('name') and g.get('target'):
-                    core.add_game(g['name'],g.get('source','Import'),g['target'],g.get('installed',True),g.get('cover')); count+=1
-            core.save_db(); self.status.set(f'{count} Spiele importiert.'); self.show_home()
-        except Exception as e: messagebox.showerror('Import fehlgeschlagen',str(e))
+            for g in data["games"]:
+                if isinstance(g,dict) and g.get("name") and g.get("target"):
+                    core.add_game(g["name"],g.get("source","Import"),g["target"],g.get("installed",True),g.get("cover")); count+=1
+            core.save_db(); self.status.set(f"{count} Spiele importiert."); self.show("library")
+        except Exception as e: self._error("Import fehlgeschlagen",str(e))
 
-    def refresh_status(self):
-        if core.STATE['scanning']: self.status.set('Spiele werden gesucht …')
-        self.after(1200,self.refresh_status)
+    def open_data(self):
+        try:
+            if os.name=="nt": os.startfile(core.ROOT)
+            else: self._info("Datenordner",str(core.ROOT))
+        except Exception as e: self._error("Ordner konnte nicht geöffnet werden",str(e))
 
-if __name__=='__main__':
-    app=ZunoxApp(); app.mainloop()
+    def _save_refresh(self,msg):
+        try: core.save_db(); self.status.set(msg); self._populate()
+        except Exception as e: self._error("Speichern fehlgeschlagen",str(e))
+
+    def _poll(self):
+        try:
+            while True:
+                kind,msg=self.events.get_nowait()
+                if kind=="scan":
+                    self.status.set(msg)
+                    if self.page=="library": self._populate()
+                    elif self.page=="platforms": self.show("platforms")
+                    else: self.show("home")
+                else: self._error("Fehler",msg)
+        except queue.Empty: pass
+        self.after(120,self._poll)
+
+    def _info(self,title,msg): messagebox.showinfo(title,msg,parent=self)
+    def _error(self,title,msg): messagebox.showerror(title,msg,parent=self)
+
+if __name__ == "__main__":
+    app=ZunoxApp()
+    app.mainloop()

@@ -48,6 +48,17 @@ class BackendTests(unittest.TestCase):
         backend.load_db()
         self.assertEqual([g["name"] for g in backend.STATE["games"]], ["Valid"])
 
+    def test_load_sanitizes_corrupt_metadata(self):
+        backend.DB.write_text(json.dumps({"games": [{
+            "name": "Broken rating", "target": "broken.exe",
+            "rating": "not-a-number", "launches": "bad", "tags": "not-a-list"
+        }]}), encoding="utf-8")
+        backend.load_db()
+        game = backend.STATE["games"][0]
+        self.assertEqual(game["rating"], 0)
+        self.assertEqual(game["launches"], 0)
+        self.assertEqual(game["tags"], [])
+
     def test_failed_scan_restores_previous_installed_flags(self):
         backend.add_game("Existing", "Steam", "steam://rungameid/123", True)
         with mock.patch.object(backend, "scan_registry", side_effect=RuntimeError("test failure")):

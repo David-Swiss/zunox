@@ -91,6 +91,21 @@ def add_game(name, source, target, installed=True, cover=None):
         else:
             STATE['games'].append({'id':ident,'name':name,'source':source,'target':target,'location':target,'installed':bool(installed),'fav':False,'hidden':False,'last':0,'launches':0,'notes':'','tags':[],'collection':'Nicht zugeordnet','rating':0,'total_seconds':0,'added':int(time.time()),'cover':cover})
 
+
+def set_game_target(game, target):
+    """Change a game's launch target while keeping its stable ID consistent."""
+    target = str(target).strip()
+    if not target:
+        raise ValueError("Startziel darf nicht leer sein.")
+    new_id = gid(target)
+    with LOCK:
+        collision = next((item for item in STATE['games']
+                          if item is not game and item.get('id') == new_id), None)
+        if collision:
+            raise ValueError("Dieses Startziel ist bereits einem anderen Spiel zugeordnet.")
+        game.update(id=new_id, target=target, location=target, installed=True)
+
+
 def scan_registry():
     try: import winreg
     except ImportError: return

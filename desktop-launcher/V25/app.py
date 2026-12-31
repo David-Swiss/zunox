@@ -428,13 +428,13 @@ class ZunoxApp(tk.Tk):
         if not p: return
         try:
             data=json.loads(Path(p).read_text("utf-8"))
-            if not isinstance(data,dict) or not isinstance(data.get("games"),list): raise ValueError("Ungültiges Backup-Format.")
-            count=0
-            for g in data["games"]:
-                if isinstance(g,dict) and g.get("name") and g.get("target"):
-                    core.add_game(g["name"],g.get("source","Import"),g["target"],g.get("installed",True),g.get("cover")); count+=1
-            core.save_db(); self.status.set(f"{count} Spiele importiert."); self.show("library")
-        except Exception as e: self._error("Import fehlgeschlagen",str(e))
+            if not isinstance(data,dict) or not isinstance(data.get("games"),list):
+                raise ValueError("Ungültiges Backup-Format.")
+            count=core.import_games(data["games"], settings=data.get("settings"))
+            self.status.set(f"{count} neue Spiele importiert · Metadaten übernommen.")
+            self.show("library")
+        except Exception as e:
+            self._error("Import fehlgeschlagen",str(e))
 
     def open_data(self):
         try:

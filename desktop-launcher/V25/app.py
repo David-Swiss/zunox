@@ -324,7 +324,7 @@ class ZunoxApp(tk.Tk):
                 if path.suffix.lower() == ".exe":
                     process = subprocess.Popen([str(path)], cwd=str(path.parent), shell=False)
                     threading.Thread(target=core.track_session,
-                                     args=(g.get("id"), process), daemon=True).start()
+                                     args=(g.get("id"), process, self.events), daemon=True).start()
                 else:
                     os.startfile(str(path))
             g["last"] = int(time.time())
@@ -521,6 +521,9 @@ class ZunoxApp(tk.Tk):
                     if self.page=="library": self._populate()
                     elif self.page=="platforms": self.show("platforms")
                     else: self.show("home")
+                elif kind=="session":
+                    self.status.set(msg)
+                    if self.page=="home": self.show("home")
                 else: self._error("Fehler",msg)
         except queue.Empty: pass
         self.after(120,self._poll)

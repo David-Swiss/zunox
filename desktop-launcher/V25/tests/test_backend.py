@@ -129,6 +129,14 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(backend.STATE["games"][0]["name"], "New name")
         self.assertTrue(backend.STATE["games"][0]["fav"])
 
+    def test_atomic_save_leaves_valid_database_without_temp_file(self):
+        backend.add_game("Atomic", "Manual", r"C:\\Games\\atomic.exe")
+        backend.save_db()
+        self.assertTrue(backend.DB.is_file())
+        saved = json.loads(backend.DB.read_text(encoding="utf-8"))
+        self.assertEqual(saved["games"][0]["name"], "Atomic")
+        self.assertEqual(list(backend.DB.parent.glob(f".{backend.DB.name}.*.tmp")), [])
+
 
 if __name__ == "__main__":
     unittest.main()

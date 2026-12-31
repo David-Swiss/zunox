@@ -16,23 +16,56 @@ ALLOWED_IMAGE = {'.png','.jpg','.jpeg','.webp'}
 ALLOWED_LAUNCH = {'.exe','.lnk','.bat','.cmd'}
 
 def load_db():
+    """Load and normalize the library without allowing malformed entries to crash the UI."""
     try:
-        data=json.loads(DB.read_text('utf-8'))
-        if isinstance(data,dict):
-            STATE['games']=data.get('games',[]) if isinstance(data.get('games'),list) else []
-            STATE['settings'].update(data.get('settings',{}))
-            for game in STATE['games']:
-                if isinstance(game,dict):
-                    game.setdefault('collection','Nicht zugeordnet'); game.setdefault('rating',0); game.setdefault('total_seconds',0); game.setdefault('tags',[]); game.setdefault('notes','')
-    except (OSError, ValueError): pass
+        data = json.loads(DB.read_text(encoding='utf-8'))
+    except (OSError, ValueError, TypeError):
+        return
+    if not isinstance(data, dict):
+        return
+    raw_games = data.get('games', [])
+    games = []
+    if isinstance(raw_games, list):
+        for item in raw_games:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get('name') or '').strip()
+            target = str(item.get('target') or item.get('path') or '').strip()
+            if not name or not target:
+                continue
+            game = dict(item)
+            game['name'] = name
+            game['target'] = target
+            game.setdefault('id', gid(target))
+            game.setdefault('source', 'Import')
+            game.setdefault('installed', True)
+            game.setdefault('fav', False)
+            game.setdefault('hidden', False)
+            game.setdefault('last', 0)
+            game.setdefault('launches', 0)
+            game.setdefault('collection', 'Nicht zugeordnet')
+            game.setdefault('rating', 0)
+            game.setdefault('total_seconds', 0)
+            game.setdefault('tags', [])
+            game.setdefault('notes', '')
+            game.setdefault('added', 0)
+            games.append(game)
+    with LOCK:
+        STATE['games'] = games
+        settings = data.get('settings', {})
+        if isinstance(settings, dict):
+            STATE['settings'].update(settings)
 
 def save_db():
     with LOCK:
         tmp=DB.with_suffix('.tmp')
-        tmp.write_text(json.dumps({'version':25,'games':STATE['games'],'settings':STATE['settings']},ensure_ascii=False,indent=2),'utf-8')
+        tmp.write_text(json.dumps({'version':26,'games':STATE['games'],'settings':STATE['settings']},ensure_ascii=False,indent=2),encoding='utf-8')
         tmp.replace(DB)
 
-def gid(target): return hashlib.sha1(str(target).lower().encode('utf-8','replace')).hexdigest()[:16]
+def gid(target):
+    """Stable ID for a launch target, normalized for Windows path casing."""
+    normalized = str(target).strip().replace('/', '\\\\').casefold()
+    return hashlib.sha1(normalized.encode('utf-8', 'replace')).hexdigest()[:16]
 def add_game(name, source, target, installed=True, cover=None):
     target=str(target).strip(); name=str(name).strip()
     if not name or not target: return
@@ -108,22 +141,33 @@ def scan_shortcuts():
                 add_game(n,'Verknüpfung',str(p))
 
 def scan():
-    if not SCAN_LOCK.acquire(blocking=False): return
+    if not SCAN_LOCK.acquire(blocking=False):
+        return
     with LOCK:
-        STATE['scanning']=True; STATE['warnings']=[]
-        # Mark automatically discovered entries as not currently detected. Each
-        # successful scanner below turns them back on; manual entries are kept.
+        STATE['scanning'] = True
+        STATE['warnings'] = []
+        previous_installed = {g.get('id'): g.get('installed', False) for g in STATE['games']}
         for game in STATE['games']:
-            if game.get('source') in {'Steam','Epic Games','Windows','Verknüpfung'}:
-                game['installed']=False
+            if game.get('source') in {'Steam', 'Epic Games', 'Windows', 'Verknüpfung'}:
+                game['installed'] = False
     try:
-        scan_registry(); scan_steam(); scan_epic(); scan_shortcuts()
-        with LOCK: STATE['games'].sort(key=lambda g:g.get('name','').casefold())
+        scan_registry()
+        scan_steam()
+        scan_epic()
+        scan_shortcuts()
+        with LOCK:
+            STATE['games'].sort(key=lambda g: str(g.get('name', '')).casefold())
         save_db()
-    except Exception as e:
-        with LOCK: STATE['warnings'].append('Scan: '+str(e))
+    except Exception as exc:
+        with LOCK:
+            # A failed scan must not make every previously detected game appear missing.
+            for game in STATE['games']:
+                if game.get('id') in previous_installed:
+                    game['installed'] = previous_installed[game.get('id')]
+            STATE['warnings'].append('Scan: ' + str(exc))
     finally:
-        with LOCK: STATE['scanning']=False
+        with LOCK:
+            STATE['scanning'] = False
         SCAN_LOCK.release()
 
 def steam_cover(appid):
@@ -168,7 +212,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(200,{'ok':True,'app':'ZUNOX','version':'25'})
         elif u.path=='/backup':
             if urllib.parse.parse_qs(u.query).get('token',[''])[0] != TOKEN: self.send(403,{'error':'Ungültiger Sitzungsschlüssel'}); return
-            with LOCK: data=json.dumps({'version':25,'exported':int(time.time()),'games':STATE['games'],'settings':STATE['settings']},ensure_ascii=False,indent=2).encode('utf-8')
+            with LOCK: data=json.dumps({'version':26,'exported':int(time.time()),'games':STATE['games'],'settings':STATE['settings']},ensure_ascii=False,indent=2).encode('utf-8')
             self.send_response(200); self.send_header('Content-Type','application/json; charset=utf-8'); self.send_header('Content-Disposition','attachment; filename=ZUNOX-Backup.json'); self.send_header('Content-Length',str(len(data))); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(data)
         elif u.path=='/ui/games':
             if self.headers.get('X-Token') != TOKEN and urllib.parse.parse_qs(u.query).get('token',[''])[0] != TOKEN: self.send(403,{'error':'Ungültiger Sitzungsschlüssel'}); return
@@ -187,7 +231,7 @@ class Handler(BaseHTTPRequestHandler):
             url=steam_cover(cover) if cover.isdigit() else None
             if not url: self.send(404,{'error':'Kein Cover'}); return
             try:
-                req=urllib.request.Request(url,headers={'User-Agent':'ZUNOX/24'}); response=urllib.request.urlopen(req,timeout=8); data=response.read(12*1024*1024+1)
+                req=urllib.request.Request(url,headers={'User-Agent':'ZUNOX/26'}); response=urllib.request.urlopen(req,timeout=8); data=response.read(12*1024*1024+1)
                 if len(data)>12*1024*1024: raise ValueError('Cover ist zu gross')
                 self.send(200,data,'image/jpeg')
             except Exception: self.send(404,{'error':'Cover nicht erreichbar'})

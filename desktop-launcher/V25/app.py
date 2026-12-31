@@ -210,9 +210,9 @@ class ZunoxApp(tk.Tk):
         table_frame = tk.Frame(self.body, bg=BG)
         table_frame.pack(fill="both", expand=True)
         self.table = ttk.Treeview(table_frame, columns=columns, show="headings", selectmode="browse")
-        for col, title, width in (("name","SPIEL",330),("source","PLATTFORM",150),
-                                  ("collection","SAMMLUNG",150),("rating","BEWERTUNG",105),
-                                  ("state","STATUS",120),("last","ZULETZT GESPIELT",150)):
+        for col, title, width in (("name","SPIEL",245),("source","PLATTFORM",125),
+                                  ("collection","SAMMLUNG",135),("rating","BEWERTUNG",95),
+                                  ("state","STATUS",105),("last","ZULETZT GESPIELT",135)):
             self.table.heading(col, text=title)
             self.table.column(col, width=width, anchor="w")
         scroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.table.yview)

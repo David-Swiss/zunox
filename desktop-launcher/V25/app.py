@@ -191,21 +191,27 @@ class ZunoxApp(tk.Tk):
         self._heading("Deine Sammlung", "Suche, filtere und starte deine installierten Spiele.")
         bar = tk.Frame(self.body, bg=BG)
         bar.pack(fill="x", pady=(0, 12))
-        search = tk.Entry(bar, textvariable=self.query, bg=PANEL_HI, fg=FG,
+        search_row = tk.Frame(bar, bg=BG)
+        search_row.pack(fill="x", pady=(0, 8))
+        search = tk.Entry(search_row, textvariable=self.query, bg=PANEL_HI, fg=FG,
                           insertbackground=FG, relief="flat", font=FONT)
-        search.pack(side="left", fill="x", expand=True, ipady=9, padx=(0,10))
+        search.pack(side="left", fill="x", expand=True, ipady=9)
         self.search_entry = search
-        search.bind("<KeyRelease>", lambda e:self._populate())
-        platforms = ["Alle Plattformen"] + sorted({g.get("source","Unbekannt") for g in core.STATE["games"]})
-        cb = ttk.Combobox(bar, textvariable=self.platform, values=platforms,
+        search.bind("<KeyRelease>", lambda e: self._populate())
+        self._button(search_row, "Suchen", self._populate).pack(side="left", padx=(8, 0))
+        filter_row = tk.Frame(bar, bg=BG)
+        filter_row.pack(fill="x")
+        platforms = ["Alle Plattformen"] + sorted({g.get("source", "Unbekannt") for g in core.STATE["games"]})
+        cb = ttk.Combobox(filter_row, textvariable=self.platform, values=platforms,
                           state="readonly", width=19)
-        cb.pack(side="left", padx=(0,8)); cb.bind("<<ComboboxSelected>>", lambda e:self._populate())
-        sort = ttk.Combobox(bar, textvariable=self.sort,
-                            values=["Name","Plattform","Zuletzt gespielt","Neu hinzugefügt"],
+        cb.pack(side="left", padx=(0, 8))
+        cb.bind("<<ComboboxSelected>>", lambda e: self._populate())
+        sort = ttk.Combobox(filter_row, textvariable=self.sort,
+                            values=["Name", "Plattform", "Zuletzt gespielt", "Neu hinzugefügt"],
                             state="readonly", width=18)
-        sort.pack(side="left"); sort.bind("<<ComboboxSelected>>", lambda e:self._populate())
-        self._button(bar, "Zurücksetzen", self._reset_filters).pack(side="left", padx=(8,0))
-        self._button(bar, "↻", lambda:self._populate()).pack(side="left", padx=(8,0))
+        sort.pack(side="left")
+        sort.bind("<<ComboboxSelected>>", lambda e: self._populate())
+        self._button(filter_row, "Filter zurücksetzen", self._reset_filters).pack(side="left", padx=(8, 0))
         columns = ("name", "source", "collection", "rating", "state", "last")
         table_frame = tk.Frame(self.body, bg=BG)
         table_frame.pack(fill="both", expand=True)
@@ -216,9 +222,13 @@ class ZunoxApp(tk.Tk):
             self.table.heading(col, text=title)
             self.table.column(col, width=width, anchor="w")
         scroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.table.yview)
-        self.table.configure(yscrollcommand=scroll.set)
-        self.table.pack(side="left", fill="both", expand=True)
-        scroll.pack(side="right", fill="y")
+        hscroll = ttk.Scrollbar(table_frame, orient="horizontal", command=self.table.xview)
+        self.table.configure(yscrollcommand=scroll.set, xscrollcommand=hscroll.set)
+        table_frame.grid_rowconfigure(0, weight=1)
+        table_frame.grid_columnconfigure(0, weight=1)
+        self.table.grid(row=0, column=0, sticky="nsew")
+        scroll.grid(row=0, column=1, sticky="ns")
+        hscroll.grid(row=1, column=0, sticky="ew")
         self.empty_label = tk.Label(table_frame, text="Keine Spiele gefunden. Passe den Filter an oder füge ein Spiel hinzu.",
                                     bg=PANEL, fg=MUTED, font=FONT, padx=24, pady=18)
         self.empty_label.place(relx=0.5, rely=0.5, anchor="center")
@@ -227,11 +237,18 @@ class ZunoxApp(tk.Tk):
         self.table.bind("<Shift-F10>", self._game_context_menu)
         actions = tk.Frame(self.body, bg=BG)
         actions.pack(fill="x", pady=12)
-        for title, cmd, primary in (("▶ STARTEN",self.launch_selected,True),
-                ("Details",self.edit_game,False),("★ Favorit",self.toggle_fav,False),
-                ("Pfad ändern",self.change_path,False),("Bewertung",self.rate_selected,False),
-                ("Entfernen",self.remove_selected,False)):
-            self._button(actions,title,cmd,primary).pack(side="left", padx=(0,8))
+        action_items = (("▶ STARTEN", self.launch_selected, True),
+                        ("Details", self.edit_game, False),
+                        ("★ Favorit", self.toggle_fav, False),
+                        ("Pfad ändern", self.change_path, False),
+                        ("Bewertung", self.rate_selected, False),
+                        ("Entfernen", self.remove_selected, False))
+        for index, (title, command, primary) in enumerate(action_items):
+            button = self._button(actions, title, command, primary)
+            button.grid(row=index // 3, column=index % 3, sticky="ew",
+                        padx=(0, 8), pady=4)
+        for column in range(3):
+            actions.grid_columnconfigure(column, weight=1)
         self._populate()
 
     def _reset_filters(self):
@@ -291,7 +308,10 @@ class ZunoxApp(tk.Tk):
         else:
             self.empty_label.place(relx=0.5, rely=0.5, anchor="center")
         for g in visible:
-            last = time.strftime("%d.%m.%Y",time.localtime(g["last"])) if g.get("last") else "Noch nie"
+            try:
+                last = time.strftime("%d.%m.%Y", time.localtime(g["last"])) if g.get("last") else "Noch nie"
+            except (OverflowError, OSError, ValueError):
+                last = "Unbekannt"
             self.table.insert("", "end", iid=g["id"], values=(g.get("name",""),g.get("source",""),
                 g.get("collection","Nicht zugeordnet"),"★"*max(0,min(5,int(g.get("rating",0) or 0))),
                 "Verfügbar" if g.get("installed") else "Nicht gefunden",last))
@@ -411,10 +431,15 @@ class ZunoxApp(tk.Tk):
                 tag=item.strip()[:30]
                 if tag and tag.casefold() not in [x.casefold() for x in tags]:
                     tags.append(tag)
+            if not target.startswith("steam://"):
+                candidate = Path(target).expanduser()
+                if candidate.suffix.lower() not in {".exe", ".lnk", ".bat", ".cmd"} or not candidate.is_file():
+                    return self._error("Ungültiges Startziel",
+                                       "Wähle eine vorhandene EXE-, LNK-, BAT- oder CMD-Datei aus.")
             try:
-                core.set_game_target(g,target)
+                core.set_game_target(g, target)
             except ValueError as e:
-                return self._error("Startziel nicht übernommen",str(e))
+                return self._error("Startziel nicht übernommen", str(e))
             g.update(name=name,collection=fields["collection"].get().strip()[:40] or "Nicht zugeordnet",
                      notes=notes.get("1.0","end-1c")[:2000],tags=tags[:20])
             self._save_refresh("Spieldetails gespeichert.")
@@ -518,9 +543,12 @@ class ZunoxApp(tk.Tk):
                     self.last_scan_warnings = list(core.STATE.get("warnings", []))
                     warning_count = len(self.last_scan_warnings)
                     self.status.set(msg + (f" · {warning_count} Hinweise" if warning_count else " · Keine Fehler"))
-                    if self.page=="library": self._populate()
-                    elif self.page=="platforms": self.show("platforms")
-                    else: self.show("home")
+                    if self.page in ("library", "favorites", "recent"):
+                        self._populate()
+                    elif self.page == "platforms":
+                        self.show("platforms")
+                    elif self.page == "home":
+                        self.show("home")
                 elif kind=="session":
                     self.status.set(msg)
                     if self.page=="home": self.show("home")

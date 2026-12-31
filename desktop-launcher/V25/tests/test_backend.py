@@ -148,5 +148,43 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(game["tags"], ["important"])
 
 
+    def test_load_rejects_invalid_settings_and_unknown_keys(self):
+        backend.DB.write_text(json.dumps({"games": [], "settings": {
+            "sort": "DROP TABLE", "list": "yes", "mini": True,
+            "theme": "neon", "showMissing": False, "unexpected": "value"
+        }}), encoding="utf-8")
+        backend.load_db()
+        self.assertEqual(backend.STATE["settings"]["sort"], "name")
+        self.assertFalse(backend.STATE["settings"]["list"])
+        self.assertTrue(backend.STATE["settings"]["mini"])
+        self.assertNotIn("unexpected", backend.STATE["settings"])
+
+    def test_track_session_updates_playtime_and_notifies_gui_queue(self):
+        import queue
+        class FinishedProcess:
+            def wait(self):
+                return 0
+        events = queue.Queue()
+        backend.add_game("Session Game", "Manual", r"C:\\Games\\session.exe")
+        game = backend.STATE["games"][0]
+        with mock.patch.object(backend.time, "monotonic", side_effect=[10.0, 75.0]):
+            backend.track_session(game["id"], FinishedProcess(), events)
+        self.assertEqual(game["total_seconds"], 65)
+        kind, message = events.get_nowait()
+        self.assertEqual(kind, "session")
+        self.assertIn("Session Game", message)
+
+    def test_failed_atomic_replace_keeps_previous_database(self):
+        backend.add_game("Stable", "Manual", r"C:\\Games\\stable.exe")
+        backend.save_db()
+        original = backend.DB.read_text(encoding="utf-8")
+        backend.STATE["games"][0]["name"] = "Changed"
+        with mock.patch.object(backend.os, "replace", side_effect=OSError("disk error")):
+            with self.assertRaises(OSError):
+                backend.save_db()
+        self.assertEqual(backend.DB.read_text(encoding="utf-8"), original)
+        self.assertEqual(list(backend.DB.parent.glob(f".{backend.DB.name}.*.tmp")), [])
+
+
 if __name__ == "__main__":
     unittest.main()

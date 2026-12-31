@@ -11,7 +11,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile launcher modules
-        run: python -m py_compile desktop-launcher/V25/app.py desktop-launcher/V25/backend.py
-      - name: Check required files
-        run: test -s desktop-launcher/V25/app.py && test -s desktop-launcher/V25/backend.py && test -s desktop-launcher/V25/build_windows.cmd
+      - name: Compile launcher and tests
+        run: python -m py_compile desktop-launcher/V25/app.py desktop-launcher/V25/backend.py desktop-launcher/V25/tests/test_backend.py
+      - name: Run backend regression tests
+        working-directory: desktop-launcher/V25
+        run: python -m unittest discover -s tests -v
+      - name: Check Windows build script
+        run: test -s desktop-launcher/V25/build_windows.cmd

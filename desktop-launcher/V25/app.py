@@ -26,6 +26,7 @@ class ZunoxApp(tk.Tk):
         self.minsize(980, 660)
         self.configure(bg=BG)
         self.events = queue.Queue()
+        self.last_scan_warnings = []
         self.page = "home"
         self.mode = "grid"
         self.query = tk.StringVar()
@@ -147,7 +148,10 @@ class ZunoxApp(tk.Tk):
         favorites = sum(bool(g.get("fav")) for g in games)
         stats = tk.Frame(self.body, bg=BG)
         stats.pack(fill="x", pady=(8, 24))
-        for title, value in (("SPIELE", len(games)), ("INSTALLIERT", installed), ("FAVORITEN", favorites)):
+        total_playtime = sum(max(0, int(g.get("total_seconds", 0) or 0)) for g in games)
+        total_hours = total_playtime // 3600
+        total_launches = sum(max(0, int(g.get("launches", 0) or 0)) for g in games)
+        for title, value in (("SPIELE", len(games)), ("INSTALLIERT", installed), ("FAVORITEN", favorites), ("SPIELZEIT", f"{total_hours} h"), ("STARTS", total_launches)):
             box = tk.Frame(stats, bg=PANEL, padx=18, pady=15)
             box.pack(side="left", fill="x", expand=True, padx=(0, 12))
             tk.Label(box, text=title, bg=PANEL, fg=MUTED,
@@ -461,7 +465,7 @@ class ZunoxApp(tk.Tk):
         for title,desc,actions in (
             ("Bibliothek sichern","Exportiere deine Spielbibliothek als JSON.",[("Backup exportieren",self.export_backup)]),
             ("Bibliothek wiederherstellen","Importiere eine vorhandene ZUNOX-Sicherung.",[("Backup importieren",self.import_backup)]),
-            ("Spiele erkennen","Suche erneut nach installierten Spielen.",[("Scan starten",self.scan)]),
+            ("Spiele erkennen","Suche erneut nach installierten Spielen.",[("Scan starten",self.scan),("Scan-Protokoll",self.show_scan_report)]),
             ("Datenordner","Öffne den Ordner mit Bibliothek und Protokoll.",[("Ordner öffnen",self.open_data)])):
             box=tk.Frame(self.body,bg=PANEL,padx=18,pady=14); box.pack(fill="x",pady=6)
             tk.Label(box,text=title,bg=PANEL,fg=FG,font=("Segoe UI Semibold",11)).pack(anchor="w")
@@ -491,6 +495,11 @@ class ZunoxApp(tk.Tk):
         except Exception as e:
             self._error("Import fehlgeschlagen",str(e))
 
+    def show_scan_report(self):
+        if not self.last_scan_warnings:
+            return self._info("Scan-Protokoll", "Beim letzten Scan wurden keine Fehler gemeldet.")
+        messagebox.showwarning("Scan-Protokoll", "Beim letzten Scan gab es Hinweise:\\n\\n" + "\\n".join(self.last_scan_warnings), parent=self)
+
     def open_data(self):
         try:
             if os.name=="nt": os.startfile(core.ROOT)
@@ -506,7 +515,9 @@ class ZunoxApp(tk.Tk):
             while True:
                 kind,msg=self.events.get_nowait()
                 if kind=="scan":
-                    self.status.set(msg)
+                    self.last_scan_warnings = list(core.STATE.get("warnings", []))
+                    warning_count = len(self.last_scan_warnings)
+                    self.status.set(msg + (f" · {warning_count} Hinweise" if warning_count else " · Keine Fehler"))
                     if self.page=="library": self._populate()
                     elif self.page=="platforms": self.show("platforms")
                     else: self.show("home")

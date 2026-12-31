@@ -1,20 +1,18 @@
-# ZUNOX Launcher V25
+# ZUNOX Launcher V26
 
-## Architekturwechsel
-V25 ersetzt die HTML-Oberfläche und den lokalen HTTP-Server durch eine native Windows-Desktop-Oberfläche mit Python/Tkinter. Tkinter gehört zur Python-Standardbibliothek; es wird kein Browserfenster und keine `ui.html` mehr benötigt. Die bestehende lokale JSON-Bibliothek unter `%APPDATA%\ZUNOX\library.json` bleibt erhalten.
+## Native Windows desktop launcher
+V26 uses a native Python/Tkinter interface. It does not require a local browser or HTML runtime. The existing user library in `%APPDATA%\ZUNOX\library.json` is retained.
 
-## Neues Startmenü
-Beim Öffnen erscheint eine native Übersichtsseite vor der Spielbibliothek. Von dort führen Kacheln direkt zur Bibliothek, zum Spiele-Scan, zu Favoriten und zum Backup-Import. V25 wird in der Seitenleiste und im Fenstertitel angezeigt.
+## Interface
+- Dashboard with library statistics and continue-playing shortcut.
+- Dedicated navigation for library, favorites, recent games, platforms, and settings.
+- Search, platform filtering, and sorting.
+- Game actions: start, edit metadata, change start path, favorite, remove, and add.
+- Backup export/import and game scanning.
+- Scan results are delivered to the GUI thread through a queue to avoid Tkinter cross-thread UI updates.
 
-## Start aus Python
-Python 3.10+ erforderlich. Im Projektordner: `python app.py`
+## Build
+On Windows with Python 3.10+, run `build_windows.cmd`. It creates `dist\ZUNOX_Launcher_V26.exe` as a PyInstaller one-file application.
 
-## Windows-EXE bauen
-`build_windows.cmd` doppelklicken. PyInstaller erstellt `dist\ZUNOX_Launcher_V25.exe`. Der Build muss auf Windows ausgeführt und dort getestet werden. Die EXE ist nicht Authenticode-signiert; SmartScreen kann deshalb weiterhin eine Warnung anzeigen.
-
-## Hinweise
-- Die Datenbank wird aus V24 weiterverwendet; das Format bleibt kompatibel.
-- Die native V25-Oberfläche enthält Übersicht, Suche, Favoriten, manuelles Hinzufügen, Starten, Pfad ändern, Entfernen und Backup-Import.
-- Die automatische Erkennung nutzt weiterhin die vorhandenen Steam-/Epic-/Windows-Scanner.
-- Die bisherige V24 HTML-Oberfläche wird nicht mehr als Laufzeitkomponente verwendet.
-- Spielzeit-Tracking ist in der nativen V25-Oberfläche noch nicht integriert.
+## Verification status
+The source update is committed. A native Windows GUI session, actual client launches, Windows registry scanning, and the generated EXE have not been verified in this environment. Do not treat the EXE as tested until it has been built and exercised on Windows.

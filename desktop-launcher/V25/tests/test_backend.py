@@ -137,6 +137,16 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(saved["games"][0]["name"], "Atomic")
         self.assertEqual(list(backend.DB.parent.glob(f".{backend.DB.name}.*.tmp")), [])
 
+    def test_legacy_backup_does_not_erase_existing_notes_and_tags(self):
+        target = r"C:\\Games\\legacy.exe"
+        backend.add_game("Existing", "Manual", target)
+        game = backend.STATE["games"][0]
+        game["notes"] = "Keep note"
+        game["tags"] = ["important"]
+        backend.import_games([{"name": "Existing", "target": target}])
+        self.assertEqual(game["notes"], "Keep note")
+        self.assertEqual(game["tags"], ["important"])
+
 
 if __name__ == "__main__":
     unittest.main()

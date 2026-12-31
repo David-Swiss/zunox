@@ -83,6 +83,22 @@ class BackendTests(unittest.TestCase):
         backend.load_db()
         self.assertEqual(backend.STATE["games"][0]["last"], 253402300799)
 
+    def test_changing_target_updates_stable_id(self):
+        backend.add_game("One", "Manual", r"C:\\Games\\one.exe")
+        game = backend.STATE["games"][0]
+        old_id = game["id"]
+        backend.set_game_target(game, r"C:\\Games\\renamed.exe")
+        self.assertNotEqual(game["id"], old_id)
+        self.assertEqual(game["id"], backend.gid(game["target"]))
+
+    def test_changing_target_rejects_existing_target(self):
+        backend.add_game("One", "Manual", r"C:\\Games\\one.exe")
+        backend.add_game("Two", "Manual", r"C:\\Games\\two.exe")
+        first, second = backend.STATE["games"]
+        with self.assertRaises(ValueError):
+            backend.set_game_target(first, second["target"])
+        self.assertEqual(first["target"], r"C:\\Games\\one.exe")
+
 
 if __name__ == "__main__":
     unittest.main()

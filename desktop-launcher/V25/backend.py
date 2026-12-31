@@ -137,10 +137,12 @@ def import_games(items, replace=False, settings=None):
             game['fav'] = bool(item.get('fav', game.get('fav', False)))
             game['hidden'] = bool(item.get('hidden', game.get('hidden', False)))
             game['collection'] = str(item.get('collection') or game.get('collection') or 'Nicht zugeordnet')[:40]
-            game['notes'] = str(item.get('notes') or '')[:2000]
-            raw_tags = item.get('tags', [])
-            game['tags'] = list(dict.fromkeys(str(x).strip()[:30] for x in raw_tags[:20]
-                                              if str(x).strip())) if isinstance(raw_tags, list) else []
+            if 'notes' in item:
+                game['notes'] = str(item.get('notes') or '')[:2000]
+            if 'tags' in item:
+                raw_tags = item.get('tags', [])
+                game['tags'] = list(dict.fromkeys(str(x).strip()[:30] for x in raw_tags[:20]
+                                                  if str(x).strip())) if isinstance(raw_tags, list) else []
             for key in ('last', 'launches', 'total_seconds', 'added'):
                 try:
                     game[key] = min(253402300799, max(0, int(item.get(key, game.get(key, 0)) or 0)))

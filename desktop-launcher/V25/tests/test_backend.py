@@ -159,6 +159,21 @@ class BackendTests(unittest.TestCase):
         self.assertTrue(backend.STATE["settings"]["mini"])
         self.assertNotIn("unexpected", backend.STATE["settings"])
 
+    def test_import_settings_rejects_invalid_values_and_types(self):
+        backend.import_games([], settings={
+            "sort": "DROP TABLE",
+            "list": "yes",
+            "mini": 1,
+            "theme": "neon",
+            "showMissing": False,
+            "unknown": "ignored"
+        })
+        self.assertEqual(backend.STATE["settings"]["sort"], "name")
+        self.assertFalse(backend.STATE["settings"]["list"])
+        self.assertFalse(backend.STATE["settings"]["mini"])
+        self.assertFalse(backend.STATE["settings"]["showMissing"])
+        self.assertNotIn("unknown", backend.STATE["settings"])
+
     def test_track_session_updates_playtime_and_notifies_gui_queue(self):
         import queue
         class FinishedProcess:

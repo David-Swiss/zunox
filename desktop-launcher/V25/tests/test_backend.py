@@ -1,0 +1,61 @@
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+PROJECT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT))
+TEMP_ROOT = tempfile.TemporaryDirectory()
+os.environ["APPDATA"] = TEMP_ROOT.name
+import backend
+
+
+class BackendTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        backend.DB = Path(self.temp.name) / "library.json"
+        with backend.LOCK:
+            backend.STATE["games"] = []
+            backend.STATE["settings"] = {"sort": "name", "list": False, "mini": False}
+            backend.STATE["warnings"] = []
+            backend.STATE["scanning"] = False
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_add_game_is_idempotent_for_same_target(self):
+        backend.add_game("Game One", "Manual", r"C:\Games\one.exe")
+        backend.add_game("Renamed Game", "Manual", r"C:\Games\one.exe")
+        self.assertEqual(len(backend.STATE["games"]), 1)
+        self.assertEqual(backend.STATE["games"][0]["name"], "Renamed Game")
+
+    def test_save_and_load_round_trip(self):
+        backend.add_game("Game One", "Manual", r"C:\Games\one.exe")
+        backend.save_db()
+        saved = json.loads(backend.DB.read_text(encoding="utf-8"))
+        self.assertEqual(saved["version"], 26)
+        with backend.LOCK:
+            backend.STATE["games"] = []
+        backend.load_db()
+        self.assertEqual(len(backend.STATE["games"]), 1)
+        self.assertEqual(backend.STATE["games"][0]["name"], "Game One")
+
+    def test_load_ignores_invalid_rows(self):
+        backend.DB.write_text(json.dumps({"games": [None, {}, {"name": "Valid", "target": "x.exe"}]}), encoding="utf-8")
+        backend.load_db()
+        self.assertEqual([g["name"] for g in backend.STATE["games"]], ["Valid"])
+
+    def test_failed_scan_restores_previous_installed_flags(self):
+        backend.add_game("Existing", "Steam", "steam://rungameid/123", True)
+        with mock.patch.object(backend, "scan_registry", side_effect=RuntimeError("test failure")):
+            backend.scan()
+        self.assertTrue(backend.STATE["games"][0]["installed"])
+        self.assertFalse(backend.STATE["scanning"])
+        self.assertTrue(any("test failure" in warning for warning in backend.STATE["warnings"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
